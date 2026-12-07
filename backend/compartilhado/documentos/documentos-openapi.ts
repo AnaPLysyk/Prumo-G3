@@ -255,7 +255,18 @@ function resolverSchema(doc: OpenAPIV3.Document, schema: OpenAPIV3.SchemaObject 
   }
   return schema
 }
+const gruposIntuitivos: Record<string, string> = {
+  Health: 'Saúde e infraestrutura', Auth: 'Cadastro, login e sessões',
+  Users: 'Administração de contas', Sites: 'Administração de sites',
+  Portfolio: 'Meus sites — criação, edição e publicação', Desempenho: 'Métricas e desempenho dos sites',
+  Assinatura: 'Planos, assinatura e pagamentos', Comercial: 'Administração comercial',
+  Servicos: 'Solicitações de design e manutenção', Autorizacao: 'Permissões de edição por site',
+  Contact: 'Mensagens de contato dos sites', Editor: 'Geração de sites e componentes por IA',
+  Assistant: 'Assistente — configuração, testes e publicação', Legado: 'Legado',
+}
 export function documentarOperacoes(doc: OpenAPIV3.Document): OpenAPIV3.Document {
+  const grupos = new Map<string, string>()
+  const descricoes = new Map(doc.tags?.map(t => [t.name, t.description ?? '']) ?? [])
   for (const [path, item] of Object.entries(doc.paths ?? {})) {
     if (!item) continue
     for (const metodo of ['get','post','put','patch','delete'] as const) {
@@ -292,11 +303,17 @@ export function documentarOperacoes(doc: OpenAPIV3.Document): OpenAPIV3.Document
       if (arquivo) {
         op.externalDocs = { description: 'Abrir arquivo responsável no GitHub (dev)', url: 'https://github.com/AnaPLysyk/Prumo-G3/blob/dev/backend/'+arquivo }
       }
+      const tagOriginal = op.tags?.[0] ?? 'Outras operações'
+      const grupo = antiga ? 'Legado' : tagOriginal === 'Portfolio' && !path.startsWith('/api/v1/me/')
+        ? 'Sites públicos — consulta e visita'
+        : gruposIntuitivos[tagOriginal] ?? tagOriginal
+      op.tags = [grupo]
+      grupos.set(grupo, grupo === 'Sites públicos — consulta e visita' ? 'Conteúdo publicado e galeria de exemplos; não retorna rascunhos.' : antiga ? 'Portfólio original; não utilizar para edição de sites de contas comuns.' : descricoes.get(tagOriginal) ?? '')
       if (antiga) {
-        op.tags = ['Legado']
         if (admin && !op.responses['403']) op.responses['403'] = { description: 'Operação exclusiva da administração.', content: {'application/json': {schema: {type:'object',properties:{code:{type:'string',example:'FORBIDDEN'},message:{type:'string'}}}}} }
       }
     }
   }
+  doc.tags = [...grupos].map(([name, description]) => ({name, description}))
   return doc
 }

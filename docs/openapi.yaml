@@ -4209,7 +4209,7 @@ paths:
     post:
       summary: Solicita a criação de uma conta
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔓 **Não precisa de login.**
 
@@ -4344,7 +4344,7 @@ paths:
     post:
       summary: Confirma o cadastro e inicia uma sessão
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔓 **Não precisa de login.**
 
@@ -4480,7 +4480,7 @@ paths:
     post:
       summary: Autentica uma conta com senha
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔓 **Não precisa de login.**
 
@@ -4632,7 +4632,7 @@ paths:
     post:
       summary: Solicita um código para entrar
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔓 **Não precisa de login.**
 
@@ -4747,7 +4747,7 @@ paths:
     post:
       summary: Valida o código de acesso
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔓 **Não precisa de login.**
 
@@ -4901,7 +4901,7 @@ paths:
     post:
       summary: Solicita a recuperação de senha
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔓 **Não precisa de login.**
 
@@ -5016,7 +5016,7 @@ paths:
     post:
       summary: Redefine a senha com um código de e-mail
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔓 **Não precisa de login.**
 
@@ -5166,7 +5166,7 @@ paths:
     get:
       summary: Inicia o login com Google
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔓 **Não precisa de login.**
 
@@ -5225,7 +5225,7 @@ paths:
     post:
       summary: Prepara o login com Google
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔓 **Não precisa de login.**
 
@@ -5288,7 +5288,7 @@ paths:
     post:
       summary: Inicia a vinculação da conta Google autenticada
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔒 **Precisa de login.**
 
@@ -5379,7 +5379,7 @@ paths:
     get:
       summary: Recebe a resposta do Google OAuth
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔓 **Não precisa de login.**
 
@@ -5456,7 +5456,7 @@ paths:
     post:
       summary: Troca um ticket Google por uma sessão
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔓 **Não precisa de login.**
 
@@ -5599,7 +5599,7 @@ paths:
     post:
       summary: Confirma o segundo fator administrativo
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔓 **Não precisa de login.**
 
@@ -5736,7 +5736,7 @@ paths:
     get:
       summary: Retorna a conta autenticada
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔒 **Precisa de login.**
 
@@ -5816,7 +5816,7 @@ paths:
     get:
       summary: Lista as sessões ativas da conta
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔒 **Precisa de login.**
 
@@ -5899,7 +5899,7 @@ paths:
     delete:
       summary: Revoga uma sessão da conta
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔒 **Precisa de login.**
 
@@ -6009,7 +6009,7 @@ paths:
     post:
       summary: Encerra a sessão atual
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔒 **Precisa de login.**
 
@@ -6084,7 +6084,7 @@ paths:
     put:
       summary: Altera a senha da conta autenticada
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔒 **Precisa de login.**
 
@@ -6217,7 +6217,7 @@ paths:
     patch:
       summary: Atualiza os dados da conta autenticada
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔒 **Precisa de login.**
 
@@ -6342,7 +6342,7 @@ paths:
     delete:
       summary: Exclui definitivamente a conta autenticada
       tags:
-        - Auth
+        - Cadastro, login e sessões
       description: >-
         🔒 **Precisa de login.**
 
@@ -6471,7 +6471,7 @@ paths:
     get:
       summary: "Liveness: verifica se o processo da API está no ar"
       tags:
-        - Health
+        - Saúde e infraestrutura
       description: >-
         🔓 **Não precisa de login.**
 
@@ -6546,7 +6546,7 @@ paths:
     get:
       summary: "Readiness: verifica se a API está apta a receber requisições"
       tags:
-        - Health
+        - Saúde e infraestrutura
       description: >-
         🔓 **Não precisa de login.**
 
@@ -6630,7 +6630,7 @@ paths:
     get:
       summary: Diagnóstico de infraestrutura (administradora)
       tags:
-        - Health
+        - Saúde e infraestrutura
       description: >-
         🔒 **Precisa de login.**
 
@@ -6724,7 +6724,7 @@ paths:
     get:
       summary: Índice de arquivos e declarações do código
       tags:
-        - Health
+        - Saúde e infraestrutura
       description: >-
         🔒 **Precisa de login.**
 
@@ -6822,7 +6822,7 @@ paths:
     put:
       summary: Atualiza o inventário da infraestrutura
       tags:
-        - Health
+        - Saúde e infraestrutura
       description: >-
         🔒 **Precisa de login.**
 
@@ -6972,7 +6972,7 @@ paths:
     get:
       summary: Lista contas da plataforma
       tags:
-        - Users
+        - Administração de contas
       description: >-
         🔒 **Precisa de login.**
 
@@ -7064,7 +7064,7 @@ paths:
     put:
       summary: Bloqueia ou desbloqueia uma conta
       tags:
-        - Users
+        - Administração de contas
       description: >-
         🔒 **Precisa de login.**
 
@@ -7227,7 +7227,7 @@ paths:
     get:
       summary: Lista as contas com busca, filtros e paginação
       tags:
-        - Users
+        - Administração de contas
       description: >-
         🔒 **Precisa de login.**
 
@@ -7420,7 +7420,7 @@ paths:
     get:
       summary: Detalha uma conta
       tags:
-        - Users
+        - Administração de contas
       description: >-
         🔒 **Precisa de login.**
 
@@ -7558,7 +7558,7 @@ paths:
     get:
       summary: Lista quem administra a plataforma
       tags:
-        - Users
+        - Administração de contas
       description: >-
         🔒 **Precisa de login.**
 
@@ -7674,7 +7674,7 @@ paths:
     put:
       summary: Marca ou desmarca uma conta como administradora
       tags:
-        - Users
+        - Administração de contas
       description: >-
         🔒 **Precisa de login.**
 
@@ -7842,7 +7842,7 @@ paths:
     post:
       summary: Encerra todas as sessões da conta
       tags:
-        - Users
+        - Administração de contas
       description: >-
         🔒 **Precisa de login.**
 
@@ -7992,7 +7992,7 @@ paths:
     post:
       summary: Remove a conta (exclusão lógica)
       tags:
-        - Users
+        - Administração de contas
       description: >-
         🔒 **Precisa de login.**
 
@@ -8166,7 +8166,7 @@ paths:
     post:
       summary: Troca o plano de uma conta com assinatura contratada
       tags:
-        - Users
+        - Administração de contas
       description: >-
         🔒 **Precisa de login.**
 
@@ -8329,7 +8329,7 @@ paths:
     get:
       summary: Lista todos os sites da plataforma
       tags:
-        - Sites
+        - Administração de sites
       description: >-
         🔒 **Precisa de login.**
 
@@ -8486,7 +8486,7 @@ paths:
     post:
       summary: Suspende um site
       tags:
-        - Sites
+        - Administração de sites
       description: >-
         🔒 **Precisa de login.**
 
@@ -8645,7 +8645,7 @@ paths:
     post:
       summary: Reativa um site suspenso
       tags:
-        - Sites
+        - Administração de sites
       description: >-
         🔒 **Precisa de login.**
 
@@ -8802,7 +8802,7 @@ paths:
     get:
       summary: Exibe um portfólio publicado
       tags:
-        - Portfolio
+        - Sites públicos — consulta e visita
       description: >-
         🔓 **Não precisa de login.**
 
@@ -8882,7 +8882,7 @@ paths:
     get:
       summary: Lista os sites de exemplo
       tags:
-        - Portfolio
+        - Sites públicos — consulta e visita
       description: >-
         🔓 **Não precisa de login.**
 
@@ -8979,7 +8979,7 @@ paths:
     put:
       summary: Escolhe se o próprio site aparece na página de exemplos
       tags:
-        - Portfolio
+        - Meus sites — criação, edição e publicação
       description: >-
         🔒 **Precisa de login.**
 
@@ -9131,7 +9131,7 @@ paths:
     get:
       summary: Lista os sites da conta autenticada
       tags:
-        - Portfolio
+        - Meus sites — criação, edição e publicação
       description: >-
         🔒 **Precisa de login.**
 
@@ -9249,7 +9249,7 @@ paths:
     post:
       summary: Cria um novo site na conta
       tags:
-        - Portfolio
+        - Meus sites — criação, edição e publicação
       description: >-
         🔒 **Precisa de login.**
 
@@ -9356,7 +9356,7 @@ paths:
     delete:
       summary: Exclui um site da conta
       tags:
-        - Portfolio
+        - Meus sites — criação, edição e publicação
       description: >-
         🔒 **Precisa de login.**
 
@@ -9456,7 +9456,7 @@ paths:
     get:
       summary: Retorna o rascunho do portfólio da conta autenticada
       tags:
-        - Portfolio
+        - Meus sites — criação, edição e publicação
       description: >-
         🔒 **Precisa de login.**
 
@@ -9556,7 +9556,7 @@ paths:
     put:
       summary: Salva o rascunho e, se pedido, publica o próprio portfólio
       tags:
-        - Portfolio
+        - Meus sites — criação, edição e publicação
       description: >-
         🔒 **Precisa de login.**
 
@@ -9767,7 +9767,7 @@ paths:
     get:
       summary: Consulta se um endereço público pode ser usado
       tags:
-        - Portfolio
+        - Meus sites — criação, edição e publicação
       description: >-
         🔒 **Precisa de login.**
 
@@ -9916,7 +9916,7 @@ paths:
     put:
       summary: Personaliza o endereço público do próprio site
       tags:
-        - Portfolio
+        - Meus sites — criação, edição e publicação
       description: >-
         🔒 **Precisa de login.**
 
@@ -10085,7 +10085,7 @@ paths:
     post:
       summary: Tira o próprio site do ar
       tags:
-        - Portfolio
+        - Meus sites — criação, edição e publicação
       description: >-
         🔒 **Precisa de login.**
 
@@ -10231,7 +10231,7 @@ paths:
     post:
       summary: Registra interação anônima de site publicado
       tags:
-        - Desempenho
+        - Métricas e desempenho dos sites
       requestBody:
         required: true
         content:
@@ -10427,7 +10427,7 @@ paths:
     get:
       summary: Indicadores do próprio site
       tags:
-        - Desempenho
+        - Métricas e desempenho dos sites
       parameters:
         - schema:
             type: string
@@ -10519,7 +10519,7 @@ paths:
     get:
       summary: Exporta os pedidos encaminhados do proprio site em CSV
       tags:
-        - Desempenho
+        - Métricas e desempenho dos sites
       parameters:
         - schema:
             type: string
@@ -10611,7 +10611,7 @@ paths:
     get:
       summary: Exporta encaminhamentos WhatsApp do proprio site
       tags:
-        - Desempenho
+        - Métricas e desempenho dos sites
       parameters:
         - schema:
             type: string
@@ -10703,7 +10703,7 @@ paths:
     get:
       summary: Indicadores agregados da plataforma
       tags:
-        - Desempenho
+        - Métricas e desempenho dos sites
       parameters:
         - schema:
             type: string
@@ -10796,7 +10796,7 @@ paths:
     get:
       summary: Lista os planos pagos disponíveis para contratação
       tags:
-        - Assinatura
+        - Planos, assinatura e pagamentos
       description: >-
         🔓 **Não precisa de login.**
 
@@ -10952,7 +10952,7 @@ paths:
     get:
       summary: Banner público vigente da vitrine
       tags:
-        - Assinatura
+        - Planos, assinatura e pagamentos
       responses:
         "200":
           description: Default Response
@@ -11016,7 +11016,7 @@ paths:
     get:
       summary: Aviso vigente na área da conta
       tags:
-        - Assinatura
+        - Planos, assinatura e pagamentos
       security: *a1
       responses:
         "200":
@@ -11108,7 +11108,7 @@ paths:
     get:
       summary: Consulta configuração da campanha
       tags:
-        - Comercial
+        - Administração comercial
       security: *a1
       responses:
         "200":
@@ -11227,7 +11227,7 @@ paths:
     put:
       summary: Configura campanha de banner e aviso da conta
       tags:
-        - Comercial
+        - Administração comercial
       requestBody:
         required: true
         content:
@@ -11425,7 +11425,7 @@ paths:
     get:
       summary: Consulta regras de comunicação comercial
       tags:
-        - Comercial
+        - Administração comercial
       security: *a1
       responses:
         "200":
@@ -11548,7 +11548,7 @@ paths:
     put:
       summary: Configura eventos, mensagens e dias de envio
       tags:
-        - Comercial
+        - Administração comercial
       requestBody:
         required: true
         content:
@@ -11746,7 +11746,7 @@ paths:
     get:
       summary: Lista cupons configurados
       tags:
-        - Comercial
+        - Administração comercial
       security: *a1
       responses:
         "200":
@@ -11868,7 +11868,7 @@ paths:
     put:
       summary: Cria ou atualiza cupom pelo código
       tags:
-        - Comercial
+        - Administração comercial
       requestBody:
         required: true
         content:
@@ -12076,7 +12076,7 @@ paths:
     post:
       summary: Simula desconto de um cupom sem criar cobrança
       tags:
-        - Assinatura
+        - Planos, assinatura e pagamentos
       requestBody:
         required: true
         content:
@@ -12210,7 +12210,7 @@ paths:
     get:
       summary: Mostra o plano, a situação e os pagamentos da própria conta
       tags:
-        - Assinatura
+        - Planos, assinatura e pagamentos
       description: >-
         🔒 **Precisa de login.**
 
@@ -12310,7 +12310,7 @@ paths:
     post:
       summary: Cria ou reutiliza uma solicitação de pagamento Pix
       tags:
-        - Assinatura
+        - Planos, assinatura e pagamentos
       description: >-
         🔒 **Precisa de login.**
 
@@ -12474,7 +12474,7 @@ paths:
     post:
       summary: Informa que o Pix foi realizado
       tags:
-        - Assinatura
+        - Planos, assinatura e pagamentos
       description: >-
         🔒 **Precisa de login.**
 
@@ -12625,7 +12625,7 @@ paths:
     post:
       summary: Cancela a assinatura da própria conta
       tags:
-        - Assinatura
+        - Planos, assinatura e pagamentos
       description: >-
         🔒 **Precisa de login.**
 
@@ -12714,7 +12714,7 @@ paths:
     get:
       summary: Indicadores comerciais
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -12812,7 +12812,7 @@ paths:
     get:
       summary: Lista as contas comuns com plano, situação, acesso e pagamentos
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -12906,7 +12906,7 @@ paths:
     get:
       summary: Lista todas as cobranças e avisos de pagamento
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -12997,7 +12997,7 @@ paths:
     post:
       summary: Concede acesso cortesia para publicar
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -13160,7 +13160,7 @@ paths:
     post:
       summary: Revoga o acesso cortesia
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -13310,7 +13310,7 @@ paths:
     post:
       summary: Suspende o acesso público aos sites da conta
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -13467,7 +13467,7 @@ paths:
     post:
       summary: Reativa uma conta suspensa
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -13623,7 +13623,7 @@ paths:
     get:
       summary: Consulta as modalidades de pagamento e preparação do Asaas
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -13745,7 +13745,7 @@ paths:
     get:
       summary: Lê a configuração do Pix semiautomático
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -13834,7 +13834,7 @@ paths:
     put:
       summary: Configura o Pix semiautomático
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -13994,7 +13994,7 @@ paths:
     post:
       summary: Confirma um Pix recebido, registrando a referência bancária
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -14160,7 +14160,7 @@ paths:
     post:
       summary: Recusa uma solicitação de pagamento
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -14314,7 +14314,7 @@ paths:
     get:
       summary: Lista o histórico das ações administrativas
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -14406,7 +14406,7 @@ paths:
     get:
       summary: Lista os planos configuráveis
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -14595,7 +14595,7 @@ paths:
     post:
       summary: Cria plano ou combo indisponível a partir de plano pago
       tags:
-        - Comercial
+        - Administração comercial
       requestBody:
         required: true
         content:
@@ -14830,7 +14830,7 @@ paths:
     put:
       summary: Altera um plano
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -15186,7 +15186,7 @@ paths:
     get:
       summary: Mostra os serviços previstos no plano e as solicitações da própria conta
       tags:
-        - Servicos
+        - Solicitações de design e manutenção
       description: >-
         🔒 **Precisa de login.**
 
@@ -15340,7 +15340,7 @@ paths:
     post:
       summary: Solicita um serviço de design ou manutenção para um site da conta
       tags:
-        - Servicos
+        - Solicitações de design e manutenção
       description: >-
         🔒 **Precisa de login.**
 
@@ -15567,7 +15567,7 @@ paths:
     post:
       summary: Cancela uma solicitação de serviço ainda não atendida
       tags:
-        - Servicos
+        - Solicitações de design e manutenção
       description: >-
         🔒 **Precisa de login.**
 
@@ -15725,7 +15725,7 @@ paths:
     get:
       summary: Lista as solicitações de serviço de todas as contas
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -15868,7 +15868,7 @@ paths:
     put:
       summary: Responde ou muda o status de uma solicitação de serviço
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -16090,7 +16090,7 @@ paths:
     get:
       summary: Lista as autorizações de edição concedidas pela própria conta
       tags:
-        - Autorizacao
+        - Permissões de edição por site
       description: >-
         🔒 **Precisa de login.**
 
@@ -16212,7 +16212,7 @@ paths:
     post:
       summary: Concede à administração autorização para editar UM site, com prazo
       tags:
-        - Autorizacao
+        - Permissões de edição por site
       description: >-
         🔒 **Precisa de login.**
 
@@ -16403,7 +16403,7 @@ paths:
     post:
       summary: Revoga uma autorização de edição concedida pela conta
       tags:
-        - Autorizacao
+        - Permissões de edição por site
       description: >-
         🔒 **Precisa de login.**
 
@@ -16546,7 +16546,7 @@ paths:
     get:
       summary: Lista as autorizações de edição de todas as contas
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -16682,7 +16682,7 @@ paths:
     get:
       summary: Lê o rascunho de um site com autorização de edição ativa
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -16788,7 +16788,7 @@ paths:
     put:
       summary: Edita um site com autorização de edição ativa da dona
       tags:
-        - Comercial
+        - Administração comercial
       description: >-
         🔒 **Precisa de login.**
 
@@ -16967,7 +16967,7 @@ paths:
     post:
       summary: Envia uma mensagem pelo formulário de contato de um site publicado
       tags:
-        - Contact
+        - Mensagens de contato dos sites
       description: >-
         🔓 **Não precisa de login.**
 
@@ -17185,7 +17185,7 @@ paths:
     get:
       summary: Lista as mensagens de contato recebidas pelo site
       tags:
-        - Contact
+        - Mensagens de contato dos sites
       description: >-
         🔒 **Precisa de login.**
 
@@ -17427,7 +17427,7 @@ paths:
     patch:
       summary: Marca uma mensagem de contato como lida ou não lida
       tags:
-        - Contact
+        - Mensagens de contato dos sites
       description: >-
         🔒 **Precisa de login.**
 
@@ -23519,7 +23519,7 @@ paths:
     get:
       summary: Consulta disponibilidade e cota mensal UTC de geração por IA
       tags:
-        - Editor
+        - Geração de sites e componentes por IA
       security: *a1
       responses:
         "200":
@@ -23594,7 +23594,7 @@ paths:
     post:
       summary: Gera proposta editável por IA respeitando as cotas do plano e do ambiente
       tags:
-        - Editor
+        - Geração de sites e componentes por IA
       requestBody:
         required: true
         content:
@@ -24194,7 +24194,7 @@ paths:
     get:
       summary: Retorna o rascunho do assistente da conta
       tags:
-        - Assistant
+        - Assistente — configuração, testes e publicação
       description: >-
         🔒 **Precisa de login.**
 
@@ -24287,7 +24287,7 @@ paths:
     put:
       summary: Salva o rascunho do assistente
       tags:
-        - Assistant
+        - Assistente — configuração, testes e publicação
       description: >-
         🔒 **Precisa de login.**
 
@@ -24498,7 +24498,7 @@ paths:
     post:
       summary: Adiciona conversas a partir do portfólio
       tags:
-        - Assistant
+        - Assistente — configuração, testes e publicação
       description: >-
         🔒 **Precisa de login.**
 
@@ -24646,7 +24646,7 @@ paths:
     post:
       summary: Publica o rascunho do assistente
       tags:
-        - Assistant
+        - Assistente — configuração, testes e publicação
       description: >-
         🔒 **Precisa de login.**
 
@@ -24818,7 +24818,7 @@ paths:
     post:
       summary: Testa uma mensagem no rascunho
       tags:
-        - Assistant
+        - Assistente — configuração, testes e publicação
       description: >-
         🔒 **Precisa de login.**
 
@@ -24972,7 +24972,7 @@ paths:
     post:
       summary: Executa os cenários do laboratório
       tags:
-        - Assistant
+        - Assistente — configuração, testes e publicação
       description: >-
         🔒 **Precisa de login.**
 
@@ -25065,7 +25065,7 @@ paths:
     post:
       summary: Conversa com o assistente publicado de um portfólio
       tags:
-        - Assistant
+        - Assistente — configuração, testes e publicação
       description: >-
         🔓 **Não precisa de login.**
 
@@ -25208,7 +25208,7 @@ paths:
     get:
       summary: Página HTML de um site publicado
       tags:
-        - Portfolio
+        - Sites públicos — consulta e visita
       description: >-
         🔓 Não exige login. Devolve a página do site com título, descrição, Open
         Graph e URL canônica do próprio site, para buscadores e prévias de
@@ -25277,37 +25277,33 @@ servers:
   - url: /
     description: Ambiente atual (use homologacao isolada para escrita)
 tags:
-  - name: Health
-    description: 🔓 Teste se a API está no ar
-  - name: Auth
+  - name: Cadastro, login e sessões
     description: Login e sessão. O token vai no botão Authorize
-  - name: Users
+  - name: Saúde e infraestrutura
+    description: 🔓 Teste se a API está no ar
+  - name: Administração de contas
     description: Contas e administração da plataforma
-  - name: Portfolio
+  - name: Administração de sites
+    description: ""
+  - name: Sites públicos — consulta e visita
+    description: Conteúdo publicado e galeria de exemplos; não retorna rascunhos.
+  - name: Meus sites — criação, edição e publicação
     description: Sites publicados e rascunhos por conta (multissite)
-  - name: Legado
-    description: Portfólio original; não utilizar para edição de sites de contas comuns
-  - name: Profile
-    description: Identidade, contato e foto
-  - name: Content
-    description: Home, Sobre, competências, formação e textos
-  - name: Projects
-    description: Projetos e ordenação
-  - name: Experience
-    description: Trajetória profissional e ordenação
-  - name: Appearance
-    description: Tema, cor, espaçamento e formato
-  - name: Editor
-    description: Layouts, ícones, estilos e elementos livres
-  - name: Assistant
-    description: Configuração, contextos e chat
-  - name: Contact
-    description: Formulário de contato dos sites e mensagens recebidas
-  - name: Assinatura
+  - name: Métricas e desempenho dos sites
+    description: ""
+  - name: Planos, assinatura e pagamentos
     description: Plano, Pix manual, assinatura e pagamentos da própria conta
-  - name: Servicos
-    description: Solicitações de design e manutenção previstas no plano
-  - name: Autorizacao
-    description: Autorização explícita de edição por site, com prazo e revogação
-  - name: Comercial
+  - name: Administração comercial
     description: "Área da administradora: indicadores, clientes, cortesias e planos"
+  - name: Solicitações de design e manutenção
+    description: Solicitações de design e manutenção previstas no plano
+  - name: Permissões de edição por site
+    description: Autorização explícita de edição por site, com prazo e revogação
+  - name: Mensagens de contato dos sites
+    description: Formulário de contato dos sites e mensagens recebidas
+  - name: Legado
+    description: Portfólio original; não utilizar para edição de sites de contas comuns.
+  - name: Geração de sites e componentes por IA
+    description: Layouts, ícones, estilos e elementos livres
+  - name: Assistente — configuração, testes e publicação
+    description: Configuração, contextos e chat
