@@ -900,7 +900,7 @@ form.comercial__plano[data-plano] { overflow-wrap: anywhere; }
  .comercial .comercial__cabecalho{gap:2px 8px;flex:none}
  .comercial .comercial__fechar{width:44px;min-height:44px}
  .comercial .comercial__abas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 4px;min-width:0;overflow:visible}
- .comercial .comercial__abas button[role=tab]{min-width:0;min-height:40px;padding:4px 2px;font-size:.77rem;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+ .comercial .comercial__abas button[role=tab]{min-width:0;min-height:44px;padding:4px 2px;font-size:.8rem;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
  .comercial .comercial__corpo{min-width:0;padding-top:8px;overscroll-behavior-y:contain;scroll-padding-block:12px}
  .comercial .comercial__corpo :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),select,textarea){min-width:0;max-width:100%;font-size:16px}
  .comercial .comercial__corpo :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),select){min-height:40px}
@@ -914,11 +914,11 @@ form.comercial__plano[data-plano] { overflow-wrap: anywhere; }
 }
 @media(max-width:480px){
  .comercial .comercial__abas{grid-template-columns:repeat(3,minmax(0,1fr))}
- .comercial .comercial__abas button[role=tab]{min-height:36px;font-size:.72rem}
+ .comercial .comercial__abas button[role=tab]{min-height:44px;font-size:.75rem}
  .comercial .comercial__filtros label{flex-basis:100%}
  .comercial .comercial__cabecalho h2{font-size:1rem}
 }
 @media(max-width:900px) and (max-height:520px){
  .comercial .comercial__abas{grid-template-columns:repeat(6,minmax(0,1fr))}
- .comercial .comercial__abas button[role=tab]{font-size:.68rem;min-height:32px}
+ .comercial .comercial__abas button[role=tab]{font-size:.75rem;min-height:44px}
 }

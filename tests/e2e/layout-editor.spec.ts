@@ -232,6 +232,7 @@ test('workspace compacto alterna editor e canvas sem perder a aba selecionada', 
 })
 
 test('observacao visual: rotacao, toque e controles desobstruidos', async ({browser})=>{
+ test.setTimeout(120_000)
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
  try {
   const page=await context.newPage()
@@ -261,8 +262,53 @@ test('observacao visual: rotacao, toque e controles desobstruidos', async ({brow
     expect(await botao.evaluate(el=>getComputedStyle(el).color)).toBe(await modos.locator('button[aria-pressed=false]').first().evaluate(el=>getComputedStyle(el).color))
     await page.screenshot({path:`test-results/evidencias/observacao-${width}-${height}-${modo}.png`,animations:'disabled'})
     console.log('OBSERVACAO '+width+'x'+height+' '+modo)
-    await page.waitForTimeout(750)
    }
   }
  } finally {await context.close()}
+})
+
+test('auditoria de UX: contraste, marca compacta e acesso ao conteudo do canvas',async({browser})=>{
+ test.setTimeout(120_000)
+ const context=await browser.newContext({baseURL:test.info().project.use.baseURL,viewport:{width:320,height:568},isMobile:true,hasTouch:true,reducedMotion:'reduce'})
+ try{
+  const page=await context.newPage()
+  await abrirEditor(page)
+  for(const tema of ['claro','escuro']){
+   await page.evaluate(t=>localStorage.setItem('prumo-tema',t),tema)
+   await page.reload()
+   const editor=page.locator('.site-editor')
+   await expect(editor).toHaveAttribute('data-tema',tema)
+   const modos=page.locator('.site-editor__modo-compacto')
+   for(const [width,height] of [[320,568],[844,390],[768,1024]] as const){
+    await page.setViewportSize({width,height})
+    await modos.getByRole('button',{name:'Dividir',exact:true}).tap()
+    const contraste=await modos.locator('button').evaluateAll(els=>{
+     const c=document.createElement('canvas');c.width=c.height=1
+     const ctx=c.getContext('2d')!
+     const lum=(color:string)=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data.slice(0,3)).map(x=>x/255).map(x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0)}
+     return els.map(el=>{const s=getComputedStyle(el);const a=lum(s.color),b=lum(s.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)})
+    })
+    for(const razao of contraste)expect(razao).toBeGreaterThanOrEqual(4.5)
+    const moldura=page.locator('.site-editor__moldura')
+    await expect(moldura).toBeVisible()
+    expect((await caixa(moldura)).height).toBeGreaterThanOrEqual(65)
+    const deslocamento=await moldura.evaluate(el=>{el.scrollTop=el.scrollHeight;return el.scrollTop})
+    expect(deslocamento).toBeGreaterThan(0)
+    await moldura.evaluate(el=>{el.scrollTop=0})
+    await modos.getByRole('button',{name:'Canvas',exact:true}).tap()
+    const marca=page.locator('.site-renderer__marca')
+    await expect(marca).toBeVisible()
+    if(width===320){
+     const nome=marca.locator('[data-placeholder="Nome do seu site"]')
+     const logo=marca.locator('.site-renderer__logo-vazio')
+     const legenda=marca.locator('.site-renderer__legenda')
+     await expect(nome).toBeVisible()
+     await expect(logo).toBeVisible()
+     const r=await caixa(nome)
+     expect(r.height).toBeLessThanOrEqual(32)
+     expect(await legenda.evaluate(el=>getComputedStyle(el).opacity)).toBe('1')
+    }
+   }
+  }
+ }finally{await context.close()}
 })

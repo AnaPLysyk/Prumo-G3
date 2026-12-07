@@ -1,5 +1,5 @@
 import Desempenho from './Desempenho'
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent, type KeyboardEvent } from 'react'
 import {
   buscarConfiguracaoPix, buscarModalidadesPagamento, buscarVisaoGeral, editarSiteAutorizado, formatarData, formatarReais, type ModalidadesPagamento,
   lerSiteAutorizado, listarAutorizacoesComerciais, listarPlanosComerciais, listarServicosComerciais, listarUsuarios,
@@ -43,18 +43,39 @@ export default function Comercial({ aoFechar }: { aoFechar: () => void }) {
   const [planoDosUsuarios, setPlanoDosUsuarios] = useState<string | undefined>()
   const tema = (() => { try { return localStorage.getItem('prumo-tema') === 'claro' ? 'claro' : 'escuro' } catch { return 'escuro' } })()
 
+  function selecionarAba(id: Aba) {
+    setPlanoDosUsuarios(undefined)
+    setConfigurarPix(false)
+    setAba(id)
+  }
+  function navegarAbas(evento: KeyboardEvent<HTMLDivElement>) {
+    const atual = ABAS.findIndex(item => item.id === aba)
+    let proximo: number
+    switch (evento.key) {
+      case 'ArrowRight': proximo = (atual + 1) % ABAS.length; break
+      case 'ArrowLeft': proximo = (atual + ABAS.length - 1) % ABAS.length; break
+      case 'Home': proximo = 0; break
+      case 'End': proximo = ABAS.length - 1; break
+      default: return
+    }
+    evento.preventDefault()
+    const id = ABAS[proximo].id
+    selecionarAba(id)
+    evento.currentTarget.querySelector<HTMLButtonElement>('[data-aba="'+id+'"]')?.focus()
+  }
+
   return (
     <section className="comercial" data-tema={tema} aria-label="Administrador">
       <header className="comercial__cabecalho">
         <h2>Administrador</h2>
-        <div className="comercial__abas" role="tablist" aria-label="Seções do comercial">
+        <div className="comercial__abas" role="tablist" onKeyDown={navegarAbas} aria-label="Seções do comercial">
           {ABAS.map((item) => (
-            <button key={item.id} type="button" role="tab" data-aba={item.id} aria-selected={aba === item.id} onClick={() => { setPlanoDosUsuarios(undefined); setConfigurarPix(false); setAba(item.id) }}>{item.rotulo}{item.id === 'pagamentos' && pendentes > 0 && <span className="comercial__contador" title={`${pendentes} cobranças em aberto`}>{pendentes}</span>}</button>
+            <button key={item.id} type="button" role="tab" id={'comercial-aba-'+item.id} data-aba={item.id} aria-selected={aba === item.id} tabIndex={aba === item.id ? 0 : -1} aria-controls="comercial-painel" onClick={() => selecionarAba(item.id)}>{item.rotulo}{item.id === 'pagamentos' && pendentes > 0 && <span className="comercial__contador" title={`${pendentes} cobranças em aberto`}>{pendentes}</span>}</button>
           ))}
         </div>
         <button type="button" className="comercial__fechar" onClick={aoFechar} aria-label="Fechar administrador">×</button>
       </header>
-      <div className="comercial__corpo" role="tabpanel" data-aba={aba}>
+      <div className="comercial__corpo" role="tabpanel" id="comercial-painel" aria-labelledby={'comercial-aba-'+aba} tabIndex={0} data-aba={aba}>
         {aba === 'visao-geral' && <AbaVisaoGeral />}
         {aba === 'usuarios' && <AbaUsuarios key={planoDosUsuarios ?? 'todos'} planoInicial={planoDosUsuarios} />}
         {aba === 'sites' && (

@@ -619,10 +619,23 @@ test('navegacao responsiva dos modulos administrativos sem corte horizontal', as
     await page.setViewportSize({width:largura,height:900})
     const abas=central.getByRole('tab')
     expect(await abas.count()).toBe(12)
+    if(largura<=900)expect(await abas.evaluateAll(els=>els.every(el=>el.getBoundingClientRect().height>=44))).toBe(true)
     expect(await abas.evaluateAll(els=>els.every(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.left>=-1&&r.right<=innerWidth+1}))).toBe(true)
-    for(const id of ['visao-geral','usuarios','sites','planos','pagamentos','infraestrutura','historico']){
+    for(const id of ['visao-geral','usuarios','sites','desempenho','planos','campanhas','cupons','comunicacoes','pagamentos','servicos','infraestrutura','historico']){
       await central.locator('button[role="tab"][data-aba="'+id+'"]').click()
       await expect(central.getByRole('tabpanel')).toHaveAttribute('data-aba',id)
+      await expect(central.getByRole('tabpanel')).toHaveAttribute('aria-labelledby','comercial-aba-'+id)
+      expect(await abas.evaluateAll(els=>els.filter(el=>el.getAttribute('tabindex')==='0').length)).toBe(1)
     }
+    await abas.last().focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(abas.first()).toBeFocused()
+    await expect(abas.first()).toHaveAttribute('aria-selected','true')
+    await page.keyboard.press('End')
+    await expect(abas.last()).toBeFocused()
+    await expect(abas.last()).toHaveAttribute('aria-selected','true')
+    await page.keyboard.press('Home')
+    await page.keyboard.press('ArrowLeft')
+    await expect(abas.last()).toBeFocused()
   }
 })
