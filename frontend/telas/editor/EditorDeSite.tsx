@@ -151,6 +151,12 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
   const ajustarLateral=(valor:number)=>setLarguraLateral(limitarLateral(valor))
   useEffect(()=>{try{localStorage.setItem(preferenciasDaTela.chave,JSON.stringify({aba,dispositivo,perfilId:perfil?.id,largura:larguraLateral,recolhida:lateralRecolhida}))}catch{/* preferências opcionais */}},[preferenciasDaTela.chave,aba,dispositivo,perfil,larguraLateral,lateralRecolhida])
   const recolherLateral=()=>setLateralRecolhida(v=>!v)
+  const [modoCompacto, setModoCompacto] = useState<'dividida' | 'edicao' | 'previa'>('dividida')
+  const escolherModoCompacto = (modo: 'dividida' | 'edicao' | 'previa') => {
+    setModoCompacto(modo)
+    setLateralRecolhida(false)
+  }
+
   const [paginaId, definirPaginaId] = useState(site.paginas.find((item) => item.inicial)?.id ?? site.paginas[0]?.id ?? '')
   const [secaoId, setSecaoId] = useState('')
   const [regiaoConteudo,setRegiaoConteudo]=useState<'cabecalho'|'rodape'|null>(null)
@@ -1189,7 +1195,15 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
     aoConfigurar={()=>{setConfigurarSiteInteiro(false);setConfigurarNoCanvas(v=>!v)}}
   />
   return (
-    <main className={`site-editor site-editor--${dispositivo}${aba === 'ia' ? ' site-editor--ia' : ''}${previsualizandoPublicacao ? ' site-editor--previsualizacao' : ''}`} data-tema={tema} data-lateral={lateralRecolhida && aba !== 'ia' ? 'recolhida' : 'aberta'} style={{'--largura-lateral':larguraLateral+'px',} as CSSProperties}>
+    <main className={`site-editor site-editor--${dispositivo}${aba === 'ia' ? ' site-editor--ia' : ''}${previsualizandoPublicacao ? ' site-editor--previsualizacao' : ''}`} data-modo-compacto={modoCompacto} data-tema={tema} data-lateral={lateralRecolhida && aba !== 'ia' ? 'recolhida' : 'aberta'} style={{'--largura-lateral':larguraLateral+'px',} as CSSProperties}>
+      {aba !== 'ia' && !previsualizandoPublicacao && (
+        <nav className="site-editor__modo-compacto" aria-label="Espaço de trabalho">
+          <button type="button" aria-pressed={modoCompacto === 'edicao' && !lateralRecolhida} onClick={() => escolherModoCompacto('edicao')}>Editar</button>
+          <button type="button" aria-pressed={modoCompacto === 'dividida' && !lateralRecolhida} onClick={() => escolherModoCompacto('dividida')}>Dividir</button>
+          <button type="button" aria-pressed={modoCompacto === 'previa' || lateralRecolhida} onClick={() => escolherModoCompacto('previa')}>Canvas</button>
+        </nav>
+      )}
+
       {aba !== 'ia' && (
         <section className="site-editor__previa" aria-label="Prévia do site">
           {perfil ? <EmuladorDeDispositivos perfil={perfil} moldura={moldura}>

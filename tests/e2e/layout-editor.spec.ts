@@ -207,3 +207,26 @@ test('grades de aparência sem rolagem horizontal e com navegação por teclado'
  await fundos.getByRole('button',{name:'Aurora',exact:true}).click()
  await expect(fundos.getByRole('button',{name:'Aurora',exact:true})).toHaveAttribute('aria-pressed','true')
 })
+
+test('workspace compacto alterna editor e canvas sem perder a aba selecionada', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  try {
+    const page = await context.newPage()
+    await abrirEditor(page)
+    const modos = page.getByRole('navigation', { name: 'Espaço de trabalho' })
+    await modos.getByRole('button', { name: 'Editar', exact: true }).tap()
+    await expect(page.locator('.site-editor__previa')).toBeHidden()
+    await expect(page.locator('.site-editor__rodape')).toBeInViewport()
+    await page.locator('.site-editor__abas button').nth(1).tap()
+    await modos.getByRole('button', { name: 'Canvas', exact: true }).tap()
+    await expect(page.locator('.site-editor__previa')).toBeVisible()
+    await expect(page.locator('.site-editor__lateral')).toBeHidden()
+    await modos.getByRole('button', { name: 'Editar', exact: true }).tap()
+    await expect(page.locator('.site-editor__abas button').nth(1)).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.site-editor__rodape')).toBeInViewport()
+    await semRolagemHorizontal(page)
+    await modos.getByRole('button', { name: 'Dividir', exact: true }).tap()
+    await expect(page.locator('.site-editor__previa')).toBeVisible()
+    await expect(page.locator('.site-editor__lateral')).toBeVisible()
+  } finally { await context.close() }
+})
