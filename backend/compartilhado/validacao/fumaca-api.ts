@@ -30,6 +30,30 @@ const json = <T>(response: { body: string }): T =>
   JSON.parse(response.body) as T
 
 try {
+
+  // O Swagger deve documentar as rotas reais sem remover operações ou esconder escopos.
+  const openapi = app.swagger() as import('openapi-types').OpenAPIV3.Document
+  check(openapi.info.title === 'Prumo G3 | API da plataforma', 'Swagger identifica a plataforma')
+  check(openapi.servers?.[0]?.url === '/', 'Swagger usa o ambiente atual')
+  let operacoesDocumentadas = 0
+  for (const item of Object.values(openapi.paths)) {
+    if (!item) continue
+    for (const metodo of ['get', 'post', 'put', 'patch', 'delete'] as const) {
+      const op = item[metodo]
+      if (!op) continue
+      assert.ok(op.externalDocs?.url.includes('/blob/dev/backend/'), 'Operação sem arquivo responsável: '+op.summary)
+      assert.ok(op.description?.includes('**Requisição:**'), 'Operação sem instrução de requisição')
+      assert.ok(op.description?.includes('**Escopo:**'), 'Operação sem escopo')
+      if (op.requestBody) assert.ok(op.description?.includes('Corpo (body)') || op.description?.includes('Request body'), 'Operação sem explicação do corpo')
+      operacoesDocumentadas++
+    }
+  }
+  check(operacoesDocumentadas > 0, 'Todas as operações Swagger possuem escopo, requisição e fonte ('+operacoesDocumentadas+')')
+  check(openapi.paths['/api/v1/portfolio']?.put?.tags?.includes('Legado'), 'Escrita de portfólio original identificada como legada')
+  check(openapi.paths['/api/v1/portfolio']?.put?.responses['403'], 'Escrita legada documenta acesso administrativo')
+  check(openapi.paths['/api/v1/me/portfolio']?.put?.description?.includes('revisaoEsperada'), 'Salvamento multissite explica revisão e corpo')
+  check(openapi.paths['/api/v1/me/portfolios']?.post?.requestBody === undefined, 'Criação de site documentada sem corpo')
+  check(openapi.paths['/api/v1/me/portfolio']?.get?.security?.length, 'Rascunho exige autenticação')
   const health = await app.inject({
     method: 'GET',
     url: '/api/v1/health',

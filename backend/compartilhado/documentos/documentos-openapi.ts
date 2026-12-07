@@ -201,3 +201,102 @@ export const orderBody = (ids: string[]) => ({
   },
   examples: [{ expectedRevision: 4, ids }],
 })
+
+/** Enriquecimento exclusivamente documental: conserva o contrato e as rotas registradas. */
+import type { OpenAPIV3 } from 'openapi-types'
+
+const pastaPorTag: Record<string, string> = {
+  Auth: 'autenticacao/controlador.ts', Health: 'compartilhado/controlador-saude.ts',
+  Users: 'administracao/controlador-usuarios.ts', Sites: 'administracao/controlador-usuarios.ts',
+  Portfolio: 'site-publico/controlador-usuario.ts', Desempenho: 'site-publico/controlador-desempenho.ts',
+  Assinatura: 'assinaturas/controlador-assinaturas.ts', Comercial: 'assinaturas/controlador-assinaturas.ts',
+  Servicos: 'servicos/controlador-servicos.ts', Autorizacao: 'servicos/controlador-autorizacao.ts',
+  Contact: 'site-publico/controlador-contato.ts', Profile: 'editor/controlador-perfil.ts',
+  Content: 'editor/controlador-conteudo.ts', Projects: 'editor/controlador-projetos.ts',
+  Experience: 'editor/controlador-experiencia.ts', Appearance: 'editor/controlador-aparencia.ts',
+  Editor: 'editor/controlador-editor.ts', Assistant: 'assistente/controlador.ts',
+}
+const legado = (path: string) => /^\/api\/v1\/(portfolio|profile|hero|about|competencies|education|highlights|content-blocks|projects|experience|appearance|editor|assistant)(\/|$)/.test(path) && !path.startsWith('/api/v1/editor/geracao-ia')
+const arquivoDaRota = (path: string, tag: string) => {
+  if (path.startsWith('/p/')) return 'compartilhado/aplicacao.ts'
+  if (path === '/api/v1/portfolio') return 'site-publico/controlador-publico.ts'
+  if (path.startsWith('/api/v1/editor/geracao-ia')) return 'editor/controlador-geracao-ia.ts'
+  if (/^\/api\/v1\/admin\/comercial\/(autorizacoes|sites\/)/.test(path)) return 'servicos/controlador-autorizacao.ts'
+  if (path.startsWith('/api/v1/admin/comercial/servicos')) return 'servicos/controlador-servicos.ts'
+  if (path.startsWith('/api/v1/agenda-webhook/')) return 'agendamentos/webhook.ts'
+  if (path.startsWith('/api/v1/agenda/')) return 'agendamentos/controlador.ts'
+  return pastaPorTag[tag]
+}
+const exemplosDeCorpo: Record<string, object> = {
+
+  'post /api/v1/auth/register': { nome: 'Pessoa de Teste', email: 'usuario@example.com', password: 'SENHA_DA_CONTA_DE_TESTE' },
+  'post /api/v1/auth/register/verify': { email: 'usuario@example.com', codigo: '123456' },
+  'post /api/v1/auth/login/code': { email: 'usuario@example.com' },
+  'post /api/v1/auth/login/code/verify': { email: 'usuario@example.com', codigo: '123456' },
+  'post /api/v1/auth/password/forgot': { email: 'usuario@example.com' },
+  'post /api/v1/auth/password/reset': { email: 'usuario@example.com', codigo: '123456', senhaNova: 'NOVA_SENHA_DE_TESTE' },
+  'put /api/v1/me/exemplo': { mostrar: false },
+  'post /api/v1/me/assinatura/pagamentos/{id}/informar': { nomePagador: 'Pessoa de Teste' },
+  'post /api/v1/admin/comercial/pagamentos/{id}/confirmar': { referenciaBancaria: 'REFERENCIA_FICTICIA_NAO_CONFIRMAR' },
+  'post /api/v1/me/servicos': { tipo: 'manutencao', descricao: 'Atualizar os preços do cardápio.', endereco: 'meu-site' },
+  'post /api/v1/me/assistant/lab/message': { message: 'Quais são os horários de atendimento?' },
+  'post /api/v1/auth/login': { email: 'usuario@example.com', password: 'SENHA_DA_CONTA_DE_TESTE' },
+  'put /api/v1/me/endereco': { novoEndereco: 'minha-loja', confirmacao: true },
+  'post /api/v1/editor/geracao-ia': { modo: 'componente', pedido: 'Crie uma seção de produtos com imagem, nome e preço.' },
+  'post /api/v1/portfolios/{endereco}/assistant/messages': { message: 'Quais são os serviços disponíveis?' },
+  'post /api/v1/me/portfolio/despublicar': { revisaoEsperada: 4 },
+}
+function resolverSchema(doc: OpenAPIV3.Document, schema: OpenAPIV3.SchemaObject | OpenAPIV3.ReferenceObject | undefined): OpenAPIV3.SchemaObject | undefined {
+  if (!schema) return
+  if ('$ref' in schema) {
+    const nome = schema.$ref.split('/').pop()!
+    const alvo = doc.components?.schemas?.[nome]
+    return alvo && !('$ref' in alvo) ? alvo : undefined
+  }
+  return schema
+}
+export function documentarOperacoes(doc: OpenAPIV3.Document): OpenAPIV3.Document {
+  for (const [path, item] of Object.entries(doc.paths ?? {})) {
+    if (!item) continue
+    for (const metodo of ['get','post','put','patch','delete'] as const) {
+      const op = item[metodo]
+      if (!op) continue
+      const arquivo = arquivoDaRota(path, op.tags?.[0] ?? '')
+      const antiga = legado(path)
+      const admin = path.startsWith('/api/v1/admin/') || (antiga && (metodo !== 'get' && !(path === '/api/v1/assistant/messages' && metodo === 'post') || path === '/api/v1/assistant/config'))
+      const autenticada = Boolean(op.security?.length)
+      const escopo = admin ? 'Administração — exige sessão e papel administrativo; autorização específica também é exigida nas rotas de edição delegada. Se a operação pertence ao grupo Legado, ela não edita sites de contas comuns.' : antiga ? 'Legado — portfólio original, não seleciona um site de uma conta comum. Para o G3 multiusuário use /me/portfolios e /me/portfolio.' : path.startsWith('/api/v1/me/') ? 'Conta autenticada — a identidade vem da sessão. Quando existir endereco, informe o site da própria conta; não envie usuarioId para trocar de proprietário.' : autenticada ? 'Conta autenticada — use o mecanismo de sessão indicado pelo contrato.' : 'Acesso sem sessão JWT prévia conforme o contrato; outras validações da operação continuam obrigatórias.'
+      const corpo = op.requestBody && !('$ref' in op.requestBody) ? op.requestBody.content['application/json'] : undefined
+      const schema = resolverSchema(doc, corpo?.schema)
+      const campos = schema?.properties ? Object.entries(schema.properties).map(([nome, campo]) => {
+        const s = resolverSchema(doc,campo)
+        return '- `'+nome+'` — '+(schema.required?.includes(nome)?'obrigatório':'opcional')+'; '+(s?.type ?? 'estrutura definida no schema')+(s?.description ? '. '+s.description : '')+'.'
+      }).join('\n') : ''
+      const exemplo = exemplosDeCorpo[metodo+' '+path]
+      // Não substituir exemplos específicos já registrados pelo controlador.
+      if (corpo && exemplo && corpo.example === undefined && corpo.examples === undefined) corpo.example = exemplo
+      const parametros = (op.parameters ?? []).filter((p): p is OpenAPIV3.ParameterObject => !('$ref' in p)).map(p => '- `'+p.name+'` ('+(p.in==='path'?'parte da URL':p.in==='query'?'depois de ? na URL':p.in)+') — '+(p.required?'obrigatório':'opcional')+(p.description?'. '+p.description:'')+'.').join('\n')
+      const passoSalvar = path === '/api/v1/me/portfolio' && metodo === 'put' ? '\n\n**Como montar um corpo válido:** primeiro faça GET /api/v1/me/portfolio?endereco=meu-site. Copie o objeto conteudo inteiro da resposta e a revisao atual; altere somente os campos desejados. O exemplo abaixo é JavaScript para montar JSON, não é um JSON literal para colar no Swagger:\n\n```js\nconst body = { revisaoEsperada: resposta.revisao, conteudo: resposta.conteudo, publicado: false };\n```\n\nUse publicado: true somente para publicar. Não envie um conteudo vazio ou incompleto.' : ''
+      op.description = [
+        op.description ?? op.summary ?? '',
+        '### Como usar esta operação',
+        '**Escopo:** '+escopo,
+        '**Requisição:** `'+metodo.toUpperCase()+' '+path+'`.',
+        parametros ? '**Parâmetros:**\n'+parametros : 'Não há parâmetros de URL declarados.',
+        corpo ? '**Corpo (body):** JSON enviado no campo Request body. Use Content-Type: application/json. Consulte o schema para tipos, limites e campos internos.'+(campos?'\n'+campos:'') : op.requestBody ? 'O formato do corpo está declarado em Request body.' : 'Não envie corpo JSON; use os parâmetros e cabeçalhos indicados.',
+        passoSalvar,
+        '**Resposta:** consulte Responses para os status '+Object.keys(op.responses ?? {}).join(', ')+'. O código HTTP informa sucesso ou motivo da recusa; a estrutura da resposta está no schema.',
+        arquivo ? '**Arquivo responsável:** `backend/'+arquivo+'`. O controlador recebe a requisição; serviços e repositórios importados tratam negócio e dados.' : '**Arquivo responsável:** consulte o controlador do módulo no índice de código.',
+        '**Teste seguro:** use homologação com dados fictícios e banco isolado; exemplos não são credenciais reais. Substitua códigos, IDs e endereços pelos retornados no teste. Nunca confirme um pagamento sem verificar o recebimento.',
+      ].filter(Boolean).join('\n\n')
+      if (arquivo) {
+        op.externalDocs = { description: 'Abrir arquivo responsável no GitHub (dev)', url: 'https://github.com/AnaPLysyk/Prumo-G3/blob/dev/backend/'+arquivo }
+      }
+      if (antiga) {
+        op.tags = ['Legado']
+        if (admin && !op.responses['403']) op.responses['403'] = { description: 'Operação exclusiva da administração.', content: {'application/json': {schema: {type:'object',properties:{code:{type:'string',example:'FORBIDDEN'},message:{type:'string'}}}}} }
+      }
+    }
+  }
+  return doc
+}

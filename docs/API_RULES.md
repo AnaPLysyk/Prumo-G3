@@ -1,4 +1,32 @@
-# Regras do backend — Ana Portfolio
+# Regras da API — Prumo G3
+
+## Guia rápido de API para a plataforma
+
+A interface do Swagger está em `/docs`; seu servidor padrão é o ambiente que serviu a documentação. Utilize uma homologação com banco e credenciais isolados para enviar requisições de escrita. Os exemplos são fictícios; códigos de e-mail, revisões, endereços e identificadores devem ser obtidos das respostas reais da conta de teste.
+
+- `/api/v1/me/*`: identidade obtida da sessão, acesso à própria conta; informe explicitamente o endereço quando a operação tratar de um site específico.
+- `/api/v1/admin/*`: administração, com papel verificado no backend. Edição de site de outra conta exige autorização específica ativa.
+- `/api/v1/portfolios/{endereco}`: consulta a versão pública do site, nunca o rascunho.
+- As rotas do portfólio original (por exemplo `/api/v1/portfolio`, `/profile`, `/projects`) ficam no grupo **Legado**. Não servem para escolher o site de uma conta comum. Escritas legadas são exclusivas da administração.
+
+### Exemplo completo: da conta até a publicação
+
+| Ação | Requisição | Corpo ou entrada | Arquivo |
+| --- | --- | --- | --- |
+| Entrar | POST /api/v1/auth/login | JSON com email e password; concluir MFA quando solicitado | backend/autenticacao/controlador.ts |
+| Listar sites | GET /api/v1/me/portfolios | Sem body; sessão autenticada | backend/site-publico/controlador-usuario.ts |
+| Criar site | POST /api/v1/me/portfolios | Sem body; retorna 201 com o novo endereço | backend/site-publico/controlador-usuario.ts |
+| Abrir editor | GET /api/v1/me/portfolio?endereco=meu-site | Sem body; backend verifica sessão e propriedade | backend/site-publico/controlador-usuario.ts |
+| Salvar | PUT /api/v1/me/portfolio?endereco=meu-site | revisaoEsperada, conteudo completo retornado pelo GET (com a alteração), publicado=false | backend/site-publico/controlador-usuario.ts |
+| Publicar | PUT /api/v1/me/portfolio?endereco=meu-site | Mesma estrutura, publicado=true, com revisão atualizada; autorização comercial | backend/site-publico/servico-usuario.ts |
+| Visitar | GET /api/v1/portfolios/meu-site | Sem body ou JWT | backend/site-publico/controlador-usuario.ts |
+
+A versão atual do rascunho é `revisao`; no PUT envie `revisaoEsperada`. Os campos em inglês `revision` e `expectedRevision` abaixo são o contrato legado. Não envie conteúdo parcial ou vazio na gravação agregada. A estrutura inteira vem do GET; o servidor valida o schema, limita a operação à conta autenticada e controla a concorrência. Salvar rascunho não publica. Publicar verifica também as condições comerciais.
+
+### Evolução recomendada (não implementada)
+
+Para novos recursos multissite, preferir nomes consistentes, escopo explícito do site e contratos de resposta tipados. Avaliar rotas canônicas por recurso (por exemplo /me/sites/{id}) somente após mapear clientes existentes, implementar compatibilidade e testar isolamento entre contas. Não renomear rotas em uso de forma abrupta. A documentação gerada indica o controlador de cada operação, campos, status e exemplos; respostas genéricas ainda exigem revisão individual do contrato.
+
 
 ## 1. Separação de responsabilidades
 

@@ -14,6 +14,8 @@ import { adminEmail, config, editorPassword, isLocalDevelopment, origemPublica, 
 import type { DadosSessao } from './contratos.js'
 import { criarRepositorioPlataforma, type RepositorioPlataforma } from './banco/repositorio-plataforma.js'
 import { registerOpenApiSchemas } from './documentos/schemas.js'
+import { documentarOperacoes } from './documentos/documentos-openapi.js'
+import type { OpenAPIV3 } from 'openapi-types'
 import { RevisionConflictError } from '../site-publico/banco/repositorio-portfolio.js'
 import { registerAppearanceRoutes } from '../editor/controlador-aparencia.js'
 import { registerAssistantRoutes } from '../assistente/controlador.js'
@@ -164,62 +166,40 @@ export const buildApp = async (options: {
   })
 
   await app.register(swagger, {
+    transformObject: (documento) => 'openapiObject' in documento ? documentarOperacoes(documento.openapiObject as OpenAPIV3.Document) : documento.swaggerObject,
     openapi: {
       info: {
-        title: 'Ana Portfolio API',
+        title: 'Prumo G3 | API da plataforma',
         description: [
-          '### O que é esta API?',
-          'Esta API é a forma de consultar e alterar os dados usados pelo portfólio. Pelo Swagger você pode testar essas operações manualmente, sem precisar usar o frontend.',
+
+          '### Entenda a plataforma',
+          'Prumo G3 é uma plataforma multiusuário e multissite. O navegador usa a API REST; o backend valida a sessão e as permissões, executa as regras de negócio e consulta o PostgreSQL. A API nunca recebe uma conexão SQL do cliente.',
           '',
-          '### Como testar um endpoint?',
-          '1. Abra o endpoint.',
-          '2. Clique em **Try it out**.',
-          '3. Preencha os campos mostrados.',
-          '4. Clique em **Execute**.',
-          '5. Confira o código e a resposta retornada.',
+          '### Comece por aqui (em homologação isolada)',
+          '1. POST /api/v1/auth/login — entre com uma conta de teste; se houver MFA, conclua a verificação.',
+          '2. GET /api/v1/me/portfolios — liste os sites da própria conta. POST na mesma rota cria um rascunho.',
+          '3. GET /api/v1/me/portfolio?endereco=meu-site — leia o rascunho autorizado. Copie revisao e conteudo.',
+          '4. PUT /api/v1/me/portfolio?endereco=meu-site — envie revisaoEsperada, conteudo completo e publicado=false para salvar; true para publicar, sujeito às regras comerciais.',
+          '5. GET /api/v1/portfolios/{endereco} — consulta a versão publicada, sem login.',
           '',
-          '### O que significam GET, POST, PUT e DELETE?',
-          '- **GET** = consultar dados.',
-          '- **POST** = criar algo novo.',
-          '- **PUT** = alterar dados existentes.',
-          '- **DELETE** = remover.',
+          '### Como ler e executar',
+          'GET consulta; POST cria ou executa uma ação; PUT substitui ou atualiza conforme o contrato; PATCH altera campos específicos; DELETE remove ou revoga. Path é parte da URL, query vem após ?, header é informação de controle, body é o JSON enviado e response é a resposta.',
+          'Abra uma operação, leia descrição, Parameters, Request body e Responses. Try it out habilita os campos; Execute envia uma requisição real. O servidor padrão é o ambiente onde este Swagger foi aberto. Nunca execute escrita em produção por curiosidade.',
           '',
-          '### Login e token',
-          'Algumas operações podem ser executadas por qualquer pessoa e outras exigem login. Depois do login, a API devolve um `accessToken`. Esse token funciona como uma identificação temporária para permitir alterações. Copie o valor e informe no botão **Authorize**.',
+          '### Identidade e segurança',
+          'Rotas /me usam a identidade da sessão; não aceite IDs de outras contas. Rotas /admin exigem papel administrativo. Rotas públicas de sites mostram conteúdo publicado. Nas sessões Bearer use accessToken no botão Authorize; fluxos HttpOnly usam cookie e cabeçalhos definidos pelo backend, não cole credenciais em exemplos.',
+          'O grupo Legado pertence ao portfólio original: não é o contrato de edição multissite. As escritas legadas são reservadas à administração. Não utilize essas operações para editar sites comuns.',
           '',
-          '### revision e expectedRevision',
-          '`revision` é o número da versão atual dos dados.',
-          '',
-          'Antes de alterar alguma informação, faça o GET correspondente e veja o valor de `revision`.',
-          '',
-          'Ao salvar, envie esse mesmo número em `expectedRevision`.',
-          '',
-          'Isso evita que uma alteração sobrescreva outra feita depois.',
-          '',
-          'Exemplo curto:',
-          '',
-          'GET retornou: `revision: 4`',
-          '',
-          'Então no PUT, POST ou DELETE use: `expectedRevision: 4`',
-          '',
-          'Se retornar **409**, faça um novo GET porque os dados mudaram.',
-          '',
-          '### Códigos de resposta',
-          '- **200** = operação realizada.',
-          '- **201** = item criado.',
-          '- **204** = operação realizada sem conteúdo na resposta.',
-          '- **400** = algum dado enviado está incorreto ou faltando.',
-          '- **401** = precisa fazer login ou o token não é mais válido.',
-          '- **404** = o item procurado não existe.',
-          '- **409** = os dados mudaram desde o último GET ou, em criação, o ID já existe.',
-          '- **503** = autenticação ainda não foi configurada no ambiente.',
+          '### Revisão e respostas',
+          'No G3 multiusuário o GET retorna revisao e o PUT recebe revisaoEsperada. Nos endpoints legados, os campos são revision e expectedRevision. Não misture os contratos. Em conflito de revisão (409), faça novo GET e reconcilie a mudança; outros 409 podem indicar limites ou duplicidade.',
+          '200 sucesso; 201 criado; 204 sem corpo; 400 dados inválidos; 401 sessão ausente/inválida; 402 assinatura necessária; 403 sem permissão; 404 recurso não encontrado no escopo; 409 conflito; 429 limite de tentativas; 503 serviço indisponível. Consulte os status específicos de cada operação.',
         ].join('\n'),
         version: '1.0.0',
       },
       servers: [
         {
-          url: 'http://localhost:3333',
-          description: 'Desenvolvimento local',
+          url: '/',
+          description: 'Ambiente atual (use homologacao isolada para escrita)',
         },
       ],
       components: {
@@ -235,7 +215,8 @@ export const buildApp = async (options: {
         { name: 'Health', description: '🔓 Teste se a API está no ar' },
         { name: 'Auth', description: 'Login e sessão. O token vai no botão Authorize' },
         { name: 'Users', description: 'Contas e administração da plataforma' },
-        { name: 'Portfolio', description: 'Documento completo do portfólio' },
+        { name: 'Portfolio', description: 'Sites publicados e rascunhos por conta (multissite)' },
+        { name: 'Legado', description: 'Portfólio original; não utilizar para edição de sites de contas comuns' },
         { name: 'Profile', description: 'Identidade, contato e foto' },
         { name: 'Content', description: 'Home, Sobre, competências, formação e textos' },
         { name: 'Projects', description: 'Projetos e ordenação' },
@@ -257,6 +238,7 @@ export const buildApp = async (options: {
     uiConfig: {
       docExpansion: 'list',
       deepLinking: true,
+      filter: true,
       defaultModelRendering: 'model',
       defaultModelsExpandDepth: -1,
     },

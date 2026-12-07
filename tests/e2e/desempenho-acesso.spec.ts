@@ -59,6 +59,17 @@ test('Swagger funciona sob CSP bloqueante', async ({page})=>{
   expect(resposta?.headers()['content-security-policy']).toContain("script-src-attr 'none'")
   await expect(page.locator('.swagger-ui .info .title')).toBeVisible({timeout:20000})
   await expect(page.locator('.swagger-ui .opblock-tag').first()).toBeVisible()
+  await expect(page.locator('.swagger-ui .info .title')).toContainText('Prumo G3 | API da plataforma')
+  const filtro=page.getByRole('textbox',{name:'Filter by tag or path'})
+  await filtro.fill('Legado')
+  await expect(page.getByRole('link',{name:'Legado',exact:true})).toBeVisible()
+  await filtro.fill('/api/v1/me/portfolio')
+  const salvar=page.locator('.opblock-put').filter({has:page.locator('.opblock-summary-path[data-path="/api/v1/me/portfolio"]')})
+  await expect(salvar).toHaveCount(1)
+  await salvar.locator('.opblock-summary').click()
+  await expect(salvar.getByText('Como usar esta operação',{exact:true})).toBeVisible()
+  await expect(salvar.getByText('Arquivo responsável:',{exact:false}).first()).toBeVisible()
+  await expect(salvar.getByText('revisaoEsperada',{exact:false}).first()).toBeVisible()
   await page.evaluate(()=>{
     const script=document.createElement('script')
     script.textContent="document.documentElement.dataset.qaSwaggerInline='executou'"
