@@ -1,5 +1,5 @@
 # Blueprint que DESCREVE o serviço já existente em homologação: g3-api-hml (Oregon, Free,
-# branch dev, autoDeploy a cada commit). O front é servido pelo próprio serviço, na mesma
+# branch dev, autoDeploy apos os checks de CI). O front é servido pelo próprio serviço, na mesma
 # origem https://g3-api-hml.onrender.com — por isso não há FRONTEND_ORIGIN definido no dashboard.
 # O Static Site "G3" é outro recurso e não faz parte deste blueprint.
 #
@@ -15,7 +15,7 @@ services:
     region: oregon
     plan: free
     branch: dev
-    autoDeploy: true
+    autoDeployTrigger: checksPass
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run db:migrate && npm start
     healthCheckPath: /api/v1/health
