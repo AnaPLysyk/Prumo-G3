@@ -154,10 +154,16 @@ export const mensagemDeErro = async (resposta: Response) => {
 }
 
 const solicitar = async (caminho: string, dados: Record<string, string | boolean>, autenticada = false) => {
+  // Operacoes de envio de e-mail podem depender de um provedor externo.
+  // Nao repetir POST automaticamente: o servidor pode ter processado a tentativa.
+  const limite = ['/auth/register', '/auth/login/code', '/auth/password/forgot'].includes(caminho) ? 30_000 : 15_000
+  const controle = new AbortController()
+  const prazo = window.setTimeout(() => controle.abort(), limite)
   let resposta: Response
   try {
     resposta = await fetch(api(caminho), {
       method: 'POST',
+      signal: controle.signal,
       headers: {
         'Content-Type': 'application/json',
         ...(autenticada ? cabecalho() : {}),
@@ -165,8 +171,13 @@ const solicitar = async (caminho: string, dados: Record<string, string | boolean
       },
       body: JSON.stringify(dados),
     })
+    // Mantem o prazo ativo ate o corpo chegar, mesmo se os headers ja chegaram.
+    await resposta.clone().arrayBuffer()
   } catch {
+    if (controle.signal.aborted) throw new Error('O servidor demorou para responder. Confira sua conexão e tente novamente.')
     throw new Error('Serviço indisponível neste ambiente. Tente novamente em instantes.')
+  } finally {
+    window.clearTimeout(prazo)
   }
   if (!resposta.ok) throw new Error(await mensagemDeErro(resposta))
   return resposta

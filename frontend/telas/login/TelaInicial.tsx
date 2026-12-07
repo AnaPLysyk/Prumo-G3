@@ -44,6 +44,7 @@ export default function TelaInicial({ aoEntrar }: Props) {
   )
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
+  const [emailConfirmado, setEmailConfirmado] = useState('')
   const [senha, setSenha] = useState('')
   const [codigo, setCodigo] = useState('')
   const [desafioMfa, setDesafioMfa] = useState('')
@@ -106,13 +107,21 @@ export default function TelaInicial({ aoEntrar }: Props) {
   }, [])
 
   const criando = modo === 'criar'
+  const dominioDigitado = email.trim().toLowerCase().split('@')[1]
+  const dominioSugerido = dominioDigitado === 'gmil.com' || dominioDigitado === 'gmai.com' || dominioDigitado === 'gmal.com' ? 'gmail.com' : null
 
   async function enviar(evento: FormEvent) {
+    if (enviando) { evento.preventDefault(); return }
     evento.preventDefault()
     setErro('')
     setMensagem('')
     if (!email.trim() || !EMAIL_VALIDO.test(email.trim().toLowerCase())) {
       setErro('Digite um e-mail válido.')
+      return
+    }
+    if (dominioSugerido && etapa === 'credenciais' && emailConfirmado !== email.trim().toLowerCase()) {
+      setEmailConfirmado(email.trim().toLowerCase())
+      setErro('Confira o domínio do e-mail: você quis dizer @' + dominioSugerido + '? Se estiver correto, confirme novamente.')
       return
     }
     if (email.trim().length > 254) {
@@ -349,7 +358,7 @@ export default function TelaInicial({ aoEntrar }: Props) {
             <input
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => { setEmail(e.target.value); setEmailConfirmado('') }}
               autoComplete="email"
               placeholder="seu@email.com"
               readOnly={etapa === 'mfa' || etapa === 'confirmar-cadastro' || etapa === 'codigo-login' || etapa === 'redefinir-senha' || etapa === 'definir-senha-google'}

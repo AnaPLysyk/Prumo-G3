@@ -71,3 +71,31 @@ test('passadas as 2 horas, a sessão guardada é descartada e pede login', async
   expect(await nova.evaluate(() => localStorage.getItem('prumo_sessao'))).toBeNull()
   await contexto.close()
 })
+
+test('login lento termina com aviso e permite nova tentativa', async ({ page }) => {
+  await page.goto('/')
+  await page.route('**/api/v1/auth/login', async route => {
+    await new Promise(resolve => setTimeout(resolve, 17_000))
+    await route.abort().catch(() => {})
+  })
+  await page.getByLabel('E-mail').fill('qa-timeout@teste.local')
+  await page.getByLabel('Senha').fill('senha-segura-123')
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('O servidor demorou para responder', { timeout: 20_000 })
+  await page.unroute('**/api/v1/auth/login')
+  await page.route('**/api/v1/auth/login', route => route.fulfill({status:401,json:{message:'Credenciais invalidas'}}))
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('Credenciais invalidas')
+  expect(await page.evaluate(() => sessionStorage.getItem('portfolio_access_token'))).toBeNull()
+})
+
+test('login sinaliza erro de digitacao no dominio sem enviar credenciais', async ({page}) => {
+  await page.goto('/')
+  let enviou = false
+  await page.route('**/api/v1/auth/login', route => { enviou = true; return route.abort() })
+  await page.getByLabel('E-mail').fill('qa@gmil.com')
+  await page.getByLabel('Senha').fill('senha-segura-123')
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('@gmail.com')
+  expect(enviou).toBe(false)
+})
