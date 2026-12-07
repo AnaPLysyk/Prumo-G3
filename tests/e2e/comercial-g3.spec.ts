@@ -609,3 +609,20 @@ test('refinamento comercial: previa, filtros, variaveis e responsividade', async
     await page.setViewportSize({width:1440,height:900})
   }
 })
+
+test('navegacao responsiva dos modulos administrativos sem corte horizontal', async ({page}) => {
+  test.skip(Boolean(process.env.BASE_URL), 'Somente ambiente descartavel.')
+  await entrarComoAdminPelaUi(page)
+  await page.locator('.barra-conta').getByRole('button',{name:'Administrador',exact:true}).click()
+  const central=page.getByRole('region',{name:'Administrador'})
+  for(const largura of [320,390,768,1024,1440]){
+    await page.setViewportSize({width:largura,height:900})
+    const abas=central.getByRole('tab')
+    expect(await abas.count()).toBe(12)
+    expect(await abas.evaluateAll(els=>els.every(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.left>=-1&&r.right<=innerWidth+1}))).toBe(true)
+    for(const id of ['visao-geral','usuarios','sites','planos','pagamentos','infraestrutura','historico']){
+      await central.locator('button[role="tab"][data-aba="'+id+'"]').click()
+      await expect(central.getByRole('tabpanel')).toHaveAttribute('data-aba',id)
+    }
+  }
+})

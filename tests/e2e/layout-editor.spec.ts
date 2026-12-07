@@ -230,3 +230,39 @@ test('workspace compacto alterna editor e canvas sem perder a aba selecionada', 
     await expect(page.locator('.site-editor__lateral')).toBeVisible()
   } finally { await context.close() }
 })
+
+test('observacao visual: rotacao, toque e controles desobstruidos', async ({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ try {
+  const page=await context.newPage()
+  await abrirEditor(page)
+  const modos=page.locator('.site-editor__modo-compacto')
+  for(const [width,height] of [[390,844],[768,1024],[844,390],[320,568]] as const){
+   await page.setViewportSize({width,height})
+   for(const modo of ['Editar','Canvas','Dividir']){
+    const botao=modos.getByRole('button',{name:modo,exact:true})
+    await botao.tap()
+    await expect(botao).toHaveAttribute('aria-pressed','true')
+    await semRolagemHorizontal(page)
+    const alvo=modo==='Canvas'?page.locator('.site-editor__previa'):page.locator('.site-editor__lateral')
+    await expect(alvo).toBeVisible()
+    expect((await caixa(alvo)).height).toBeGreaterThan(0)
+    const desobstruido=await botao.evaluate(el=>{const r=el.getBoundingClientRect();return [r.y+4,r.y+r.height/2,r.bottom-4].every(y=>{const hit=document.elementFromPoint(r.x+r.width/2,y);return !!hit&&el.contains(hit)})})
+    expect(desobstruido).toBe(true)
+    const conta=await caixa(page.locator('.barra-conta'))
+    expect(seCruzam(conta,await caixa(botao))).toBe(false)
+    if(modo!=='Canvas'){
+     const publicar=page.locator('.site-editor__rodape .site-editor__botao-principal')
+     await expect(publicar).toBeVisible()
+     const r=await caixa(publicar)
+     expect(r.y+r.height, 'acao primaria precisa caber na janela').toBeLessThanOrEqual(height+1)
+     expect(await publicar.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&el.contains(hit)})).toBe(true)
+    }
+    expect(await botao.evaluate(el=>getComputedStyle(el).color)).toBe(await modos.locator('button[aria-pressed=false]').first().evaluate(el=>getComputedStyle(el).color))
+    await page.screenshot({path:`test-results/evidencias/observacao-${width}-${height}-${modo}.png`,animations:'disabled'})
+    console.log('OBSERVACAO '+width+'x'+height+' '+modo)
+    await page.waitForTimeout(750)
+   }
+  }
+ } finally {await context.close()}
+})

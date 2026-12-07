@@ -109,3 +109,14 @@
 .campo-cupom__acoes{display:flex;flex-wrap:wrap;gap:6px}
 .campo-cupom__resumo{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--linha,var(--ds-linha));font-size:.8rem}
 .campo-cupom small{line-height:1.4}
+
+/* Checkout e comprovantes: respeitar teclado virtual e areas seguras. */
+@media(max-width:900px){
+ .contratacao{box-sizing:border-box;min-width:0;max-width:100%;max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overscroll-behavior:contain;overflow-wrap:anywhere}
+ .contratacao__acoes button,.campo-cupom__acoes button{min-height:44px}
+ .campo-cupom input{font-size:16px;min-height:44px}
+}
+@media(max-width:480px){
+ .contratacao{padding:16px}
+ .contratacao__acoes button{flex:1 1 120px;min-width:0;white-space:normal}
+}
