@@ -1232,7 +1232,7 @@
  .site-editor:not(.site-editor--ia) .site-editor__lateral{height:auto;flex:1 1 auto}
  .site-editor:not(.site-editor--ia) .site-editor__previa{height:38dvh;flex:none}
  .site-editor[data-lateral=recolhida] .site-editor__previa,.site-editor.site-editor--previsualizacao .site-editor__previa{height:auto;flex:1 1 auto}
- html:has(.site-editor:not(.site-editor--ia)) .barra-conta{top:5px;bottom:auto;left:5px;right:auto;max-width:calc(100vw - 10px);border-radius:6px;opacity:.85;max-height:70px;overflow:auto;scrollbar-width:none}
+ html:has(.site-editor:not(.site-editor--ia)) .barra-conta{top:5px;bottom:auto;left:5px;right:auto;max-width:calc(100vw - 10px);border-radius:6px;opacity:.85;box-sizing:border-box;max-height:70px;overflow:auto;scrollbar-width:none}
  /* O Comercial reserva uma faixa inferior para a navegação da conta. */
  html:has(.site-editor:not(.site-editor--ia)):has(.comercial) .barra-conta{top:auto;bottom:5px;max-height:66px;opacity:1}
 }
@@ -1713,7 +1713,7 @@
 
 /* Ajustes encontrados pela observacao das capturas reais: contraste e area de toque. */
 @media(max-width:900px){
- .site-editor:not(.site-editor--ia):not(.site-editor--previsualizacao){padding-top:calc(58px + env(safe-area-inset-top,0px))}
+ .site-editor:not(.site-editor--ia):not(.site-editor--previsualizacao){padding-top:calc(80px + env(safe-area-inset-top,0px))}
  .site-editor__modo-compacto button[aria-pressed=true]{color:var(--texto);font-weight:700}
 }
 @media(max-width:360px){

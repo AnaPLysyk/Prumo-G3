@@ -618,7 +618,7 @@ test('navegacao responsiva dos modulos administrativos sem corte horizontal', as
   for(const largura of [320,390,768,1024,1440]){
     await page.setViewportSize({width:largura,height:900})
     const abas=central.getByRole('tab')
-    expect(await abas.count()).toBe(12)
+    await expect(abas).toHaveCount(12)
     if(largura<=900)expect(await abas.evaluateAll(els=>els.every(el=>el.getBoundingClientRect().height>=44))).toBe(true)
     expect(await abas.evaluateAll(els=>els.every(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.left>=-1&&r.right<=innerWidth+1}))).toBe(true)
     for(const id of ['visao-geral','usuarios','sites','desempenho','planos','campanhas','cupons','comunicacoes','pagamentos','servicos','infraestrutura','historico']){

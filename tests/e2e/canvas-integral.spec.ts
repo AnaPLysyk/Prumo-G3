@@ -17,8 +17,16 @@ for(const [width,height] of [[1440,900],[1024,768],[390,844]]){
   await expect(editor).toHaveCSS('padding-bottom','0px')
   expect(Math.abs(lateral!.y+lateral!.height-caixa!.y-caixa!.height)).toBeLessThanOrEqual(2)
   if(width>900)expect(Math.abs(previa!.y+previa!.height-caixa!.y-caixa!.height)).toBeLessThanOrEqual(2)
-  await expect(page.locator('.site-editor__ferramentas')).toHaveCSS('position','absolute')
-  await expect(corpo).toHaveCSS('scrollbar-width','none')
+  const ferramentas=page.locator('.site-editor__ferramentas')
+  await expect(ferramentas).toHaveCSS('position',width>900?'absolute':'relative')
+  if(width<=900){
+    const barra=await ferramentas.boundingBox()
+    const previaCompleta=await page.locator('.site-editor__previa').boundingBox()
+    expect(barra!.y+barra!.height).toBeLessThanOrEqual(previaCompleta!.y+previaCompleta!.height+1)
+    expect(barra!.x).toBeGreaterThanOrEqual(0)
+    expect(barra!.x+barra!.width).toBeLessThanOrEqual(width+1)
+  }
+  await expect(corpo).toHaveCSS('scrollbar-width',width>900?'none':'auto')
   await expect(corpo.locator('textarea,input[type=text],input:not([type])')).toHaveCount(0)
   const b=page.getByRole('region',{name:'Inserção rápida'})
   await expect(b.getByRole('button',{name:'Filtrar elementos: Destaques'})).toHaveAttribute('aria-pressed','true')
