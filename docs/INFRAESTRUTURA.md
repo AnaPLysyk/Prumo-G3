@@ -6,10 +6,28 @@ Documento único de operação. Nada aqui contrata serviço novo: o que depende 
 
 | Peça | Situação |
 | --- | --- |
-| API + front | Render Web Service `g3-api-hml` (plano Free, branch `dev`, `autoDeploy`), versionado em `render.yaml` |
+| Homologação | Render Web Service `g3-api-hml` (plano Free, branch `dev`, deploy após checks de CI), descrito em `render.yaml`; https://g3-api-hml.onrender.com |
 | Banco | PostgreSQL no Neon, `DATABASE_URL` (pooled) na aplicação e `DATABASE_URL_UNPOOLED` nas migrations |
 | E-mails | Brevo, com timeout de 15 s; falha vira `EMAIL_INDISPONIVEL` sem derrubar o resto |
-| Produção | Ainda **não existe** serviço de produção; só homologação |
+| Produção | Render Web Service `prumog3` (plano Free, branch `main`, deploy após checks de CI); https://prumog3.onrender.com |
+
+Configuração dos dois serviços verificada em 07/12/2026. O fluxo oficial utiliza GitHub Actions e Render, sem Vercel. O dashboard do Render é a referência operacional; a separação das conexões Neon ainda não foi comprovada.
+
+### Fluxo da aplicação e arquivos responsáveis
+
+Navegador → React/TypeScript → API REST Fastify no Render → serviço de negócio → repositório → PostgreSQL no Neon. O mesmo serviço web entrega os arquivos compilados do frontend e a API. O navegador nunca acessa SQL nem segredos diretamente.
+
+| Etapa | Arquivo responsável |
+| --- | --- |
+| Carregar o site autorizado antes de montar o editor | `frontend/compartilhado/App.tsx` e `frontend/telas/login/sessao.ts` |
+| Autenticação JWT e sessão ativa | `backend/compartilhado/aplicacao.ts` e `backend/autenticacao/controlador.ts` |
+| Leitura e gravação autenticadas | `backend/site-publico/controlador-usuario.ts` |
+| Propriedade, rascunho, regras de publicação | `backend/site-publico/servico-usuario.ts` e `backend/assinaturas/servico-assinaturas.ts` |
+| Persistência e revisão | `backend/compartilhado/banco/repositorio-plataforma.ts` |
+| Build, inicialização e migrations | `package.json`, `render.yaml`, `backend/compartilhado/servidor.ts`, `backend/compartilhado/banco/migracoes/executar.ts` |
+| Estado atual, métricas e guia interno | `frontend/telas/comercial/AbaInfraestrutura.tsx`, `frontend/telas/comercial/DocumentacaoTecnica.tsx`, `backend/compartilhado/controlador-saude.ts` |
+
+O GET `/api/v1/me/portfolio` verifica a sessão e consulta o site do usuário antes de o frontend montar o editor. O PUT revalida sessão, contrato e escopo da gravação; publicar também exige autorização comercial e controle de revisão. Centralizar autenticação adicional em hooks de rotas protegidas é uma proposta de melhoria, não uma alteração implementada aqui.
 
 Observação: o plano Free do Render hiberna o serviço após inatividade, então a primeira visita depois de um tempo parado demora (partida a frio). Isso não é falha, mas é indisponibilidade percebida.
 
@@ -30,8 +48,8 @@ Um processo parado não se enxerga sozinho. Proposta: um monitor gratuito de ter
 ## 4. CI/CD
 
 - Hoje o GitHub Actions (`api-validation.yml`) roda build, smoke da API, OpenAPI, testes unitários e E2E em push/PR para `main` e `dev`.
-- **Lacuna:** o Render faz deploy a cada commit em `dev`, sem esperar o CI. Para condicionar o deploy aos testes: no dashboard do serviço, mudar *Auto-Deploy* para "After CI Checks Pass" (se disponível no plano) ou desligar o auto-deploy e usar um *Deploy Hook* chamado por um passo final do workflow. Não foi alterado: exige o dashboard.
-- Separação homologação × produção (checklist ao criar a produção): serviço próprio, projeto/branch Neon próprios, `DATABASE_URL`, `JWT_SECRET`, `ADMIN_PASSWORD` e `BREVO_API_KEY` distintos, nenhum segredo repetido entre ambientes.
+- O Render está configurado com *After CI Checks Pass* nos dois serviços, verificado em 07/12/2026. DEV → CI → homologação no Render → validação QA → merge MAIN → CI → produção no Render. Confirmar o commit publicado e health/readiness após cada deploy; CI verde não comprova CD concluído.
+- Separação homologação × produção (checklist pendente de confirmação das conexões e segredos): serviço próprio, projeto/branch Neon próprios, `DATABASE_URL`, `JWT_SECRET`, `ADMIN_PASSWORD` e `BREVO_API_KEY` distintos, nenhum segredo repetido entre ambientes.
 
 ## 5. Migrations e rollback
 
