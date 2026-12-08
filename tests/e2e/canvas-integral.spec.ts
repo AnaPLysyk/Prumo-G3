@@ -257,8 +257,8 @@ for(const [width,height] of [[1440,900],[1366,636],[1024,600],[657,666],[390,844
    expect(Math.abs(m.corpo-m.topoRodape)).toBeLessThanOrEqual(2)
    expect(m.alturaRodape).toBeLessThan(65)
    expect(m.alturaCorpo).toBeGreaterThan(30)
-   await corpo.evaluate(el=>el.scrollTop=el.scrollHeight)
-   await expect.poll(()=>corpo.evaluate(el=>Math.abs(el.scrollHeight-el.clientHeight-el.scrollTop))).toBeLessThanOrEqual(2)
+   // A aba pode re-renderizar o conteúdo e zerar a rolagem logo depois de ela ser aplicada: reaplica até o fim ficar de fato visível.
+   await expect.poll(()=>corpo.evaluate(el=>{el.scrollTop=el.scrollHeight;return Math.abs(el.scrollHeight-el.clientHeight-el.scrollTop)})).toBeLessThanOrEqual(2)
    await expect(rodape.getByRole('button',{name:'Publicar',exact:true})).toBeInViewport()
    if(aba==='Conteúdo')await expect(corpo.getByRole('button',{name:/Recursos externos/})).toBeInViewport()
    expect(Math.abs((await medir()).rodape-m.rodape)).toBeLessThanOrEqual(2)

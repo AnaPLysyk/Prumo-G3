@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-08T15:05:43.333Z",
+  "geradoEm": "2026-12-08T15:27:22.163Z",
   "medido": {
     "arquivos": 189,
     "casos": 856,
@@ -100,7 +100,7 @@
     "tests/e2e/barra-da-conta.spec.ts": "afdb8ed61a21a589",
     "tests/e2e/biblioteca-entre-projetos.spec.ts": "d6df2e6c64c1df5a",
     "tests/e2e/busca-global.spec.ts": "0709dec521fe1f5d",
-    "tests/e2e/canvas-integral.spec.ts": "121a3d25f8f7c1e5",
+    "tests/e2e/canvas-integral.spec.ts": "2156d9204e783b27",
     "tests/e2e/canvas-sem-faixa.spec.ts": "0fc59b6b59947f68",
     "tests/e2e/cardapio-pedido-whatsapp.spec.ts": "e63c7a58c6592501",
     "tests/e2e/central-administrativa.spec.ts": "8020fb7746c4e984",
