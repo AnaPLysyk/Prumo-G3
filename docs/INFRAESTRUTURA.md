@@ -47,7 +47,7 @@ Um processo parado não se enxerga sozinho. Proposta: um monitor gratuito de ter
 
 ## 4. CI/CD
 
-- Hoje o GitHub Actions (`api-validation.yml`) roda build, smoke da API, OpenAPI, testes unitários e E2E em push/PR para `main` e `dev`.
+- Hoje o GitHub Actions (`api-validation.yml`) roda em push/PR para `main` e `dev` seis jobs: `contratos-e-unitarios` (build, smoke da API, OpenAPI, inventários, segurança, unitários e pilotos de agenda), `e2e-funcional` (a regressão Playwright inteira em 4 fatias paralelas com `--shard`), `e2e-comercial-e-sessoes` (regra real de publicação e MFA), `migrations-postgres`, `agenda-postgres` e o gate final `api`, que só passa se todos os anteriores terminarem com sucesso (cancelado ou ignorado reprova). A divisão existe porque a suíte única estourou o teto de 30 minutos quando o runner ficou ~2x mais lento (E2E medido: 17 min numa rodada, mais de 24 min nas seguintes; testes unitários 63 s → 145 s no mesmo intervalo). O SonarCloud roda como GitHub App, fora deste arquivo.
 - O Render está configurado com *After CI Checks Pass* nos dois serviços, verificado em 07/12/2026. DEV → CI → homologação no Render → validação QA → merge MAIN → CI → produção no Render. Confirmar o commit publicado e health/readiness após cada deploy; CI verde não comprova CD concluído.
 - Separação homologação × produção (checklist pendente de confirmação das conexões e segredos): serviço próprio, projeto/branch Neon próprios, `DATABASE_URL`, `JWT_SECRET`, `ADMIN_PASSWORD` e `BREVO_API_KEY` distintos, nenhum segredo repetido entre ambientes.
 

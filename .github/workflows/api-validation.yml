@@ -11,10 +11,17 @@ on:
       - main
       - dev
 
+# Cancela a rodada antiga do mesmo evento e da mesma ref quando chega um commit novo (push e pull_request
+# continuam sendo duas rodadas independentes, uma por evento).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  api:
+  # Contratos, inventários, segurança, testes unitários e pilotos de agenda: tudo o que não precisa de navegador.
+  contratos-e-unitarios:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
@@ -31,9 +38,6 @@ jobs:
 
       - name: Security dependency audit
         run: npm audit --audit-level=high
-
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
 
       - name: Build frontend and API
         run: npm run build
@@ -72,15 +76,76 @@ jobs:
           node --import tsx tests/e2e/encaixe-piloto-local.mjs
           node --import tsx tests/e2e/chamada-piloto-local.mjs
 
-      - name: Run local end-to-end tests
-        run: npm run test:e2e
+  # Regressão E2E completa dividida em fatias do Playwright. Cada fatia sobe o próprio servidor
+  # (o webServer do playwright.config.ts faz o build) e roda um quarto dos testes: nenhum teste sai da suíte.
+  e2e-funcional:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        fatia: [1, 2, 3, 4]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run local end-to-end tests (slice ${{ matrix.fatia }} of 4)
+        run: npx playwright test --shard=${{ matrix.fatia }}/4
+
+  # Os cenários que precisam de servidor configurado de outro jeito (regra real de publicação e MFA).
+  e2e-comercial-e-sessoes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
 
       - name: Run commercial end-to-end tests (real publishing rule)
         run: E2E_COM_ASSINATURA=1 npx playwright test tests/e2e/comercial-g3.spec.ts
 
-
       - name: Validate HttpOnly and administrative MFA pilots
         run: VITE_PRUMO_SESSAO_HTTP=true E2E_MFA_ADMIN=1 npx playwright test tests/e2e/sessao-http.spec.ts tests/e2e/mfa-administrativa.spec.ts --workers=1
+
+  # Gate final, com o nome que o check "api" sempre teve: só passa se TODO job obrigatório terminou
+  # com sucesso. Job cancelado, ignorado ou reprovado derruba o gate (if: always() impede o "skipped" silencioso).
+  api:
+    needs: [contratos-e-unitarios, e2e-funcional, e2e-comercial-e-sessoes, migrations-postgres, agenda-postgres]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Confirm every required job succeeded
+        env:
+          RESULTADOS: ${{ toJSON(needs) }}
+        run: |
+          node -e "const n=JSON.parse(process.env.RESULTADOS);const ruins=Object.entries(n).filter(([,v])=>v.result!=='success');if(ruins.length){console.error('Jobs sem sucesso: '+ruins.map(([k,v])=>k+'='+v.result).join(', '));process.exit(1)}console.log('Todos os jobs obrigatórios passaram: '+Object.keys(n).join(', '))"
 
   agenda-postgres:
     runs-on: ubuntu-latest
