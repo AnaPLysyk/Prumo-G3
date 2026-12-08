@@ -1162,7 +1162,7 @@ export const registerOpenApiSchemas = (app: FastifyInstance) => {
       editor: { $ref: 'EditorState#' },
       website: {
         type: 'object',
-        description: 'Documento declarativo usado para renderizar e editar sites que não pertencem ao portfólio legado.',
+        description: 'Documento declarativo usado para renderizar e editar sites das contas. O portfólio da Ana usa o formato original (campos editor e perfil do mesmo documento).',
         additionalProperties: false,
         required: ['versao', 'nome', 'tipo', 'segmento', 'paginas', 'aparencia'],
         properties: {
@@ -1382,7 +1382,7 @@ export const registerOpenApiSchemas = (app: FastifyInstance) => {
               intensidadeDoMovimento: { type: 'integer', minimum: 0, maximum: 100, description: 'Força dos movimentos, de 0 a 100.' },
             },
           },
-          legacyBackup: { type: 'string', maxLength: 5000000 },
+          legacyBackup: { type: 'string', maxLength: 5000000, description: 'Cópia do conteúdo no formato original, guardada na conversão para o modelo novo, para recuperar o que ele não mapeia.' },
         },
       },
       prototypeState: {

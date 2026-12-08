@@ -720,7 +720,7 @@ form.comercial__plano[data-plano] { overflow-wrap: anywhere; }
 .usuarios-admin .usuarios-admin__linha>summary::after{justify-self:end;margin:0}
 .usuarios-admin .usuarios-admin__linha[open]{border-left:0}
 .usuarios-admin .usuarios-admin__linha[open]>summary{background:var(--hover);box-shadow:inset 2px 0 var(--acento)}
-.usuarios-admin .comercial__selo{padding:0;background:transparent;border:0;border-radius:0;color:var(--suave);font-size:.76rem}
+.usuarios-admin .comercial__selo{white-space:nowrap;padding:0;background:transparent;border:0;border-radius:0;color:var(--suave);font-size:.76rem}
 .usuarios-admin .comercial__selo--conta-ativo,.usuarios-admin .comercial__selo--no_ar,.usuarios-admin .comercial__selo--assinatura{color:var(--ok)}
 .usuarios-admin .comercial__selo--conta-bloqueado,.usuarios-admin .comercial__selo--fora_do_ar{color:var(--erro-texto)}
 .usuarios-admin .comercial__detalhe{padding:8px 10px 14px;gap:7px;background:transparent;font-size:.82rem}

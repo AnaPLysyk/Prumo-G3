@@ -2782,8 +2782,9 @@ components:
           $ref: "#/components/schemas/def-22"
         website:
           type: object
-          description: Documento declarativo usado para renderizar e editar sites que não
-            pertencem ao portfólio legado.
+          description: Documento declarativo usado para renderizar e editar sites das
+            contas. O portfólio da Ana usa o formato original (campos editor e
+            perfil do mesmo documento).
           additionalProperties: false
           required:
             - versao
@@ -4029,6 +4030,8 @@ components:
             legacyBackup:
               type: string
               maxLength: 5000000
+              description: Cópia do conteúdo no formato original, guardada na conversão para o
+                modelo novo, para recuperar o que ele não mapeia.
         prototypeState:
           type: object
           description: Estado visual consolidado do protótipo. O servidor é a fonte
@@ -14658,7 +14661,7 @@ paths:
                         description: Cidade normalizada para o campo 59 do BR Code.
                       qrCode:
                         type: string
-                        description: QR personalizado legado (URL HTTPS ou data URL); vazio = gerar por
+                        description: QR com imagem própria (URL HTTPS ou data URL); vazio = gerar por
                           cobrança.
                       atualizadoEm:
                         type: string
@@ -14948,7 +14951,7 @@ paths:
                         description: Cidade normalizada para o campo 59 do BR Code.
                       qrCode:
                         type: string
-                        description: QR personalizado legado (URL HTTPS ou data URL); vazio = gerar por
+                        description: QR com imagem própria (URL HTTPS ou data URL); vazio = gerar por
                           cobrança.
                       atualizadoEm:
                         type: string
@@ -15749,7 +15752,7 @@ paths:
                         description: Cidade normalizada para o campo 59 do BR Code.
                       qrCode:
                         type: string
-                        description: QR personalizado legado (URL HTTPS ou data URL); vazio = gerar por
+                        description: QR com imagem própria (URL HTTPS ou data URL); vazio = gerar por
                           cobrança.
                       atualizadoEm:
                         type: string
@@ -17338,8 +17341,8 @@ paths:
 
 
         Somente administradora. A configuração contém chave, nome e cidade do
-        recebedor (base do BR Code gerado por cobrança) e o QR Code
-        personalizado legado, se houver.
+        recebedor (base do BR Code gerado por cobrança) e o QR Code com imagem
+        própria, se houver.
 
 
         ### Como usar esta operação
@@ -17388,7 +17391,7 @@ paths:
                     description: Cidade normalizada para o campo 59 do BR Code.
                   qrCode:
                     type: string
-                    description: QR personalizado legado (URL HTTPS ou data URL); vazio = gerar por
+                    description: QR com imagem própria (URL HTTPS ou data URL); vazio = gerar por
                       cobrança.
                   atualizadoEm:
                     type: string
@@ -17438,8 +17441,8 @@ paths:
 
         Somente administradora. Chave (prefira aleatória), nome e cidade do
         recebedor alimentam o BR Code gerado por cobrança, com valor e txid. O
-        QR Code personalizado (URL HTTPS ou data URL) é opcional e legado. A
-        alteração entra na auditoria; a chave fica mascarada no histórico.
+        QR Code personalizado (URL HTTPS ou data URL) é opcional. A alteração
+        entra na auditoria; a chave fica mascarada no histórico.
 
 
         ### Como usar esta operação
@@ -17464,8 +17467,8 @@ paths:
         - `cidade` (obrigatório, string): Cidade do recebedor; normalizada para
         o campo 59 do BR Code.
 
-        - `qrCode` (opcional, string): QR personalizado legado, opcional. Vazio
-        = usar o QR gerado por cobrança.
+        - `qrCode` (opcional, string): QR com imagem própria, opcional. Vazio =
+        usar o QR gerado por cobrança.
 
 
         **Respostas possíveis:** 200, 400, 401, 403.
@@ -17501,7 +17504,7 @@ paths:
                 qrCode:
                   type: string
                   maxLength: 1500000
-                  description: QR personalizado legado, opcional. Vazio = usar o QR gerado por
+                  description: QR com imagem própria, opcional. Vazio = usar o QR gerado por
                     cobrança.
       security: *a1
       responses:
@@ -17529,7 +17532,7 @@ paths:
                     description: Cidade normalizada para o campo 59 do BR Code.
                   qrCode:
                     type: string
-                    description: QR personalizado legado (URL HTTPS ou data URL); vazio = gerar por
+                    description: QR com imagem própria (URL HTTPS ou data URL); vazio = gerar por
                       cobrança.
                   atualizadoEm:
                     type: string
@@ -23091,8 +23094,8 @@ paths:
         description: Abrir o arquivo responsável no GitHub (dev)
         url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
 servers:
-  - url: http://localhost:3333
-    description: Desenvolvimento local
+  - url: /
+    description: Este servidor
 tags:
   - name: Health
     description: 🔓 Teste se a API está no ar

@@ -243,7 +243,7 @@ const RETENCAO_TENTATIVAS_MS = 24 * 60 * 60 * 1000
 const RETENCAO_EVENTOS_ENVIO_MS = 7 * 24 * 60 * 60 * 1000
 
 // Mesmos planos que as migrações 009, 014 e 018 criam no PostgreSQL. Valores mensais editáveis.
-// O Profissional legado fica indisponível para novas contratações; assinaturas existentes não mudam.
+// O plano Profissional, descontinuado, fica indisponível para novas contratações; assinaturas existentes não mudam.
 const planosIniciais = (): Plano[] => {
   const agora = new Date().toISOString()
   return [

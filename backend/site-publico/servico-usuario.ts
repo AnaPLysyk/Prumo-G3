@@ -338,6 +338,9 @@ export class PortfolioUsuarioService {
       if (error.message === 'LIMITE_DE_PUBLICACAO') {
         throw new ErroPortfolioUsuario('LIMITE_DE_PUBLICACAO')
       }
+      if (error.message === 'PORTFOLIO_NAO_ENCONTRADO') {
+        throw new ErroPortfolioUsuario('PORTFOLIO_NAO_ENCONTRADO')
+      }
       throw error
     }
   }

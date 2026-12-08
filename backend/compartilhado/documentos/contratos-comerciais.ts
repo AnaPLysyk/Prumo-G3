@@ -150,7 +150,7 @@ export const configuracaoPixSchema = {
     chave: { type: 'string', description: 'Chave Pix do recebedor (prefira aleatória).' },
     nomeRecebedor: { type: 'string' },
     cidade: { type: 'string', description: 'Cidade normalizada para o campo 59 do BR Code.' },
-    qrCode: { type: 'string', description: 'QR personalizado legado (URL HTTPS ou data URL); vazio = gerar por cobrança.' },
+    qrCode: { type: 'string', description: 'QR com imagem própria (URL HTTPS ou data URL); vazio = gerar por cobrança.' },
     atualizadoEm: dataHora,
   },
 } as const
