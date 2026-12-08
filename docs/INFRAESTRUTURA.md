@@ -11,7 +11,7 @@ Documento único de operação. Nada aqui contrata serviço novo: o que depende 
 | E-mails | Brevo, com timeout de 15 s; falha vira `EMAIL_INDISPONIVEL` sem derrubar o resto |
 | Produção | Render Web Service `prumog3` (plano Free, branch `main`, deploy após checks de CI); https://prumog3.onrender.com |
 
-Configuração dos dois serviços verificada em 07/12/2026. O fluxo oficial utiliza GitHub Actions e Render, sem Vercel. O dashboard do Render é a referência operacional; a separação das conexões Neon ainda não foi comprovada.
+Configuração dos dois serviços verificada em 07/12/2026. O fluxo oficial utiliza GitHub Actions e Render, sem Vercel. O dashboard do Render é a referência operacional; a separação das conexões Neon **não existe**: a responsável informou em 08/12/2026 que homologação e produção usam o mesmo banco. O código não tem prefixo nem schema por ambiente (as tabelas têm os mesmos nomes), então um deploy da `dev` roda `db:migrate` e grava no banco que a produção lê. Enquanto isso não for separado, não há teste com gravação em homologação e a promoção para `main` fica bloqueada.
 
 ### Fluxo da aplicação e arquivos responsáveis
 
