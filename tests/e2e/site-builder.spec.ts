@@ -1165,6 +1165,16 @@ for (const largura of [1440, 1024, 390]) {
       }
     }
     const verificar = async (estadoDaTela: string) => {
+      // Mede só depois de o layout assentar: fontes carregadas e caixas do painel e da barra da conta iguais em dois quadros seguidos.
+      await page.evaluate(() => document.fonts.ready)
+      await page.waitForFunction(() => new Promise<boolean>((resolver) => {
+        const ler = () => ['.site-editor__lateral', '.barra-conta', '.pi-barra'].map((seletor) => {
+          const caixa = document.querySelector(seletor)?.getBoundingClientRect()
+          return caixa ? [caixa.x, caixa.y, caixa.width, caixa.height].join(',') : ''
+        }).join('|')
+        const antes = ler()
+        requestAnimationFrame(() => requestAnimationFrame(() => resolver(ler() === antes)))
+      }))
       const c = await medir()
       expect(sobrepoe(c.cabecalho, c.rodape), `${estadoDaTela}: cabeçalho × rodapé do painel`).toBe(false)
       expect(sobrepoe(c.painel, c.previa), `${estadoDaTela}: painel × prévia`).toBe(false)

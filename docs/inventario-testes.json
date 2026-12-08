@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-08T11:33:58.359Z",
+  "geradoEm": "2026-12-08T14:15:42.530Z",
   "medido": {
     "arquivos": 189,
     "casos": 856,
-    "assercoes": 6368,
-    "linhas": 25965,
+    "assercoes": 6369,
+    "linhas": 25980,
     "rotasCitadas": 91,
     "caminhosRegistrados": 93,
     "operacoesRegistradas": 106,
@@ -43,8 +43,8 @@
     "playwright": {
       "arquivos": 63,
       "casos": 311,
-      "assercoes": 2891,
-      "linhas": 11905
+      "assercoes": 2892,
+      "linhas": 11920
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -123,7 +123,7 @@
     "tests/e2e/estabilidade-do-editor.spec.ts": "eb84059e4c8407c0",
     "tests/e2e/exemplos-galeria.spec.ts": "62bca968af6f999e",
     "tests/e2e/fidelidade-previa-publicacao.spec.ts": "4c5f5c893f19cd31",
-    "tests/e2e/fluxos-da-ia.spec.ts": "8f0dc35d384c3774",
+    "tests/e2e/fluxos-da-ia.spec.ts": "66bd128afe0950c2",
     "tests/e2e/fragmentos-metalicos.spec.ts": "ad84138e1645c1aa",
     "tests/e2e/geometria-do-portfolio-publicado.spec.ts": "4bcf5ccde1659110",
     "tests/e2e/gunzel-barber.spec.ts": "0d4317ad5ae01ca4",
@@ -153,9 +153,9 @@
     "tests/e2e/selecao-em-lote.spec.ts": "915f0c54f4fb0204",
     "tests/e2e/servidor-teste.ts": "eaceb01b829f2eab",
     "tests/e2e/sessao-de-2-horas.spec.ts": "70a876230d8926f7",
-    "tests/e2e/sessao-http.spec.ts": "776b55b7f8f52c15",
+    "tests/e2e/sessao-http.spec.ts": "865f9062f34642ef",
     "tests/e2e/sistema-de-design.spec.ts": "4227858616d6a9f9",
-    "tests/e2e/site-builder.spec.ts": "0989eb75ec28a952",
+    "tests/e2e/site-builder.spec.ts": "c12c772a1473d7c1",
     "tests/e2e/studio-prumo.spec.ts": "9fd342a2b7101c40",
     "tests/e2e/swagger-ui.spec.ts": "e565b45d7bfa27f7",
     "tests/e2e/textos-do-cabecalho-e-rodape.spec.ts": "fa35e4a87514ef78",
@@ -1396,8 +1396,8 @@
         "arquivo": "tests/e2e/fluxos-da-ia.spec.ts",
         "natureza": "playwright",
         "casos": 6,
-        "assercoes": 90,
-        "linhas": 357,
+        "assercoes": 91,
+        "linhas": 360,
         "metodos": [
           "GET",
           "POST",
@@ -2249,7 +2249,7 @@
         "natureza": "playwright",
         "casos": 8,
         "assercoes": 31,
-        "linhas": 133,
+        "linhas": 135,
         "metodos": [
           "GET",
           "POST"
@@ -2320,7 +2320,7 @@
         "natureza": "playwright",
         "casos": 24,
         "assercoes": 250,
-        "linhas": 1239,
+        "linhas": 1249,
         "metodos": [
           "GET"
         ],

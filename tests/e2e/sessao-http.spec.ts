@@ -73,7 +73,9 @@ test('piloto HTTP entra pela interface, abre editor e assistente e encerra outra
   await segunda.getByRole('button',{name:'Sair'}).click()
   await expect(segunda.getByRole('button',{name:'Entrar',exact:true})).toBeVisible()
   await expect(page.getByRole('button',{name:'Entrar',exact:true})).toBeVisible({timeout:5000})
-  expect((await context.cookies()).some(c=>c.name==='prumo_sessao_dev'||c.name==='__Host-prumo_sessao')).toBe(false)
+  // A interface volta ao login na hora e a revogação no servidor (que apaga o cookie HttpOnly) termina em segundo plano:
+  // a condição final é a mesma, só espera a resposta do logout em vez de lê-la antes de ela chegar.
+  await expect.poll(async()=>(await context.cookies()).some(c=>c.name==='prumo_sessao_dev'||c.name==='__Host-prumo_sessao'),{timeout:10000}).toBe(false)
 })
 
 
