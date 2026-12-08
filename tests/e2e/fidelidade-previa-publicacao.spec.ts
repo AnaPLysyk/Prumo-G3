@@ -42,6 +42,11 @@ function primeiraDiferenca(daPrevia: string[], doPublicado: string[]) {
   return ''
 }
 
+// Largura da janela que contém o site e largura do próprio site (só para a mensagem de falha).
+function larguras(raiz: Locator) {
+  return raiz.evaluate((no) => `${no.ownerDocument.defaultView?.innerWidth}px / site ${Math.round(no.getBoundingClientRect().width)}px`)
+}
+
 async function criarConta(page: Page, nome: string) {
   await page.goto('/')
   await page.getByRole('tab', { name: 'Criar conta' }).click()
@@ -252,7 +257,8 @@ for(const tipo of ['portfolio','cardapio','institucional'] as const){
    await expect(site).toContainText(tipo==='portfolio'?'Automação e testes de API':tipo==='cardapio'?'Açaí especial':'Tecnologia em movimento')
    for(const tela of [TELAS[0],TELAS[3]]){
     await page.setViewportSize(tela);await publico.setViewportSize(tela)
-    await expect.poll(async()=>primeiraDiferenca(await fotografar(canvas),await fotografar(site)),{timeout:10000}).toBe('')
+    await expect.poll(async()=>{const d=primeiraDiferenca(await fotografar(canvas),await fotografar(site));return d&&`tela ${tela.nome}: janela ${await larguras(canvas)} | publicado ${await larguras(site)}
+${d}`},{timeout:10000}).toBe('')
    }
   }finally{await visitante.close()}
  })
