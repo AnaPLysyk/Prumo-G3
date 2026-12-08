@@ -37,7 +37,8 @@ const varrer = (pasta: string, prefixo = '') => {
 for (const pasta of PASTAS) varrer(pasta)
 arquivos.sort()
 
-const fontes = arquivos.map((arquivo): [string, string] => [arquivo, readFileSync(fileURLToPath(new URL(arquivo, RAIZ)), 'utf8')])
+// Fim de linha normalizado: o checkout no Windows vira CRLF e hashes/linhas divergiriam do CI (LF).
+const fontes = arquivos.map((arquivo): [string, string] => [arquivo, readFileSync(fileURLToPath(new URL(arquivo, RAIZ)), 'utf8').replace(/\r\n/g, '\n')])
 const {
   saida, medido, porNatureza, lacunas, operacoesSemTeste, escritasSemTeste, escritaSemReconsulta,
   assercaoRala, withSkip, withOnly, semAssercao, citacoesQuebradas, duplicidade, falhas,

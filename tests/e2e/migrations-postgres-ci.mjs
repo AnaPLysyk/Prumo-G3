@@ -1,4 +1,4 @@
-// Aplicação real das 36 migrations num PostgreSQL descartável do GitHub Actions, com o catálogo
+// Aplicação real das 37 migrations num PostgreSQL descartável do GitHub Actions, com o catálogo
 // comparado ao inventário estático (npm run db:inventario) e as constraints provadas em inserções
 // de verdade. Existe porque os testes unitários correm sobre o repositório em memória: até aqui
 // nenhuma execução cruzava o schema com um servidor real.
@@ -115,7 +115,7 @@ try {
     codigoCheck = erro.status ?? 1
   }
   assert.equal(codigoCheck, 1, '--check em banco vazio deve sinalizar migrações pendentes com código 1.')
-  assert.match(saidaCheck, /DB_CHECK_RESUMO \| aplicadas=0 \| pendentes=36/)
+  assert.match(saidaCheck, /DB_CHECK_RESUMO \| aplicadas=0 \| pendentes=37/)
   const controle = await client.query(`SELECT to_regclass('public.migracoes_aplicadas') AS tabela`)
   assert.equal(controle.rows[0].tabela, null, '--check não pode criar migracoes_aplicadas.')
 
@@ -125,7 +125,7 @@ try {
   const segunda = rodaRunner()
   assert.equal((segunda.match(/MIGRATION_OK \|/g) ?? []).length, 0, 'Rodar de novo não pode reexecutar nenhuma migration.')
   assert.equal((segunda.match(/MIGRATION_JA_APLICADA \|/g) ?? []).length, inventario.migrations)
-  assert.match(rodaRunner(['--check']), /DB_CHECK_RESUMO \| aplicadas=36 \| pendentes=0/)
+  assert.match(rodaRunner(['--check']), /DB_CHECK_RESUMO \| aplicadas=37 \| pendentes=0/)
 
   // ── 3. Catálogo real == inventário estático ──────────────────────────────
   const catalogo = await catalogoReal()
