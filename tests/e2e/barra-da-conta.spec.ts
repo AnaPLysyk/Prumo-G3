@@ -30,10 +30,11 @@ async function abrirEditor(page: Page) {
   await page.evaluate((token) => sessionStorage.setItem('portfolio_access_token', token), verificada.json!.accessToken as string)
   await page.reload()
   await expect(page.locator('.site-editor')).toBeVisible({ timeout: 20_000 })
+  return verificada.json!.accessToken as string
 }
 
 test('a barra não escreve a situação (bolinha só em Meus sites), usa ícones e o rótulo novo da caixa', async ({ page }) => {
-  await abrirEditor(page)
+  const token = await abrirEditor(page)
   const barra = page.getByRole('navigation', { name: 'Seu portfólio' })
 
   // A barra não tem bolinha nem escreve a situação: o texto existe só para leitor de tela (1px, recortado).
@@ -66,6 +67,17 @@ test('a barra não escreve a situação (bolinha só em Meus sites), usa ícones
   await expect(lista.locator('.barra-ponto--verde')).toHaveCount(1)
   await expect(lista.getByRole('link', { name: 'Visitar' })).toHaveCount(1)
   await page.screenshot({ path: `${pasta}/meus-sites-publicado.png` })
+
+  // Reconsulta pela API: a bolinha verde e o "Visitar" têm que corresponder ao que o servidor gravou, e não só
+  // ao estado da tela. O site lido pela lista da conta é o mesmo que o editor tem aberto.
+  const rascunho = await api(page, token, 'GET', '/me/sites/rascunho')
+  expect(rascunho.status).toBe(200)
+  const sites = await api(page, token, 'GET', '/me/sites')
+  expect(sites.status).toBe(200)
+  const linha = sites.json!.find((s: { endereco: string }) => s.endereco === rascunho.json!.endereco)
+  expect(linha, 'o site que a barra mostra publicado está na lista da conta').toBeTruthy()
+  expect(linha.publicado, 'publicado no servidor, como a bolinha verde').toBe(true)
+  expect(linha.alteracoesNaoPublicadas, 'publicar não deixou alteração fora do ar').toBe(false)
 
   // Minha conta (ícone) abre o painel da conta.
   await barra.getByRole('button', { name: 'Minha conta' }).click()

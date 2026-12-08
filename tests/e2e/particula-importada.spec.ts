@@ -37,7 +37,7 @@ const VERMELHO: [number, number, number] = [230, 30, 40]
 
 async function abrirEditor(page: Page, captura?: { corpo?: any }, documento=site) {
   const portfolio = { endereco: 'g3-teste', publicado: false, emExemplos: false, revisao: 1, conteudo: { website: documento, profile: { name: '' } } }
-  await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/, async (rota) => {
+  await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/, async (rota) => {
     if (rota.request().method() === 'PUT' && captura) {
       const corpo = rota.request().postDataJSON()
       captura.corpo = corpo
@@ -46,7 +46,7 @@ async function abrirEditor(page: Page, captura?: { corpo?: any }, documento=site
     }
     await rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(portfolio) })
   })
-  await page.route(/\/api\/v1\/me\/portfolios$/,r=>r.request().method()==='GET'?r.fulfill({json:[]}):r.fallback())
+  await page.route(/\/api\/v1\/me\/sites$/,r=>r.request().method()==='GET'?r.fulfill({json:[]}):r.fallback())
  await page.goto('/')
   await page.evaluate(() => sessionStorage.setItem('portfolio_access_token', 'token-de-teste'))
   await page.reload()

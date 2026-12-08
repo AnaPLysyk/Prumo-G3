@@ -62,11 +62,11 @@ async function publicarSitesGrandes() {
   const { dados: sessao, status } = await chamar('/api/v1/auth/register/verify', 'POST', { email, codigo: '123456' })
   const token = sessao.accessToken
   if (!token) throw new Error(`Cadastro de carga falhou (${cadastro.status}/${status}): ${JSON.stringify(sessao).slice(0, 200)}`)
-  const primeiro = (await chamar('/api/v1/me/portfolio', 'GET', undefined, token)).dados
-  const segundo = (await chamar('/api/v1/me/portfolios', 'POST', undefined, token)).dados
+  const primeiro = (await chamar('/api/v1/me/sites/rascunho', 'GET', undefined, token)).dados
+  const segundo = (await chamar('/api/v1/me/sites', 'POST', undefined, token)).dados
   const publicar = async (site, website) => {
-    const atual = (await chamar(`/api/v1/me/portfolio?endereco=${site.endereco}`, 'GET', undefined, token)).dados
-    const r = await chamar(`/api/v1/me/portfolio?endereco=${site.endereco}`, 'PUT', { revisaoEsperada: atual.revisao, conteudo: { ...atual.conteudo, website }, publicado: true }, token)
+    const atual = (await chamar(`/api/v1/me/sites/rascunho?endereco=${site.endereco}`, 'GET', undefined, token)).dados
+    const r = await chamar(`/api/v1/me/sites/rascunho?endereco=${site.endereco}`, 'PUT', { revisaoEsperada: atual.revisao, conteudo: { ...atual.conteudo, website }, publicado: true }, token)
     if (r.status !== 200) throw new Error(`Não consegui publicar ${site.endereco} (${r.status}): ${JSON.stringify(r.dados).slice(0, 200)}`)
   }
   await publicar(primeiro, criarSiteMvpAcai())
@@ -82,13 +82,13 @@ const enderecosGrandes = process.env.BASE_URL
 
 // Cada cenário é uma rota que um visitante acessa. O site da Ana sempre existe e está publicado.
 const cenarios = [
-  { nome: 'API: ler site publicado', caminho: '/api/v1/portfolios/ana', tipo: 'json' },
+  { nome: 'API: ler site publicado', caminho: '/api/v1/sites/ana', tipo: 'json' },
   { nome: 'API: lista de exemplos', caminho: '/api/v1/exemplos', tipo: 'json' },
   { nome: 'Página: abrir /p/ana (casca do site)', caminho: '/p/ana', tipo: 'html' },
   { nome: 'Página: abrir /exemplos', caminho: '/exemplos', tipo: 'html' },
   { nome: 'API: health', caminho: '/api/v1/health', tipo: 'json' },
   ...enderecosGrandes.flatMap((endereco, i) => [
-    { nome: `API: ler site grande ${i + 1} (${endereco})`, caminho: `/api/v1/portfolios/${endereco}`, tipo: 'json' },
+    { nome: `API: ler site grande ${i + 1} (${endereco})`, caminho: `/api/v1/sites/${endereco}`, tipo: 'json' },
     { nome: `Página: abrir /p/${endereco}`, caminho: `/p/${endereco}`, tipo: 'html' },
   ]),
   ...(await arquivosDoSite()),

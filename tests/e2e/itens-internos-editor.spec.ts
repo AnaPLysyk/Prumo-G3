@@ -7,7 +7,7 @@ test('itens de lista e galeria: seleção individual, duplicação, ordem e pré
   const imagem='/favicon.ico'
   const galeria={...criarComponente('galeria'),id:'galeria-qa',titulo:'Galeria QA',midia:imagem,itens:[imagem+'?b'],exemplo:false}
   website.paginas[0].secoes=[{id:'secao-qa',titulo:'Seção QA',visivel:true,componentes:[lista,galeria]}]
-  await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({endereco:'qa-itens',publicado:false,revisao:1,conteudo:{website,profile:{name:''}}})}))
+  await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({endereco:'qa-itens',publicado:false,revisao:1,conteudo:{website,profile:{name:''}}})}))
   await page.goto('/')
   await page.evaluate(()=>sessionStorage.setItem('portfolio_access_token','token-de-teste'))
   await page.reload()
@@ -51,7 +51,7 @@ test('carrossel identificado no conteúdo: editar título, adicionar e seleciona
  const foto='/favicon.ico'
  const carrossel={...criarComponente('carrossel'),id:'carrossel-qa',titulo:'Fotos do projeto',midia:foto,itens:[foto+'?b'],exemplo:false}
  website.paginas[0].secoes=[{id:'secao-qa',titulo:'Portfólio QA',visivel:true,componentes:[carrossel]}]
- await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/,r=>r.fulfill({json:{endereco:'qa-carrossel',publicado:false,revisao:1,conteudo:{website,profile:{name:''}}}}))
+ await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/,r=>r.fulfill({json:{endereco:'qa-carrossel',publicado:false,revisao:1,conteudo:{website,profile:{name:''}}}}))
  await page.goto('/')
  await page.evaluate(()=>sessionStorage.setItem('portfolio_access_token','token-de-teste'))
  await page.reload()
@@ -82,11 +82,11 @@ for(const modelo of documentosAuditados){
   test.setTimeout(300000)
   test.skip(!!process.env.BASE_URL,'Auditoria somente no editor local isolado')
   const real=!['portfolio','cardapio','institucional'].includes(modelo)
-  const documentoPublico=real?await request.get('https://g3-api-hml.onrender.com/api/v1/portfolios/'+modelo):undefined
+  const documentoPublico=real?await request.get('https://g3-api-hml.onrender.com/api/v1/sites/'+modelo):undefined
   if(documentoPublico)expect(documentoPublico.status()).toBe(200)
   const website:ReturnType<typeof criarSite>=documentoPublico?(await documentoPublico.json()).conteudo.website:modelo==='portfolio'?(await import('../../frontend/telas/editor/modelo-portfolio-profissional')).criarSitePortfolioProfissional():modelo==='cardapio'?(await import('../../frontend/telas/editor/modelo-acai-da-thais')).criarSiteAcaiDaThais():(await import('../../frontend/telas/editor/modelo-g3-institucional')).criarSiteG3Institucional()
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/,r=>r.fulfill({json:{endereco:'qa-contexto-'+modelo,publicado:false,revisao:1,conteudo:{website,profile:{name:''}}}}))
+  await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/,r=>r.fulfill({json:{endereco:'qa-contexto-'+modelo,publicado:false,revisao:1,conteudo:{website,profile:{name:''}}}}))
   await page.goto('/')
   await page.evaluate(()=>sessionStorage.setItem('portfolio_access_token','token-de-teste'))
   await page.reload()

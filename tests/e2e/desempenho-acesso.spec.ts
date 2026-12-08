@@ -6,7 +6,12 @@ test('acesso local, CSP e carregamento da IA somente quando necessário', async 
   const email = 'desempenho.' + Date.now() + '@teste.local'
   const senha = 'senha-segura-123'
   expect((await request.post('/api/v1/auth/register', { data: { nome: 'QA Desempenho', email, password: senha } })).ok()).toBeTruthy()
-  expect((await request.post('/api/v1/auth/register/verify', { data: { email, codigo: '123456' } })).ok()).toBeTruthy()
+  const verificada = await request.post('/api/v1/auth/register/verify', { data: { email, codigo: '123456' } })
+  expect(verificada.ok()).toBeTruthy()
+  // Reconsulta pela API: a conta escrita pelo cadastro existe no servidor e o token que ela devolveu a lê.
+  const contaLida = await request.get('/api/v1/auth/me', { headers: { authorization: `Bearer ${(await verificada.json()).accessToken}` } })
+  expect(contaLida.status()).toBe(200)
+  expect(await contaLida.json()).toMatchObject({ nome: 'QA Desempenho', email, papel: 'usuario' })
   for (const caminho of ['/', '/prototipo.html', '/site-generico.html', '/documentacao', '/planos', '/termos', '/privacidade', '/p/ana', '/rota-alternativa-qa']) {
     const resposta = await request.get(caminho)
     expect(resposta.ok()).toBeTruthy()

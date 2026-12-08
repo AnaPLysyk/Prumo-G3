@@ -31,7 +31,7 @@ const auth = (token) => ({ authorization: `Bearer ${token}` })
 const enviarContato = (endereco, corpo = {}, ip = novoIp()) =>
   app.inject({
     method: 'POST',
-    url: `/api/v1/portfolios/${endereco}/contato`,
+    url: `/api/v1/sites/${endereco}/contato`,
     remoteAddress: ip,
     payload: { nome: 'João Pereira', email: 'joao@exemplo.com', mensagem: 'Quero um orçamento.', empresa: '', ...corpo },
   })
@@ -54,10 +54,10 @@ async function criarConta(nome, email, publicar) {
   const confirmacao = await app.inject({ method: 'POST', url: '/api/v1/auth/register/verify', payload: { email, codigo: '123456' } })
   assert.equal(confirmacao.statusCode, 200, confirmacao.body)
   const { accessToken, usuario } = confirmacao.json()
-  const rascunho = (await app.inject({ method: 'GET', url: '/api/v1/me/portfolio', headers: auth(accessToken) })).json()
+  const rascunho = (await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: auth(accessToken) })).json()
   if (publicar) {
     const salvo = await app.inject({
-      method: 'PUT', url: '/api/v1/me/portfolio', headers: auth(accessToken),
+      method: 'PUT', url: '/api/v1/me/sites/rascunho', headers: auth(accessToken),
       payload: { revisaoEsperada: rascunho.revisao, conteudo: rascunho.conteudo, publicado: true },
     })
     assert.equal(salvo.statusCode, 200, salvo.body)
@@ -149,7 +149,7 @@ test('dados inválidos devolvem 400', async () => {
     assert.equal(resposta.statusCode, 400, JSON.stringify(alteracao))
   }
   const semCampo = await app.inject({
-    method: 'POST', url: `/api/v1/portfolios/${dona1.endereco}/contato`, remoteAddress: novoIp(),
+    method: 'POST', url: `/api/v1/sites/${dona1.endereco}/contato`, remoteAddress: novoIp(),
     payload: { nome: 'Fulano' },
   })
   assert.equal(semCampo.statusCode, 400)

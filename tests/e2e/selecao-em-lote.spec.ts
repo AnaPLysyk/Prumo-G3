@@ -2,7 +2,7 @@ import {expect,test} from '@playwright/test'
 const elemento=(id:string,tipo:string,titulo:string,texto='')=>({id,tipo,titulo,texto,link:'',midia:'',itens:[],preco:''})
 const documento={versao:1,nome:'Seleção de teste',tipo:'institucional',segmento:'',paginas:[{id:'p1',titulo:'Início',slug:'/',secoes:[{id:'s1',titulo:'Origem',visivel:true,componentes:[elemento('a','titulo','Título A'),elemento('b','texto','','Texto B')]},{id:'s2',titulo:'Destino',visivel:true,componentes:[elemento('c','titulo','Título C')]}]}],aparencia:{tipoDeFundo:'solido',corDeFundo:'#ffffff',corDoTexto:'#111111',corDosTitulos:'#111111',corDeDestaque:'#005862',imagemDeFundo:'',corSobreposta:'#000000',opacidadeSobreposta:0,inicioDoDegrade:'#ffffff',fimDoDegrade:'#eeeeee',fonte:'sans',larguraMaxima:1120,espacamento:32,colunasCelular:1,colunasTablet:2,colunasComputador:3,raioDaBorda:16,movimento:'suave'}}
 async function abrir(page,endereco='projeto-a'){
- await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({endereco,publicado:false,revisao:1,conteudo:{website:documento,profile:{name:''}}})}))
+ await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({endereco,publicado:false,revisao:1,conteudo:{website:documento,profile:{name:''}}})}))
  await page.goto('/')
  await page.evaluate(e=>{sessionStorage.setItem('portfolio_access_token','token-de-teste');sessionStorage.setItem('prumo_site_atual',e)},endereco)
  await page.reload()
@@ -37,7 +37,7 @@ test('preferências da interface não são herdadas por outro site',async({page}
  await page.getByRole('button',{name:'Celular',exact:true}).click()
  await page.getByRole('button',{name:/Aparência/}).click()
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('prumo-editor-preferencias:projeto-a')||'{}').dispositivo)).toBe('celular')
- await page.unroute(/\/api\/v1\/me\/portfolio(\?.*)?$/)
+ await page.unroute(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/)
  await abrir(page,'projeto-b')
  await expect(page.getByRole('button',{name:'Computador',exact:true})).toHaveAttribute('aria-pressed','true')
  await expect(page.getByRole('button',{name:/Conteúdo/}).first()).toHaveAttribute('aria-pressed','true')
@@ -242,7 +242,7 @@ test('camadas permitem bloquear e desbloquear um elemento sem alterar sua aprese
 test('barra de seleção não cobre o cabeçalho e aviso inicial desaparece ao digitar',async({page})=>{
  await page.setViewportSize({width:1440,height:900})
  const branco={...documento,nome:'',tipo:'branco',paginas:[{...documento.paginas[0],secoes:[]}]}
- await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({endereco:'branco-qa',publicado:false,revisao:1,conteudo:{website:branco,profile:{name:''}}})}))
+ await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({endereco:'branco-qa',publicado:false,revisao:1,conteudo:{website:branco,profile:{name:''}}})}))
  await page.goto('/')
  await page.evaluate(()=>sessionStorage.setItem('portfolio_access_token','token-de-teste'))
  await page.reload()

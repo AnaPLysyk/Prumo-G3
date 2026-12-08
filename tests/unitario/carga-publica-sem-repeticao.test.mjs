@@ -114,7 +114,7 @@ test('leitura autenticada do editor continua no-store e com token', async () => 
   }
   const { load } = montarLoader(fetchFalso, [], 'token-de-teste')
   assert.equal(await load(true), true)
-  assert.equal(pedidos[0].url, '/me/portfolio')
+  assert.equal(pedidos[0].url, '/me/sites/rascunho')
   assert.equal(pedidos[0].opcoes?.cache, 'no-store', 'rascunho do editor nunca pode vir de cache')
   assert.equal(pedidos[0].opcoes?.headers?.Authorization, 'Bearer token-de-teste')
 })

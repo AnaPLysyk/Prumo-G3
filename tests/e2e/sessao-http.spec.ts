@@ -14,7 +14,7 @@ test('transporte HTTP optativo protege a sessão do JavaScript do navegador', as
     const headers = { 'x-prumo-session': 'cookie', 'x-prumo-session-id': sessao.sessionId }
     const conta = await fetch('/api/v1/auth/me', { headers })
     const semModo = await fetch('/api/v1/auth/me')
-    const site = await fetch('/api/v1/me/portfolio', { headers })
+    const site = await fetch('/api/v1/me/sites/rascunho', { headers })
     return {
       cadastro: cadastro.status, login: resposta.status, modo: sessao.tokenType,
       tokenNoJson: Object.hasOwn(sessao, 'accessToken'), sessaoId: sessao.sessionId,

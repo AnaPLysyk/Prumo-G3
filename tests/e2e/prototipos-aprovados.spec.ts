@@ -7,7 +7,7 @@ import { criarSiteAcaiDaThais } from '../../frontend/telas/editor/modelo-acai-da
 // o rodapé do açaí vira flex e os filetes somem — cada asserção abaixo falha nesse cenário.
 
 async function abrirPublico(page: Page, chave: string, site: unknown) {
-  await page.route('**/api/v1/portfolios/**', (rota) => rota.fulfill({
+  await page.route('**/api/v1/sites/**', (rota) => rota.fulfill({
     status: 200,
     contentType: 'application/json',
     body: JSON.stringify({ endereco: chave, publicado: true, emExemplos: true, revisao: 1, conteudo: { website: site, profile: { name: '' } } }),

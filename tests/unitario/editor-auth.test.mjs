@@ -71,7 +71,7 @@ test('public prototype: IA manager, expanded flow editor and scripts compile',as
   assert.match(gerenciadorIa,/questions:\[\], minMatch:70/);
   assert.match(html,/<script src=["']\/compartilhado\/assistente\/chat-conversacional\.js["']><\/script>/);
 
-  assert.match(chat,/\/portfolios\/\$\{encodeURIComponent\(portfolioAddress\(\)\)\}\/assistant\/messages/);
+  assert.match(chat,/\/sites\/\$\{encodeURIComponent\(portfolioAddress\(\)\)\}\/assistant\/messages/);
   assert.match(chat,/event\.target\.id !== 'chatForm'/);
   assert.match(chat,/event\.target\.closest\?\.\('#agentButton,#agentHint'\)/);
   assert.match(chat,/recentBlockId: recent\.blockId/);
@@ -93,7 +93,7 @@ test('public prototype: IA manager, expanded flow editor and scripts compile',as
     async path=>{requests.push(path);return{ok:true,json:async()=>({conteudo:{prototypeState:{}}})};},
   );
   await load(false);
-  assert.deepEqual(requests,['/portfolios/portfolio-do-host']);
+  assert.deepEqual(requests,['/sites/portfolio-do-host']);
   assert.doesNotMatch(chat,/flowId:\s*recent\.flowId|recent\.flowId/);
   assert.match(chat,/assistant\?\.enabled === false/);
   assert.match(chat,/config\.identity\?\.visible === false/);

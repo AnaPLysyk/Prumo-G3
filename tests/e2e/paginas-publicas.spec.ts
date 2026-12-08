@@ -10,6 +10,11 @@ for (const viewport of [{width:1280,height:600},{width:390,height:640}]) {
       await expect(page).toHaveURL(new RegExp('/'+rota+'$'))
       const pagina=page.locator('.institucional')
       await expect(pagina).toBeVisible()
+      // A página cresce depois do primeiro traçado: a webfont de index.html (display=swap) reenvrolhe um
+      // parágrafo e o fundo desce 23px em 390px — medido em t0→t60. Um "End" antes disso deixa um resíduo
+      // que o poll de 5s nunca alcança, porque o alvo se moveu depois do scroll. Esperar o layout assentar
+      // troca só o mecanismo de espera: a exigência de parar a ≤2px do fim continua idêntica.
+      await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(null))))})
       await expect.poll(()=>pagina.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
       const temRolagem=await pagina.evaluate(el=>el.scrollHeight>el.clientHeight+1)
       if(temRolagem){

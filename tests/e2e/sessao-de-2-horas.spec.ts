@@ -14,6 +14,14 @@ async function criarContaLogada(page: Page) {
   }, { caminho, corpo })
   await chamar('/auth/register', { nome: 'Dona da Sessão', email, password: 'senha-segura-123' })
   const verificada = await chamar('/auth/register/verify', { email, codigo: '123456' })
+  // Reconsulta pela API: o cadastro escreveu mesmo. O token que o POST devolveu tem que abrir, por GET, a conta
+  // que ele diz ter criado — sem isso o arquivo só conferia a resposta do POST.
+  const conta = await page.evaluate(async (t) => {
+    const resposta = await fetch('/api/v1/auth/me', { method: 'GET', headers: { Authorization: `Bearer ${t}` } })
+    return { status: resposta.status, json: await resposta.json().catch(() => null) as Record<string, any> | null }
+  }, verificada.accessToken!)
+  expect(conta.status, `Reconsulta do cadastro: ${JSON.stringify(conta.json)}`).toBe(200)
+  expect(conta.json).toMatchObject({ nome: 'Dona da Sessão', email, papel: 'usuario' })
   return { email, token: verificada.accessToken! }
 }
 

@@ -44,6 +44,18 @@ jobs:
       - name: Validate OpenAPI contract
         run: npm run docs:openapi:check
 
+      - name: Validate documentation cites real routes
+        run: npm run docs:inventario
+
+      - name: Validate database migrations against the committed inventory
+        run: npm run db:inventario:check
+
+      - name: Validate the committed test inventory against the suite
+        run: npm run test:inventario:check
+
+      - name: Validate operation consumers and traceability matrix
+        run: npm run docs:operacoes -- --check
+
       - name: Security regression gate
         run: npm run test:security
 
@@ -98,3 +110,34 @@ jobs:
         env:
           QA_AGENDA_DATABASE_URL: postgresql://agenda_ci:fixture_ci_only@127.0.0.1:5432/agenda_ci
         run: node --import tsx tests/e2e/encaixe-postgres-ci.mjs
+
+  # As 36 migrations aplicadas num PostgreSQL real: o inventário estático precisa bater com o
+  # catálogo do servidor e as constraints precisam recusar de verdade (SQLSTATE), não só no parser.
+  migrations-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: migrations_ci
+          POSTGRES_PASSWORD: fixture_ci_only
+          POSTGRES_DB: migrations_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U migrations_ci -d migrations_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Apply, replay and audit every migration on PostgreSQL 16
+        env:
+          QA_MIGRATIONS_DATABASE_URL: postgresql://migrations_ci:fixture_ci_only@127.0.0.1:5432/migrations_ci
+        run: node --import tsx tests/e2e/migrations-postgres-ci.mjs

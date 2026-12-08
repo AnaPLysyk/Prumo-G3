@@ -64,11 +64,11 @@ test('API conserva conteúdo e links do modelo de barbearia no rascunho', async 
     const catalogo = componentes.find(c => c.tipo === 'catalogo')
     catalogo.itens = ['Corte | R$ 60,00 | 40 min']
     catalogo.exemplo = false
-    const atual = await app.inject({ method: 'GET', url: '/api/v1/me/portfolio', headers: { authorization } })
-    const salvo = await app.inject({ method: 'PUT', url: '/api/v1/me/portfolio', headers: { authorization },
+    const atual = await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: { authorization } })
+    const salvo = await app.inject({ method: 'PUT', url: '/api/v1/me/sites/rascunho', headers: { authorization },
       payload: { revisaoEsperada: atual.json().revisao, conteudo: { ...atual.json().conteudo, website }, publicado: false } })
     assert.equal(salvo.statusCode, 200, salvo.body)
-    const lido = await app.inject({ method: 'GET', url: '/api/v1/me/portfolio', headers: { authorization } })
+    const lido = await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: { authorization } })
     assert.equal(lido.statusCode, 200)
     const recuperado = lido.json().conteudo.website
     assert.equal(recuperado.segmento, 'barbearia')

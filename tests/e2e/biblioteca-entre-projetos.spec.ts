@@ -12,22 +12,22 @@ async function criarConta(request:APIRequestContext,sufixo:string){
 }
 test('reutilização entre sites da própria conta preserva origem e rejeita conta externa',async({page,request})=>{
  const headers=await criarConta(request,'dona')
- const lista=await (await request.get('/api/v1/me/portfolios',{headers})).json()
+ const lista=await (await request.get('/api/v1/me/sites',{headers})).json()
  const origem=lista[0].endereco
- const novo=await request.post('/api/v1/me/portfolios',{headers})
+ const novo=await request.post('/api/v1/me/sites',{headers})
  expect(novo.ok()).toBeTruthy()
  const destino=(await novo.json()).endereco
  async function preparar(endereco:string,nome:string,titulo:string){
-  const dados=await (await request.get('/api/v1/me/portfolio?endereco='+encodeURIComponent(endereco),{headers})).json()
+  const dados=await (await request.get('/api/v1/me/sites/rascunho?endereco='+encodeURIComponent(endereco),{headers})).json()
   const website=criarSite('branco','',nome)
   if(endereco===origem)website.aparencia={...website.aparencia,estruturaDoSite:'institucional-em-colunas',tipoDeFundo:'imagem',imagemDeFundo:'/favicon.ico',corDeFundo:'#242425'}
   website.paginas[0].secoes=[{id:'s1',titulo:'Seção de teste',visivel:true,componentes:[{...criarComponente('titulo'),id:'original-'+endereco,titulo,exemplo:false}]}]
-  const r=await request.put('/api/v1/me/portfolio?endereco='+encodeURIComponent(endereco),{headers,data:{revisaoEsperada:dados.revisao,conteudo:{...dados.conteudo,website},publicado:false}})
+  const r=await request.put('/api/v1/me/sites/rascunho?endereco='+encodeURIComponent(endereco),{headers,data:{revisaoEsperada:dados.revisao,conteudo:{...dados.conteudo,website},publicado:false}})
   expect(r.status(),await r.text()).toBe(200)
  }
  await preparar(origem,'Fonte QA','Título exclusivo da origem')
  await preparar(destino,'Destino QA','Conteúdo do destino')
- const urlOrigem='/api/v1/me/portfolio?endereco='+encodeURIComponent(origem)
+ const urlOrigem='/api/v1/me/sites/rascunho?endereco='+encodeURIComponent(origem)
  const antes=await (await request.get(urlOrigem,{headers})).json()
  const outraConta=await criarConta(request,'externa')
  const bloqueado=await request.get(urlOrigem,{headers:outraConta})
@@ -50,7 +50,7 @@ test('reutilização entre sites da própria conta preserva origem e rejeita con
  await expect(canvas.locator('[data-cid="original-'+origem+'"]')).toHaveCount(0)
  await page.getByRole('button',{name:'Salvar rascunho',exact:true}).click()
  await expect.poll(async()=>{
-  const atual=await (await request.get('/api/v1/me/portfolio?endereco='+encodeURIComponent(destino),{headers})).json()
+  const atual=await (await request.get('/api/v1/me/sites/rascunho?endereco='+encodeURIComponent(destino),{headers})).json()
   return atual.conteudo.website.paginas[0].secoes[0].componentes.map(c=>c.titulo)
  }).toContain('Título exclusivo da origem')
  await page.getByRole('button',{name:'Aparência',exact:true}).click()
@@ -65,7 +65,7 @@ test('reutilização entre sites da própria conta preserva origem e rejeita con
  await estilos.getByRole('button',{name:'Aplicar aparência completa',exact:true}).click()
  await expect(estilos.getByText('Aparência completa aplicada. Conteúdo preservado.',{exact:true})).toBeVisible()
  await page.getByRole('button',{name:'Salvar rascunho',exact:true}).click()
- const urlDestino='/api/v1/me/portfolio?endereco='+encodeURIComponent(destino)
+ const urlDestino='/api/v1/me/sites/rascunho?endereco='+encodeURIComponent(destino)
  await expect.poll(async()=>{
   const atual=await (await request.get(urlDestino,{headers})).json()
   return atual.conteudo.website.aparencia
@@ -86,9 +86,9 @@ for(const modelo of ['portfolio','cardapio','institucional'] as const){
   test.skip(!!process.env.BASE_URL,'Somente servidor local descartável')
   test.setTimeout(180000)
   const headers=await criarConta(request,'remontagem-'+modelo)
-  const origem=(await (await request.get('/api/v1/me/portfolios',{headers})).json())[0].endereco
-  const destino=(await (await request.post('/api/v1/me/portfolios',{headers})).json()).endereco
-  const url=(endereco:string)=>'/api/v1/me/portfolio?endereco='+encodeURIComponent(endereco)
+  const origem=(await (await request.get('/api/v1/me/sites',{headers})).json())[0].endereco
+  const destino=(await (await request.post('/api/v1/me/sites',{headers})).json()).endereco
+  const url=(endereco:string)=>'/api/v1/me/sites/rascunho?endereco='+encodeURIComponent(endereco)
   const original=await (await request.get(url(origem),{headers})).json()
   const website=modelo==='portfolio'?(await import('../../frontend/telas/editor/modelo-portfolio-profissional')).criarSitePortfolioProfissional():modelo==='cardapio'?(await import('../../frontend/telas/editor/modelo-acai-da-thais')).criarSiteAcaiDaThais():(await import('../../frontend/telas/editor/modelo-g3-institucional')).criarSiteG3Institucional()
   // Nome identificável, exclusivo desta conta descartável.
@@ -188,7 +188,7 @@ for(const modelo of ['portfolio','cardapio','institucional'] as const){
   }
   await page.getByRole('button',{name:'Publicar',exact:true}).click()
   await expect(page.getByRole('status').filter({hasText:'salvas e publicadas'})).toBeVisible({timeout:20000})
-  const publicado=await request.get('/api/v1/portfolios/'+encodeURIComponent(destino))
+  const publicado=await request.get('/api/v1/sites/'+encodeURIComponent(destino))
   expect(publicado.status()).toBe(200)
   expect((await publicado.json()).conteudo.website.paginas[0].secoes).toEqual(cópias)
   const depois=await (await request.get(url(origem),{headers})).json()

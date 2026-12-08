@@ -22,12 +22,22 @@ const siteDeTeste = {
 
 async function abrirEditor(page: Page) {
   const portfolio = { endereco: 'site-teste', publicado: false, emExemplos: true, revisao: 1, conteudo: { website: siteDeTeste, profile: { name: '' } } }
-  await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(portfolio) }))
-  await page.route(/\/api\/v1\/me\/portfolios$/,r=>r.request().method()==='GET'?r.fulfill({json:[]}):r.fallback())
+  await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(portfolio) }))
+  await page.route(/\/api\/v1\/me\/sites$/,r=>r.request().method()==='GET'?r.fulfill({json:[]}):r.fallback())
  await page.goto('/')
   await page.evaluate(() => sessionStorage.setItem('portfolio_access_token', 'token-de-teste'))
   await page.reload()
   await expect(page.locator('.site-editor')).toBeVisible({timeout:20000})
+  // O CSS do editor é chunk preguiçoso (main.*.css não contém nenhuma regra .site-editor): entre a
+  // casca ficar visível e a folha chegar, a prévia fica em flow estático e não alcança a barra da
+  // conta — medir nesse instante inverte as asserções de sobreposição. Este gate espera o layout que
+  // as asserções medem; nenhuma faixa, largura ou exigência muda por causa dele.
+  await page.waitForFunction(() => {
+    const casca = document.querySelector('.site-editor'), previa = document.querySelector('.site-editor__moldura')
+    if (!casca || !previa) return false
+    const c = getComputedStyle(casca), m = getComputedStyle(previa)
+    return c.position === 'fixed' && m.overflowY === 'auto' && m.flexGrow !== '0'
+  }, null, { timeout: 20_000, polling: 'raf' })
 }
 
 type Caixa = { x: number; y: number; width: number; height: number }

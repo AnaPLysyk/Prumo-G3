@@ -9,11 +9,11 @@ async function publicar(request:APIRequestContext,componentes:ComponenteDoSite[]
  const v=await request.post('/api/v1/auth/register/verify',{data:{email,codigo:'123456'}})
  expect(v.ok()).toBeTruthy()
  const token=(await v.json()).accessToken,headers={Authorization:'Bearer '+token}
- const atual=await (await request.get('/api/v1/me/portfolio',{headers})).json()
+ const atual=await (await request.get('/api/v1/me/sites/rascunho',{headers})).json()
  const website=criarSite('branco','','Monitor navegador')
  website.paginas[0].secoes=[{id:'s1',titulo:'QA',visivel:true,componentes}]
  const endereco=atual.endereco
- const r=await request.put('/api/v1/me/portfolio?endereco='+endereco,{headers,data:{revisaoEsperada:atual.revisao,conteudo:{...atual.conteudo,website},publicado:true}})
+ const r=await request.put('/api/v1/me/sites/rascunho?endereco='+endereco,{headers,data:{revisaoEsperada:atual.revisao,conteudo:{...atual.conteudo,website},publicado:true}})
  expect(r.status(),await r.text()).toBe(200)
  const dados=async()=>await (await request.get('/api/v1/me/desempenho?endereco='+endereco,{headers})).json()
  return {endereco,token,dados}

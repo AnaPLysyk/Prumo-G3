@@ -1,7 +1,7 @@
 import {expect,test} from '@playwright/test'
 const website={versao:1,nome:'Site teste',tipo:'institucional',segmento:'',paginas:[{id:'p1',titulo:'Início',slug:'/',secoes:[{id:'s1',titulo:'Apresentação',visivel:true,componentes:[{id:'c1',tipo:'titulo',titulo:'Título original',texto:'',link:'',midia:'',itens:[],preco:''}]}]}],aparencia:{tipoDeFundo:'solido',corDeFundo:'#ffffff',corDoTexto:'#111111',corDosTitulos:'#111111',corDeDestaque:'#005862',imagemDeFundo:'',corSobreposta:'#000000',opacidadeSobreposta:0,inicioDoDegrade:'#ffffff',fimDoDegrade:'#eeeeee',fonte:'sans',larguraMaxima:1120,espacamento:32,colunasCelular:1,colunasTablet:2,colunasComputador:3,raioDaBorda:16,movimento:'suave'}}
 async function abrir(page,documento:unknown=website){
- await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({endereco:'site-teste',publicado:false,revisao:1,conteudo:{website:documento,profile:{name:''}}})}))
+ await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({endereco:'site-teste',publicado:false,revisao:1,conteudo:{website:documento,profile:{name:''}}})}))
  await page.goto('/')
  await page.evaluate(()=>sessionStorage.setItem('portfolio_access_token','token-de-teste'))
  await page.reload()
@@ -17,15 +17,23 @@ for(const [width,height] of [[1440,900],[1024,768],[390,844]]){
   await expect(editor).toHaveCSS('padding-bottom','0px')
   expect(Math.abs(lateral!.y+lateral!.height-caixa!.y-caixa!.height)).toBeLessThanOrEqual(2)
   if(width>900)expect(Math.abs(previa!.y+previa!.height-caixa!.y-caixa!.height)).toBeLessThanOrEqual(2)
+  // Acima de 900px de janela a barra flutua sobre o canvas; ate 900px o workspace mobile a ancora em fluxo (d213f0c).
   const ferramentas=page.locator('.site-editor__ferramentas')
-  await expect(ferramentas).toHaveCSS('position',width>900?'absolute':'relative')
-  if(width<=900){
+  if(width>900){
+    await expect(ferramentas).toHaveCSS('position','absolute')
+  }else{
+    await expect(ferramentas).toHaveCSS('position','relative')
     const barra=await ferramentas.boundingBox()
+    expect(barra!.width,`barra ancora na coluna em ${width}px`).toBeGreaterThan(0)
+    expect(Math.abs(barra!.width-caixa!.width),`barra ocupa a largura do editor em ${width}px`).toBeLessThanOrEqual(2)
+    expect(barra!.y+barra!.height,`barra fica na area visivel em ${width}px`).toBeLessThanOrEqual(height+2)
+    await expect(ferramentas.getByRole('button').first()).toBeInViewport()
     const previaCompleta=await page.locator('.site-editor__previa').boundingBox()
     expect(barra!.y+barra!.height).toBeLessThanOrEqual(previaCompleta!.y+previaCompleta!.height+1)
     expect(barra!.x).toBeGreaterThanOrEqual(0)
     expect(barra!.x+barra!.width).toBeLessThanOrEqual(width+1)
   }
+  // Na janela larga o rolar e invisivel; na estreita a barra aparece de proposito (d213f0c).
   await expect(corpo).toHaveCSS('scrollbar-width',width>900?'none':'auto')
   await expect(corpo.locator('textarea,input[type=text],input:not([type])')).toHaveCount(0)
   const b=page.getByRole('region',{name:'Inserção rápida'})

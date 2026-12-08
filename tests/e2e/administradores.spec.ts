@@ -63,6 +63,13 @@ test('marcar e desmarcar administrador: o Comercial aparece e some, a assinatura
   const central = principal.pagina.getByRole('region', { name: 'Administrador' })
   const pix = await principal.pagina.evaluate(async () => (await fetch('/api/v1/admin/comercial/pix', {method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+sessionStorage.getItem('portfolio_access_token')},body:JSON.stringify({chave:'pix-e2e@teste.local',nomeRecebedor:'Prumo G3',cidade:'Sao Paulo'})})).status)
   expect(pix).toBe(200)
+  // Reconsulta: o 200 do PUT só diria que o servidor aceitou o corpo. A chave tem que voltar pela própria API,
+  // já normalizada para o campo 59 do BR Code (cidade em maiúsculas, sem acento) — o que o POST não mostra.
+  const pixLido = await principal.pagina.evaluate(async () => {
+    const resposta = await fetch('/api/v1/admin/comercial/pix', { method: 'GET', headers: { Authorization: 'Bearer ' + sessionStorage.getItem('portfolio_access_token') } })
+    return await resposta.json() as { chave: string, nomeRecebedor: string, cidade: string }
+  })
+  expect(pixLido).toMatchObject({ chave: 'pix-e2e@teste.local', nomeRecebedor: 'Prumo G3', cidade: 'SAO PAULO' })
   const pedido = await gestor.pagina.evaluate(async () => {
     const r=await fetch('/api/v1/me/assinatura/pagamentos',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+sessionStorage.getItem('portfolio_access_token')},body:JSON.stringify({aceitouAssinatura:true})})
     return {status:r.status,id:(await r.json()).pagamento?.id}
@@ -165,6 +172,9 @@ test('marcar e desmarcar administrador: o Comercial aparece e some, a assinatura
   const token = await gestor.pagina.evaluate(() => sessionStorage.getItem('portfolio_access_token'))
   const alteracao = await gestor.pagina.evaluate(async (t) => (await fetch('/api/v1/admin/comercial/planos/essencial', { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` }, body: JSON.stringify({ descricao: 'Plano ajustado pelo novo administrador.' }) })).status, token)
   expect(alteracao).toBe(200)
+  // Reconsulta pela API de planos: a descrição nova é o que está gravado, e não só o que o PUT aceitou.
+  const planos = await gestor.pagina.evaluate(async (t) => (await fetch('/api/v1/admin/comercial/planos', { method: 'GET', headers: { Authorization: `Bearer ${t}` } })).json() as Array<{ id: string, descricao: string }>, token)
+  expect(planos.find((p) => p.id === 'essencial')?.descricao).toBe('Plano ajustado pelo novo administrador.')
   await gestor.pagina.locator('.barra-conta').getByRole('button', { name: 'Administrador', exact: true }).click()
   const centralDoGestor = gestor.pagina.getByRole('region', { name: 'Administrador' })
   await centralDoGestor.getByRole('tab', { name: 'Histórico' }).click()

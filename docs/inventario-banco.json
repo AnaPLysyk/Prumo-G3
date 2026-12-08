@@ -1,0 +1,1343 @@
+{
+  "geradoEm": "2026-12-07T21:24:07.594Z",
+  "migrations": 36,
+  "intervalo": "001-plataforma.sql .. 041-agenda-persistente.sql",
+  "lacunasDeNumeracao": [
+    "35 a 39"
+  ],
+  "medido": {
+    "arquivos": 36,
+    "sentencas": 123,
+    "statementsDeDados": 16,
+    "tabelas": 33,
+    "colunas": 232,
+    "fks": 38,
+    "checks": 34,
+    "unicos": 6,
+    "indices": 27,
+    "checagens": 34,
+    "fksSemIndice": 18,
+    "tabelasSemSql": 1,
+    "tabelasSemPoda": 24
+  },
+  "problemas": {
+    "fkSemTabelaDestino": 0,
+    "fkSemColunaDestino": 0,
+    "fkLarguraDivergente": 1,
+    "indiceDuplicado": 0,
+    "indiceRedundante": 1,
+    "enumSemCheck": 5,
+    "referenciaSemFk": 1,
+    "sqlDeTabelaInexistente": 0,
+    "sqlDeColunaInexistente": 0,
+    "migrationForaDaOrdem": 0,
+    "migracaoEditadaAposCommit": 0,
+    "colunaNaoNulaSemPadrao": 0,
+    "identificadorCamelCase": 0
+  },
+  "hashes": {
+    "001-plataforma.sql": "8c3f514c29d9a258",
+    "002-exemplos.sql": "f12925d9f4130a26",
+    "003-exemplos-ativados.sql": "c2ce74adf2859cf7",
+    "004-rascunho-e-publicado.sql": "633017956b7edc88",
+    "005-autenticacao-completa.sql": "be5d79d25ca1b786",
+    "006-limites-persistentes.sql": "7b0a1d14a2527d01",
+    "007-varios-sites-por-conta.sql": "9fb9754235ca2339",
+    "008-mensagens-de-contato.sql": "c88d4c57adc89c65",
+    "009-planos-e-assinaturas.sql": "ec510030925e91a5",
+    "010-pix-manual.sql": "1ec8c108aca3f5bc",
+    "011-periodo-gratuito-e-suspensao.sql": "9600dd2b265c0992",
+    "012-enderecos-personalizados.sql": "5e677112c21426d7",
+    "013-pix-semiautomatico.sql": "52d049a3c91e0697",
+    "014-planos-comerciais.sql": "736ada95b7a8560f",
+    "015-solicitacoes-de-servico.sql": "cf96d964d3345a54",
+    "016-autorizacao-de-edicao.sql": "344772570e31bbd6",
+    "017-administracao-de-contas-e-sites.sql": "a16b9e7f6b4717ce",
+    "018-oferta-comercial-coerente.sql": "c958649291260d35",
+    "019-inventario-infraestrutura.sql": "2f758bc5eb4254ff",
+    "020-assinatura-manual-simples.sql": "48bd77f301d16c8a",
+    "021-permissao-design-plano.sql": "160ffe512df98306",
+    "022-permissoes-cardapio-whatsapp.sql": "bfb09d496b511bbf",
+    "023-permissoes-recursos-avancados.sql": "7dd78a8db6914f06",
+    "024-cotas-geracao-ia.sql": "6645169b93934a92",
+    "025-mfa-administrativa.sql": "2c479b475c52a2d9",
+    "026-mfa-recuperacao.sql": "4ed1cab47babdfcd",
+    "027-desempenho-site.sql": "f42c6c72406e3842",
+    "028-origem-desempenho.sql": "7b6cb2ba12ccb03a",
+    "029-tempo-visivel-site.sql": "f278af081e2e5a94",
+    "030-campanha-comercial.sql": "9c132b122e7ae4af",
+    "031-cupons-comerciais.sql": "4dfb849502e2a376",
+    "032-vitrine-planos.sql": "250598cd78253286",
+    "033-comunicacoes-comerciais.sql": "9992f27083bb2f48",
+    "034-contrato-cobranca.sql": "f02474f31c03663f",
+    "040-monitoramento-componentes.sql": "eb6875f37de2dbfa",
+    "041-agenda-persistente.sql": "b171e382e30dfef7"
+  },
+  "detalhes": {
+    "fkSemTabelaDestino": [],
+    "fkSemColunaDestino": [],
+    "fkLarguraDivergente": [
+      "pagamentos.plano_id VARCHAR(40) -> planos.id VARCHAR(30)"
+    ],
+    "indiceDuplicado": [],
+    "indiceRedundante": [
+      "eventos_desempenho_site: eventos_desempenho_site_periodo_idx(portfolio_id,criado_em) é prefixo de eventos_desempenho_componentes_idx(portfolio_id,criado_em,componente_id) [parcial]"
+    ],
+    "enumSemCheck": [
+      "auditoria_comercial.acao VARCHAR(40) (009-planos-e-assinaturas.sql)",
+      "eventos_desempenho_site.origem VARCHAR(64) (027-desempenho-site.sql)",
+      "eventos_envio_email.operacao VARCHAR(30) (006-limites-persistentes.sql)",
+      "midias.tipo VARCHAR(100) (001-plataforma.sql)",
+      "notificacoes_vencimento.marco VARCHAR(10) (011-periodo-gratuito-e-suspensao.sql)"
+    ],
+    "referenciaSemFk": [
+      "pagamentos.cupom_codigo->cupons_comerciais.codigo"
+    ],
+    "sqlDeTabelaInexistente": [],
+    "sqlDeColunaInexistente": [],
+    "migrationForaDaOrdem": [],
+    "migracaoEditadaAposCommit": [],
+    "colunaNaoNulaSemPadrao": [],
+    "identificadorCamelCase": [],
+    "fksSemIndice": [
+      "identidades_externas.usuario_id (CASCADE)",
+      "estados_oauth_google.usuario_id (CASCADE)",
+      "tickets_login_google.usuario_id (CASCADE)",
+      "assinaturas.plano_id (NO ACTION)",
+      "pagamentos.assinatura_id (CASCADE)",
+      "pagamentos.confirmado_por (SET NULL)",
+      "pagamentos.plano_id (NO ACTION)",
+      "cortesias.concedida_por (SET NULL)",
+      "cortesias.revogada_por (SET NULL)",
+      "auditoria_comercial.administradora_id (SET NULL)",
+      "suspensoes_administrativas.suspensa_por (SET NULL)",
+      "suspensoes_administrativas.reativada_por (SET NULL)",
+      "aliases_endereco.usuario_id (CASCADE)",
+      "solicitacoes_servico.respondida_por (SET NULL)",
+      "autorizacao_edicao.concedida_por (CASCADE)",
+      "autorizacao_edicao.revogada_por (SET NULL)",
+      "sites_suspensos.suspenso_por (SET NULL)",
+      "sites_suspensos.reativado_por (SET NULL)"
+    ],
+    "tabelasSemSql": [
+      "midias"
+    ],
+    "tabelasSemPoda": [
+      "agendas_atendimento",
+      "assinaturas",
+      "auditoria_comercial",
+      "autorizacao_edicao",
+      "campanha_comercial",
+      "comunicacoes_comerciais",
+      "configuracao_infraestrutura",
+      "configuracao_pix",
+      "cortesias",
+      "cotas_geracao_ia",
+      "cupons_comerciais",
+      "eventos_desempenho_site",
+      "identidades_externas",
+      "mensagens_contato",
+      "mfa_administrativa",
+      "mfa_recuperacao_consumida",
+      "notificacoes_vencimento",
+      "pagamentos",
+      "periodo_gratuito",
+      "planos",
+      "sessoes",
+      "sites_suspensos",
+      "solicitacoes_servico",
+      "suspensoes_administrativas"
+    ],
+    "indices": [
+      {
+        "nome": "sessoes_usuario_id_idx",
+        "tabela": "sessoes",
+        "colunas": [
+          "usuario_id"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "sessoes_expiracao_idx",
+        "tabela": "sessoes",
+        "colunas": [
+          "expiracao"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "midias_portfolio_id_idx",
+        "tabela": "midias",
+        "colunas": [
+          "portfolio_id"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "portfolios_em_exemplos_idx",
+        "tabela": "portfolios",
+        "colunas": [
+          "atualizado_em"
+        ],
+        "unico": false,
+        "parcial": true
+      },
+      {
+        "nome": "codigos_autenticacao_expiracao_idx",
+        "tabela": "codigos_autenticacao",
+        "colunas": [
+          "expira_em"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "estados_oauth_google_expiracao_idx",
+        "tabela": "estados_oauth_google",
+        "colunas": [
+          "expira_em"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "tickets_login_google_expiracao_idx",
+        "tabela": "tickets_login_google",
+        "colunas": [
+          "expira_em"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "tentativas_autenticacao_chave_idx",
+        "tabela": "tentativas_autenticacao",
+        "colunas": [
+          "chave",
+          "criado_em"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "eventos_envio_email_email_idx",
+        "tabela": "eventos_envio_email",
+        "colunas": [
+          "email_hash",
+          "criado_em"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "eventos_envio_email_ip_idx",
+        "tabela": "eventos_envio_email",
+        "colunas": [
+          "ip_hash",
+          "criado_em"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "eventos_envio_email_criado_idx",
+        "tabela": "eventos_envio_email",
+        "colunas": [
+          "criado_em"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "portfolios_usuario_id_idx",
+        "tabela": "portfolios",
+        "colunas": [
+          "usuario_id",
+          "criado_em"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "mensagens_contato_portfolio_idx",
+        "tabela": "mensagens_contato",
+        "colunas": [
+          "portfolio_id",
+          "criada_em"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "mensagens_contato_ip_idx",
+        "tabela": "mensagens_contato",
+        "colunas": [
+          "ip_hash",
+          "criada_em"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "pagamentos_usuario_idx",
+        "tabela": "pagamentos",
+        "colunas": [
+          "usuario_id",
+          "criado_em"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "cortesias_ativa_idx",
+        "tabela": "cortesias",
+        "colunas": [
+          "usuario_id"
+        ],
+        "unico": true,
+        "parcial": true
+      },
+      {
+        "nome": "aliases_endereco_portfolio_idx",
+        "tabela": "aliases_endereco",
+        "colunas": [
+          "portfolio_id"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "pagamentos_txid_unico",
+        "tabela": "pagamentos",
+        "colunas": [
+          "txid"
+        ],
+        "unico": true,
+        "parcial": true
+      },
+      {
+        "nome": "pagamentos_referencia_bancaria_unica",
+        "tabela": "pagamentos",
+        "colunas": [
+          "referencia_bancaria"
+        ],
+        "unico": true,
+        "parcial": true
+      },
+      {
+        "nome": "solicitacoes_servico_usuario_idx",
+        "tabela": "solicitacoes_servico",
+        "colunas": [
+          "usuario_id",
+          "criada_em"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "solicitacoes_servico_portfolio_idx",
+        "tabela": "solicitacoes_servico",
+        "colunas": [
+          "portfolio_id"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "solicitacoes_servico_design_aberta_unica",
+        "tabela": "solicitacoes_servico",
+        "colunas": [
+          "portfolio_id"
+        ],
+        "unico": true,
+        "parcial": true
+      },
+      {
+        "nome": "autorizacao_edicao_usuario_idx",
+        "tabela": "autorizacao_edicao",
+        "colunas": [
+          "usuario_id",
+          "criada_em"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "autorizacao_edicao_portfolio_idx",
+        "tabela": "autorizacao_edicao",
+        "colunas": [
+          "portfolio_id"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "autorizacao_edicao_nao_revogada_unica",
+        "tabela": "autorizacao_edicao",
+        "colunas": [
+          "portfolio_id"
+        ],
+        "unico": true,
+        "parcial": true
+      },
+      {
+        "nome": "eventos_desempenho_site_periodo_idx",
+        "tabela": "eventos_desempenho_site",
+        "colunas": [
+          "portfolio_id",
+          "criado_em"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "eventos_desempenho_componentes_idx",
+        "tabela": "eventos_desempenho_site",
+        "colunas": [
+          "portfolio_id",
+          "criado_em",
+          "componente_id"
+        ],
+        "unico": false,
+        "parcial": true
+      }
+    ],
+    "lacunasDeNumeracao": [
+      "35 a 39"
+    ],
+    "tabelas": [
+      {
+        "nome": "usuarios",
+        "criadaEm": "001-plataforma.sql",
+        "colunas": [
+          "criado_em",
+          "email",
+          "email_verificado",
+          "id",
+          "nome",
+          "papel",
+          "senha_hash",
+          "status"
+        ],
+        "obrigatorias": [
+          "email",
+          "nome",
+          "papel",
+          "senha_hash",
+          "status"
+        ],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [],
+        "unicas": [
+          "usuarios_email_key(email)"
+        ],
+        "checks": 3,
+        "indices": []
+      },
+      {
+        "nome": "portfolios",
+        "criadaEm": "001-plataforma.sql",
+        "colunas": [
+          "atualizado_em",
+          "conteudo",
+          "conteudo_publicado",
+          "criado_em",
+          "em_exemplos",
+          "endereco",
+          "id",
+          "publicado",
+          "revisao",
+          "usuario_id"
+        ],
+        "obrigatorias": [
+          "conteudo",
+          "endereco",
+          "usuario_id"
+        ],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [
+          "usuario_id->usuarios.id CASCADE"
+        ],
+        "unicas": [
+          "portfolios_endereco_key(endereco)"
+        ],
+        "checks": 1,
+        "indices": [
+          "portfolios_em_exemplos_idx (parcial)",
+          "portfolios_usuario_id_idx"
+        ]
+      },
+      {
+        "nome": "sessoes",
+        "criadaEm": "001-plataforma.sql",
+        "colunas": [
+          "criado_em",
+          "encerrada_em",
+          "expiracao",
+          "id",
+          "token_hash",
+          "usuario_id"
+        ],
+        "obrigatorias": [
+          "expiracao",
+          "token_hash",
+          "usuario_id"
+        ],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [
+          "usuario_id->usuarios.id CASCADE"
+        ],
+        "unicas": [],
+        "checks": 0,
+        "indices": [
+          "sessoes_usuario_id_idx",
+          "sessoes_expiracao_idx"
+        ]
+      },
+      {
+        "nome": "midias",
+        "criadaEm": "001-plataforma.sql",
+        "colunas": [
+          "arquivo",
+          "criado_em",
+          "id",
+          "portfolio_id",
+          "tipo"
+        ],
+        "obrigatorias": [
+          "arquivo",
+          "portfolio_id",
+          "tipo"
+        ],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [
+          "portfolio_id->portfolios.id CASCADE"
+        ],
+        "unicas": [],
+        "checks": 0,
+        "indices": [
+          "midias_portfolio_id_idx"
+        ]
+      },
+      {
+        "nome": "codigos_autenticacao",
+        "criadaEm": "005-autenticacao-completa.sql",
+        "colunas": [
+          "codigo_hash",
+          "consumido_em",
+          "dados",
+          "email",
+          "enviado_em",
+          "expira_em",
+          "tentativas",
+          "tipo"
+        ],
+        "obrigatorias": [
+          "codigo_hash",
+          "email",
+          "expira_em",
+          "tipo"
+        ],
+        "primarias": [
+          "email",
+          "tipo"
+        ],
+        "estrangeiras": [],
+        "unicas": [],
+        "checks": 2,
+        "indices": [
+          "codigos_autenticacao_expiracao_idx"
+        ]
+      },
+      {
+        "nome": "identidades_externas",
+        "criadaEm": "005-autenticacao-completa.sql",
+        "colunas": [
+          "criado_em",
+          "email",
+          "id_externo",
+          "provedor",
+          "usuario_id"
+        ],
+        "obrigatorias": [
+          "email",
+          "id_externo",
+          "provedor",
+          "usuario_id"
+        ],
+        "primarias": [
+          "provedor",
+          "id_externo"
+        ],
+        "estrangeiras": [
+          "usuario_id->usuarios.id CASCADE"
+        ],
+        "unicas": [
+          "identidades_externas_provedor_usuario_id_key(provedor,usuario_id)"
+        ],
+        "checks": 0,
+        "indices": []
+      },
+      {
+        "nome": "estados_oauth_google",
+        "criadaEm": "005-autenticacao-completa.sql",
+        "colunas": [
+          "consumido_em",
+          "criado_em",
+          "expira_em",
+          "hash_estado",
+          "modo",
+          "usuario_id",
+          "verificador_pkce"
+        ],
+        "obrigatorias": [
+          "expira_em",
+          "modo",
+          "verificador_pkce"
+        ],
+        "primarias": [
+          "hash_estado"
+        ],
+        "estrangeiras": [
+          "usuario_id->usuarios.id CASCADE"
+        ],
+        "unicas": [],
+        "checks": 1,
+        "indices": [
+          "estados_oauth_google_expiracao_idx"
+        ]
+      },
+      {
+        "nome": "tickets_login_google",
+        "criadaEm": "005-autenticacao-completa.sql",
+        "colunas": [
+          "consumido_em",
+          "criado_em",
+          "expira_em",
+          "hash_ticket",
+          "usuario_id"
+        ],
+        "obrigatorias": [
+          "expira_em",
+          "usuario_id"
+        ],
+        "primarias": [
+          "hash_ticket"
+        ],
+        "estrangeiras": [
+          "usuario_id->usuarios.id CASCADE"
+        ],
+        "unicas": [],
+        "checks": 0,
+        "indices": [
+          "tickets_login_google_expiracao_idx"
+        ]
+      },
+      {
+        "nome": "tentativas_autenticacao",
+        "criadaEm": "006-limites-persistentes.sql",
+        "colunas": [
+          "chave",
+          "criado_em",
+          "id"
+        ],
+        "obrigatorias": [
+          "chave"
+        ],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [],
+        "unicas": [],
+        "checks": 0,
+        "indices": [
+          "tentativas_autenticacao_chave_idx"
+        ]
+      },
+      {
+        "nome": "eventos_envio_email",
+        "criadaEm": "006-limites-persistentes.sql",
+        "colunas": [
+          "categoria",
+          "codigo_provedor",
+          "correlacao",
+          "criado_em",
+          "email_hash",
+          "id",
+          "identificador_provedor",
+          "ip_hash",
+          "mensagem_sanitizada",
+          "operacao",
+          "situacao",
+          "status_http"
+        ],
+        "obrigatorias": [
+          "email_hash",
+          "operacao",
+          "situacao"
+        ],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [],
+        "unicas": [],
+        "checks": 1,
+        "indices": [
+          "eventos_envio_email_email_idx",
+          "eventos_envio_email_ip_idx",
+          "eventos_envio_email_criado_idx"
+        ]
+      },
+      {
+        "nome": "mensagens_contato",
+        "criadaEm": "008-mensagens-de-contato.sql",
+        "colunas": [
+          "aviso_enviado",
+          "criada_em",
+          "email",
+          "id",
+          "ip_hash",
+          "lida_em",
+          "mensagem",
+          "nome",
+          "portfolio_id"
+        ],
+        "obrigatorias": [
+          "email",
+          "ip_hash",
+          "mensagem",
+          "nome",
+          "portfolio_id"
+        ],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [
+          "portfolio_id->portfolios.id CASCADE"
+        ],
+        "unicas": [],
+        "checks": 0,
+        "indices": [
+          "mensagens_contato_portfolio_idx",
+          "mensagens_contato_ip_idx"
+        ]
+      },
+      {
+        "nome": "planos",
+        "criadaEm": "009-planos-e-assinaturas.sql",
+        "colunas": [
+          "atualizado_em",
+          "cardapio_disponivel",
+          "cena3d_disponivel",
+          "descricao",
+          "design_disponivel",
+          "disponivel",
+          "efeitos_disponiveis",
+          "gamificacao_disponivel",
+          "id",
+          "limite_geracoes_ia",
+          "limite_manutencao",
+          "limite_sites_publicados",
+          "nome",
+          "periodicidade",
+          "servicos_inclusos",
+          "valor_centavos",
+          "valor_criacao_centavos",
+          "vitrine",
+          "whatsapp_disponivel"
+        ],
+        "obrigatorias": [
+          "limite_sites_publicados",
+          "nome",
+          "valor_centavos"
+        ],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [],
+        "unicas": [],
+        "checks": 6,
+        "indices": []
+      },
+      {
+        "nome": "assinaturas",
+        "criadaEm": "009-planos-e-assinaturas.sql",
+        "colunas": [
+          "atualizada_em",
+          "criada_em",
+          "id",
+          "limite_sites_publicados",
+          "periodicidade",
+          "plano_id",
+          "proximo_vencimento",
+          "status",
+          "usuario_id",
+          "valor_centavos"
+        ],
+        "obrigatorias": [
+          "limite_sites_publicados",
+          "periodicidade",
+          "plano_id",
+          "status",
+          "usuario_id",
+          "valor_centavos"
+        ],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [
+          "usuario_id->usuarios.id CASCADE",
+          "plano_id->planos.id NO ACTION"
+        ],
+        "unicas": [
+          "assinaturas_usuario_id_key(usuario_id)"
+        ],
+        "checks": 4,
+        "indices": []
+      },
+      {
+        "nome": "configuracao_pix",
+        "criadaEm": "009-planos-e-assinaturas.sql",
+        "colunas": [
+          "atualizado_em",
+          "chave",
+          "cidade",
+          "id",
+          "nome_recebedor",
+          "qr_code"
+        ],
+        "obrigatorias": [],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [],
+        "unicas": [],
+        "checks": 1,
+        "indices": []
+      },
+      {
+        "nome": "pagamentos",
+        "criadaEm": "009-planos-e-assinaturas.sql",
+        "colunas": [
+          "aceite_assinatura_em",
+          "assinatura_id",
+          "confirmado_por",
+          "criado_em",
+          "cupom_codigo",
+          "desconto_centavos",
+          "id",
+          "informado_em",
+          "metodo",
+          "moeda",
+          "nome_pagador",
+          "pago_em",
+          "plano_id",
+          "plano_limite_sites",
+          "plano_periodicidade",
+          "plano_valor_centavos",
+          "referencia_bancaria",
+          "referencia_externa",
+          "status",
+          "txid",
+          "usuario_id",
+          "valor_centavos"
+        ],
+        "obrigatorias": [
+          "assinatura_id",
+          "status",
+          "usuario_id",
+          "valor_centavos"
+        ],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [
+          "assinatura_id->assinaturas.id CASCADE",
+          "usuario_id->usuarios.id CASCADE",
+          "confirmado_por->usuarios.id SET NULL",
+          "plano_id->planos.id NO ACTION"
+        ],
+        "unicas": [
+          "pagamentos_referencia_externa_key(referencia_externa)"
+        ],
+        "checks": 4,
+        "indices": [
+          "pagamentos_usuario_idx",
+          "pagamentos_txid_unico (único) (parcial)",
+          "pagamentos_referencia_bancaria_unica (único) (parcial)"
+        ]
+      },
+      {
+        "nome": "cortesias",
+        "criadaEm": "009-planos-e-assinaturas.sql",
+        "colunas": [
+          "concedida_em",
+          "concedida_por",
+          "id",
+          "justificativa",
+          "justificativa_revogacao",
+          "limite_sites_publicados",
+          "revogada_em",
+          "revogada_por",
+          "usuario_id"
+        ],
+        "obrigatorias": [
+          "justificativa",
+          "limite_sites_publicados",
+          "usuario_id"
+        ],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [
+          "usuario_id->usuarios.id CASCADE",
+          "concedida_por->usuarios.id SET NULL",
+          "revogada_por->usuarios.id SET NULL"
+        ],
+        "unicas": [],
+        "checks": 1,
+        "indices": [
+          "cortesias_ativa_idx (único) (parcial)"
+        ]
+      },
+      {
+        "nome": "auditoria_comercial",
+        "criadaEm": "009-planos-e-assinaturas.sql",
+        "colunas": [
+          "acao",
+          "administradora_id",
+          "alvo",
+          "criada_em",
+          "detalhes",
+          "id"
+        ],
+        "obrigatorias": [
+          "acao",
+          "alvo"
+        ],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [
+          "administradora_id->usuarios.id SET NULL"
+        ],
+        "unicas": [],
+        "checks": 0,
+        "indices": []
+      },
+      {
+        "nome": "periodo_gratuito",
+        "criadaEm": "011-periodo-gratuito-e-suspensao.sql",
+        "colunas": [
+          "iniciado_em",
+          "usuario_id",
+          "vence_em"
+        ],
+        "obrigatorias": [
+          "iniciado_em",
+          "vence_em"
+        ],
+        "primarias": [
+          "usuario_id"
+        ],
+        "estrangeiras": [
+          "usuario_id->usuarios.id CASCADE"
+        ],
+        "unicas": [],
+        "checks": 0,
+        "indices": []
+      },
+      {
+        "nome": "notificacoes_vencimento",
+        "criadaEm": "011-periodo-gratuito-e-suspensao.sql",
+        "colunas": [
+          "enviada_em",
+          "marco",
+          "usuario_id"
+        ],
+        "obrigatorias": [
+          "marco",
+          "usuario_id"
+        ],
+        "primarias": [
+          "usuario_id",
+          "marco"
+        ],
+        "estrangeiras": [
+          "usuario_id->usuarios.id CASCADE"
+        ],
+        "unicas": [],
+        "checks": 0,
+        "indices": []
+      },
+      {
+        "nome": "suspensoes_administrativas",
+        "criadaEm": "011-periodo-gratuito-e-suspensao.sql",
+        "colunas": [
+          "justificativa",
+          "justificativa_reativacao",
+          "reativada_em",
+          "reativada_por",
+          "suspensa_em",
+          "suspensa_por",
+          "usuario_id"
+        ],
+        "obrigatorias": [
+          "justificativa"
+        ],
+        "primarias": [
+          "usuario_id"
+        ],
+        "estrangeiras": [
+          "usuario_id->usuarios.id CASCADE",
+          "suspensa_por->usuarios.id SET NULL",
+          "reativada_por->usuarios.id SET NULL"
+        ],
+        "unicas": [],
+        "checks": 0,
+        "indices": []
+      },
+      {
+        "nome": "aliases_endereco",
+        "criadaEm": "012-enderecos-personalizados.sql",
+        "colunas": [
+          "criado_em",
+          "endereco",
+          "portfolio_id",
+          "usuario_id"
+        ],
+        "obrigatorias": [
+          "portfolio_id",
+          "usuario_id"
+        ],
+        "primarias": [
+          "endereco"
+        ],
+        "estrangeiras": [
+          "portfolio_id->portfolios.id CASCADE",
+          "usuario_id->usuarios.id CASCADE"
+        ],
+        "unicas": [],
+        "checks": 0,
+        "indices": [
+          "aliases_endereco_portfolio_idx"
+        ]
+      },
+      {
+        "nome": "solicitacoes_servico",
+        "criadaEm": "015-solicitacoes-de-servico.sql",
+        "colunas": [
+          "atualizada_em",
+          "criada_em",
+          "descricao",
+          "endereco",
+          "id",
+          "portfolio_id",
+          "respondida_em",
+          "respondida_por",
+          "resposta",
+          "status",
+          "tipo",
+          "usuario_id"
+        ],
+        "obrigatorias": [
+          "descricao",
+          "endereco",
+          "portfolio_id",
+          "tipo",
+          "usuario_id"
+        ],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [
+          "usuario_id->usuarios.id CASCADE",
+          "portfolio_id->portfolios.id CASCADE",
+          "respondida_por->usuarios.id SET NULL"
+        ],
+        "unicas": [],
+        "checks": 2,
+        "indices": [
+          "solicitacoes_servico_usuario_idx",
+          "solicitacoes_servico_portfolio_idx",
+          "solicitacoes_servico_design_aberta_unica (único) (parcial)"
+        ]
+      },
+      {
+        "nome": "autorizacao_edicao",
+        "criadaEm": "016-autorizacao-de-edicao.sql",
+        "colunas": [
+          "concedida_por",
+          "criada_em",
+          "endereco",
+          "id",
+          "portfolio_id",
+          "prazo_em",
+          "revogada_em",
+          "revogada_por",
+          "usuario_id"
+        ],
+        "obrigatorias": [
+          "concedida_por",
+          "endereco",
+          "portfolio_id",
+          "prazo_em",
+          "usuario_id"
+        ],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [
+          "usuario_id->usuarios.id CASCADE",
+          "portfolio_id->portfolios.id CASCADE",
+          "concedida_por->usuarios.id CASCADE",
+          "revogada_por->usuarios.id SET NULL"
+        ],
+        "unicas": [],
+        "checks": 0,
+        "indices": [
+          "autorizacao_edicao_usuario_idx",
+          "autorizacao_edicao_portfolio_idx",
+          "autorizacao_edicao_nao_revogada_unica (único) (parcial)"
+        ]
+      },
+      {
+        "nome": "sites_suspensos",
+        "criadaEm": "017-administracao-de-contas-e-sites.sql",
+        "colunas": [
+          "justificativa_reativacao",
+          "motivo",
+          "portfolio_id",
+          "reativado_em",
+          "reativado_por",
+          "suspenso_em",
+          "suspenso_por"
+        ],
+        "obrigatorias": [
+          "motivo"
+        ],
+        "primarias": [
+          "portfolio_id"
+        ],
+        "estrangeiras": [
+          "portfolio_id->portfolios.id CASCADE",
+          "suspenso_por->usuarios.id SET NULL",
+          "reativado_por->usuarios.id SET NULL"
+        ],
+        "unicas": [],
+        "checks": 0,
+        "indices": []
+      },
+      {
+        "nome": "configuracao_infraestrutura",
+        "criadaEm": "019-inventario-infraestrutura.sql",
+        "colunas": [
+          "atualizado_em",
+          "id",
+          "itens",
+          "observacoes"
+        ],
+        "obrigatorias": [],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [],
+        "unicas": [],
+        "checks": 1,
+        "indices": []
+      },
+      {
+        "nome": "cotas_geracao_ia",
+        "criadaEm": "024-cotas-geracao-ia.sql",
+        "colunas": [
+          "chave",
+          "usos"
+        ],
+        "obrigatorias": [
+          "usos"
+        ],
+        "primarias": [
+          "chave"
+        ],
+        "estrangeiras": [],
+        "unicas": [],
+        "checks": 1,
+        "indices": []
+      },
+      {
+        "nome": "mfa_administrativa",
+        "criadaEm": "025-mfa-administrativa.sql",
+        "colunas": [
+          "consumido",
+          "expira_em",
+          "hash_desafio",
+          "tentativas",
+          "ultimo_passo",
+          "usuario_id"
+        ],
+        "obrigatorias": [
+          "expira_em",
+          "hash_desafio"
+        ],
+        "primarias": [
+          "usuario_id"
+        ],
+        "estrangeiras": [
+          "usuario_id->usuarios.id CASCADE"
+        ],
+        "unicas": [
+          "mfa_administrativa_hash_desafio_key(hash_desafio)"
+        ],
+        "checks": 1,
+        "indices": []
+      },
+      {
+        "nome": "mfa_recuperacao_consumida",
+        "criadaEm": "026-mfa-recuperacao.sql",
+        "colunas": [
+          "consumido_em",
+          "hash_codigo",
+          "usuario_id"
+        ],
+        "obrigatorias": [
+          "hash_codigo",
+          "usuario_id"
+        ],
+        "primarias": [
+          "usuario_id",
+          "hash_codigo"
+        ],
+        "estrangeiras": [
+          "usuario_id->usuarios.id CASCADE"
+        ],
+        "unicas": [],
+        "checks": 0,
+        "indices": []
+      },
+      {
+        "nome": "eventos_desempenho_site",
+        "criadaEm": "027-desempenho-site.sql",
+        "colunas": [
+          "acao",
+          "canal_id",
+          "componente_id",
+          "criado_em",
+          "detalhe",
+          "duracao_ms",
+          "id",
+          "origem",
+          "pagina_id",
+          "portfolio_id",
+          "rotulo",
+          "tipo",
+          "visita"
+        ],
+        "obrigatorias": [
+          "id",
+          "origem",
+          "portfolio_id",
+          "rotulo",
+          "tipo",
+          "visita"
+        ],
+        "primarias": [
+          "portfolio_id",
+          "id"
+        ],
+        "estrangeiras": [
+          "portfolio_id->portfolios.id CASCADE"
+        ],
+        "unicas": [],
+        "checks": 2,
+        "indices": [
+          "eventos_desempenho_site_periodo_idx",
+          "eventos_desempenho_componentes_idx (parcial)"
+        ]
+      },
+      {
+        "nome": "campanha_comercial",
+        "criadaEm": "030-campanha-comercial.sql",
+        "colunas": [
+          "dados",
+          "id"
+        ],
+        "obrigatorias": [
+          "dados"
+        ],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [],
+        "unicas": [],
+        "checks": 1,
+        "indices": []
+      },
+      {
+        "nome": "cupons_comerciais",
+        "criadaEm": "031-cupons-comerciais.sql",
+        "colunas": [
+          "codigo",
+          "dados"
+        ],
+        "obrigatorias": [
+          "dados"
+        ],
+        "primarias": [
+          "codigo"
+        ],
+        "estrangeiras": [],
+        "unicas": [],
+        "checks": 0,
+        "indices": []
+      },
+      {
+        "nome": "comunicacoes_comerciais",
+        "criadaEm": "033-comunicacoes-comerciais.sql",
+        "colunas": [
+          "dados",
+          "id"
+        ],
+        "obrigatorias": [
+          "dados"
+        ],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [],
+        "unicas": [],
+        "checks": 1,
+        "indices": []
+      },
+      {
+        "nome": "agendas_atendimento",
+        "criadaEm": "041-agenda-persistente.sql",
+        "colunas": [
+          "atualizado_em",
+          "dados",
+          "portfolio_id"
+        ],
+        "obrigatorias": [],
+        "primarias": [
+          "portfolio_id"
+        ],
+        "estrangeiras": [
+          "portfolio_id->portfolios.id CASCADE"
+        ],
+        "unicas": [],
+        "checks": 1,
+        "indices": []
+      }
+    ]
+  }
+}

@@ -27,8 +27,8 @@ async function publicarLojaComAssistente(page: Page) {
   await api(page, null, 'POST', '/auth/register', { nome: 'Dona da Loja', email, password: 'senha-segura-123' })
   const verificada = await api(page, null, 'POST', '/auth/register/verify', { email, codigo: '123456' })
   const token = verificada.json!.accessToken as string
-  const atual = await api(page, token, 'GET', '/me/portfolio')
-  const salvoSite = await api(page, token, 'PUT', '/me/portfolio', {
+  const atual = await api(page, token, 'GET', '/me/sites/rascunho')
+  const salvoSite = await api(page, token, 'PUT', '/me/sites/rascunho', {
     revisaoEsperada: atual.json!.revisao, publicado: true,
     conteudo: { ...atual.json!.conteudo, website: criarSiteMvpAcai(WHATSAPP) },
   })
@@ -42,7 +42,7 @@ async function publicarLojaComAssistente(page: Page) {
   expect(salvoAssistente.status).toBe(200)
   const publicado = await api(page, token, 'POST', '/me/assistant/publish', { revisaoEsperada: salvoAssistente.json!.revisao })
   expect(publicado.status).toBe(200)
-  return (await api(page, token, 'GET', '/me/portfolio')).json!.endereco as string
+  return (await api(page, token, 'GET', '/me/sites/rascunho')).json!.endereco as string
 }
 
 test('o cliente conversa com o assistente da loja e as respostas batem com o cardápio', async ({ page, browser }) => {

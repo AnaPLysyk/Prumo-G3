@@ -103,7 +103,7 @@ async function publicar(slug) {
   await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await page.getByText('Alterações salvas e publicadas.').waitFor({ state: 'visible', timeout: 20_000 })
   const token = await page.evaluate(() => sessionStorage.getItem('portfolio_access_token'))
-  const resposta = await page.request.get(BASE + '/api/v1/me/portfolio', { headers: { Authorization: `Bearer ${token}` } })
+  const resposta = await page.request.get(BASE + '/api/v1/me/sites/rascunho', { headers: { Authorization: `Bearer ${token}` } })
   const corpo = await resposta.json()
   const endereco = corpo.endereco
   if (!endereco) throw new Error('publicação sem endereço: ' + JSON.stringify(corpo).slice(0, 200))

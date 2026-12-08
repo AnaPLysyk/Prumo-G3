@@ -403,6 +403,71 @@ test('falha do serviço de e-mail responde 503 e limpa o código; falha só do d
   }
 })
 
+test('cadastro confirmado pela API sobrevive a uma nova instância do app: conta, sessão e portfólio lidos por GET', async () => {
+  // Os outros casos deste arquivo escrevem e conferem o repositório por dentro. Este fecha o ciclo pela
+  // API e fecha depois que a instância que respondeu já morreu: o que os GET devolvem tem que vir do
+  // repositório, não da memória de quem atendeu o POST.
+  const repositorio = new RepositorioPlataformaEmMemoria()
+  const emails = []
+  const email = 'sessao-persistida@teste.local'
+  const abrirApp = async () => {
+    const app = await buildApp({
+      repositorioPlataforma: repositorio,
+      autenticacao: { enviadorEmail: enviadorQueAceita(emails), gerarCodigo: () => '123456' },
+    })
+    await app.ready()
+    return app
+  }
+
+  let sessao
+  const origem = await abrirApp()
+  try {
+    const cadastro = await origem.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: { nome: 'Pessoa Persistida', email, password: 'senha-segura-123' },
+    })
+    assert.equal(cadastro.statusCode, 202)
+    const confirmada = await origem.inject({
+      method: 'POST', url: '/api/v1/auth/register/verify', payload: { email, codigo: '123456' },
+    })
+    assert.equal(confirmada.statusCode, 200, confirmada.body)
+    sessao = confirmada.json()
+    assert.ok(sessao.accessToken, 'sem token não há como reler pela API')
+    assert.equal(sessao.usuario.email, email)
+  } finally {
+    await origem.close()
+  }
+
+  const depois = await abrirApp()
+  try {
+    const auth = { authorization: `Bearer ${sessao.accessToken}` }
+    const conta = await depois.inject({ method: 'GET', url: '/api/v1/auth/me', headers: auth })
+    assert.equal(conta.statusCode, 200, conta.body)
+    assert.equal(conta.json().email, email)
+    assert.equal(conta.json().papel, 'usuario')
+
+    const sessoes = await depois.inject({ method: 'GET', url: '/api/v1/auth/sessions', headers: auth })
+    assert.equal(sessoes.statusCode, 200, sessoes.body)
+    assert.equal(sessoes.json().length, 1, 'a escrita abriu uma sessão só')
+    assert.equal(sessoes.json()[0].atual, true)
+
+    // O portfólio é efeito colateral do cadastro: se a conta persistiu mas o site não, a pessoa entra num
+    // editor vazio — e isso só aparece relendo pela API.
+    const sites = await depois.inject({ method: 'GET', url: '/api/v1/me/sites', headers: auth })
+    assert.equal(sites.statusCode, 200, sites.body)
+    assert.equal(sites.json().length, 1, 'o portfólio criado pelo cadastro está no repositório')
+    assert.equal(sites.json()[0].publicado, false)
+
+    // Controle: a mesma leitura sem o token da sessão escrita não existe.
+    const anonimo = await depois.inject({ method: 'GET', url: '/api/v1/auth/me' })
+    assert.equal(anonimo.statusCode, 401)
+    assert.equal(anonimo.json().code, 'UNAUTHORIZED')
+  } finally {
+    await depois.close()
+  }
+})
+
 test('envios aceitos mas não gravados no banco continuam contando para o limite por e-mail', async () => {
   const repositorio = new RepositorioPlataformaEmMemoria()
   repositorio.registrarEventoEnvioEmail = async () => { throw new Error('banco indisponível') }

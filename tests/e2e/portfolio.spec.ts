@@ -97,8 +97,8 @@ test('a Ana entra, cai no editor com o portfólio publicado, vê Meus sites e co
   // O que ela edita é exatamente o que está publicado.
   const login = await request.post('/api/v1/auth/login', { data: { email: emailDaAna, password: senhaDaAna } })
   const { accessToken } = await login.json()
-  const proprio = await (await request.get('/api/v1/me/portfolio', { headers: { Authorization: `Bearer ${accessToken}` } })).json()
-  const publico = await (await request.get('/api/v1/portfolios/ana')).json()
+  const proprio = await (await request.get('/api/v1/me/sites/rascunho', { headers: { Authorization: `Bearer ${accessToken}` } })).json()
+  const publico = await (await request.get('/api/v1/sites/ana')).json()
   expect(proprio.endereco).toBe('ana')
   // A versão pública esconde de propósito o conhecimento privado do assistente; o resto é idêntico.
   const semPrivado = ({ assistant, prototypeState, ...resto }: Record<string, unknown>) => resto
@@ -215,9 +215,9 @@ test('trocar de conta não exibe o perfil anterior enquanto o novo perfil carreg
 
   const leiturasPublicas: string[] = []
   page.on('request', (requisicao) => {
-    if (requisicao.url().includes('/api/v1/portfolios/')) leiturasPublicas.push(requisicao.url())
+    if (requisicao.url().includes('/api/v1/sites/')) leiturasPublicas.push(requisicao.url())
   })
-  await page.route('**/api/v1/me/portfolio', async (rota) => {
+  await page.route('**/api/v1/me/sites/rascunho', async (rota) => {
     await new Promise((resolver) => setTimeout(resolver, 800))
     await rota.continue()
   })

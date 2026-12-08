@@ -39,7 +39,7 @@ const minhas = async (chave) => (await app.inject({ method: 'GET', url: '/api/v1
 const lerSite = (endereco, token = tokenAdmin) => app.inject({ method: 'GET', url: `/api/v1/admin/comercial/sites/${endereco}`, headers: auth(token) })
 const editarSite = (endereco, dados, token = tokenAdmin) => app.inject({ method: 'PUT', url: `/api/v1/admin/comercial/sites/${endereco}`, headers: auth(token), payload: dados })
 const listarAdmin = (token = tokenAdmin) => app.inject({ method: 'GET', url: '/api/v1/admin/comercial/autorizacoes', headers: auth(token) })
-const meuSite = async (chave, endereco) => (await app.inject({ method: 'GET', url: `/api/v1/me/portfolio${endereco ? `?endereco=${endereco}` : ''}`, headers: auth(contas[chave].token) })).json()
+const meuSite = async (chave, endereco) => (await app.inject({ method: 'GET', url: `/api/v1/me/sites/rascunho${endereco ? `?endereco=${endereco}` : ''}`, headers: auth(contas[chave].token) })).json()
 const historico = async () => (await app.inject({ method: 'GET', url: '/api/v1/admin/comercial/auditoria', headers: auth(tokenAdmin) })).json()
 const drenarAvisos = () => new Promise((resolver) => setTimeout(resolver, 25))
 
@@ -61,7 +61,7 @@ before(async () => {
   tokenAdmin = entrada.json().accessToken
   idAdmin = entrada.json().usuario.id
   site1 = (await meuSite('dona')).endereco
-  const segundo = await app.inject({ method: 'POST', url: '/api/v1/me/portfolios', headers: auth(contas.dona.token) })
+  const segundo = await app.inject({ method: 'POST', url: '/api/v1/me/sites', headers: auth(contas.dona.token) })
   assert.equal(segundo.statusCode, 201, segundo.body)
   site2 = segundo.json().endereco
 })
@@ -210,6 +210,19 @@ test('listas e auditoria: dona vê só as suas; administração vê cliente e si
   assert.equal(item1.situacao, 'revogada')
   const item3 = itens.find((item) => item.id === grant3.id)
   assert.equal(item3.situacao, 'ativa')
+
+  // O contrato é fechado: se um campo do serviço não estiver declarado no schema, o Fastify o cala
+  // e a tela perde a informação sem nenhum erro. Conferir contra o Swagger registrado pega os dois
+  // lados — campo declarado que o serviço não devolve e campo devolvido que o contrato não conhece.
+  const itensDe = (caminho) => app.swagger().paths[caminho].get.responses['200'].content['application/json'].schema.items
+  const declarados = new Set(Object.keys(itensDe('/api/v1/admin/comercial/autorizacoes').properties))
+  const exigidos = itensDe('/api/v1/admin/comercial/autorizacoes').required
+  for (const item of itens) {
+    // Campos opcionais (revogadaEm/revogadaPor) só aparecem quando existem; nenhum pode aparecer
+    // fora do contrato, e nenhum obrigatório pode ter sido calado pelo serializador.
+    for (const campo of Object.keys(item)) assert.ok(declarados.has(campo), `${campo} não está no contrato fechado`)
+    for (const campo of exigidos) assert.ok(item[campo] !== undefined, `${campo} é obrigatório e veio preenchido`)
+  }
 
   const acoes = new Set((await historico()).map((evento) => evento.acao))
   for (const acao of ['edicao_autorizada', 'edicao_revogada', 'edicao_administrativa']) assert.ok(acoes.has(acao), acao)

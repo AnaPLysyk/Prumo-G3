@@ -5,7 +5,7 @@ test.describe('performance dos avatares publicos', () => {
   test.skip(Boolean(process.env.BASE_URL), 'fixture descartavel local')
   for (const avatar3d of [false, true]) {
     test(avatar3d ? 'avatar 3D carrega scripts somente quando necessario' : 'site comum nao baixa motor de avatares', async ({ page, request }) => {
-      const publico = await request.get('/api/v1/portfolios/ana')
+      const publico = await request.get('/api/v1/sites/ana')
       expect(publico.status()).toBe(200)
       const documento = await publico.json()
       documento.conteudo.website = criarSite('branco', '', 'Performance QA')
@@ -14,7 +14,7 @@ test.describe('performance dos avatares publicos', () => {
         : { enabled: false }
       const scripts: string[] = []
       page.on('request', r => { if (/\/(three-0\.159\.0\.min|robos-3d-prumo)\.js$/.test(r.url())) scripts.push(new URL(r.url()).pathname) })
-      await page.route('**/api/v1/portfolios/ana', r => r.fulfill({json:documento}))
+      await page.route('**/api/v1/sites/ana', r => r.fulfill({json:documento}))
       await page.goto('/site-generico.html?portfolio=ana')
       await expect(page.locator('.site-renderer')).toBeVisible({timeout:20000})
       if (avatar3d) {

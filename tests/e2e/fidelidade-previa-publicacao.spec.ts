@@ -71,7 +71,7 @@ for (let posicao = 0; posicao < QUANTIDADE_DE_MODELOS; posicao += 1) {
     await pagina.getByRole('button', { name: 'Publicar', exact: true }).click()
     await expect(pagina.getByRole('status').filter({ hasText: 'salvas e publicadas' })).toBeVisible({ timeout: 20_000 })
     const endereco = await pagina.evaluate(async () => {
-      const resposta = await fetch('/api/v1/me/portfolio', { headers: { Authorization: `Bearer ${sessionStorage.getItem('portfolio_access_token')}` } })
+      const resposta = await fetch('/api/v1/me/sites/rascunho', { headers: { Authorization: `Bearer ${sessionStorage.getItem('portfolio_access_token')}` } })
       return (await resposta.json()).endereco as string
     })
     await pagina.getByRole('button', { name: 'Ver prévia da publicação' }).click()
@@ -113,7 +113,7 @@ test('prévia da publicação e site publicado são iguais — G3 Institucional'
   await pagina.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(pagina.getByRole('status').filter({ hasText: 'salvas e publicadas' })).toBeVisible({ timeout: 20_000 })
   const endereco = await pagina.evaluate(async () => {
-    const resposta = await fetch('/api/v1/me/portfolio', { headers: { Authorization: `Bearer ${sessionStorage.getItem('portfolio_access_token')}` } })
+    const resposta = await fetch('/api/v1/me/sites/rascunho', { headers: { Authorization: `Bearer ${sessionStorage.getItem('portfolio_access_token')}` } })
     return (await resposta.json()).endereco as string
   })
   await pagina.getByRole('button', { name: 'Ver prévia da publicação' }).click()
@@ -228,14 +228,14 @@ for(const tipo of ['portfolio','cardapio','institucional'] as const){
   await expect(canvas).toContainText(nome)
   await page.getByRole('button',{name:'Publicar',exact:true}).click()
   await expect(page.getByRole('status').filter({hasText:'salvas e publicadas'})).toBeVisible({timeout:20000})
-  const endereco=await page.evaluate(async()=>{const r=await fetch('/api/v1/me/portfolio',{headers:{Authorization:'Bearer '+sessionStorage.getItem('portfolio_access_token')}});return (await r.json()).endereco})
+  const endereco=await page.evaluate(async()=>{const r=await fetch('/api/v1/me/sites/rascunho',{headers:{Authorization:'Bearer '+sessionStorage.getItem('portfolio_access_token')}});return (await r.json()).endereco})
   await page.getByRole('button',{name:'Ver prévia da publicação'}).click()
   const visitante=await browser.newContext({baseURL:test.info().project.use.baseURL,viewport:{width:1440,height:900},reducedMotion:'reduce'})
   try{
    const publico=await visitante.newPage()
    await publico.goto('/p/'+endereco)
    const site=publico.frameLocator('iframe.prototype-frame').locator('.site-renderer')
-   const respostaPublica=await publico.request.get('/api/v1/portfolios/'+encodeURIComponent(endereco))
+   const respostaPublica=await publico.request.get('/api/v1/sites/'+encodeURIComponent(endereco))
    expect(respostaPublica.status()).toBe(200)
    await expect(site).toContainText(nome,{timeout:20000})
    await expect(site).toContainText(tipo==='portfolio'?'Automação e testes de API':tipo==='cardapio'?'Açaí especial':'Tecnologia em movimento')

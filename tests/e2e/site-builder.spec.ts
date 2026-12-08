@@ -146,7 +146,7 @@ const itemDaEstrutura = (page: Page, titulo: string) =>
 async function abrirEditor(page: Page, initialSite = criarSiteEmBranco()) {
   let portfolio = criarPortfolio(initialSite)
   let ultimoConteudo: Record<string, unknown> | undefined
-  await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/, async (route) => {
+  await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/, async (route) => {
     if (route.request().method() === 'GET') {
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(portfolio) })
       return
@@ -166,7 +166,7 @@ async function abrirEditor(page: Page, initialSite = criarSiteEmBranco()) {
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(portfolio) })
   })
 
-  await page.route(/\/api\/v1\/me\/portfolios$/,r=>r.request().method()==='GET'?r.fulfill({json:[]}):r.fallback())
+  await page.route(/\/api\/v1\/me\/sites$/,r=>r.request().method()==='GET'?r.fulfill({json:[]}):r.fallback())
  await page.goto('/')
   await page.evaluate(() => sessionStorage.setItem('portfolio_access_token', 'token-de-teste'))
   await page.reload()
@@ -377,7 +377,7 @@ test('biblioteca de componentes renderiza tabelas e formulário de contato confi
   expect(formulario?.link).toBe('mailto:contato@example.test')
   expect(formulario?.itens).toEqual(['Nome', 'E-mail', 'Mensagem'])
 
-  await page.route('**/api/v1/portfolios/site-teste', async (route) => {
+  await page.route('**/api/v1/sites/site-teste', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(estado.obterPortfolio()) })
   })
   await page.goto('/p/site-teste')
@@ -513,7 +513,7 @@ test('CT05/CT06/CT10/CT12: edita estrutura e aparência, salva e publica o mesmo
   expect(siteSalvo.aparencia.opacidadeSobreposta).toBe(0.35)
   expect(siteSalvo.paginas[0].secoes.some((secao) => secao.titulo === 'Benefícios extras')).toBe(true)
 
-  await page.route('**/api/v1/portfolios/site-teste', async (route) => {
+  await page.route('**/api/v1/sites/site-teste', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(salvo) })
   })
   await page.goto('/p/site-teste')
@@ -614,7 +614,7 @@ test('dinamismo: entrada ao rolar, efeito ao passar, flutuação e paralaxe acon
   const portfolio = { endereco: 'site-teste', publicado: true, emExemplos: true, revisao: 1, conteudo: { website: site, profile: { name: '' } } }
 
   const abrir = async (pagina: Page) => {
-    await pagina.route('**/api/v1/portfolios/site-teste', (rota) =>
+    await pagina.route('**/api/v1/sites/site-teste', (rota) =>
       rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(portfolio) }))
     await pagina.goto('/p/site-teste')
     return pagina.frameLocator('iframe.prototype-frame')
@@ -829,7 +829,7 @@ test('prévia da publicação usa o renderizador público e não mostra exemplos
   expect(listaSalva?.exemplo).toBe(false)
   expect(listaSalva?.itens.filter(Boolean)).toEqual([])
 
-  await page.route('**/api/v1/portfolios/site-teste', async (route) => {
+  await page.route('**/api/v1/sites/site-teste', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(estado.obterPortfolio()) })
   })
   await page.goto('/site-generico.html?portfolio=site-teste')
@@ -936,7 +936,7 @@ test('posição livre e tamanho: arrastar, redimensionar, teclado e resultado ig
   expect(Number(salvoBotao.estilo?.larguraPercentual)).toBeLessThan(100)
 
   // Site publicado depois de recarregar: mesma posição e mesmo tamanho.
-  await page.route('**/api/v1/portfolios/site-teste', async (route) => {
+  await page.route('**/api/v1/sites/site-teste', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(estado.obterPortfolio()) })
   })
   await page.goto('/p/site-teste')
@@ -1018,7 +1018,7 @@ test('opções de design: variações de bloco, tipografia, fundo e paletas pers
     expect(salvo[campo], campo).toBeTruthy()
   }
   // O que foi salvo é o que o site publicado mostra.
-  await page.route('**/api/v1/portfolios/site-teste', async (route) => {
+  await page.route('**/api/v1/sites/site-teste', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(estado.obterPortfolio()) })
   })
   await page.goto('/p/site-teste')
@@ -1207,7 +1207,7 @@ test('cena sincronizada e progresso de rolagem no site público', async ({page})
    {id:'progresso',titulo:'Progresso',visivel:true,componentes:[c('d','Acompanhe a rolagem',{animacaoDeEntrada:'deslizar',gatilhoLocal:'rolagem',intensidadeLocal:80})]},
    {id:'final',titulo:'Final',visivel:true,estilo:{alturaMinima:1100},componentes:[c('e','Final')]}
   ]
-  await page.route('**/api/v1/portfolios/site-teste',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({endereco:'site-teste',publicado:true,revisao:1,conteudo:{website:site,profile:{name:''}}})}))
+  await page.route('**/api/v1/sites/site-teste',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({endereco:'site-teste',publicado:true,revisao:1,conteudo:{website:site,profile:{name:''}}})}))
   await page.setViewportSize({width:1280,height:720})
   await page.emulateMedia({reducedMotion:'no-preference'})
   await page.goto('/p/site-teste')

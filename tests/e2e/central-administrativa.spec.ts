@@ -84,7 +84,7 @@ test('a administradora encontra, bloqueia, desbloqueia e remove uma conta pela c
   await expect(linha.getByRole('status').filter({ hasText: 'Conta bloqueada: sessões encerradas' })).toBeVisible()
   await expect(linha.getByText('Conta bloqueada', { exact: true }).first()).toBeVisible()
   // A sessão que a pessoa já tinha deixou de valer e ela não consegue entrar.
-  expect((await api(page, tokenDaConta, 'GET', '/me/portfolio')).status).toBe(401)
+  expect((await api(page, tokenDaConta, 'GET', '/me/sites/rascunho')).status).toBe(401)
   expect((await api(page, null, 'POST', '/auth/login', { email, password: 'senha-segura-123' })).status).not.toBe(200)
   await expect(linha.getByText('Conta bloqueada', { exact: false }).first()).toBeVisible()
   await expect(linha.getByText('Histórico de ações administrativas')).toBeVisible()

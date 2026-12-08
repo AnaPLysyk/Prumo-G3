@@ -6,7 +6,7 @@ import { criarSiteG3Institucional } from '../../frontend/telas/editor/modelo-g3-
 async function abrirSitePublico(page: Page, ajustar?: (site: ReturnType<typeof criarSiteG3Institucional>) => void) {
   const site = criarSiteG3Institucional()
   ajustar?.(site)
-  await page.route('**/api/v1/portfolios/**', (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ endereco: 'g3', publicado: true, emExemplos: true, revisao: 1, conteudo: { website: site, profile: { name: '' } } }) }))
+  await page.route('**/api/v1/sites/**', (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ endereco: 'g3', publicado: true, emExemplos: true, revisao: 1, conteudo: { website: site, profile: { name: '' } } }) }))
   await page.goto('/site-generico.html?portfolio=g3')
   await expect(page.locator('.site-renderer')).toBeVisible()
 }
@@ -83,7 +83,7 @@ test('no editor, a pessoa escolhe largura, rolagem e linhas em Aparência > Layo
   site.aparencia.larguraDaPagina = 'contida'
   site.aparencia.contornos = 'padrao'
   const portfolio = { endereco: 'g3', publicado: false, emExemplos: false, revisao: 1, conteudo: { website: site, profile: { name: '' } } }
-  await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/, (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(portfolio) }))
+  await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/, (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(portfolio) }))
   await page.goto('/')
   await page.evaluate(() => sessionStorage.setItem('portfolio_access_token', 'token-de-teste'))
   await page.reload()
