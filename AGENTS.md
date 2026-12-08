@@ -93,6 +93,10 @@ Separação obrigatória:
 
 Uma route não deve concentrar regra de negócio. Um repository não deve decidir regra de negócio. Não criar novas camadas sem necessidade real.
 
+Vocabulário de rota decidido e fechado na Etapa 6: o recurso é `site`, não `portfolio`. As rotas próprias são `/api/v1/me/sites/...` (`rascunho`, `endereco`, `endereco/disponibilidade`, `despublicar`, `exemplo`, `{endereco}`) e o público é `/api/v1/sites/{endereco}/...`. `PortfolioUsuario*` continua como nome interno de serviço/repositório, porque ali descreve o documento, não a URL.
+
+Renomear rota não é busca e substituição de texto. Um literal de cliente que não contém a palavra antiga fica vivo depois do rename e vira 404 silencioso — foi o que aconteceu em `frontend/telas/login/sessao.ts` com `/me/endereco` e `/me/endereco/disponibilidade`. A checagem obrigatória depois de qualquer mudança de caminho é na direção inversa: percorrer as chamadas do frontend, do backend e dos testes e confirmar que cada uma casa com uma operação de `docs/openapi.yaml`, mais a cena de navegador que percorre a tela.
+
 ## Swagger / OpenAPI
 
 O Swagger deve funcionar como material de aprendizado.
@@ -109,6 +113,8 @@ Cada endpoint deve deixar claro:
 - erros esperados.
 
 O Swagger deve refletir o comportamento real da API. Não manter documentação mentindo sobre o código.
+
+O contrato publicado cobre a plataforma padrão. As superfícies condicionais de piloto — `/api/v1/agenda/...` e `/api/v1/agenda-webhook/whatsapp` — só existem quando o chamador liga a flag (`buildApp({ agendaPiloto: true })` / `registrarAgenda`) e por isso não entram em `docs/openapi.yaml`. Consequência obrigatória: todo número de inventário (operações, caminhos, tags) descreve a plataforma padrão e precisa dizer isso junto; a cobertura do piloto é documentada à parte, com os cenários que a exercitam. Não usar a ausência no contrato como evidência de que a rota é morta.
 
 ## Persistência
 
@@ -147,6 +153,10 @@ playwright/
 ```
 
 POM é somente para UI. Não misturar automação de API com Page Object. Testes devem validar comportamento, não detalhes internos desnecessários.
+
+Asserção de geometria e de rolagem mede só depois do layout assentar. O CSS do editor é chunk preguiçoso (nenhuma regra `.site-editor` vem no CSS inicial) e a webfont de `index.html` é `display=swap`, então existe uma janela em que o elemento já está visível e ainda não tem o layout que a asserção descreve — medir nesse instante inverte o resultado e produz falha intermitente. A correção é de mecanismo (`waitForFunction` no estilo calculado, `document.fonts.ready` antes do scroll), nunca de tolerância, `expect.soft` ou skip: a exigência geométrica continua exatamente a mesma.
+
+Antes de rodar uma suíte sensível a tempo, confirme que não há servidor de teste órfão. Com `reuseExistingServer: false`, um processo pai morto deixa o `tests/e2e/servidor-teste.ts` vivo, e alguns deles chegam a ocupar a máquina sem aparecer no resultado da rodada. O limitador de cadastro do ambiente de teste se ajusta pela variável de ambiente `AUTH_LIMITE_TENTATIVAS` do processo; uma rodada que termine com `MUITAS_TENTATIVAS` ou "A API limitou os cadastros" é evidência de ambiente, não de produto, e não pode ser reportada como verde nem como falha de contrato.
 
 ## Organização
 

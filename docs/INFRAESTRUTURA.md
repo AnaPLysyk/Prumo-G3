@@ -55,6 +55,8 @@ Um processo parado não se enxerga sozinho. Proposta: um monitor gratuito de ter
 
 - Migrations são só para frente e **aditivas** (colunas e tabelas novas, constraint ampliada). Rodam no `startCommand` (`npm run db:migrate && npm start`); se falharem, o deploy não sobe e o Render mantém a instância anterior.
 - Compatibilidade na troca de versão: as migrations 018 e 019 só atualizam textos comerciais originais e criam o inventário de infraestrutura. O código anterior ignora a nova tabela e continua funcionando com o esquema novo.
+- Antes de rodar migration em homologação ou produção, `npm run db:migrate:check` com a URL do alvo: ele responde em qual banco se está (`AMBIENTE | banco=...`) e o que falta, sem escrever — inclusive sem criar `migracoes_aplicadas`.
+- A estrutura esperada é um arquivo commitado: `docs/inventario-banco.json`, gerado por `npm run db:inventario:json`. O CI roda `npm run db:inventario:check` e `tests/e2e/migrations-postgres-ci.mjs` (PostgreSQL 16 descartável), então editar uma migration já aplicada ou divergir do banco real falha antes do deploy.
 - Nunca rodar migration destrutiva em produção. Reversão manual de cada migration está nos comentários do próprio arquivo.
 - **Rollback da aplicação:** Render → serviço → *Deploys* → escolher o deploy anterior → *Rollback*. O banco não volta junto; por serem aditivas, as migrations não impedem o código antigo.
 
@@ -67,7 +69,7 @@ Um processo parado não se enxerga sozinho. Proposta: um monitor gratuito de ter
 
 ## 7. Continuidade das publicações
 
-**Dependências da entrega pública hoje:** navegador → Render (Fastify, também serve o HTML e os arquivos) → Neon. A página `/p/:endereco` e a API `/portfolios/:endereco` leem o banco, e a portaria (conta, site, assinatura, período gratuito) é calculada a cada visita. Se o Render **ou** o Neon cair, todos os sites caem juntos.
+**Dependências da entrega pública hoje:** navegador → Render (Fastify, também serve o HTML e os arquivos) → Neon. A página `/p/:endereco` e a API `/api/v1/sites/:endereco` leem o banco, e a portaria (conta, site, assinatura, período gratuito) é calculada a cada visita. Se o Render **ou** o Neon cair, todos os sites caem juntos.
 
 **Já garantido (testado):** a publicação é uma transação única (rascunho e versão publicada mudam juntos, com checagem de revisão); se a gravação falhar, conflitar ou for recusada, a última versão válida continua no ar (`tests/unitario/publicacao-atomica.test.mjs`).
 
