@@ -71,7 +71,12 @@ test('Swagger funciona sob CSP bloqueante', async ({page})=>{
   await filtro.fill('/api/v1/me/sites/rascunho')
   const salvar=page.locator('.opblock-put').filter({has:page.locator('.opblock-summary-path[data-path="/api/v1/me/sites/rascunho"]')})
   await expect(salvar).toHaveCount(1)
-  await salvar.locator('.opblock-summary').click()
+  // O filtro re-renderiza a lista; um clique no instante da troca cai em elemento substituído e não abre nada.
+  // Clica até a operação estar de fato aberta, em vez de supor que o primeiro clique valeu.
+  await expect(async()=>{
+    if(!((await salvar.getAttribute('class'))??'').includes('is-open')) await salvar.locator('.opblock-summary').click()
+    await expect(salvar).toHaveClass(/is-open/,{timeout:1000})
+  }).toPass({timeout:15000})
   await expect(salvar.getByText('Como usar esta operação',{exact:true})).toBeVisible()
   await expect(salvar.getByText('Arquivo responsável:',{exact:false}).first()).toBeVisible()
   await expect(salvar.getByText('revisaoEsperada',{exact:false}).first()).toBeVisible()

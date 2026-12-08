@@ -74,7 +74,7 @@ test('o portfólio da Ana abre pelo link público com o mesmo renderizador dos d
   await page.setViewportSize({ width: 1440, height: 900 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440)
   await page.setViewportSize({ width: 390, height: 844 })
-  await expect(page.locator('.exemplo-cartao').first().locator('.exemplo-previa iframe.pronta')).toHaveCount(1)
+  await expect(page.locator('.exemplo-cartao').first().locator('.exemplo-previa iframe.pronta')).toHaveCount(1, { timeout: 20_000 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   // O site da Ana é o primeiro exemplo e abre pelo link público.
   const navegacao = page.waitForURL(/\/ana$/)

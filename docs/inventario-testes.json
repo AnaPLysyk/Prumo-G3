@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-08T06:05:17.133Z",
+  "geradoEm": "2026-12-08T06:25:42.038Z",
   "medido": {
     "arquivos": 189,
     "casos": 856,
-    "assercoes": 6366,
-    "linhas": 25958,
+    "assercoes": 6368,
+    "linhas": 25963,
     "rotasCitadas": 91,
     "caminhosRegistrados": 93,
     "operacoesRegistradas": 106,
@@ -43,8 +43,8 @@
     "playwright": {
       "arquivos": 63,
       "casos": 311,
-      "assercoes": 2889,
-      "linhas": 11900
+      "assercoes": 2891,
+      "linhas": 11905
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -111,7 +111,7 @@
     "tests/e2e/contrato-migrations.mjs": "bf1a7cdb2206f87a",
     "tests/e2e/demonstracao-prumo-qa-direta.spec.ts": "6cfcc41c31a65aee",
     "tests/e2e/demonstracao-prumo-qa-real.spec.ts": "23e4bdfe5f0c970c",
-    "tests/e2e/desempenho-acesso.spec.ts": "a3225cbe2efa3d0e",
+    "tests/e2e/desempenho-acesso.spec.ts": "dca951833ff87279",
     "tests/e2e/desempenho-site.spec.ts": "3e994351cc175513",
     "tests/e2e/documentacao-prumo-qa.spec.ts": "79f97dc65ca25de1",
     "tests/e2e/editor-leve.spec.ts": "fb652939f66f0b71",
@@ -144,7 +144,7 @@
     "tests/e2e/passarela-humana.spec.ts": "34d14ee1d825c684",
     "tests/e2e/passarela-video.spec.ts": "b57697e70c41b710",
     "tests/e2e/performance-avatar.spec.ts": "8caf0e7a3ec4b28c",
-    "tests/e2e/portfolio.spec.ts": "bbd8e10ae4201d15",
+    "tests/e2e/portfolio.spec.ts": "af0bbad43607baa7",
     "tests/e2e/projeto-do-portfolio.spec.ts": "c99a03ef29cb88da",
     "tests/e2e/prototipos-aprovados.spec.ts": "2393200187a7c8c7",
     "tests/e2e/qualidade-site-publicado.spec.ts": "262aff96d942e0a2",
@@ -1022,8 +1022,8 @@
         "arquivo": "tests/e2e/desempenho-acesso.spec.ts",
         "natureza": "playwright",
         "casos": 4,
-        "assercoes": 30,
-        "linhas": 85,
+        "assercoes": 32,
+        "linhas": 90,
         "metodos": [
           "GET",
           "POST"
