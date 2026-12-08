@@ -48,7 +48,7 @@ const diasDeAcessoDoPlano = (periodicidade: PeriodicidadeDoPlano) => periodicida
 export const DIAS_DE_PERIODO_GRATUITO = 30
 const MS_POR_DIA = 24 * 60 * 60 * 1000
 
-// O QR agora é gerado por cobrança a partir da chave + nome + cidade; a imagem personalizada (qrCode) é legado opcional.
+// O QR agora é gerado por cobrança a partir da chave + nome + cidade; a imagem própria (qrCode) é opcional.
 const configuracaoPixCompleta = (pix: ConfiguracaoPix) =>
   pix.chave.trim().length >= 3 && pix.nomeRecebedor.trim().length >= 2 && pix.cidade.trim().length >= 2
 
@@ -770,7 +770,7 @@ export class ServicoAssinaturas {
     const nomeRecebedor = typeof dados.nomeRecebedor === 'string' ? dados.nomeRecebedor.trim() : ''
     const cidadeBruta = typeof dados.cidade === 'string' ? dados.cidade.trim() : ''
     const qrCode = typeof dados.qrCode === 'string' ? dados.qrCode.trim() : ''
-    // QR personalizado é opcional (legado): o padrão é gerado por cobrança a partir da chave.
+    // QR com imagem própria é opcional: o padrão é gerado por cobrança a partir da chave.
     const qrValido = qrCode === '' || /^https:\/\//i.test(qrCode) || /^data:image\/(png|jpe?g|webp);base64,/i.test(qrCode)
     if (chave.length < 3 || chave.length > 200 || nomeRecebedor.length < 2 || nomeRecebedor.length > 120 || cidadeBruta.length < 2 || cidadeBruta.length > 60 || !qrValido || qrCode.length > 1_500_000) {
       throw new ErroAssinatura('PIX_INVALIDO')

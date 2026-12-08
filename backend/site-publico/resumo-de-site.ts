@@ -14,9 +14,9 @@ export type ResumoDeSitePersistido = Pick<PortfolioUsuario,'id'|'endereco'|'publ
   nome: string; alteracoesNaoPublicadas: boolean
 }
 export function nomeDoSite(website:unknown, editor:unknown, profile:unknown):string {
-  let nomeLegado:unknown
-  if(typeof editor==='string')try{nomeLegado=JSON.parse(editor)?.identity?.name}catch{}
-  return [website,nomeLegado,profile].map(v=>typeof v==='string'?v.trim():'').find(Boolean)?.slice(0,80)??''
+  let nomeDoEditorOriginal:unknown
+  if(typeof editor==='string')try{nomeDoEditorOriginal=JSON.parse(editor)?.identity?.name}catch{}
+  return [website,nomeDoEditorOriginal,profile].map(v=>typeof v==='string'?v.trim():'').find(Boolean)?.slice(0,80)??''
 }
 export function alteracoesNoResumo(outrosIguais:boolean,estado:Record<string,string>|undefined,estadoPublicado:unknown,publicadoTemEstado:boolean):boolean{
   return !outrosIguais||!publicadoTemEstado||textoEstavel(sanitizarEstadoVisual(estado))!==textoEstavel(estadoPublicado)

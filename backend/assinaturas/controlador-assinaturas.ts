@@ -399,7 +399,7 @@ export const registerAssinaturasRoutes = async (
   app.get('/api/v1/admin/comercial/pix', {
     schema: {
       tags: ['Comercial'], summary: 'Lê a configuração do Pix semiautomático', security: secured,
-      description: privateDoc('Somente administradora. A configuração contém chave, nome e cidade do recebedor (base do BR Code gerado por cobrança) e o QR Code personalizado legado, se houver.'),
+      description: privateDoc('Somente administradora. A configuração contém chave, nome e cidade do recebedor (base do BR Code gerado por cobrança) e o QR Code com imagem própria, se houver.'),
       response: { 200: configuracaoPixSchema, 401: err401, 403: err403 },
     },
   }, async (request, reply) => {
@@ -410,14 +410,14 @@ export const registerAssinaturasRoutes = async (
   app.put<{ Body: { chave?: unknown; nomeRecebedor?: unknown; cidade?: unknown; qrCode?: unknown } }>('/api/v1/admin/comercial/pix', {
     schema: {
       tags: ['Comercial'], summary: 'Configura o Pix semiautomático', security: secured,
-      description: privateDoc('Somente administradora. Chave (prefira aleatória), nome e cidade do recebedor alimentam o BR Code gerado por cobrança, com valor e txid. O QR Code personalizado (URL HTTPS ou data URL) é opcional e legado. A alteração entra na auditoria; a chave fica mascarada no histórico.'),
+      description: privateDoc('Somente administradora. Chave (prefira aleatória), nome e cidade do recebedor alimentam o BR Code gerado por cobrança, com valor e txid. O QR Code personalizado (URL HTTPS ou data URL) é opcional. A alteração entra na auditoria; a chave fica mascarada no histórico.'),
       body: {
         type: 'object', required: ['chave', 'nomeRecebedor', 'cidade'], additionalProperties: false,
         properties: {
           chave: { type: 'string', minLength: 3, maxLength: 200 },
           nomeRecebedor: { type: 'string', minLength: 2, maxLength: 120 },
           cidade: { type: 'string', minLength: 2, maxLength: 60, description: 'Cidade do recebedor; normalizada para o campo 59 do BR Code.', examples: ['Sao Paulo'] },
-          qrCode: { type: 'string', maxLength: 1500000, description: 'QR personalizado legado, opcional. Vazio = usar o QR gerado por cobrança.' },
+          qrCode: { type: 'string', maxLength: 1500000, description: 'QR com imagem própria, opcional. Vazio = usar o QR gerado por cobrança.' },
         },
       },
       response: { 200: configuracaoPixSchema, 400: err400, 401: err401, 403: err403 },

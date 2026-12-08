@@ -187,7 +187,7 @@ export interface Plano {
   limiteManutencao: number
   // Serviços inclusos, editáveis pela administração.
   servicosInclusos: string[]
-  // Permissão explícita; ausente somente em planos legados.
+  // Permissão explícita; ausente somente em planos descontinuados.
   designDisponivel?: boolean
   cardapioDisponivel?: boolean
   whatsappDisponivel?: boolean
@@ -254,7 +254,7 @@ export interface ConfiguracaoPix {
   nomeRecebedor: string
   // Cidade do recebedor (campo 59 do BR Code). Obrigatória para gerar o QR com valor.
   cidade: string
-  // QR personalizado legado (URL ou imagem). O padrão atual é gerado por cobrança a partir da chave.
+  // QR com imagem própria (URL ou imagem). O padrão atual é gerado por cobrança a partir da chave.
   qrCode: string
   atualizadoEm: string
 }

@@ -275,20 +275,20 @@ try {
   // Os schemas 200 das rotas de site são campo a campo, e o Fastify cala o que não está declarado.
   // Um campo fora do contrato é conteúdo perdido: o editor reenvia exatamente o que recebeu. As duas
   // provas abaixo comparam o que a API devolve com fontes que não passaram por schema nenhum — o
-  // documento legado vem da leitura pública (responde um Buffer pronto) e o declarativo vem do JSON
+  // documento no formato original vem da leitura pública (responde um Buffer pronto) e o declarativo vem do JSON
   // do modelo Studio, que é o material bruto de um site criado pela administradora.
-  const documentoLegado = corpo<any>(await chamar('GET', '/api/v1/sites/ana')).conteudo
+  const documentoFormatoOriginal = corpo<any>(await chamar('GET', '/api/v1/sites/ana')).conteudo
   const siteDaFidelidade = corpo<any>(await chamar('POST', '/api/v1/me/sites', { headers: comoAdmin }))
   const selecaoDaFidelidade = `endereco=${encodeURIComponent(siteDaFidelidade.endereco)}`
   const idaEVolta = corpo<any>(await chamar('PUT', `/api/v1/me/sites/rascunho?${selecaoDaFidelidade}`, {
     headers: comoAdmin,
-    payload: { revisaoEsperada: siteDaFidelidade.revisao, conteudo: documentoLegado, publicado: false },
+    payload: { revisaoEsperada: siteDaFidelidade.revisao, conteudo: documentoFormatoOriginal, publicado: false },
   }))
   const perda = (caminhos: string[]) => caminhos.filter((caminho) => caminho.endsWith(': faltando'))
-  const noLegado = perda(caminhosDivergentes(documentoLegado, idaEVolta.conteudo))
+  const noFormatoOriginal = perda(caminhosDivergentes(documentoFormatoOriginal, idaEVolta.conteudo))
   check(
-    noLegado.length === 0,
-    `o portfólio legado volta inteiro pelo contrato de resposta (perdido: ${noLegado.slice(0, 8).join(' | ') || 'nenhum campo'})`,
+    noFormatoOriginal.length === 0,
+    `o portfólio no formato original volta inteiro pelo contrato de resposta (perdido: ${noFormatoOriginal.slice(0, 8).join(' | ') || 'nenhum campo'})`,
   )
   const studio = corpo<any>(await chamar('POST', '/api/v1/me/sites?modelo=studio', { headers: comoAdmin }))
   const noStudio = perda(caminhosDivergentes(modeloStudio, studio.conteudo.website))

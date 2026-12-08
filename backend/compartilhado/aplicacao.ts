@@ -475,14 +475,14 @@ export const buildApp = async (options: {
     const versaoHtml = (p: { id: string; usuarioId: string; endereco: string; revisao: number; atualizadoEm: string }, origem: string) => JSON.stringify([p.id,p.usuarioId,p.endereco,p.revisao,p.atualizadoEm,origem])
     async function servirSitePublicado(request: FastifyRequest<{ Params: { endereco: string } }>, reply: FastifyReply) {
       const endereco = request.params.endereco
-      const legado = request.url.startsWith('/p/')
-      if (!legado && !enderecoNaRaiz(endereco)) return reply.sendFile('index.html')
+      const caminhoComP = request.url.startsWith('/p/')
+      if (!caminhoComP && !enderecoNaRaiz(endereco)) return reply.sendFile('index.html')
       if (endereco === 'ana') return reply.type('text/html; charset=utf-8').send(htmlBase)
       const meta = await repositorioPlataforma.buscarMetadadosPortfolioPublicado(endereco)
       const origem = origemPublica(`${request.protocol}://${request.hostname}`)
       const neutro = () => reply.type('text/html; charset=utf-8').send(aplicarMetadadosNoHtml(htmlBase, metadadosDoSite(undefined, endereco, origem)))
       if (!meta) { htmlPublico.delete(endereco); return neutro() }
-      if (meta.endereco !== endereco) return reply.redirect(legado ? '/p/' + encodeURIComponent(meta.endereco) : caminhoPublico(meta.endereco), 301)
+      if (meta.endereco !== endereco) return reply.redirect(caminhoComP ? '/p/' + encodeURIComponent(meta.endereco) : caminhoPublico(meta.endereco), 301)
       if (controleDePublicacao && await controleDePublicacao.siteDoPortfolioSuspenso(meta)) {
         htmlPublico.delete(endereco)
         return neutro()
@@ -495,7 +495,7 @@ export const buildApp = async (options: {
       }
       const portfolio = await repositorioPlataforma.buscarPortfolioPublicado(endereco)
       if (!portfolio) { htmlPublico.delete(endereco); return neutro() }
-      if (portfolio.endereco !== endereco) return reply.redirect(legado ? '/p/' + encodeURIComponent(portfolio.endereco) : caminhoPublico(portfolio.endereco), 301)
+      if (portfolio.endereco !== endereco) return reply.redirect(caminhoComP ? '/p/' + encodeURIComponent(portfolio.endereco) : caminhoPublico(portfolio.endereco), 301)
       if (controleDePublicacao && await controleDePublicacao.siteDoPortfolioSuspenso(portfolio)) {
         htmlPublico.delete(endereco)
         return neutro()
