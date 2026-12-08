@@ -101,6 +101,7 @@ async function catalogoReal() {
 }
 
 try {
+  await client.connect()
   await client.query('DROP SCHEMA public CASCADE')
   await client.query('CREATE SCHEMA public')
 

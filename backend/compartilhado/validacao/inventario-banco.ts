@@ -295,7 +295,8 @@ const aplicarSentenca = (sentenca: string, arquivo: string): void => {
 const arquivos = readdirSync(fileURLToPath(PASTA_MIGRACOES)).filter((n) => n.endsWith('.sql')).sort()
 const hashes = new Map<string, string>()
 for (const arquivo of arquivos) {
-  const texto = readFileSync(fileURLToPath(new URL(arquivo, PASTA_MIGRACOES)), 'utf8')
+  // Fim de linha normalizado: no Windows o checkout vira CRLF e o hash divergiria do CI (LF).
+  const texto = readFileSync(fileURLToPath(new URL(arquivo, PASTA_MIGRACOES)), 'utf8').replace(/\r\n/g, '\n')
   hashes.set(arquivo, createHash('sha256').update(texto).digest('hex').slice(0, 16))
   medido.arquivos++
   for (const sentenca of dividirSentencas(removerComentarios(texto))) aplicarSentenca(sentenca, arquivo)

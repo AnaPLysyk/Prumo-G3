@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-08T06:04:47.409Z",
+  "geradoEm": "2026-12-08T06:28:46.087Z",
   "migrations": 37,
   "intervalo": "001-plataforma.sql .. 042-dicionario-de-dados.sql",
   "lacunasDeNumeracao": [
@@ -36,13 +36,13 @@
     "identificadorCamelCase": 0
   },
   "hashes": {
-    "001-plataforma.sql": "8c3f514c29d9a258",
-    "002-exemplos.sql": "f12925d9f4130a26",
-    "003-exemplos-ativados.sql": "c2ce74adf2859cf7",
-    "004-rascunho-e-publicado.sql": "633017956b7edc88",
-    "005-autenticacao-completa.sql": "be5d79d25ca1b786",
-    "006-limites-persistentes.sql": "7b0a1d14a2527d01",
-    "007-varios-sites-por-conta.sql": "9fb9754235ca2339",
+    "001-plataforma.sql": "29b3a9ce5afa8fad",
+    "002-exemplos.sql": "8f1822e308b23f8f",
+    "003-exemplos-ativados.sql": "c41b0377fb5c2509",
+    "004-rascunho-e-publicado.sql": "8c4197ef041cfddc",
+    "005-autenticacao-completa.sql": "7f634d47e7d2a8d8",
+    "006-limites-persistentes.sql": "d63ea4011d833e98",
+    "007-varios-sites-por-conta.sql": "856dcf4ab049ca98",
     "008-mensagens-de-contato.sql": "c88d4c57adc89c65",
     "009-planos-e-assinaturas.sql": "ec510030925e91a5",
     "010-pix-manual.sql": "1ec8c108aca3f5bc",
@@ -59,7 +59,7 @@
     "021-permissao-design-plano.sql": "160ffe512df98306",
     "022-permissoes-cardapio-whatsapp.sql": "bfb09d496b511bbf",
     "023-permissoes-recursos-avancados.sql": "7dd78a8db6914f06",
-    "024-cotas-geracao-ia.sql": "6645169b93934a92",
+    "024-cotas-geracao-ia.sql": "a40eb4d49faad05e",
     "025-mfa-administrativa.sql": "2c479b475c52a2d9",
     "026-mfa-recuperacao.sql": "4ed1cab47babdfcd",
     "027-desempenho-site.sql": "f42c6c72406e3842",
@@ -71,8 +71,8 @@
     "033-comunicacoes-comerciais.sql": "9992f27083bb2f48",
     "034-contrato-cobranca.sql": "f02474f31c03663f",
     "040-monitoramento-componentes.sql": "eb6875f37de2dbfa",
-    "041-agenda-persistente.sql": "b171e382e30dfef7",
-    "042-dicionario-de-dados.sql": "9d92c449df73baa0"
+    "041-agenda-persistente.sql": "28188ccdffbf65b3",
+    "042-dicionario-de-dados.sql": "be3c507789690fea"
   },
   "detalhes": {
     "fkSemTabelaDestino": [],
