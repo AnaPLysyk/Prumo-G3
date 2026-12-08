@@ -240,8 +240,9 @@ export const buildApp = async (options: {
       },
       servers: [
         {
-          url: 'http://localhost:3333',
-          description: 'Desenvolvimento local',
+          // Relativo: o "Try it out" chama o mesmo servidor que abriu o Swagger (local, homologação ou produção).
+          url: '/',
+          description: 'Este servidor',
         },
       ],
       components: {

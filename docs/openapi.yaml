@@ -23091,8 +23091,8 @@ paths:
         description: Abrir o arquivo responsável no GitHub (dev)
         url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
 servers:
-  - url: http://localhost:3333
-    description: Desenvolvimento local
+  - url: /
+    description: Este servidor
 tags:
   - name: Health
     description: 🔓 Teste se a API está no ar

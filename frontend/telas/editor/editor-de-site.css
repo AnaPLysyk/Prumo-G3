@@ -1229,6 +1229,8 @@
  html:has(.site-editor:not(.site-editor--ia)) .barra-conta:is(:hover,:focus-within){opacity:1}
 }
 @media(max-width:900px){
+ /* A barra de conta fica no topo; sem isso ela cobre a primeira linha dos avisos. */
+ .site-editor__avisos{top:62px}
  .site-editor:not(.site-editor--ia) .site-editor__lateral{height:auto;flex:1 1 auto}
  .site-editor:not(.site-editor--ia) .site-editor__previa{height:38dvh;flex:none}
  .site-editor[data-lateral=recolhida] .site-editor__previa,.site-editor.site-editor--previsualizacao .site-editor__previa{height:auto;flex:1 1 auto}
