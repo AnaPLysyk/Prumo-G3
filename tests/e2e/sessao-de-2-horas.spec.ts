@@ -14,6 +14,14 @@ async function criarContaLogada(page: Page) {
   }, { caminho, corpo })
   await chamar('/auth/register', { nome: 'Dona da Sessão', email, password: 'senha-segura-123' })
   const verificada = await chamar('/auth/register/verify', { email, codigo: '123456' })
+  // Reconsulta pela API: o cadastro escreveu mesmo. O token que o POST devolveu tem que abrir, por GET, a conta
+  // que ele diz ter criado — sem isso o arquivo só conferia a resposta do POST.
+  const conta = await page.evaluate(async (t) => {
+    const resposta = await fetch('/api/v1/auth/me', { method: 'GET', headers: { Authorization: `Bearer ${t}` } })
+    return { status: resposta.status, json: await resposta.json().catch(() => null) as Record<string, any> | null }
+  }, verificada.accessToken!)
+  expect(conta.status, `Reconsulta do cadastro: ${JSON.stringify(conta.json)}`).toBe(200)
+  expect(conta.json).toMatchObject({ nome: 'Dona da Sessão', email, papel: 'usuario' })
   return { email, token: verificada.accessToken! }
 }
 
@@ -99,3 +107,33 @@ test('login sinaliza erro de digitacao no dominio sem enviar credenciais', async
   await expect(page.getByRole('alert')).toContainText('@gmail.com')
   expect(enviou).toBe(false)
 })
+for (const [width, height] of [[320,568],[360,800],[390,844],[844,390],[768,1024],[1024,768],[1440,900],[1920,1080]] as const) {
+  test(`acesso adaptado em ${width}x${height}`, async ({ page }) => {
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await page.setViewportSize({width,height})
+    await page.goto('/')
+    const email = page.getByLabel('E-mail')
+    await expect(email).toBeVisible()
+    const caixa = await email.boundingBox()
+    expect(caixa).not.toBeNull()
+    expect(caixa!.x).toBeGreaterThanOrEqual(0)
+    expect(caixa!.x + caixa!.width).toBeLessThanOrEqual(width + 1)
+    expect(caixa!.y).toBeLessThan(height)
+    if(width <= 900) expect(caixa!.height).toBeGreaterThanOrEqual(48)
+    const inicio = page.locator('.inicio')
+    expect(await inicio.evaluate(el=>el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+    const senha=page.getByLabel('Senha')
+    const entrar=page.getByRole('button',{name:'Entrar',exact:true})
+    for(const campo of [senha,entrar]){
+      await campo.scrollIntoViewIfNeeded()
+      await expect(campo).toBeInViewport({ratio:1})
+      if(width<=900)expect((await campo.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    }
+    await page.getByRole('tab',{name:'Criar conta'}).click()
+    await expect(page.getByLabel('Nome completo')).toBeVisible()
+    await page.getByRole('tab',{name:'Entrar'}).click()
+    await expect(email).toBeVisible()
+    await page.getByRole('button',{name:'Alternar entre tema claro e escuro'}).click()
+    await expect(email).toBeVisible()
+  })
+}

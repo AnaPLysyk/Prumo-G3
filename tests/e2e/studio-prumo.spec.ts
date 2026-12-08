@@ -11,7 +11,7 @@ test('administradora cria o Studio, edita e publica um novo site independente', 
  await page.getByRole('button',{name:'Entrar',exact:true}).click()
  await expect(page.getByRole('button',{name:'Administrador'})).toBeVisible()
  await page.getByRole('button',{name:/Meus sites/}).click()
- const criada=page.waitForResponse(r=>r.url().includes('/me/portfolios?modelo=studio')&&r.request().method()==='POST')
+ const criada=page.waitForResponse(r=>r.url().includes('/me/sites?modelo=studio')&&r.request().method()==='POST')
  page.once('dialog', dialog => dialog.accept())
  await page.getByRole('button',{name:/Prumo G3 Studio/}).click()
  const resp=await criada
@@ -130,6 +130,19 @@ test('administradora cria o Studio, edita e publica um novo site independente', 
  await page.screenshot({path:'test-results/evidencias/studio-editor.png'})
  await page.getByRole('button',{name:'Publicar',exact:true}).click()
  await expect(page.getByRole('status').filter({hasText:'salvas e publicadas'})).toBeVisible()
+ // Reconsulta pela API: o que o inspetor mudou tem que estar no documento gravado, e não só no DOM da prévia.
+ // O modelo do Studio não tem "contornado", "pilula" nem colunasOcupadas 3 — se aparecem, foi esta edição.
+ const guardado = await page.evaluate(async (e) => {
+   const resposta = await fetch(`/api/v1/me/sites/rascunho?endereco=${e}`, { method: 'GET', headers: { Authorization: `Bearer ${sessionStorage.getItem('portfolio_access_token')}` } })
+   return { status: resposta.status, json: await resposta.json() as Record<string, any> }
+ }, studio.endereco as string)
+ expect(guardado.status).toBe(200)
+ expect(guardado.json.publicado, 'a publicação deixou versão no ar').toBe(true)
+ expect(guardado.json.alteracoesNaoPublicadas, 'não sobrou edição fora do ar').toBe(false)
+ const documento = JSON.stringify(guardado.json.conteudo)
+ for (const ajuste of ['"estiloDosCards":"contornado"', '"estiloDosBotoes":"pilula"', '"colunasOcupadas":3', '"larguraCelular":75']) {
+   expect(documento, `documento gravado tem ${ajuste}`).toContain(ajuste)
+ }
  const ctx=await browser.newContext({reducedMotion:'reduce',viewport:{width:1440,height:900}})
  try {
   const publico=await ctx.newPage()

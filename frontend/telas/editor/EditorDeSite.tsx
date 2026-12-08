@@ -18,7 +18,7 @@ import type {
   WebsiteDocument,
 } from '../../compartilhado/modelo-site'
 import {
-  MODELOS_DE_SITE, criarComponente, acompanharFundo, alterarComponenteNaArvore, atualizarConteudoDoComponente, buscarComponente, copiaDoComponenteComIdsNovos,
+  criarComponente, acompanharFundo, alterarComponenteNaArvore, atualizarConteudoDoComponente, buscarComponente, copiaDoComponenteComIdsNovos,
   inserirComponenteNaArvore, localizarComponente, moverComponenteNaArvore, removerComponenteDaArvore, todosOsComponentes,
 } from '../../compartilhado/modelo-site'
 import MarcaPrumo from '../../compartilhado/MarcaPrumo'
@@ -617,9 +617,6 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
     const espera = window.setTimeout(() => { void gravar(false, true) }, esperaDaTentativa(tentativa))
     return () => window.clearTimeout(espera)
   }, [semConexao, salvando, tentativa])
-
-  const modelo = MODELOS_DE_SITE[site.tipo]
-  const rotuloDoSegmento = modelo.segmentos.find((item) => item.valor === site.segmento)?.rotulo ?? site.segmento
 
   function atualizarSite(alterar: (atual: WebsiteDocument) => WebsiteDocument, alternandoBloqueio?:string) {
     setHistorico((estado) => {

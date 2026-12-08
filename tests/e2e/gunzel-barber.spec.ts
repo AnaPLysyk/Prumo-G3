@@ -4,7 +4,7 @@ import { criarSite } from '../../frontend/compartilhado/modelo-site'
 test('Gunzel: modelo e previa responsiva', async ({page}) => {
   const siteEmBranco = criarSite('branco')
   await page.setViewportSize({width:1440,height:900})
-  await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/, rota => rota.fulfill({json:{endereco:'gunzel-teste',publicado:false,emExemplos:false,revisao:1,conteudo:{website:siteEmBranco,profile:{name:''}}}}))
+  await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/, rota => rota.fulfill({json:{endereco:'gunzel-teste',publicado:false,emExemplos:false,revisao:1,conteudo:{website:siteEmBranco,profile:{name:''}}}}))
   await page.goto('/')
   await page.evaluate(() => sessionStorage.setItem('portfolio_access_token', 'token-de-teste'))
   await page.reload()

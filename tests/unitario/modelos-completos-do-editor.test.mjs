@@ -90,10 +90,10 @@ test('a API aceita e devolve os três documentos completos sem remover estrutura
     const authorization = `Bearer ${confirmacao.json().accessToken}`
 
     for (const [nome, website] of modelos) {
-      const atual = await app.inject({ method: 'GET', url: '/api/v1/me/portfolio', headers: { authorization } })
+      const atual = await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: { authorization } })
       const resposta = await app.inject({
         method: 'PUT',
-        url: '/api/v1/me/portfolio',
+        url: '/api/v1/me/sites/rascunho',
         headers: { authorization },
         payload: { revisaoEsperada: atual.json().revisao, conteudo: { ...atual.json().conteudo, website }, publicado: false },
       })

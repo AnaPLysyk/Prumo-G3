@@ -1,7 +1,7 @@
 import {expect,test} from '@playwright/test'
 const website={versao:1,nome:'Site teste',tipo:'institucional',segmento:'',paginas:[{id:'p1',titulo:'Início',slug:'/',secoes:[{id:'s1',titulo:'Apresentação',visivel:true,componentes:[{id:'c1',tipo:'titulo',titulo:'Título original',texto:'',link:'',midia:'',itens:[],preco:''}]}]}],aparencia:{tipoDeFundo:'solido',corDeFundo:'#ffffff',corDoTexto:'#111111',corDosTitulos:'#111111',corDeDestaque:'#005862',imagemDeFundo:'',corSobreposta:'#000000',opacidadeSobreposta:0,inicioDoDegrade:'#ffffff',fimDoDegrade:'#eeeeee',fonte:'sans',larguraMaxima:1120,espacamento:32,colunasCelular:1,colunasTablet:2,colunasComputador:3,raioDaBorda:16,movimento:'suave'}}
 async function abrir(page,documento:unknown=website){
- await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({endereco:'site-teste',publicado:false,revisao:1,conteudo:{website:documento,profile:{name:''}}})}))
+ await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({endereco:'site-teste',publicado:false,revisao:1,conteudo:{website:documento,profile:{name:''}}})}))
  await page.goto('/')
  await page.evaluate(()=>sessionStorage.setItem('portfolio_access_token','token-de-teste'))
  await page.reload()
@@ -17,8 +17,24 @@ for(const [width,height] of [[1440,900],[1024,768],[390,844]]){
   await expect(editor).toHaveCSS('padding-bottom','0px')
   expect(Math.abs(lateral!.y+lateral!.height-caixa!.y-caixa!.height)).toBeLessThanOrEqual(2)
   if(width>900)expect(Math.abs(previa!.y+previa!.height-caixa!.y-caixa!.height)).toBeLessThanOrEqual(2)
-  await expect(page.locator('.site-editor__ferramentas')).toHaveCSS('position','absolute')
-  await expect(corpo).toHaveCSS('scrollbar-width','none')
+  // Acima de 900px de janela a barra flutua sobre o canvas; ate 900px o workspace mobile a ancora em fluxo (d213f0c).
+  const ferramentas=page.locator('.site-editor__ferramentas')
+  if(width>900){
+    await expect(ferramentas).toHaveCSS('position','absolute')
+  }else{
+    await expect(ferramentas).toHaveCSS('position','relative')
+    const barra=await ferramentas.boundingBox()
+    expect(barra!.width,`barra ancora na coluna em ${width}px`).toBeGreaterThan(0)
+    expect(Math.abs(barra!.width-caixa!.width),`barra ocupa a largura do editor em ${width}px`).toBeLessThanOrEqual(2)
+    expect(barra!.y+barra!.height,`barra fica na area visivel em ${width}px`).toBeLessThanOrEqual(height+2)
+    await expect(ferramentas.getByRole('button').first()).toBeInViewport()
+    const previaCompleta=await page.locator('.site-editor__previa').boundingBox()
+    expect(barra!.y+barra!.height).toBeLessThanOrEqual(previaCompleta!.y+previaCompleta!.height+1)
+    expect(barra!.x).toBeGreaterThanOrEqual(0)
+    expect(barra!.x+barra!.width).toBeLessThanOrEqual(width+1)
+  }
+  // Na janela larga o rolar e invisivel; na estreita a barra aparece de proposito (d213f0c).
+  await expect(corpo).toHaveCSS('scrollbar-width',width>900?'none':'auto')
   await expect(corpo.locator('textarea,input[type=text],input:not([type])')).toHaveCount(0)
   const b=page.getByRole('region',{name:'Inserção rápida'})
   await expect(b.getByRole('button',{name:'Filtrar elementos: Destaques'})).toHaveAttribute('aria-pressed','true')
@@ -232,14 +248,17 @@ for(const [width,height] of [[1440,900],[1366,636],[1024,600],[657,666],[390,844
   })
   for(const aba of ['Conteúdo','Aparência','Conteúdo']){
    await page.getByRole('navigation',{name:'Áreas do editor'}).getByRole('button',{name:aba,exact:true}).click()
+   // O CSS do editor é um chunk preguiçoso: mede só depois de ele assentar (estilo calculado e fontes prontos).
+   await page.evaluate(()=>document.fonts.ready)
+   await expect.poll(()=>corpo.evaluate(el=>getComputedStyle(el).flex)).toBe('1 1 0px')
    const m=await medir()
    expect(m.flex).toBe('1 1 0px')
    expect(Math.abs(m.rodape-m.lateral)).toBeLessThanOrEqual(2)
    expect(Math.abs(m.corpo-m.topoRodape)).toBeLessThanOrEqual(2)
    expect(m.alturaRodape).toBeLessThan(65)
    expect(m.alturaCorpo).toBeGreaterThan(30)
-   await corpo.evaluate(el=>el.scrollTop=el.scrollHeight)
-   await expect.poll(()=>corpo.evaluate(el=>Math.abs(el.scrollHeight-el.clientHeight-el.scrollTop))).toBeLessThanOrEqual(2)
+   // A aba pode re-renderizar o conteúdo e zerar a rolagem logo depois de ela ser aplicada: reaplica até o fim ficar de fato visível.
+   await expect.poll(()=>corpo.evaluate(el=>{el.scrollTop=el.scrollHeight;return Math.abs(el.scrollHeight-el.clientHeight-el.scrollTop)})).toBeLessThanOrEqual(2)
    await expect(rodape.getByRole('button',{name:'Publicar',exact:true})).toBeInViewport()
    if(aba==='Conteúdo')await expect(corpo.getByRole('button',{name:/Recursos externos/})).toBeInViewport()
    expect(Math.abs((await medir()).rodape-m.rodape)).toBeLessThanOrEqual(2)

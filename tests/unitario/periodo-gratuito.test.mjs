@@ -38,16 +38,16 @@ async function criarConta(chave) {
   contas[chave] = { token: resposta.json().accessToken, id: resposta.json().usuario.id, email }
 }
 
-const meuSite = async (chave, endereco) => (await app.inject({ method: 'GET', url: `/api/v1/me/portfolio${endereco ? `?endereco=${endereco}` : ''}`, headers: auth(contas[chave].token) })).json()
+const meuSite = async (chave, endereco) => (await app.inject({ method: 'GET', url: `/api/v1/me/sites/rascunho${endereco ? `?endereco=${endereco}` : ''}`, headers: auth(contas[chave].token) })).json()
 const salvar = async (chave, publicado, site) => {
   const atual = site ?? await meuSite(chave)
   return app.inject({
-    method: 'PUT', url: `/api/v1/me/portfolio?endereco=${atual.endereco}`, headers: auth(contas[chave].token),
+    method: 'PUT', url: `/api/v1/me/sites/rascunho?endereco=${atual.endereco}`, headers: auth(contas[chave].token),
     payload: { revisaoEsperada: atual.revisao, conteudo: atual.conteudo, publicado },
   })
 }
 const minhaAssinatura = async (chave) => (await app.inject({ method: 'GET', url: '/api/v1/me/assinatura', headers: auth(contas[chave].token) })).json()
-const visitar = (endereco) => app.inject({ method: 'GET', url: `/api/v1/portfolios/${endereco}` })
+const visitar = (endereco) => app.inject({ method: 'GET', url: `/api/v1/sites/${endereco}` })
 const pagar = async (chave) => {
   const pagamento = (await app.inject({ method: 'POST', url: '/api/v1/me/assinatura/pagamentos', headers: auth(contas[chave].token), payload: { aceitouAssinatura: true } })).json().pagamento
   await app.inject({ method: 'POST', url: `/api/v1/me/assinatura/pagamentos/${pagamento.id}/informar`, headers: auth(contas[chave].token), payload: { nomePagador: `Conta ${chave}` } })
@@ -89,7 +89,7 @@ test('trial nasce na primeira publicação: 30 dias, 1 site, datas do servidor',
   assert.equal(dias, 30)
   assert.equal((await visitar(publicada.json().endereco)).statusCode, 200)
   // O segundo site nasce como rascunho, mas não cabe no limite de 1 publicado do trial.
-  const segundo = await app.inject({ method: 'POST', url: '/api/v1/me/portfolios', headers: auth(contas.nova.token) })
+  const segundo = await app.inject({ method: 'POST', url: '/api/v1/me/sites', headers: auth(contas.nova.token) })
   assert.equal(segundo.statusCode, 201)
   const tentativa = await salvar('nova', true, segundo.json())
   assert.equal(tentativa.statusCode, 409)
@@ -104,10 +104,10 @@ test('vencido o trial, todas as rotas públicas caem juntas e nada é apagado', 
     const visita = await visitar(endereco)
     assert.equal(visita.statusCode, 403, 'o cache não pode sobreviver ao vencimento')
     assert.equal(visita.json().code, 'SITE_SUSPENSO')
-    const assistente = await app.inject({ method: 'POST', url: `/api/v1/portfolios/${endereco}/assistant/messages`, payload: { message: 'Olá' } })
+    const assistente = await app.inject({ method: 'POST', url: `/api/v1/sites/${endereco}/assistant/messages`, payload: { message: 'Olá' } })
     assert.equal(assistente.statusCode, 403)
     assert.equal(assistente.json().code, 'SITE_SUSPENSO')
-    const contato = await app.inject({ method: 'POST', url: `/api/v1/portfolios/${endereco}/contato`, payload: { nome: 'Visitante', email: 'v@exemplo.com', mensagem: 'Oi' } })
+    const contato = await app.inject({ method: 'POST', url: `/api/v1/sites/${endereco}/contato`, payload: { nome: 'Visitante', email: 'v@exemplo.com', mensagem: 'Oi' } })
     assert.equal(contato.statusCode, 403)
     assert.equal(contato.json().code, 'SITE_SUSPENSO')
     const galeria = (await app.inject({ method: 'GET', url: '/api/v1/exemplos' })).json()
@@ -133,15 +133,15 @@ test('o trial nunca reinicia: despublicar, excluir ou recriar site não devolve 
   try {
     const atual = await meuSite('nova')
     const despublicar = await app.inject({
-      method: 'POST', url: `/api/v1/me/portfolio/despublicar?endereco=${endereco}`, headers: auth(contas.nova.token),
+      method: 'POST', url: `/api/v1/me/sites/despublicar?endereco=${endereco}`, headers: auth(contas.nova.token),
       payload: { revisaoEsperada: atual.revisao },
     })
     assert.equal(despublicar.statusCode, 200)
     assert.equal((await salvar('nova', true)).statusCode, 402, 'republicar não reinicia o período')
     // Apagar o site publicado e publicar o outro da conta também não reinicia.
-    const sites = (await app.inject({ method: 'GET', url: '/api/v1/me/portfolios', headers: auth(contas.nova.token) })).json()
+    const sites = (await app.inject({ method: 'GET', url: '/api/v1/me/sites', headers: auth(contas.nova.token) })).json()
     const outro = sites.find((item) => item.endereco !== endereco)
-    const exclusao = await app.inject({ method: 'DELETE', url: `/api/v1/me/portfolios/${endereco}`, headers: auth(contas.nova.token) })
+    const exclusao = await app.inject({ method: 'DELETE', url: `/api/v1/me/sites/${endereco}`, headers: auth(contas.nova.token) })
     assert.equal(exclusao.statusCode, 204)
     assert.equal((await salvar('nova', true, await meuSite('nova', outro.endereco))).statusCode, 402)
     const minha = await minhaAssinatura('nova')
@@ -272,7 +272,7 @@ test('o corpo da API não altera o período: campo extra é descartado e o venci
   const antes = (await minhaAssinatura('avisos')).periodoGratuito
   const atual = await meuSite('avisos')
   const resposta = await app.inject({
-    method: 'PUT', url: `/api/v1/me/portfolio?endereco=${atual.endereco}`, headers: auth(contas.avisos.token),
+    method: 'PUT', url: `/api/v1/me/sites/rascunho?endereco=${atual.endereco}`, headers: auth(contas.avisos.token),
     payload: { revisaoEsperada: atual.revisao, conteudo: atual.conteudo, publicado: false, periodoGratuito: { venceEm: '2099-01-01T00:00:00.000Z' } },
   })
   assert.equal(resposta.statusCode, 200)

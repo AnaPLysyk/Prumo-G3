@@ -22,7 +22,7 @@ test('todo tipo de elemento existente está na biblioteca de elementos', () => {
 test('uma conta nova encontra, no editor, os recursos usados no G3: elementos, fragmentos, fundos e importação', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   const portfolio = { endereco: 'nova', publicado: false, emExemplos: true, revisao: 1, conteudo: { website: siteEmBranco, profile: { name: '' } } }
-  await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/, (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(portfolio) }))
+  await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/, (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(portfolio) }))
   await page.goto('/')
   await page.evaluate(() => sessionStorage.setItem('portfolio_access_token', 'token-de-teste'))
   await page.reload()

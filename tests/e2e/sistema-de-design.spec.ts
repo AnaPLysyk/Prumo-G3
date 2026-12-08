@@ -12,7 +12,14 @@ const SENHA_ADMIN = 'senha-e2e-da-admin'
 
 async function api(page: Page, metodo: string, caminho: string, corpo?: unknown) {
   return page.evaluate(async ({ metodo, caminho, corpo }) => {
-    const resposta = await fetch(`/api/v1${caminho}`, { method: metodo, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })
+    // A sessão fica no sessionStorage. Mandá-la não altera as chamadas públicas (o cadastro), que acontecem
+    // antes de existir token guardado; depois, é o que permite reler pela API o que este arquivo escreveu.
+    const token = sessionStorage.getItem('portfolio_access_token')
+    const resposta = await fetch(`/api/v1${caminho}`, {
+      method: metodo,
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(corpo),
+    })
     return { status: resposta.status, json: await resposta.json().catch(() => null) as Record<string, any> | null }
   }, { metodo, caminho, corpo })
 }
@@ -29,6 +36,12 @@ test('um token do sistema de design muda o editor e o Comercial ao mesmo tempo',
   await page.evaluate((token) => { sessionStorage.setItem('portfolio_access_token', token); localStorage.setItem('prumo-tema', 'escuro') }, conta.json!.accessToken as string)
   await page.reload()
   await expect(page.locator('.site-editor')).toBeVisible({ timeout: 20_000 })
+
+  // Reconsulta pela API: a conta escrita pelo cadastro deste arquivo está no servidor e o token devolvido por
+  // POST é o que o GET lê. O resto do arquivo mede CSS, que não tem estado a reler.
+  const contaLida = await api(page, 'GET', '/auth/me')
+  expect(contaLida.status).toBe(200)
+  expect(contaLida.json).toMatchObject({ nome: 'Dona do Sistema', email, papel: 'usuario' })
 
   // Hoje o editor usa o azul da marca definido no sistema de design.
   const azulDaMarca = await variavel(page, 'html', '--ds-acento')

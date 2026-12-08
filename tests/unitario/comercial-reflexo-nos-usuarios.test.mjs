@@ -105,21 +105,21 @@ test('assinatura paga perto de vencer: lembrete em 7, 3 e 1 dia, sem repetir, e 
 test('conta suspensa pela administração: publicar recebe explicação clara, mas o rascunho salva', async () => {
   const suspender = await admin('POST', `/api/v1/admin/comercial/clientes/${contas.suspensa.id}/suspender`, { justificativa: 'Chargeback em análise.' })
   assert.equal(suspender.statusCode, 200, suspender.body)
-  const atual = (await como('suspensa', 'GET', '/api/v1/me/portfolio')).json()
+  const atual = (await como('suspensa', 'GET', '/api/v1/me/sites/rascunho')).json()
 
-  const publicar = await como('suspensa', 'PUT', `/api/v1/me/portfolio?endereco=${atual.endereco}`, { revisaoEsperada: atual.revisao, conteudo: atual.conteudo, publicado: true })
+  const publicar = await como('suspensa', 'PUT', `/api/v1/me/sites/rascunho?endereco=${atual.endereco}`, { revisaoEsperada: atual.revisao, conteudo: atual.conteudo, publicado: true })
   assert.equal(publicar.statusCode, 403, publicar.body)
   assert.equal(publicar.json().code, 'CONTA_SUSPENSA')
   assert.match(publicar.json().message, /suspensa pela administração/)
   assert.doesNotMatch(publicar.json().message, /Chargeback/, 'o motivo interno não é revelado')
 
-  const rascunho = await como('suspensa', 'PUT', `/api/v1/me/portfolio?endereco=${atual.endereco}`, { revisaoEsperada: atual.revisao, conteudo: atual.conteudo, publicado: false })
+  const rascunho = await como('suspensa', 'PUT', `/api/v1/me/sites/rascunho?endereco=${atual.endereco}`, { revisaoEsperada: atual.revisao, conteudo: atual.conteudo, publicado: false })
   assert.equal(rascunho.statusCode, 200, rascunho.body)
 
   // Reativada, volta a ser tratada como qualquer conta (sem plano: 402).
   await admin('POST', `/api/v1/admin/comercial/clientes/${contas.suspensa.id}/reativar`, { justificativa: 'Chargeback resolvido.' })
-  const depois = (await como('suspensa', 'GET', '/api/v1/me/portfolio')).json()
-  const aposReativar = await como('suspensa', 'PUT', `/api/v1/me/portfolio?endereco=${depois.endereco}`, { revisaoEsperada: depois.revisao, conteudo: depois.conteudo, publicado: true })
+  const depois = (await como('suspensa', 'GET', '/api/v1/me/sites/rascunho')).json()
+  const aposReativar = await como('suspensa', 'PUT', `/api/v1/me/sites/rascunho?endereco=${depois.endereco}`, { revisaoEsperada: depois.revisao, conteudo: depois.conteudo, publicado: true })
   assert.notEqual(aposReativar.json()?.code, 'CONTA_SUSPENSA')
 })
 
@@ -127,8 +127,8 @@ test('o 402 de publicação não diz "período gratuito terminou" para quem nunc
   // Cortesia concedida e depois revogada: a conta já teve acesso, mas não tem período gratuito a "terminar".
   await admin('POST', `/api/v1/admin/comercial/clientes/${contas.semplano.id}/cortesia`, { justificativa: 'Parceria inicial.', limiteSitesPublicados: 1 })
   await admin('POST', `/api/v1/admin/comercial/clientes/${contas.semplano.id}/cortesia/revogar`, { justificativa: 'Parceria encerrada.' })
-  const atual = (await como('semplano', 'GET', '/api/v1/me/portfolio')).json()
-  const publicar = await como('semplano', 'PUT', `/api/v1/me/portfolio?endereco=${atual.endereco}`, { revisaoEsperada: atual.revisao, conteudo: atual.conteudo, publicado: true })
+  const atual = (await como('semplano', 'GET', '/api/v1/me/sites/rascunho')).json()
+  const publicar = await como('semplano', 'PUT', `/api/v1/me/sites/rascunho?endereco=${atual.endereco}`, { revisaoEsperada: atual.revisao, conteudo: atual.conteudo, publicado: true })
   assert.equal(publicar.statusCode, 402, publicar.body)
   assert.doesNotMatch(publicar.json().message, /período gratuito terminou/)
   assert.match(publicar.json().message, /contrate um plano ou peça a liberação/)
@@ -136,7 +136,7 @@ test('o 402 de publicação não diz "período gratuito terminou" para quem nunc
 
 test('conta bloqueada: o login não revela o motivo nem se a conta existe, e a sessão antiga cai na hora', async () => {
   const sessaoAntiga = contas.semplano.token
-  await admin('PUT', `/api/v1/admin/users/${contas.semplano.id}/status`, { status: 'bloqueado', justificativa: 'Uso indevido do site.' })
+  await admin('PUT', `/api/v1/admin/usuarios/${contas.semplano.id}/status`, { status: 'bloqueado', justificativa: 'Uso indevido do site.' })
   assert.equal((await como('semplano', 'GET', '/api/v1/me/assinatura')).statusCode, 401)
   const login = await app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { email: contas.semplano.email, password: SENHA } })
   assert.ok([401, 403].includes(login.statusCode))
@@ -147,16 +147,21 @@ test('conta bloqueada: o login não revela o motivo nem se a conta existe, e a s
 test('assistente público: limite de perguntas por minuto devolve 429 com mensagem clara', async () => {
   const antes = process.env.ASSISTENTE_LIMITE_POR_MINUTO
   process.env.ASSISTENTE_LIMITE_POR_MINUTO = '3'
+  const perguntar = (remoto) => app.inject({
+    method: 'POST', url: '/api/v1/sites/ana/assistant/messages', remoteAddress: remoto,
+    payload: { message: 'Quais são os projetos?' },
+  })
   try {
+    assert.equal((await perguntar('198.51.100.6')).statusCode, 200, 'o site publicado da administradora atende sem login')
     const status = []
     for (let i = 0; i < 5; i += 1) {
-      const r = await app.inject({ method: 'POST', url: '/api/v1/assistant/messages', remoteAddress: '198.51.100.7', payload: { message: 'Quais são os projetos?' } })
+      const r = await perguntar('198.51.100.7')
       status.push(r.statusCode)
       if (r.statusCode === 429) assert.equal(r.json().code, 'MUITAS_PERGUNTAS')
     }
     assert.deepEqual(status, [200, 200, 200, 429, 429])
     // Outro visitante não é afetado.
-    const outro = await app.inject({ method: 'POST', url: '/api/v1/assistant/messages', remoteAddress: '198.51.100.8', payload: { message: 'Quais são os projetos?' } })
+    const outro = await perguntar('198.51.100.8')
     assert.equal(outro.statusCode, 200)
   } finally {
     if (antes === undefined) delete process.env.ASSISTENTE_LIMITE_POR_MINUTO

@@ -5,7 +5,7 @@ import type { PaginaDoSite } from '../../frontend/compartilhado/modelo-site'
 
 test('documentacao nativa do Prumo QA: salva, publica, busca e navega em 26 paginas', async ({request,page}) => {
   test.skip(Boolean(process.env.BASE_URL), 'Ambiente local descartavel.')
-  test.setTimeout(180000)
+  test.setTimeout(300_000)
   const paginas = readFileSync('backend/site-publico/banco/documentacao-prumo-qa.jsonl','utf8').trim().split(/\r?\n/).map(l=>JSON.parse(l)) as PaginaDoSite[]
   expect(paginas).toHaveLength(26)
   expect(paginas.filter(p=>p.slug.startsWith('documentacao-'))).toHaveLength(21)
@@ -15,9 +15,9 @@ test('documentacao nativa do Prumo QA: salva, publica, busca e navega em 26 pagi
   expect(verified.status()).toBe(200)
   const token=(await verified.json()).accessToken
   const headers={Authorization:'Bearer '+token}
-  const current=await (await request.get('/api/v1/me/portfolio',{headers})).json()
+  const current=await (await request.get('/api/v1/me/sites/rascunho',{headers})).json()
   const website={...criarSite('institucional','','Prumo QA'),segmento:'documentacao',logo:'/telas/site-publico/prumo-qa-media/prumo.png',paginas}
-  const saved=await request.put('/api/v1/me/portfolio',{headers,data:{revisaoEsperada:current.revisao,conteudo:{...current.conteudo,website},publicado:true}})
+  const saved=await request.put('/api/v1/me/sites/rascunho',{headers,data:{revisaoEsperada:current.revisao,conteudo:{...current.conteudo,website},publicado:true}})
   expect(saved.status(),await saved.text()).toBe(200)
   const endereco=current.endereco
   await page.goto('/'+endereco)

@@ -22,12 +22,22 @@ const siteDeTeste = {
 
 async function abrirEditor(page: Page) {
   const portfolio = { endereco: 'site-teste', publicado: false, emExemplos: true, revisao: 1, conteudo: { website: siteDeTeste, profile: { name: '' } } }
-  await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(portfolio) }))
-  await page.route(/\/api\/v1\/me\/portfolios$/,r=>r.request().method()==='GET'?r.fulfill({json:[]}):r.fallback())
+  await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(portfolio) }))
+  await page.route(/\/api\/v1\/me\/sites$/,r=>r.request().method()==='GET'?r.fulfill({json:[]}):r.fallback())
  await page.goto('/')
   await page.evaluate(() => sessionStorage.setItem('portfolio_access_token', 'token-de-teste'))
   await page.reload()
   await expect(page.locator('.site-editor')).toBeVisible({timeout:20000})
+  // O CSS do editor é chunk preguiçoso (main.*.css não contém nenhuma regra .site-editor): entre a
+  // casca ficar visível e a folha chegar, a prévia fica em flow estático e não alcança a barra da
+  // conta — medir nesse instante inverte as asserções de sobreposição. Este gate espera o layout que
+  // as asserções medem; nenhuma faixa, largura ou exigência muda por causa dele.
+  await page.waitForFunction(() => {
+    const casca = document.querySelector('.site-editor'), previa = document.querySelector('.site-editor__moldura')
+    if (!casca || !previa) return false
+    const c = getComputedStyle(casca), m = getComputedStyle(previa)
+    return c.position === 'fixed' && m.overflowY === 'auto' && m.flexGrow !== '0'
+  }, null, { timeout: 20_000, polling: 'raf' })
 }
 
 type Caixa = { x: number; y: number; width: number; height: number }
@@ -229,4 +239,86 @@ test('workspace compacto alterna editor e canvas sem perder a aba selecionada', 
     await expect(page.locator('.site-editor__previa')).toBeVisible()
     await expect(page.locator('.site-editor__lateral')).toBeVisible()
   } finally { await context.close() }
+})
+
+test('observacao visual: rotacao, toque e controles desobstruidos', async ({browser})=>{
+ test.setTimeout(120_000)
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ try {
+  const page=await context.newPage()
+  await abrirEditor(page)
+  const modos=page.locator('.site-editor__modo-compacto')
+  for(const [width,height] of [[390,844],[768,1024],[844,390],[320,568]] as const){
+   await page.setViewportSize({width,height})
+   for(const modo of ['Editar','Canvas','Dividir']){
+    const botao=modos.getByRole('button',{name:modo,exact:true})
+    await botao.tap()
+    await expect(botao).toHaveAttribute('aria-pressed','true')
+    await semRolagemHorizontal(page)
+    const alvo=modo==='Canvas'?page.locator('.site-editor__previa'):page.locator('.site-editor__lateral')
+    await expect(alvo).toBeVisible()
+    expect((await caixa(alvo)).height).toBeGreaterThan(0)
+    const desobstruido=await botao.evaluate(el=>{const r=el.getBoundingClientRect();return [r.y+4,r.y+r.height/2,r.bottom-4].every(y=>{const hit=document.elementFromPoint(r.x+r.width/2,y);return !!hit&&el.contains(hit)})})
+    expect(desobstruido).toBe(true)
+    const conta=await caixa(page.locator('.barra-conta'))
+    expect(seCruzam(conta,await caixa(botao))).toBe(false)
+    if(modo!=='Canvas'){
+     const publicar=page.locator('.site-editor__rodape .site-editor__botao-principal')
+     await expect(publicar).toBeVisible()
+     const r=await caixa(publicar)
+     expect(r.y+r.height, 'acao primaria precisa caber na janela').toBeLessThanOrEqual(height+1)
+     expect(await publicar.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&el.contains(hit)})).toBe(true)
+    }
+    expect(await botao.evaluate(el=>getComputedStyle(el).color)).toBe(await modos.locator('button[aria-pressed=false]').first().evaluate(el=>getComputedStyle(el).color))
+    await page.screenshot({path:`test-results/evidencias/observacao-${width}-${height}-${modo}.png`,animations:'disabled'})
+    console.log('OBSERVACAO '+width+'x'+height+' '+modo)
+   }
+  }
+ } finally {await context.close()}
+})
+
+test('auditoria de UX: contraste, marca compacta e acesso ao conteudo do canvas',async({browser})=>{
+ test.setTimeout(120_000)
+ const context=await browser.newContext({baseURL:test.info().project.use.baseURL,viewport:{width:320,height:568},isMobile:true,hasTouch:true,reducedMotion:'reduce'})
+ try{
+  const page=await context.newPage()
+  await abrirEditor(page)
+  for(const tema of ['claro','escuro']){
+   await page.evaluate(t=>localStorage.setItem('prumo-tema',t),tema)
+   await page.reload()
+   const editor=page.locator('.site-editor')
+   await expect(editor).toHaveAttribute('data-tema',tema)
+   const modos=page.locator('.site-editor__modo-compacto')
+   for(const [width,height] of [[320,568],[844,390],[768,1024]] as const){
+    await page.setViewportSize({width,height})
+    await modos.getByRole('button',{name:'Dividir',exact:true}).tap()
+    const contraste=await modos.locator('button').evaluateAll(els=>{
+     const c=document.createElement('canvas');c.width=c.height=1
+     const ctx=c.getContext('2d')!
+     const lum=(color:string)=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data.slice(0,3)).map(x=>x/255).map(x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0)}
+     return els.map(el=>{const s=getComputedStyle(el);const a=lum(s.color),b=lum(s.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)})
+    })
+    for(const razao of contraste)expect(razao).toBeGreaterThanOrEqual(4.5)
+    const moldura=page.locator('.site-editor__moldura')
+    await expect(moldura).toBeVisible()
+    expect((await caixa(moldura)).height).toBeGreaterThanOrEqual(65)
+    const deslocamento=await moldura.evaluate(el=>{el.scrollTop=el.scrollHeight;return el.scrollTop})
+    expect(deslocamento).toBeGreaterThan(0)
+    await moldura.evaluate(el=>{el.scrollTop=0})
+    await modos.getByRole('button',{name:'Canvas',exact:true}).tap()
+    const marca=page.locator('.site-renderer__marca')
+    await expect(marca).toBeVisible()
+    if(width===320){
+     const nome=marca.locator('[data-placeholder="Nome do seu site"]')
+     const logo=marca.locator('.site-renderer__logo-vazio')
+     const legenda=marca.locator('.site-renderer__legenda')
+     await expect(nome).toBeVisible()
+     await expect(logo).toBeVisible()
+     const r=await caixa(nome)
+     expect(r.height).toBeLessThanOrEqual(32)
+     expect(await legenda.evaluate(el=>getComputedStyle(el).opacity)).toBe('1')
+    }
+   }
+  }
+ }finally{await context.close()}
 })

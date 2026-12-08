@@ -1,4 +1,29 @@
-# Regras do backend — Ana Portfolio
+# Regras do backend — Prumo G3
+
+Estas regras descrevem a API registrada hoje (106 operações em `docs/openapi.yaml`). Uma regra que citasse rota retirada foi reescrita contra a rota real; `npm run validate:api` e `npm run docs:inventario` são os instrumentos que medem a superfície.
+
+## Guia rápido de API para a plataforma
+
+A interface do Swagger está em `/docs`; o servidor padrão é o ambiente que serviu a documentação. Use uma homologação com banco e credenciais isolados para enviar escritas. Os exemplos são fictícios.
+
+- `/api/v1/me/*`: identidade vinda da sessão, acesso à própria conta; quando a operação trata de um site específico, informe `?endereco=`.
+- `/api/v1/admin/*`: administração, com papel verificado no backend. Editar o site de outra conta exige autorização específica ativa.
+- `/api/v1/sites/{endereco}`: versão publicada do site, sem login, nunca o rascunho.
+
+### Exemplo completo: da conta até a publicação
+
+| Ação | Requisição | Corpo ou entrada | Arquivo |
+| --- | --- | --- | --- |
+| Entrar | POST /api/v1/auth/login | JSON com email e password; concluir MFA quando solicitado | backend/autenticacao/controlador.ts |
+| Listar sites | GET /api/v1/me/sites | Sem body; sessão autenticada | backend/site-publico/controlador-usuario.ts |
+| Criar site | POST /api/v1/me/sites | Sem body; devolve o novo endereço | backend/site-publico/controlador-usuario.ts |
+| Abrir o editor | GET /api/v1/me/sites/rascunho?endereco=meu-site | Sem body; o backend confere sessão e propriedade | backend/site-publico/controlador-usuario.ts |
+| Salvar | PUT /api/v1/me/sites/rascunho?endereco=meu-site | revisaoEsperada, conteudo completo devolvido pelo GET (com a alteração), publicado=false | backend/site-publico/controlador-usuario.ts |
+| Publicar | PUT /api/v1/me/sites/rascunho?endereco=meu-site | Mesma estrutura com publicado=true e a revisão atualizada; passa pela regra comercial | backend/site-publico/servico-usuario.ts |
+| Visitar | GET /api/v1/sites/{endereco} | Sem body nem JWT; troque {endereco} por meu-site | backend/site-publico/controlador-usuario.ts |
+
+A versão atual do rascunho é `revisao`; no PUT envie `revisaoEsperada`. Não envie conteúdo parcial ou vazio na gravação.
+
 
 ## 1. Separação de responsabilidades
 
@@ -34,28 +59,30 @@ Responsáveis por:
 - interpretação dos contextos do assistente.
 
 ### Persistência
+
 Fica em:
 
 ```text
-backend/ (banco/ de cada módulo)
+backend/compartilhado/banco/repositorio-plataforma.ts
+backend/compartilhado/banco/migracoes/
 ```
 
-Com `DATABASE_URL`, a persistência é PostgreSQL. Sem ela, é memória (testes locais).
+Existe **um** repositório de plataforma (`RepositorioPlataforma`), com a variante PostgreSQL e a variante em memória no mesmo arquivo; não há `banco/` por módulo nem repositório separado por assunto. Com `DATABASE_URL`, a persistência é PostgreSQL; sem ela, memória (testes locais). Em produção a API não sobe sem `DATABASE_URL`.
 
 ## 2. Leitura pública
 
-Visualizar o portfólio nunca exige login.
+Visualizar um site publicado nunca exige login.
 
 São públicos:
-- portfólio completo;
-- perfil;
-- conteúdo;
-- projetos;
-- experiência;
-- aparência;
-- estado visual necessário para renderização;
-- configuração pública do assistente;
-- mensagens do assistente.
+- `GET /api/v1/sites/{endereco}` — o documento publicado de um site (nunca o rascunho);
+- `GET /p/{endereco}` — a página HTML do mesmo site;
+- `GET /api/v1/exemplos` — a vitrine curada de sites de exemplo;
+- `GET /api/v1/planos` e `GET /api/v1/planos/campanha` — a vitrine comercial;
+- `GET /api/v1/health` e `GET /api/v1/health/ready`;
+- `POST /api/v1/sites/{endereco}/contato`, `/eventos` e `/assistant/messages` — as ações do visitante;
+- as rotas de autenticação (cadastro, login, códigos, recuperação, Google).
+
+O visitante não recebe o rascunho privado nem o sinal de alterações não publicadas, e endereço de conta comum que não está publicado responde 404.
 
 ## 3. Escrita autenticada
 
@@ -69,7 +96,7 @@ Authorization: Bearer <token>
 
 Na plataforma multiusuário, a sessão contém `usuarioId`, `papel` e `sessaoId`. Endpoints `/me/*` obtêm a identidade exclusivamente da sessão e não aceitam ID de outro usuário no body ou na URL. O logout e a alteração de senha revogam sessões no servidor.
 
-Visitantes recebem somente portfólios com `publicado = true`. Contas comuns não podem usar os endpoints legados de escrita do portfólio da administradora.
+Visitantes recebem somente sites com `publicado = true`. Além das conferências de cada rota, `aplicacao.ts` tem uma portaria global `onRequest` com **allowlist de caminhos**: uma escrita (POST/PUT/DELETE) em `/api/v1/...` que não esteja sob `/api/v1/auth/`, `/api/v1/me/`, `/api/v1/admin/`, `/api/v1/editor/geracao-ia`, `/api/v1/agenda/*` do piloto ou sob as três rotas de visitante (`/api/v1/sites/{endereco}/contato`, `/api/v1/sites/{endereco}/eventos`, `/api/v1/sites/{endereco}/assistant/messages`) exige papel de administradora e responde `403` para conta comum — falha fechada. Uma rota nova de escrita fora dessa lista é recusada antes de qualquer efeito; ler o caminho real na fonte antes de assumir que ela está aberta.
 
 O token vem de:
 
@@ -93,14 +120,15 @@ No Render, a autenticação base permanece indisponível sem `ADMIN_PASSWORD` de
 
 ## 4. Controle de revisão
 
-Toda alteração usa optimistic locking.
+Toda alteração usa optimistic locking. O campo enviado é `revisaoEsperada`, com o número que a última leitura devolveu em `revisao`.
 
 Exemplo:
 
 ```json
 {
-  "expectedRevision": 8,
-  "data": {}
+  "revisaoEsperada": 8,
+  "conteudo": {},
+  "publicado": false
 }
 ```
 
@@ -110,169 +138,81 @@ Se a revisão atual for 8:
 
 Se a revisão atual já for 9:
 - não grava;
-- retorna 409.
+- retorna 409 antes de qualquer efeito.
 
 Resposta:
 
 ```json
 {
-  "code": "REVISION_CONFLICT",
-  "message": "O portfólio foi alterado depois que esta edição começou.",
-  "details": {
-    "expectedRevision": 8,
-    "currentRevision": 9
-  }
+  "code": "CONFLITO_REVISAO",
+  "message": "O portfólio mudou. Recarregue antes de salvar."
 }
 ```
 
-Nenhum endpoint de escrita pode ignorar essa regra.
+Não existe `details` com `expectedRevision`/`currentRevision`: o corpo de erro é `{ code, message }`. A mesma regra vale para `PUT /api/v1/me/sites/rascunho`, `POST /api/v1/me/sites/despublicar`, `PUT /api/v1/admin/comercial/sites/{endereco}` e `PUT /api/v1/me/assistant`.
 
-## 5. Documento agregado e APIs granulares
+## 5. Um documento por site
 
-Existem dois níveis.
-
-### Documento completo
+Não existem mais endpoints por parte do site. O documento inteiro (`conteudo.website`, com páginas, seções e componentes) entra e sai por:
 
 ```http
-GET /api/v1/portfolio
-PUT /api/v1/portfolio
+GET /api/v1/me/sites/rascunho?endereco=
+PUT /api/v1/me/sites/rascunho?endereco=
 ```
 
-Serve para:
+Isso vale para:
 - carregar tudo de uma vez;
 - confirmar uma edição completa;
-- sincronizar o front após gravações.
+- sincronizar a interface após gravações.
 
-### Recursos específicos
+A API **não** tem endpoint de campo isolado, e o editor reenvia exatamente o documento que recebeu. Daí o contrato de resposta ser campo a campo: campo fora do schema é conteúdo perdido no ida e volta. A fumaça compara o documento enviado com o devolvido, caminho a caminho, usando duas fontes que não passaram por schema nenhum (o site legado da administradora e o modelo Studio em JSON).
 
-Existem endpoints separados para:
-- perfil;
-- Home;
-- Sobre;
-- competências;
-- formação;
-- destaques;
-- projetos;
-- experiência;
-- aparência;
-- layouts;
-- ícones;
-- estilos de texto;
-- elementos livres;
-- layout do assistente;
-- configuração/contextos do assistente.
+## 6. Vários sites da mesma conta
 
-Isso permite testar cada regra separadamente.
+- `GET /api/v1/me/sites` lista os sites da conta com `endereco`, `revisao` e `publicado`;
+- toda rota `/me/sites/*` aceita `?endereco=` e, sem ele, usa o site principal;
+- `POST /api/v1/me/sites` cria (a administradora pode pedir `?modelo=studio`);
+- o limite é `LIMITE_DE_SITES_POR_CONTA` = 5 para conta comum (a administradora não tem teto), conferido **no repositório, na mesma operação da criação**, para pedidos simultâneos não o ultrapassarem;
+- o último site da conta não é removível (`409 ULTIMO_SITE`);
+- site de outra conta responde como se não existisse (`404`), para não revelar existência.
 
-## 6. Projetos
+## 7. Coleções dentro do documento
 
-Regras:
-- ID precisa ser único;
-- POST com ID existente retorna 409;
-- GET/PUT/DELETE de ID inexistente retorna 404;
-- ID da URL e ID do payload devem ser iguais;
-- alteração exige revisão atual;
-- ordenação deve conter exatamente todos os IDs atuais;
-- ordem duplicada/incompleta retorna 400.
+Cartões, itens de lista, galerias, carrosséis e produtos vivem dentro do documento, não em endpoints próprios. As regras que antes eram dos endpoints de coleção continuam válidas aqui:
 
-## 7. Experiência
+- `id` único dentro da coleção — repetição é `400`;
+- `cartao`, `container`, `colunas` e `grade` são os únicos tipos que aceitam `filhos`: até `LIMITE_DE_NIVEIS_DE_ELEMENTOS` = 3 níveis, `LIMITE_DE_FILHOS_POR_ELEMENTO` = 50 filhos por elemento e `LIMITE_DE_ELEMENTOS_POR_PAGINA` = 300 por página, senão `400 ELEMENTOS_INVALIDOS`;
+- os mesmos números existem no editor (`frontend/compartilhado/modelo-site.ts`); mudar um exige mudar o outro;
+- estrutura fora desses limites é recusada antes de gravar, nunca "limpa" o excesso.
 
-Mesmas regras de coleção aplicadas a projetos:
-- ID único;
-- recurso precisa existir para update/delete;
-- ID URL = ID body;
-- revisão obrigatória;
-- ordenação precisa representar exatamente a coleção atual.
+## 8. Endereço público
 
-## 8. Conteúdo editável
+- `endereco-publico.ts` normaliza e valida (3 a 60 caracteres);
+- `GET /api/v1/me/sites/endereco/disponibilidade?desejado=` antecipa o slug;
+- `PUT /api/v1/me/sites/endereco` aplica a troca e exige confirmação quando há consequência (`400 CONFIRMACAO_NECESSARIA`); endereço em uso é `409 ENDERECO_EM_USO`;
+- os endereços anteriores aparecem na leitura do rascunho e na troca, nunca no salvamento;
+- endereço de outra conta não é atribuível.
 
-Conteúdos estruturados têm endpoints próprios.
+## 9. Publicar
 
-Textos que o editor altera diretamente na página usam:
+Salvar e publicar são a mesma rota com decisões distintas: `publicado: false` só grava rascunho; `publicado: true` grava e põe no ar, sujeito a `ServicoAssinaturas` — `402 ASSINATURA_NECESSARIA` quando o plano não libera, `409 LIMITE_DE_PUBLICACAO` quando o teto de publicados foi atingido, `403 CONTA_SUSPENSA`/`SITE_SUSPENSO` e `403 RECURSO_NAO_INCLUSO` quando o site usa componente fora do plano. `POST /api/v1/me/sites/despublicar` retira do ar sem perder o rascunho.
 
-```http
-GET /api/v1/content-blocks
-PUT /api/v1/content-blocks
-```
+## 10. Aparência e estado visual
 
-Cada texto deve usar uma chave estável.
+Aparência global, estilo por seção, layouts, ícones, textos e elementos fazem parte do documento salvo por `PUT /api/v1/me/sites/rascunho`; não há endpoint próprio. O backend persiste configuração; responsividade (Desktop/Tablet/Celular) é decisão da interface. `sanitizar-estado-visual.ts` normaliza o que vem do editor antes de gravar.
 
-A API não deve depender do texto visível como identificador.
+## 11. Imagens
 
-## 9. Aparência
-
-A aparência persistida contém:
-- tema;
-- idioma;
-- cor principal;
-- intensidade;
-- espaçamento;
-- formato da página;
-- assinatura do rodapé.
-
-Responsividade não é regra do backend.
-
-O backend persiste configuração.
-
-O front decide como ela se comporta em Desktop/Tablet/Celular.
-
-## 10. Editor visual
-
-Estado persistido:
-- layouts por seção;
-- ícones por seção;
-- estilos de texto;
-- elementos livres;
-- ordem, visibilidade e conteúdo de seções simples de texto;
-- posição do robô;
-- posição do CTA.
-
-Correspondência com o localStorage temporário está documentada em:
-
-```text
-docs/API_ENDPOINTS.md
-```
-
-Depois da integração, o servidor vira a fonte de verdade.
-
-## 11. Foto
-
-Na etapa sem storage:
-- API aceita URL ou data URL temporária.
-
-Endpoint:
-
-```http
-PUT /api/v1/profile/photo
-```
-
-Na arquitetura final:
-- arquivo deve ir para storage;
-- banco guarda referência/URL;
-- não devemos persistir imagem base64 em PostgreSQL como solução definitiva.
+Não há upload gerenciado pela API: o documento guarda URL ou data URL. Isso é etapa intermediária — em definitivo o arquivo deve ir para storage e o banco guardar referência, não base64 em PostgreSQL.
 
 ## 12. Assistente
 
-Mensagem pública:
-
-```http
-POST /api/v1/assistant/messages
-```
-
-Configuração:
-
-```http
-GET /api/v1/assistant/config
-PUT /api/v1/assistant/config
-```
-
-Nesta fase:
-- resposta é determinística e não usa IA externa;
-- seleciona blocos pelos fluxos ativos e segue suas conexões;
-- aplica o percentual mínimo configurado ao resultado real da correspondência;
-- usa o conteúdo público do portfólio somente quando `usePortfolioKnowledge` está ligado;
+- rascunho e publicação são da conta: `GET`/`PUT /api/v1/me/assistant` (corpo com `revisaoEsperada`, `identidade`, `conhecimentos`, `fluxos`, `testes`, `enabled`), `POST /api/v1/me/assistant/publish`, `POST /api/v1/me/assistant/gerar-fluxos`;
+- o laboratório testa sem publicar: `POST /api/v1/me/assistant/lab/message` e `/lab/tests`;
+- a conversa pública é `POST /api/v1/sites/{endereco}/assistant/messages`;
+- a resposta é determinística e não usa IA externa: seleciona blocos pelos fluxos ativos e segue suas conexões (`sim`/`nao`, `targetFlowId`), aplica o percentual mínimo ao resultado real da correspondência e usa o conteúdo do site somente com `usePortfolioKnowledge`;
 - sem snapshot publicado, o chat público responde que o assistente não foi publicado;
-- contexts legados são preservados para migração, mas não substituem os fluxos ativos.
+- `matchScore` é pontuação do algoritmo, não probabilidade.
 
 ## 13. Assinatura e pagamento manual
 
@@ -296,31 +236,27 @@ O inventário editável descreve componentes, provedores e responsabilidades, ma
 
 ## 15. Erros
 
-Formato:
+Formato (`ErrorResponse#` no Swagger, usado por todo 4xx/5xx):
 
 ```json
 {
   "code": "CODE",
-  "message": "Mensagem legível.",
-  "details": {}
+  "message": "Mensagem legível."
 }
 ```
 
-Códigos principais:
-- `VALIDATION_ERROR` — 400;
-- `INVALID_ORDER` — 400;
-- `RESOURCE_ID_MISMATCH` — 400;
-- `CREDENCIAIS_INVALIDAS` — 401;
-- `CODIGO_INVALIDO` — 401;
-- `MUITAS_TENTATIVAS` — 429;
-- `UNAUTHORIZED` — 401;
-- `RESOURCE_NOT_FOUND` — 404;
-- `REVISION_CONFLICT` — 409;
-- `RESOURCE_ALREADY_EXISTS` — 409;
-- `AUTH_NOT_CONFIGURED` — 503;
-- `INTERNAL_ERROR` — 500.
+Códicos por camada, medidos no código:
 
-## 15. Banco
+- validação e contrato: `VALIDATION_ERROR` — 400, `PAYLOAD_TOO_LARGE` — 413, `NOT_FOUND` — 404, `INTERNAL_ERROR` — 500;
+- sessão e papel: `UNAUTHORIZED` — 401, `CREDENCIAIS_INVALIDAS` — 401, `CODIGO_INVALIDO` — 401, `FORBIDDEN` — 403, `MUITAS_TENTATIVAS` — 429, `AUTH_NOT_CONFIGURED` — 503, `MFA_INVALIDO`/`MFA_AGUARDAR`/`MFA_NAO_CONFIGURADO`, `TICKET_INVALIDO`, `GOOGLE_NAO_CONFIGURADO`;
+- sites (mapa único `RESPOSTA_DO_ERRO_DE_SITE` em `aplicacao.ts`, o mesmo dos controladores): `PORTFOLIO_NAO_ENCONTRADO` — 404, `ULTIMO_SITE` — 409, `SITE_NAO_PERMITIDO` — 403, `LIMITE_DE_SITES` — 409, `LIMITE_DE_PUBLICACAO` — 409, `CONFLITO_REVISAO` — 409, `ENDERECO_INVALIDO` — 400, `ENDERECO_EM_USO` — 409, `CONFIRMACAO_NECESSARIA` — 400, `ELEMENTOS_INVALIDOS` — 400, `ASSINATURA_NECESSARIA` — 402, `RECURSO_NAO_INCLUSO` — 403, `CONTA_SUSPENSA` — 403, `SITE_SUSPENSO` — 403;
+- contas e comercial (`mensagens` dos controladores administrativos): `CONTA_NAO_ENCONTRADA` — 404, `CONTA_PROTEGIDA` — 403, `CONTA_REMOVIDA` — 409, `JUSTIFICATIVA_INVALIDA` — 400, `CONFIRMACAO_INVALIDA` — 400, `SITE_NAO_ENCONTRADO` — 404, `SITE_JA_SUSPENSO`/`SITE_NAO_SUSPENSO` — 409, `PLANO_NAO_ENCONTRADO` — 404, `PLANO_JA_CONTRATADO` — 409, `SEM_ASSINATURA_CONTRATADA` — 409, `CONTA_NAO_PERMITIDA`, `CONTA_PROPRIA`, `CONTA_INATIVA`, `ADMINISTRADORA_PRINCIPAL`, `ULTIMA_ADMINISTRADORA`;
+- autorização de edição: `AUTORIZACAO_JA_ATIVA` — 409, `AUTORIZACAO_NAO_ENCONTRADA` — 404, `AUTORIZACAO_JA_REVOGADA` — 409, `AUTORIZACAO_NECESSARIA` — 403, `PRAZO_INVALIDO` — 400;
+- serviços e assistente: `TRANSICAO_INVALIDA` — 409, `SOLICITACAO_NAO_ENCONTRADA` — 404, `FLUXO_INVALIDO` — 400, `MUITAS_PERGUNTAS` — 429, `DOCUMENTACAO_INDISPONIVEL` — 503.
+
+Um código novo de regra de site entra em `RESPOSTA_DO_ERRO_DE_SITE`, fora dos controladores, para uma rota sem tratamento próprio não responder 500 nem inventar código.
+
+## 16. Banco
 
 PostgreSQL já está conectado (`DATABASE_URL`, migrations em `backend/compartilhado/banco/migracoes/`). A migration `005-autenticacao-completa.sql` adiciona o estado de verificação de e-mail e as tabelas para códigos temporários, identidades Google, state OAuth e tickets de login.
 
@@ -335,13 +271,22 @@ Critérios que foram cumpridos antes de ligar o banco:
 7. editor visual pode ser representado pelo contrato;
 8. contrato não está mudando a cada execução.
 
-Já implementado: modelo relacional, migrations, PostgreSQL e repository SQL.
+Já implementado: modelo relacional, 36 arquivos de migration numerados de `001` a `041` (035–039 não existem; a numeração é medida, não contada), PostgreSQL e repository SQL.
 
-Pendente: testes de integração com banco.
+Regras de estrutura, verificadas por ferramenta e não por memória:
 
-## 16. Playwright
+- `npm run db:inventario` reproduz as migrations na ordem do runner e mede o schema (33 tabelas, 232 colunas, 33 PKs, 38 FKs, 6 UNIQUE, 34 CHECK, 27 índices). `npm run db:inventario:json` grava esse estado em `docs/inventario-banco.json` e **recusa** regravação enquanto houver problema estrutural aberto.
+- Migration aplicada não se edita: `migracoes_aplicadas` guarda só o nome, sem checksum, então quem fecha essa porta é `npm run db:inventario:check` — o CI falha se o hash de qualquer arquivo mudar em relação ao baseline commitado. Precisa de mudança estrutural? Crie uma migration nova, versionada, testada isoladamente.
+- Antes de gravar em qualquer ambiente, `npm run db:migrate:check` responde em que banco se está e o que falta aplicar, sem escrever (o cenário de CI exige que `migracoes_aplicadas` continue inexistente depois de rodá-lo).
+- A dívida encontrada na medição — FK de largura divergente em `pagamentos.plano_id`, `pagamentos.cupom_codigo` sem FK, 18 FKs sem índice, um índice redundante, 5 enums sem CHECK, `midias` sem uso e `eventos_desempenho_site` sem poda — está registrada em `docs/inventario-banco.json` e descrita em `docs/BACKEND_ARCHITECTURE.md`. Não virou migration automática: mexer em coluna com dados exige medir homologação.
 
-Os testes E2E já rodam em `tests/e2e/` (`npm run test:e2e`, executado no CI).
+Pendente e medido: ainda não há teste que atravesse `RepositorioPlataformaPostgres` pelo HTTP — a suíte unitária roda sobre `RepositorioPlataformaEmMemoria`. Com banco real existem dois cenários no CI: `tests/e2e/encaixe-postgres-ci.mjs` (concorrência da agenda) e `tests/e2e/migrations-postgres-ci.mjs`, que aplica as 36 migrations num PostgreSQL 16 descartável, confere que rodar de novo não reexecuta nada, compara o catálogo do servidor com o inventário estático e prova cada constraint pelo SQLSTATE da recusa (23505, 23514, 23503). O que continua em aberto é a jornada HTTP com PostgreSQL, não a estrutura.
+
+## 17. Playwright
+
+Os testes E2E já rodam em `tests/e2e/` (`npm run test:e2e`, executado no CI). A interface de documentação tem cobertura própria: `tests/e2e/swagger-ui.spec.ts` compara o `/docs/json` servido com `docs/openapi.yaml` e confere no navegador os grupos, a busca, o deep link, os códigos de resposta, o schema e o exemplo pré-preenchido, além de exigir zero requisição para fora da origem; a CSP bloqueante do `/docs` é provada em `tests/e2e/desempenho-acesso.spec.ts`.
+
+A suíte é medida, não contada de memória: `npm run test:inventario` classifica os 185 arquivos por natureza (25 unit-http, 54 unit-unidade, 62 playwright, 3 piloto-local, 1 piloto-neon, 2 postgres-ci, 1 carga, 35 sonda, 2 apoio), cruza cada citação de rota com o Swagger construído por `buildApp()` e grava o estado em `docs/inventario-testes.json`. `npm run test:inventario:check` é passo do CI e falha campo a campo quando o número se move; `test:inventario:json` recusa regravar o baseline com problema aberto. As falhas duras medidas hoje são zero (caso sem asserção, rota fora do Swagger, `.only`) e as lacunas ficam registradas: 2 escritas sem teste (`PUT /api/v1/me/sites/endereco`, `POST /api/v1/me/assinatura/cancelar`), 2 leituras sem teste (`GET /api/v1/auth/google`, `GET /api/v1/me/assinatura/campanha`), 18 arquivos que escrevem e não releem, 19 arquivos com skip e 25 rotas citadas por mais de três arquivos. A tabela completa está em `docs/BACKEND_ARCHITECTURE.md`.
 
 A estrutura abaixo, separando API e UI, continua sendo o destino planejado e ainda não foi criada.
 

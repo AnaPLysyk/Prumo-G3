@@ -15,9 +15,9 @@ test('passarela nativa: editor, GLB animado, publicação, movimento, mobile e t
  expect((await request.post('/api/v1/auth/register',{data:{nome:'Passarela QA',email,password:'senha-segura-123'}})).status()).toBe(202)
  const ver=await request.post('/api/v1/auth/register/verify',{data:{email,codigo:'123456'}});expect(ver.status()).toBe(200)
  const token=(await ver.json()).accessToken,headers={Authorization:'Bearer '+token}
- const atual=await (await request.get('/api/v1/me/portfolio',{headers})).json(),endereco=atual.endereco
+ const atual=await (await request.get('/api/v1/me/sites/rascunho',{headers})).json(),endereco=atual.endereco
  const website=criarSite('branco','','Passarela QA')
- const url='/api/v1/me/portfolio?endereco='+endereco
+ const url='/api/v1/me/sites/rascunho?endereco='+endereco
  const inicial=await request.put(url,{headers,data:{revisaoEsperada:atual.revisao,conteudo:{...atual.conteudo,website},publicado:false}});expect(inicial.status(),await inicial.text()).toBe(200)
  const navegador=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
  try{
@@ -42,7 +42,7 @@ test('passarela nativa: editor, GLB animado, publicação, movimento, mobile e t
   await page.getByRole('button',{name:'Salvar rascunho'}).click()
   await expect.poll(async()=>{const a=await (await request.get(url,{headers})).json();return a.conteudo.website.paginas[0].secoes.flatMap(s=>s.componentes).find(c=>c.tipo==='cena-3d')?.cena3d?.passarela?.modelos?.[0]}).toBe('/compartilhado/recursos-3d/vestido-editorial.glb')
   await page.getByRole('button',{name:'Publicar',exact:true}).click()
-  await expect.poll(async()=> (await request.get('/api/v1/portfolios/'+endereco)).status()).toBe(200)
+  await expect.poll(async()=> (await request.get('/api/v1/sites/'+endereco)).status()).toBe(200)
   // O editor já foi validado: liberar sua cena WebGL antes de abrir a publicação.
   await page.close()
   const publico=await navegador.newPage({baseURL,viewport:{width:1366,height:900}})

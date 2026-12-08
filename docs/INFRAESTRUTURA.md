@@ -6,10 +6,28 @@ Documento único de operação. Nada aqui contrata serviço novo: o que depende 
 
 | Peça | Situação |
 | --- | --- |
-| API + front | Render Web Service `g3-api-hml` (plano Free, branch `dev`, `autoDeploy`), versionado em `render.yaml` |
+| Homologação | Render Web Service `g3-api-hml` (plano Free, branch `dev`, deploy após checks de CI), descrito em `render.yaml`; https://g3-api-hml.onrender.com |
 | Banco | PostgreSQL no Neon, `DATABASE_URL` (pooled) na aplicação e `DATABASE_URL_UNPOOLED` nas migrations |
 | E-mails | Brevo, com timeout de 15 s; falha vira `EMAIL_INDISPONIVEL` sem derrubar o resto |
-| Produção | Ainda **não existe** serviço de produção; só homologação |
+| Produção | Render Web Service `prumog3` (plano Free, branch `main`, deploy após checks de CI); https://prumog3.onrender.com |
+
+Configuração dos dois serviços verificada em 07/12/2026. O fluxo oficial utiliza GitHub Actions e Render, sem Vercel. O dashboard do Render é a referência operacional; a separação das conexões Neon **não existe**: a responsável informou em 08/12/2026 que homologação e produção usam o mesmo banco. O código não tem prefixo nem schema por ambiente (as tabelas têm os mesmos nomes), então um deploy da `dev` roda `db:migrate` e grava no banco que a produção lê. Enquanto isso não for separado, não há teste com gravação em homologação e a promoção para `main` fica bloqueada.
+
+### Fluxo da aplicação e arquivos responsáveis
+
+Navegador → React/TypeScript → API REST Fastify no Render → serviço de negócio → repositório → PostgreSQL no Neon. O mesmo serviço web entrega os arquivos compilados do frontend e a API. O navegador nunca acessa SQL nem segredos diretamente.
+
+| Etapa | Arquivo responsável |
+| --- | --- |
+| Carregar o site autorizado antes de montar o editor | `frontend/compartilhado/App.tsx` e `frontend/telas/login/sessao.ts` |
+| Autenticação JWT e sessão ativa | `backend/compartilhado/aplicacao.ts` e `backend/autenticacao/controlador.ts` |
+| Leitura e gravação autenticadas | `backend/site-publico/controlador-usuario.ts` |
+| Propriedade, rascunho, regras de publicação | `backend/site-publico/servico-usuario.ts` e `backend/assinaturas/servico-assinaturas.ts` |
+| Persistência e revisão | `backend/compartilhado/banco/repositorio-plataforma.ts` |
+| Build, inicialização e migrations | `package.json`, `render.yaml`, `backend/compartilhado/servidor.ts`, `backend/compartilhado/banco/migracoes/executar.ts` |
+| Estado atual, métricas e guia interno | `frontend/telas/comercial/AbaInfraestrutura.tsx`, `frontend/telas/comercial/DocumentacaoTecnica.tsx`, `backend/compartilhado/controlador-saude.ts` |
+
+O GET `/api/v1/me/sites/rascunho` verifica a sessão e consulta o site do usuário antes de o frontend montar o editor. O PUT revalida sessão, contrato e escopo da gravação; publicar também exige autorização comercial e controle de revisão. Centralizar autenticação adicional em hooks de rotas protegidas é uma proposta de melhoria, não uma alteração implementada aqui.
 
 Observação: o plano Free do Render hiberna o serviço após inatividade, então a primeira visita depois de um tempo parado demora (partida a frio). Isso não é falha, mas é indisponibilidade percebida.
 
@@ -29,14 +47,16 @@ Um processo parado não se enxerga sozinho. Proposta: um monitor gratuito de ter
 
 ## 4. CI/CD
 
-- Hoje o GitHub Actions (`api-validation.yml`) roda build, smoke da API, OpenAPI, testes unitários e E2E em push/PR para `main` e `dev`.
-- **Lacuna:** o Render faz deploy a cada commit em `dev`, sem esperar o CI. Para condicionar o deploy aos testes: no dashboard do serviço, mudar *Auto-Deploy* para "After CI Checks Pass" (se disponível no plano) ou desligar o auto-deploy e usar um *Deploy Hook* chamado por um passo final do workflow. Não foi alterado: exige o dashboard.
-- Separação homologação × produção (checklist ao criar a produção): serviço próprio, projeto/branch Neon próprios, `DATABASE_URL`, `JWT_SECRET`, `ADMIN_PASSWORD` e `BREVO_API_KEY` distintos, nenhum segredo repetido entre ambientes.
+- Hoje o GitHub Actions (`api-validation.yml`) roda em push/PR para `main` e `dev` seis jobs: `contratos-e-unitarios` (build, smoke da API, OpenAPI, inventários, segurança, unitários e pilotos de agenda), `e2e-funcional` (a regressão Playwright inteira em 4 fatias paralelas com `--shard`), `e2e-comercial-e-sessoes` (regra real de publicação e MFA), `migrations-postgres`, `agenda-postgres` e o gate final `api`, que só passa se todos os anteriores terminarem com sucesso (cancelado ou ignorado reprova). A divisão existe porque a suíte única estourou o teto de 30 minutos quando o runner ficou ~2x mais lento (E2E medido: 17 min numa rodada, mais de 24 min nas seguintes; testes unitários 63 s → 145 s no mesmo intervalo). O SonarCloud roda como GitHub App, fora deste arquivo.
+- O Render está configurado com *After CI Checks Pass* nos dois serviços, verificado em 07/12/2026. DEV → CI → homologação no Render → validação QA → merge MAIN → CI → produção no Render. Confirmar o commit publicado e health/readiness após cada deploy; CI verde não comprova CD concluído.
+- Separação homologação × produção (checklist pendente de confirmação das conexões e segredos): serviço próprio, projeto/branch Neon próprios, `DATABASE_URL`, `JWT_SECRET`, `ADMIN_PASSWORD` e `BREVO_API_KEY` distintos, nenhum segredo repetido entre ambientes.
 
 ## 5. Migrations e rollback
 
 - Migrations são só para frente e **aditivas** (colunas e tabelas novas, constraint ampliada). Rodam no `startCommand` (`npm run db:migrate && npm start`); se falharem, o deploy não sobe e o Render mantém a instância anterior.
 - Compatibilidade na troca de versão: as migrations 018 e 019 só atualizam textos comerciais originais e criam o inventário de infraestrutura. O código anterior ignora a nova tabela e continua funcionando com o esquema novo.
+- Antes de rodar migration em homologação ou produção, `npm run db:migrate:check` com a URL do alvo: ele responde em qual banco se está (`AMBIENTE | banco=...`) e o que falta, sem escrever — inclusive sem criar `migracoes_aplicadas`.
+- A estrutura esperada é um arquivo commitado: `docs/inventario-banco.json`, gerado por `npm run db:inventario:json`. O CI roda `npm run db:inventario:check` e `tests/e2e/migrations-postgres-ci.mjs` (PostgreSQL 16 descartável), então editar uma migration já aplicada ou divergir do banco real falha antes do deploy.
 - Nunca rodar migration destrutiva em produção. Reversão manual de cada migration está nos comentários do próprio arquivo.
 - **Rollback da aplicação:** Render → serviço → *Deploys* → escolher o deploy anterior → *Rollback*. O banco não volta junto; por serem aditivas, as migrations não impedem o código antigo.
 
@@ -49,7 +69,7 @@ Um processo parado não se enxerga sozinho. Proposta: um monitor gratuito de ter
 
 ## 7. Continuidade das publicações
 
-**Dependências da entrega pública hoje:** navegador → Render (Fastify, também serve o HTML e os arquivos) → Neon. A página `/p/:endereco` e a API `/portfolios/:endereco` leem o banco, e a portaria (conta, site, assinatura, período gratuito) é calculada a cada visita. Se o Render **ou** o Neon cair, todos os sites caem juntos.
+**Dependências da entrega pública hoje:** navegador → Render (Fastify, também serve o HTML e os arquivos) → Neon. A página `/p/:endereco` e a API `/api/v1/sites/:endereco` leem o banco, e a portaria (conta, site, assinatura, período gratuito) é calculada a cada visita. Se o Render **ou** o Neon cair, todos os sites caem juntos.
 
 **Já garantido (testado):** a publicação é uma transação única (rascunho e versão publicada mudam juntos, com checagem de revisão); se a gravação falhar, conflitar ou for recusada, a última versão válida continua no ar (`tests/unitario/publicacao-atomica.test.mjs`).
 

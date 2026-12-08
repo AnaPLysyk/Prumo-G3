@@ -38,7 +38,7 @@ async function abrirEditorDeUmaConta(page: Page, apelido: string) {
 const estadoDoSalvamento = (page: Page, estado: 'salvo' | 'pendente' | 'salvando' | 'falha') => page.locator(`[data-estado-salvamento="${estado}"]`)
 const escolherModelo = (page: Page) => page.getByRole('region', { name: 'Modelos prontos' }).getByRole('button', { name: /^Cardápio/ }).first().click()
 const temRascunhoLocal = (page: Page) => page.evaluate(() => Object.keys(localStorage).some((chave) => chave.startsWith('prumo-rascunho:')))
-const bloquearGravacao = (page: Page) => page.route('**/api/v1/me/portfolio**', (rota) => (rota.request().method() === 'PUT' ? rota.abort('connectionfailed') : rota.continue()))
+const bloquearGravacao = (page: Page) => page.route('**/api/v1/me/sites/rascunho**', (rota) => (rota.request().method() === 'PUT' ? rota.abort('connectionfailed') : rota.continue()))
 
 test('rede cai ao salvar: nada se perde, a pessoa continua conectada e o rascunho é salvo sozinho quando a conexão volta', async ({ page }) => {
   await abrirEditorDeUmaConta(page, 'queda')
@@ -56,7 +56,7 @@ test('rede cai ao salvar: nada se perde, a pessoa continua conectada e o rascunh
   await page.screenshot({ path: 'test-results/estabilidade-do-editor/falha-ao-salvar.png', fullPage: true })
 
   // A conexão volta: a reconexão automática (5 s) regrava o rascunho e limpa a cópia local.
-  await page.unroute('**/api/v1/me/portfolio**')
+  await page.unroute('**/api/v1/me/sites/rascunho**')
   await expect(page.getByRole('status').filter({ hasText: 'Conexão restabelecida' })).toBeVisible({ timeout: 20_000 })
   await expect(estadoDoSalvamento(page, 'salvo')).toBeVisible()
   expect(await temRascunhoLocal(page)).toBe(false)
@@ -75,12 +75,12 @@ test('recarregar com a API ainda fora devolve a edição; outra conta nunca vê 
   await expect(page.getByText(/Recuperamos alterações que não tinham sido salvas/)).toBeVisible()
   await expect(estadoDoSalvamento(page, 'pendente')).toBeVisible()
   // O que o servidor guarda continua sendo o site antigo: a cópia local não o substituiu.
-  const noServidor = await api(page, contaA.token, 'GET', '/me/portfolio')
+  const noServidor = await api(page, contaA.token, 'GET', '/me/sites/rascunho')
   expect(noServidor.json!.revisao).toBe(1)
   await page.screenshot({ path: 'test-results/estabilidade-do-editor/rascunho-recuperado.png', fullPage: true })
 
   // Outra conta, no mesmo navegador: a chave do rascunho leva o id da conta, então nada aparece.
-  await page.unroute('**/api/v1/me/portfolio**')
+  await page.unroute('**/api/v1/me/sites/rascunho**')
   await page.evaluate(() => sessionStorage.removeItem('portfolio_access_token'))
   await page.reload()
   const contaB = await abrirEditorDeUmaConta(page, 'isolada')
@@ -91,27 +91,27 @@ test('recarregar com a API ainda fora devolve a edição; outra conta nunca vê 
 
 test('API fora ao abrir o site: aviso de indisponibilidade, sem desconectar, e volta ao reconectar', async ({ page }) => {
   const { token } = await abrirEditorDeUmaConta(page, 'offline')
-  await page.route('**/api/v1/me/portfolio**', (rota) => rota.abort('connectionfailed'))
+  await page.route('**/api/v1/me/sites/rascunho**', (rota) => rota.abort('connectionfailed'))
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Serviço temporariamente indisponível' })).toBeVisible({ timeout: 20_000 })
   await expect(page.getByText('Tentando reconectar automaticamente')).toBeVisible()
   expect(await page.evaluate(() => sessionStorage.getItem('portfolio_access_token'))).toBe(token)
   await page.screenshot({ path: 'test-results/estabilidade-do-editor/servico-indisponivel.png', fullPage: true })
 
-  await page.unroute('**/api/v1/me/portfolio**')
+  await page.unroute('**/api/v1/me/sites/rascunho**')
   await page.getByRole('button', { name: 'Tentar agora' }).click()
   await expect(page.locator('.site-editor')).toBeVisible({ timeout: 20_000 })
 })
 
 test('erro 503 da API também não desconecta; só resposta de sessão inválida volta para o login', async ({ page }) => {
   const { token } = await abrirEditorDeUmaConta(page, 'erro503')
-  await page.route('**/api/v1/me/portfolio**', (rota) => rota.fulfill({ status: 503, contentType: 'application/json', body: '{"code":"INTERNAL_ERROR"}' }))
+  await page.route('**/api/v1/me/sites/rascunho**', (rota) => rota.fulfill({ status: 503, contentType: 'application/json', body: '{"code":"INTERNAL_ERROR"}' }))
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Serviço temporariamente indisponível' })).toBeVisible({ timeout: 20_000 })
   expect(await page.evaluate(() => sessionStorage.getItem('portfolio_access_token'))).toBe(token)
 
-  await page.unroute('**/api/v1/me/portfolio**')
-  await page.route('**/api/v1/me/portfolio**', (rota) => rota.fulfill({ status: 401, contentType: 'application/json', body: '{"code":"UNAUTHORIZED"}' }))
+  await page.unroute('**/api/v1/me/sites/rascunho**')
+  await page.route('**/api/v1/me/sites/rascunho**', (rota) => rota.fulfill({ status: 401, contentType: 'application/json', body: '{"code":"UNAUTHORIZED"}' }))
   await page.getByRole('button', { name: 'Tentar agora' }).click()
   await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeVisible({ timeout: 20_000 })
 })
@@ -120,15 +120,15 @@ async function criarConflito(page: Page, token: string) {
   await escolherModelo(page)
   await expect(estadoDoSalvamento(page, 'pendente')).toBeVisible()
   // Outro aparelho salva o mesmo site antes: a revisão sobe e a edição desta tela fica para trás.
-  const atual = await api(page, token, 'GET', '/me/portfolio')
+  const atual = await api(page, token, 'GET', '/me/sites/rascunho')
   const conteudo = { ...atual.json!.conteudo, website: { ...atual.json!.conteudo.website, nome: 'Salvo em outro aparelho' } }
-  const outro = await api(page, token, 'PUT', `/me/portfolio?endereco=${atual.json!.endereco}`, { revisaoEsperada: atual.json!.revisao, conteudo, publicado: false })
+  const outro = await api(page, token, 'PUT', `/me/sites/rascunho?endereco=${atual.json!.endereco}`, { revisaoEsperada: atual.json!.revisao, conteudo, publicado: false })
   expect(outro.status).toBe(200)
   await page.getByRole('button', { name: 'Salvar rascunho' }).click()
   await expect(page.getByText(/Este site foi salvo em outro lugar/)).toBeVisible()
   // Nada foi sobrescrito sozinho: a edição local continua na tela e o servidor mantém a versão do outro aparelho.
   await expect(estadoDoSalvamento(page, 'pendente')).toBeVisible()
-  const servidor = await api(page, token, 'GET', '/me/portfolio')
+  const servidor = await api(page, token, 'GET', '/me/sites/rascunho')
   expect(servidor.json!.conteudo.website.nome).toBe('Salvo em outro aparelho')
   return servidor.json!.revisao as number
 }
@@ -140,7 +140,7 @@ test('conflito de revisão: a pessoa escolhe manter a própria versão e só ent
   await page.getByRole('button', { name: 'Manter a minha versão' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Sua versão foi salva' })).toBeVisible()
   await expect(estadoDoSalvamento(page, 'salvo')).toBeVisible()
-  const depois = await api(page, token, 'GET', '/me/portfolio')
+  const depois = await api(page, token, 'GET', '/me/sites/rascunho')
   expect(depois.json!.revisao).toBe(revisao + 1)
   expect(depois.json!.conteudo.website.nome).not.toBe('Salvo em outro aparelho')
 })
@@ -152,5 +152,5 @@ test('conflito de revisão: escolher a versão do servidor descarta a edição l
   await expect(page.getByRole('status').filter({ hasText: 'versão mais recente do servidor' })).toBeVisible()
   await expect(estadoDoSalvamento(page, 'salvo')).toBeVisible()
   expect(await temRascunhoLocal(page)).toBe(false)
-  expect((await api(page, token, 'GET', '/me/portfolio')).json!.revisao).toBe(revisao)
+  expect((await api(page, token, 'GET', '/me/sites/rascunho')).json!.revisao).toBe(revisao)
 })

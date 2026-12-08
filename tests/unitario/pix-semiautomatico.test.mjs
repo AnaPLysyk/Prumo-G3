@@ -37,8 +37,8 @@ const minhaAssinatura = async (chave) => (await app.inject({ method: 'GET', url:
 const solicitar = async (chave) => app.inject({ method: 'POST', url: '/api/v1/me/assinatura/pagamentos', headers: auth(contas[chave].token), payload: { aceitouAssinatura: true } })
 const informar = async (chave, id) => app.inject({ method: 'POST', url: `/api/v1/me/assinatura/pagamentos/${id}/informar`, headers: auth(contas[chave].token), payload: { nomePagador: `Conta ${chave}` } })
 const confirmar = async (id, referenciaBancaria) => app.inject({ method: 'POST', url: `/api/v1/admin/comercial/pagamentos/${id}/confirmar`, headers: auth(tokenAdmin), payload: referenciaBancaria === undefined ? {} : { referenciaBancaria } })
-const meuSite = async (chave) => (await app.inject({ method: 'GET', url: '/api/v1/me/portfolio', headers: auth(contas[chave].token) })).json()
-const visitar = (endereco) => app.inject({ method: 'GET', url: `/api/v1/portfolios/${endereco}` })
+const meuSite = async (chave) => (await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: auth(contas[chave].token) })).json()
+const visitar = (endereco) => app.inject({ method: 'GET', url: `/api/v1/sites/${endereco}` })
 
 before(async () => {
   app = await buildApp({
@@ -185,7 +185,7 @@ test('site suspenso por trial vencido reativa no mesmo endereço após a confirm
   const site = await meuSite('reativa')
   site.conteudo.profile.name = 'Site da conta reativa'
   const publicada = await app.inject({
-    method: 'PUT', url: `/api/v1/me/portfolio?endereco=${site.endereco}`, headers: auth(contas.reativa.token),
+    method: 'PUT', url: `/api/v1/me/sites/rascunho?endereco=${site.endereco}`, headers: auth(contas.reativa.token),
     payload: { revisaoEsperada: site.revisao, conteudo: site.conteudo, publicado: true },
   })
   assert.equal(publicada.statusCode, 200, publicada.body)

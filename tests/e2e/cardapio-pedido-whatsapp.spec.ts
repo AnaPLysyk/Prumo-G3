@@ -28,9 +28,9 @@ let contaCompartilhada: Promise<{ email: string; token: string }> | null = null
 const contaDoArquivo = (request: APIRequestContext) => (contaCompartilhada ??= criarConta(request, 'Açai QA'))
 
 async function enderecosDaConta(request: APIRequestContext, token: string) {
-  const lista = await (await request.get('/api/v1/me/portfolios', { headers: { Authorization: `Bearer ${token}` } })).json() as Array<{ endereco: string }>
+  const lista = await (await request.get('/api/v1/me/sites', { headers: { Authorization: `Bearer ${token}` } })).json() as Array<{ endereco: string }>
   const primeiro = lista[0].endereco
-  const segundo = lista[1]?.endereco ?? String((await (await request.post('/api/v1/me/portfolios', { headers: { Authorization: `Bearer ${token}` } })).json()).endereco)
+  const segundo = lista[1]?.endereco ?? String((await (await request.post('/api/v1/me/sites', { headers: { Authorization: `Bearer ${token}` } })).json()).endereco)
   return { primeiro, segundo }
 }
 
@@ -49,14 +49,14 @@ function siteComWhatsapp(numero: string | null, nome = 'Açaí da Thaís') {
 }
 
 async function publicar(request: APIRequestContext, token: string, endereco: string, website: unknown) {
-  const atual = await request.get(`/api/v1/me/portfolio?endereco=${endereco}`, { headers: cabecalho(token) })
+  const atual = await request.get(`/api/v1/me/sites/rascunho?endereco=${endereco}`, { headers: cabecalho(token) })
   const dados = await atual.json()
-  const salvo = await request.put(`/api/v1/me/portfolio?endereco=${endereco}`, {
+  const salvo = await request.put(`/api/v1/me/sites/rascunho?endereco=${endereco}`, {
     headers: cabecalho(token),
     data: { revisaoEsperada: dados.revisao, conteudo: { ...dados.conteudo, website }, publicado: true },
   })
   // Fora da galeria /exemplos: outros testes contam os cartões dela e não podem ver estes sites.
-  if (salvo.status() === 200) await request.put(`/api/v1/me/exemplo?endereco=${endereco}`, { headers: cabecalho(token), data: { mostrar: false } })
+  if (salvo.status() === 200) await request.put(`/api/v1/me/sites/exemplo?endereco=${endereco}`, { headers: cabecalho(token), data: { mostrar: false } })
   return salvo
 }
 
@@ -71,14 +71,14 @@ async function abrirSite(browser: Browser, endereco: string) {
 
 test('uma conta pode ter até 5 sites e o WhatsApp ativo exige número válido', async ({ request }) => {
   const { token } = await criarConta(request, 'Limite de Sites')
-  const primeiro = await (await request.get('/api/v1/me/portfolio', { headers: cabecalho(token) })).json()
+  const primeiro = await (await request.get('/api/v1/me/sites/rascunho', { headers: cabecalho(token) })).json()
   const enderecos = [String(primeiro.endereco)]
   for (let i = 0; i < 4; i += 1) {
-    const novo = await request.post('/api/v1/me/portfolios', { headers: cabecalho(token) })
+    const novo = await request.post('/api/v1/me/sites', { headers: cabecalho(token) })
     expect(novo.status()).toBe(201)
     enderecos.push(String((await novo.json()).endereco))
   }
-  expect((await request.post('/api/v1/me/portfolios', { headers: cabecalho(token) })).status()).toBe(409)
+  expect((await request.post('/api/v1/me/sites', { headers: cabecalho(token) })).status()).toBe(409)
   expect(new Set(enderecos).size).toBe(5)
 
   // WhatsApp ativo sem número, ou com número fora do padrão, é recusado pelo servidor.
@@ -92,7 +92,7 @@ test('uma conta pode ter até 5 sites e o WhatsApp ativo exige número válido',
 
   // Cada site guarda o próprio conteúdo: o site 2 tem WhatsApp, o 3 não, e o primeiro continua intacto.
   const lerWhatsapp = async (endereco: string) => {
-    const dados = await (await request.get(`/api/v1/me/portfolio?endereco=${endereco}`, { headers: cabecalho(token) })).json()
+    const dados = await (await request.get(`/api/v1/me/sites/rascunho?endereco=${endereco}`, { headers: cabecalho(token) })).json()
     const componentes = (dados.conteudo.website?.paginas?.[0]?.secoes ?? []).flatMap((s: { componentes: unknown[] }) => s.componentes) as Array<{ tipo: string; whatsapp?: { numero: string } }>
     return componentes.find((c) => c.tipo === 'whatsapp')?.whatsapp?.numero ?? null
   }
@@ -171,7 +171,7 @@ test('visitante monta o pedido, confere os valores e o WhatsApp leva a mensagem 
   await expect(a1.site.locator('.cardapio__vazio')).toBeVisible()
 
   // O conteúdo publicado não mudou com o pedido do visitante.
-  const publicado = await (await request.get(`/api/v1/portfolios/${primeiro}`)).json()
+  const publicado = await (await request.get(`/api/v1/sites/${primeiro}`)).json()
   expect(JSON.stringify(publicado)).not.toContain('Sem banana')
   for (const item of [a1, a2, b]) await item.pagina.context().close()
 })
@@ -433,7 +433,7 @@ test('fluxo visual: simulação no editor e WhatsApp na seção respeitam entreg
   await page.setViewportSize({width:1440,height:900})
   await page.getByRole('button',{name:'Publicar',exact:true}).click()
   await expect(page.getByRole('status').filter({hasText:'Alterações salvas'})).toBeVisible()
-  const salvo=await (await request.get('/api/v1/me/portfolio?endereco='+primeiro,{headers:cabecalho(token)})).json()
+  const salvo=await (await request.get('/api/v1/me/sites/rascunho?endereco='+primeiro,{headers:cabecalho(token)})).json()
   expect(salvo.conteudo.website.paginas[0].secoes[1].componentes.find(c=>c.tipo==='whatsapp').whatsapp.taxaEntregaCentavos).toBe(600)
   await fluxo.getByText('Simular pedido e mensagem',{exact:true}).click()
   await fluxo.getByLabel('Produto de teste').selectOption('acai-500')

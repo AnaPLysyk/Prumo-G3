@@ -27,15 +27,15 @@ async function contaComSitePublicado(page: Page) {
   const verificada = await api(page, null, 'POST', '/auth/register/verify', { email, codigo: '123456' })
   const token = verificada.json!.accessToken as string
   await page.evaluate((t) => sessionStorage.setItem('portfolio_access_token', t), token)
-  const atual = await api(page, token, 'GET', '/me/portfolio')
-  const salvo = await api(page, token, 'PUT', '/me/portfolio', {
+  const atual = await api(page, token, 'GET', '/me/sites/rascunho')
+  const salvo = await api(page, token, 'PUT', '/me/sites/rascunho', {
     revisaoEsperada: atual.json!.revisao, publicado: true,
     conteudo: { ...atual.json!.conteudo, website: criarSiteMvpAcai('5551989368842') },
   })
   expect(salvo.status).toBe(200)
   await page.reload()
   await expect(page.locator('.site-editor')).toBeVisible({ timeout: 20_000 })
-  const endereco = (await api(page, token, 'GET', '/me/portfolio')).json!.endereco as string
+  const endereco = (await api(page, token, 'GET', '/me/sites/rascunho')).json!.endereco as string
   return { token, endereco }
 }
 
@@ -147,7 +147,7 @@ test('ligar, criar fluxo pela tela, publicar e responder de forma coerente; rasc
   visita = await visitar(browser, endereco)
   await expect(visita.site.locator('[data-meu-pedido], .cardapio__grade').first()).toBeAttached({ timeout: 20_000 })
   await expect(iconeDoAssistente(visita.site)).toHaveCount(0)
-  const semFluxo = await visita.pagina.evaluate(async (e) => (await fetch(`/api/v1/portfolios/${e}/assistant/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Qual o horário de atendimento?' }) })).json(), endereco)
+  const semFluxo = await visita.pagina.evaluate(async (e) => (await fetch(`/api/v1/sites/${e}/assistant/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Qual o horário de atendimento?' }) })).json(), endereco)
   expect(semFluxo.reply).not.toContain('8h às 20h')
   await visita.contexto.close()
 
@@ -161,7 +161,7 @@ test('ligar, criar fluxo pela tela, publicar e responder de forma coerente; rasc
   await expect(visita.site.locator('[data-meu-pedido], .cardapio__grade').first()).toBeAttached({ timeout: 20_000 })
   await expect(iconeDoAssistente(visita.site)).toHaveCount(0)
   // E a API pública também recusa conversar com o assistente desligado.
-  const recusa = await visita.pagina.evaluate(async (e) => (await fetch(`/api/v1/portfolios/${e}/assistant/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Qual o horário de atendimento?' }) })).json(), endereco)
+  const recusa = await visita.pagina.evaluate(async (e) => (await fetch(`/api/v1/sites/${e}/assistant/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Qual o horário de atendimento?' }) })).json(), endereco)
   expect(recusa.reply).toMatch(/desativado/i)
   await visita.pagina.screenshot({ path: `${pasta}/desligado-sem-icone.png` })
   await visita.contexto.close()

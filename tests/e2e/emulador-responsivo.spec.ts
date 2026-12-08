@@ -47,7 +47,7 @@ test('emulador seleciona viewport real e mantém a resolução entre edição e 
   await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: 'salvas e publicadas' })).toBeVisible({ timeout: 20000 })
   const endereco = await page.evaluate(async () => {
-    const resposta = await fetch('/api/v1/me/portfolio', { headers: { Authorization: 'Bearer ' + sessionStorage.getItem('portfolio_access_token') } })
+    const resposta = await fetch('/api/v1/me/sites/rascunho', { headers: { Authorization: 'Bearer ' + sessionStorage.getItem('portfolio_access_token') } })
     return (await resposta.json()).endereco as string
   })
   const visitante = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 360, height: 800 } })

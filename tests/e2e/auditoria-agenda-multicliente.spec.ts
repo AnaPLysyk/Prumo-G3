@@ -8,8 +8,8 @@ test('auditoria: detectar disponibilidade divergente em dois navegadores isolado
  expect((await request.post('/api/v1/auth/register',{data:{nome:'Agenda Auditoria',email,password:'senha-segura-123'}})).status()).toBe(202)
  const reg=await request.post('/api/v1/auth/register/verify',{data:{email,codigo:'123456'}});expect(reg.status()).toBe(200)
  const headers={Authorization:'Bearer '+(await reg.json()).accessToken}
- const atual=await (await request.get('/api/v1/me/portfolio',{headers})).json()
- const put=await request.put('/api/v1/me/portfolio?endereco='+atual.endereco,{headers,data:{revisaoEsperada:atual.revisao,conteudo:{...atual.conteudo,website:criarSiteBarbeariaDemo()},publicado:true}})
+ const atual=await (await request.get('/api/v1/me/sites/rascunho',{headers})).json()
+ const put=await request.put('/api/v1/me/sites/rascunho?endereco='+atual.endereco,{headers,data:{revisaoEsperada:atual.revisao,conteudo:{...atual.conteudo,website:criarSiteBarbeariaDemo()},publicado:true}})
  expect(put.status(),await put.text()).toBe(200)
  const opts={baseURL:test.info().project.use.baseURL,viewport:{width:1366,height:844}}
  const c1=await browser.newContext(opts),c2=await browser.newContext(opts)

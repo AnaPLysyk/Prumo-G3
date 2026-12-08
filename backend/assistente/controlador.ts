@@ -5,13 +5,11 @@ import type {
   AssistantIdentity,
   AssistantMessageRequest,
   AssistantTestCase,
-  RevisionWrite,
 } from '../compartilhado/tipos.js'
 import type { DadosSessao } from '../compartilhado/contratos.js'
 import type { RepositorioPlataforma } from '../compartilhado/banco/repositorio-plataforma.js'
 import { ErroPortfolioUsuario, PortfolioUsuarioService } from '../site-publico/servico-usuario.js'
 import type { ServicoAssinaturas } from '../assinaturas/servico-assinaturas.js'
-import { portfolioService } from '../site-publico/servico-portfolio.js'
 import {
   normalizarFluxosAssistente,
   prepararRascunhoAssistente,
@@ -19,7 +17,7 @@ import {
 } from './migracao-legada.js'
 import { answerFromPortfolio, executarLaboratorio } from './motor-de-respostas.js'
 import { adicionarFluxosDoPortfolio } from './fluxos-do-portfolio.js'
-import { prepararAssistentePublicado, publicarAssistente } from './servico-assistente.js'
+import { publicarAssistente } from './servico-assistente.js'
 import {
   consultaDoSite,
   err400,
@@ -27,13 +25,79 @@ import {
   err409Revision,
   privateDoc,
   publicDoc,
-  revisionHint,
-  savedResponse,
   secured,
-  snapshotOf as snapshotDoc,
+  siteDaDona,
 } from '../compartilhado/documentos/documentos-openapi.js'
 
 const enderecoDaConsulta = (request: FastifyRequest) => (request.query as { endereco?: string }).endereco
+
+// --- Contratos de resposta do assistente -----------------------------------
+
+// O que o motor de respostas devolve em cada pergunta, no laboratório da dona e no chat público.
+const respostaDoAssistente = {
+  type: 'object',
+  required: ['reply', 'source'],
+  additionalProperties: false,
+  properties: {
+    reply: { type: 'string', description: 'Texto que a pessoa lê.', examples: ['Trabalho com design de interfaces.'] },
+    source: { type: 'string', const: 'portfolio', description: 'Toda resposta vem do conteúdo do próprio site.' },
+    intent: {
+      type: 'string',
+      description: 'Assunto reconhecido: o nome do fluxo que respondeu, ou "saudacao", "esclarecimento", "desativada", "desconhecida".',
+      examples: ['horario-de-atendimento'],
+    },
+    contextId: { type: 'string', description: 'Conhecimento usado, quando a resposta veio de um conhecimento.' },
+    flowId: { type: 'string', description: 'Fluxo que respondeu, quando respondeu um fluxo.' },
+    blockId: { type: 'string', description: 'Bloco do fluxo em que a conversa está.' },
+    path: { type: 'array', items: { type: 'string' }, description: 'Blocos percorridos, na ordem; vazio quando nenhum fluxo respondeu.' },
+    matchScore: { type: 'number', description: 'Força da correspondência entre a pergunta e o que foi usado.' },
+    fallbackReason: {
+      type: 'string',
+      enum: [
+        'ciclo_de_execucao',
+        'ligacao_invalida',
+        'ramo_nao_definido',
+        'mais_de_um_fluxo',
+        'mais_de_um_contexto',
+        'pergunta_incompleta',
+        'correspondencia_insuficiente',
+        'assistente_desativado',
+        'assistente_nao_publicado',
+      ],
+      description:
+        'Por que a resposta alternativa foi usada (fluxo incompleto, ligação quebrada, mais de uma opção, pergunta curta, assistente desligado ou nunca publicado). Ausente quando um fluxo respondeu por inteiro.',
+    },
+  },
+}
+
+// Rascunho do assistente como o editor recebe: é a parte editável, nunca a cópia publicada.
+const rascunhoDoAssistente = {
+  type: 'object',
+  required: ['identity', 'contexts', 'flows', 'testCases', 'enabled', 'usePortfolioKnowledge'],
+  additionalProperties: false,
+  properties: {
+    identity: { $ref: 'AssistantIdentity#' },
+    contexts: { type: 'array', items: { $ref: 'AssistantContext#' } },
+    flows: { type: 'array', items: { $ref: 'AssistantFlow#' } },
+    testCases: { type: 'array', items: { $ref: 'AssistantTestCase#' } },
+    enabled: { type: 'boolean' },
+    usePortfolioKnowledge: { type: 'boolean' },
+  },
+}
+
+// Um cenário executado: o caso como foi salvo + o que o motor respondeu.
+const resultadoDoCenario = {
+  type: 'object',
+  required: ['id', 'question', 'expectedContains', 'passou', 'resultado'],
+  additionalProperties: false,
+  properties: {
+    id: { type: 'string', examples: ['teste-contato'] },
+    question: { type: 'string', examples: ['Qual é o e-mail?'] },
+    expectedContains: { type: 'string', examples: ['e-mail'] },
+    passou: { type: 'boolean', description: 'true quando a resposta contém o trecho esperado (ignorando maiúsculas e espaços).' },
+    resultado: respostaDoAssistente,
+  },
+}
 
 interface RascunhoAssistenteBody {
   revisaoEsperada: number
@@ -73,144 +137,6 @@ export const registerAssistantRoutes = async (
   assinaturas?: ServicoAssinaturas,
 ) => {
   const portfolios = new PortfolioUsuarioService(repositorioPlataforma, assinaturas)
-  app.get(
-    '/api/v1/assistant/config',
-    {
-      schema: {
-        tags: ['Assistant'],
-        summary: 'Mostra a configuração do assistente',
-        description: privateDoc(
-          'Retorna a identidade, os fluxos e os conhecimentos preservados usados na migração do assistente.',
-        ),
-        security: secured,
-        response: {
-          200: snapshotDoc('Configuração atual do assistente.', {
-            $ref: 'AssistantConfig#',
-          }),
-          401: err401,
-          403: { $ref: 'ErrorResponse#' },
-        },
-      },
-    },
-    async (request, reply) => {
-      const sessao = await request.jwtVerify<DadosSessao>()
-      if (sessao.papel !== 'administradora') {
-        return reply.code(403).send({ code: 'FORBIDDEN', message: 'Esta operação é exclusiva da administradora.' })
-      }
-      const snapshot = portfolioService.get()
-      const rascunho = prepararRascunhoAssistente(snapshot.data)
-      const publicado = prepararAssistentePublicado(snapshot.data)
-      return {
-        revision: snapshot.revision,
-        updatedAt: snapshot.updatedAt,
-        data: {
-          ...snapshot.data.assistant,
-          identity: rascunho.identity,
-          contexts: rascunho.contexts,
-          flows: rascunho.flows,
-          testCases: rascunho.testCases,
-          enabled: rascunho.enabled,
-          usePortfolioKnowledge: rascunho.usePortfolioKnowledge,
-          ...(publicado ? { published: publicado } : {}),
-        },
-      }
-    },
-  )
-
-  app.put<{ Body: RevisionWrite<AssistantConfig> }>(
-    '/api/v1/assistant/config',
-    {
-      schema: {
-        tags: ['Assistant'],
-        summary: 'Atualiza o assistente',
-        description: privateDoc(
-          `Troca identidade, fluxos e conhecimentos preservados. A lista \`contexts\` enviada **substitui** a atual. ${revisionHint}`,
-        ),
-        security: secured,
-        body: { $ref: 'AssistantWrite#' },
-        response: {
-          200: savedResponse(),
-          400: err400,
-          401: err401,
-          409: err409Revision,
-        },
-      },
-    },
-    async (request, reply) => {
-      await request.jwtVerify()
-      const fluxos = Array.isArray(request.body.data.flows)
-        ? normalizarFluxosAssistente(request.body.data.flows, request.body.data.contexts)
-        : request.body.data.flows
-      const erros = fluxos ? validarFluxosAssistente(fluxos, request.body.data.contexts) : []
-      if (erros.length) return reply.code(400).send({ code: 'FLUXO_INVALIDO', message: erros.join(' ') })
-      return portfolioService.updateAssistant(
-        request.body.expectedRevision,
-        { ...request.body.data, ...(fluxos ? { flows: fluxos } : {}) },
-      )
-    },
-  )
-
-  app.post<{ Body: AssistantMessageRequest }>(
-    '/api/v1/assistant/messages',
-    {
-      schema: {
-        tags: ['Assistant'],
-        summary: 'Faz uma pergunta ao assistente',
-        description: publicDoc(
-          'Envie uma pergunta e receba uma resposta determinística baseada nos fluxos publicados e, quando liberado, no conteúdo público do portfólio. Não usa IA externa.',
-        ),
-        body: {
-          type: 'object',
-          required: ['message'],
-          additionalProperties: false,
-          properties: {
-            message: {
-              type: 'string',
-              minLength: 1,
-              maxLength: 1000,
-              description: 'Sua pergunta (até 1000 caracteres).',
-              examples: ['Quais são os projetos?'],
-            },
-            recentContextId: { type: 'string', maxLength: 120 },
-            recentBlockId: { type: 'string', maxLength: 120 },
-            flowId: { type: 'string', maxLength: 120 },
-          },
-          examples: [{ message: 'Quais são os projetos?' }],
-        },
-        response: {
-          200: {
-            description: 'Resposta do assistente.',
-            type: 'object',
-            required: ['reply', 'source'],
-            properties: {
-              reply: {
-                type: 'string',
-                description: 'Texto da resposta.',
-                examples: ['O portfólio tem o Projeto Exemplo, feito com React e Fastify.'],
-              },
-              source: {
-                type: 'string',
-                const: 'portfolio',
-                description: 'De onde veio a resposta (sempre "portfolio").',
-                examples: ['portfolio'],
-              },
-            },
-          },
-          400: err400,
-          429: { $ref: 'ErrorResponse#' },
-        },
-      },
-    },
-    async (request, reply) => {
-      if (excedeuLimiteDePerguntas(`${request.ip}|principal`)) return reply.code(429).send(RESPOSTA_DE_LIMITE)
-      const snapshot = portfolioService.get()
-      return answerFromPortfolio(request.body.message, snapshot.data, {
-        recentContextId: request.body.recentContextId,
-        recentBlockId: request.body.recentBlockId,
-        flowId: request.body.flowId,
-      })
-    },
-  )
 
   app.get(
     '/api/v1/me/assistant',
@@ -221,7 +147,19 @@ export const registerAssistantRoutes = async (
         description: privateDoc('A identidade vem da sessão. Testes e rascunhos nunca são expostos ao visitante.'),
         security: secured,
         querystring: consultaDoSite,
-        response: { 200: { type: 'object', additionalProperties: true }, 401: err401 },
+        response: {
+          200: {
+            type: 'object',
+            required: ['revisao', 'rascunho', 'publicadoEm'],
+            additionalProperties: false,
+            properties: {
+              revisao: { type: 'integer', minimum: 1, description: 'Revisão atual do site; é o revisaoEsperada do próximo salvamento.' },
+              rascunho: rascunhoDoAssistente,
+              publicadoEm: { type: ['string', 'null'], format: 'date-time', description: 'Data da última publicação do assistente, ou null se nunca foi publicado.' },
+            },
+          },
+          401: err401,
+        },
       },
     },
     async (request) => {
@@ -258,7 +196,7 @@ export const registerAssistantRoutes = async (
             usePortfolioKnowledge: { type: 'boolean', description: 'Permite usar o conteúdo público do portfólio além dos fluxos.' },
           },
         },
-        response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 401: err401, 409: err409Revision },
+        response: { 200: siteDaDona(), 400: err400, 401: err401, 409: err409Revision },
       },
     },
     async (request, reply) => {
@@ -300,7 +238,16 @@ export const registerAssistantRoutes = async (
           type: 'object', required: ['revisaoEsperada'], additionalProperties: false,
           properties: { revisaoEsperada: { type: 'integer', minimum: 1 } },
         },
-        response: { 200: { type: 'object', additionalProperties: true }, 401: err401, 409: err409Revision },
+        response: {
+          200: siteDaDona({
+            extras: {
+              rascunho: rascunhoDoAssistente,
+              adicionados: { type: 'integer', minimum: 0, description: 'Quantos fluxos novos o portfólio rendeu; zero quando já estavam todos lá.' },
+            },
+          }),
+          401: err401,
+          409: err409Revision,
+        },
       },
     },
     async (request) => {
@@ -309,7 +256,8 @@ export const registerAssistantRoutes = async (
       const rascunhoAtual = prepararRascunhoAssistente(portfolio.conteudo)
       const resultado = adicionarFluxosDoPortfolio(portfolio.conteudo, rascunhoAtual.flows)
       if (!resultado.adicionados) {
-        return { revisao: portfolio.revisao, rascunho: rascunhoAtual, adicionados: 0 }
+        // Nada mudou: devolve o site como ele está, para a resposta ter sempre o mesmo contrato.
+        return { ...portfolio, rascunho: rascunhoAtual, adicionados: 0 }
       }
       const conteudo = structuredClone(portfolio.conteudo)
       conteudo.assistant.flows = resultado.fluxos
@@ -341,7 +289,7 @@ export const registerAssistantRoutes = async (
           type: 'object', required: ['revisaoEsperada'], additionalProperties: false,
           properties: { revisaoEsperada: { type: 'integer', minimum: 1 } },
         },
-        response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 401: err401, 409: err409Revision },
+        response: { 200: siteDaDona(), 400: err400, 401: err401, 409: err409Revision },
       },
     },
     async (request, reply) => {
@@ -377,7 +325,7 @@ export const registerAssistantRoutes = async (
             flowId: { type: 'string', maxLength: 120 },
           },
         },
-        response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 401: err401 },
+        response: { 200: respostaDoAssistente, 400: err400, 401: err401 },
       },
     },
     async (request) => {
@@ -401,7 +349,20 @@ export const registerAssistantRoutes = async (
         description: privateDoc('Compara respostas normalizadas e informa PASS ou FAIL para cada cenário.'),
         security: secured,
         querystring: consultaDoSite,
-        response: { 200: { type: 'object', additionalProperties: true }, 401: err401 },
+        response: {
+          200: {
+            type: 'object',
+            required: ['total', 'passou', 'falhou', 'resultados'],
+            additionalProperties: false,
+            properties: {
+              total: { type: 'integer', minimum: 0, description: 'Quantidade de cenários salvos no rascunho.' },
+              passou: { type: 'integer', minimum: 0, description: 'Cenários cuja resposta contém o trecho esperado.' },
+              falhou: { type: 'integer', minimum: 0, description: 'Cenários que não contêm o trecho esperado.' },
+              resultados: { type: 'array', items: resultadoDoCenario, description: 'Um item por cenário, na ordem em que estão salvos.' },
+            },
+          },
+          401: err401,
+        },
       },
     },
     async (request) => {
@@ -418,7 +379,7 @@ export const registerAssistantRoutes = async (
   )
 
   app.post<{ Params: { endereco: string }; Body: AssistantMessageRequest }>(
-    '/api/v1/portfolios/:endereco/assistant/messages',
+    '/api/v1/sites/:endereco/assistant/messages',
     {
       schema: {
         tags: ['Assistant'], summary: 'Conversa com o assistente publicado de um portfólio',
@@ -436,7 +397,7 @@ export const registerAssistantRoutes = async (
             flowId: { type: 'string', maxLength: 120 },
           },
         },
-        response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 403: { $ref: 'ErrorResponse#' }, 404: { $ref: 'ErrorResponse#' }, 429: { $ref: 'ErrorResponse#' } },
+        response: { 200: respostaDoAssistente, 400: err400, 403: { $ref: 'ErrorResponse#' }, 404: { $ref: 'ErrorResponse#' }, 429: { $ref: 'ErrorResponse#' } },
       },
     },
     async (request, reply) => {

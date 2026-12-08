@@ -230,8 +230,8 @@ test('permissões de cardápio e WhatsApp bloqueiam publicação no servidor, se
   const planoOriginal=await repositorio.buscarPlano('essencial')
   const {criarSiteAcaiDaThais}=await import('../../frontend/telas/editor/modelo-acai-da-thais.ts')
   const {configDoWhatsappPadrao}=await import('../../frontend/compartilhado/pedido.ts')
-  const get=async()=> (await app.inject({method:'GET',url:'/api/v1/me/portfolio',headers:auth(token)})).json()
-  const salvar=(site,publicado)=>app.inject({method:'PUT',url:'/api/v1/me/portfolio?endereco='+site.endereco,headers:auth(token),payload:{revisaoEsperada:site.revisao,conteudo:site.conteudo,publicado}})
+  const get=async()=> (await app.inject({method:'GET',url:'/api/v1/me/sites/rascunho',headers:auth(token)})).json()
+  const salvar=(site,publicado)=>app.inject({method:'PUT',url:'/api/v1/me/sites/rascunho?endereco='+site.endereco,headers:auth(token),payload:{revisaoEsperada:site.revisao,conteudo:site.conteudo,publicado}})
   try {
     const cobranca=await solicitar(chave,'essencial')
     assert.equal(cobranca.statusCode,200,cobranca.body)

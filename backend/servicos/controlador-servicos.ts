@@ -8,6 +8,9 @@ const err403 = { $ref: 'ErrorResponse#' }
 const solicitacaoSchema = {
   type: 'object',
   required: ['id', 'usuarioId', 'portfolioId', 'endereco', 'tipo', 'descricao', 'status', 'criadaEm', 'atualizadaEm'],
+  // `resposta`, `respondidaEm` e `respondidaPor` ficam fora de `required`: a solicitação nasce sem
+  // resposta e a chave é omitida do corpo até a administração responder (medido em T-013).
+  additionalProperties: false,
   properties: {
     id: { type: 'string', format: 'uuid' },
     usuarioId: { type: 'string', format: 'uuid' },
@@ -76,6 +79,7 @@ export const registerServicosRoutes = async (
         200: {
           type: 'object',
           required: ['designDisponivel', 'manutencaoDisponivel', 'limiteManutencao', 'solicitacoes'],
+          additionalProperties: false,
           properties: {
             designDisponivel: { type: 'boolean' },
             manutencaoDisponivel: { type: 'boolean' },
@@ -152,10 +156,18 @@ export const registerServicosRoutes = async (
           type: 'array',
           items: {
             type: 'object',
-            additionalProperties: true,
+            // O contrato é fechado: o `cliente` é montado aqui, campo a campo, e nada além do
+            // SolicitacaoServico + cliente chega à tela Comercial.
+            additionalProperties: false,
+            required: [...solicitacaoSchema.required, 'cliente'],
             properties: {
               ...solicitacaoSchema.properties,
-              cliente: { type: 'object', properties: { nome: { type: 'string' }, email: { type: 'string' } } },
+              cliente: {
+                type: 'object',
+                additionalProperties: false,
+                required: ['nome', 'email'],
+                properties: { nome: { type: 'string' }, email: { type: 'string' } },
+              },
             },
           },
         },

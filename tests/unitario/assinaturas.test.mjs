@@ -27,11 +27,11 @@ async function criarConta(chave) {
   contas[chave] = { token: resposta.json().accessToken, id: resposta.json().usuario.id }
 }
 
-const meuSite = async (chave) => (await app.inject({ method: 'GET', url: '/api/v1/me/portfolio', headers: auth(contas[chave].token) })).json()
+const meuSite = async (chave) => (await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: auth(contas[chave].token) })).json()
 const salvar = async (chave, publicado, site) => {
   const atual = site ?? await meuSite(chave)
   return app.inject({
-    method: 'PUT', url: `/api/v1/me/portfolio?endereco=${atual.endereco}`, headers: auth(contas[chave].token),
+    method: 'PUT', url: `/api/v1/me/sites/rascunho?endereco=${atual.endereco}`, headers: auth(contas[chave].token),
     payload: { revisaoEsperada: atual.revisao, conteudo: atual.conteudo, publicado },
   })
 }
@@ -181,7 +181,7 @@ test('cortesia libera publicação e sua revogação preserva o site já publica
   const publicado = await salvar('cortesia', true)
   assert.equal(publicado.statusCode, 200)
   assert.equal((await app.inject({ method: 'POST', url: `${url}/revogar`, headers: auth(tokenAdmin), payload: { justificativa: 'Fim da parceria' } })).statusCode, 200)
-  assert.equal((await app.inject({ method: 'GET', url: `/api/v1/portfolios/${publicado.json().endereco}` })).statusCode, 200)
+  assert.equal((await app.inject({ method: 'GET', url: `/api/v1/sites/${publicado.json().endereco}` })).statusCode, 200)
   assert.equal((await salvar('cortesia', true, publicado.json())).statusCode, 402)
 })
 
@@ -224,7 +224,7 @@ test('promoção com cobrança aberta: administração não contrata, publica se
   const site = await meuSite(chave)
   const publicou = await salvar(chave, true, site)
   assert.equal(publicou.statusCode, 200, publicou.body)
-  assert.equal((await app.inject({ method:'GET', url:'/api/v1/portfolios/'+site.endereco })).statusCode, 200)
+  assert.equal((await app.inject({ method:'GET', url:'/api/v1/sites/'+site.endereco })).statusCode, 200)
   assert.equal((await confirmar(pagamento.id)).statusCode, 409)
   const recusou = await app.inject({method:'POST',url:'/api/v1/admin/comercial/pagamentos/'+pagamento.id+'/recusar',headers:auth(tokenAdmin),payload:{justificativa:'Cobrança de teste não paga.'}})
   assert.equal(recusou.statusCode,200,recusou.body)
@@ -233,5 +233,5 @@ test('promoção com cobrança aberta: administração não contrata, publica se
   dados = await consulta()
   assert.equal(dados.acesso.origem,'administradora')
   assert.equal(dados.pagamentos.find(p=>p.id===pagamento.id).pagoEm,undefined)
-  assert.equal((await app.inject({ method:'GET', url:'/api/v1/portfolios/'+site.endereco })).statusCode,200)
+  assert.equal((await app.inject({ method:'GET', url:'/api/v1/sites/'+site.endereco })).statusCode,200)
 })

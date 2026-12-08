@@ -1,35 +1,13 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { DadosSessao, CampanhaComercial, CupomComercial, RegraComunicacaoComercial } from '../compartilhado/contratos.js'
 import { err400, err401, privateDoc, publicDoc, secured } from '../compartilhado/documentos/documentos-openapi.js'
+import {
+  auditoriaSchema, clienteComercialSchema, cortesiaSchema, configuracaoPixSchema, minhaAssinaturaSchema, pagamentoComercialSchema,
+  pagamentoSchema, planoSchema, solicitacaoDePagamentoSchema, suspensaoDeContaSchema, visaoGeralSchema, vitrineSchema,
+} from '../compartilhado/documentos/contratos-comerciais.js'
 import { ErroAssinatura, type ServicoAssinaturas } from './servico-assinaturas.js'
 
 const err403 = { $ref: 'ErrorResponse#' }
-const vitrineSchema = {type:'object',additionalProperties:false,required:['ordem','destaque','cor','textoBotao'],properties:{ordem:{type:'integer',minimum:0,maximum:1000},destaque:{type:'string',maxLength:40},cor:{type:'string',pattern:'^#[0-9a-fA-F]{6}$'},textoBotao:{type:'string',minLength:2,maxLength:40}}}
-const planoSchema = {
-  type: 'object',
-  required: ['id', 'nome', 'descricao', 'valorCentavos', 'periodicidade', 'limiteSitesPublicados', 'valorCriacaoCentavos', 'limiteManutencao', 'servicosInclusos', 'disponivel'],
-  properties: {
-    id: { type: 'string', examples: ['essencial'] },
-    nome: { type: 'string', examples: ['Site no ar'] },
-    descricao: { type: 'string' },
-    valorCentavos: { type: 'integer', description: 'Valor mensal em centavos (1990 = R$ 19,90). Editável pela administração.', examples: [1990] },
-    periodicidade: { type: 'string', enum: ['mensal', 'anual'] },
-    limiteSitesPublicados: { type: 'integer', description: 'Quantos sites a conta pode ter publicados ao mesmo tempo.', examples: [1] },
-    valorCriacaoCentavos: { type: 'integer', description: 'Criação inicial pela equipe G3, combinada e cobrada à parte do valor mensal (0 = sem criação).', examples: [0] },
-    limiteManutencao: { type: 'integer', description: 'Limite de solicitações de manutenção por período de assinatura (0 = sem manutenção).', examples: [4] },
-    servicosInclusos: { type: 'array', items: { type: 'string' }, description: 'Serviços inclusos no plano, editáveis pela administração.' },
-    designDisponivel: { type: 'boolean', description: 'Permissão explícita para solicitar criação e design.' },
-    cardapioDisponivel: { type: 'boolean', description: 'Permite publicar páginas com cardápio interativo.' },
-    whatsappDisponivel: { type: 'boolean', description: 'Permite publicar páginas com o componente WhatsApp.' },
-    gamificacaoDisponivel: { type: 'boolean', description: 'Permite publicar missões.' },
-    cena3dDisponivel: { type: 'boolean', description: 'Permite publicar cenas 3D.' },
-    efeitosDisponiveis: { type: 'boolean', description: 'Permite publicar cascatas, marcas animadas e partículas.' },
-    limiteGeracoesIA: { type: 'integer', minimum: 0, maximum: 100, description: 'Cota mensal UTC de tentativas de geração por IA; zero desativa.' },
-    disponivel: { type: 'boolean', description: 'Se novas pessoas podem contratar este plano.' },
-    vitrine: vitrineSchema,
-    atualizadoEm: { type: 'string', format: 'date-time' },
-  },
-} as const
 
 const mensagens: Record<string, [number, string]> = {
   PLANO_INDISPONIVEL: [400, 'Este plano não está disponível para contratação.'],
@@ -107,26 +85,33 @@ export const registerAssinaturasRoutes = async (
       exibirPlanos: { type: 'boolean' }, exibirConta: { type: 'boolean' },
     },
   }
-  const avisoSchema = { type: 'object', required: ['titulo','mensagem','cor'], properties: { titulo: {type:'string'}, mensagem:{type:'string'}, cor:{type:'string'} } }
+  const avisoSchema = { type: 'object', additionalProperties: false, required: ['titulo','mensagem','cor'], properties: { titulo: {type:'string'}, mensagem:{type:'string'}, cor:{type:'string'} } }
+  // Envoltório das três rotas de campanha: `campanha` sempre vem — o objeto vigente ou null. Fechado
+  // porque o serializador do Fastify já cortava qualquer outra chave; declarar false é o Swagger
+  // prometer o corpo que sai de fato, e é isso que os testes de corpo da T-013 passam a proteger.
+  const campanhaEnvolvida = (campanha: Record<string, unknown>) => ({
+    type: 'object', additionalProperties: false, required: ['campanha'],
+    properties: { campanha: { anyOf: [campanha, { type: 'null' }] } },
+  })
   app.get('/api/v1/planos/campanha', {
-    schema: { tags:['Assinatura'], summary:'Banner público vigente da vitrine', response:{200:{type:'object',properties:{campanha:{anyOf:[avisoSchema,{type:'null'}]}}}} },
+    schema: { tags:['Assinatura'], summary:'Banner público vigente da vitrine', description: publicDoc('Alimenta o banner da página pública /planos. Devolve `campanha` com título, mensagem e cor somente quando a campanha está ativa, marcada para aparecer nos planos e dentro do período; fora disso devolve `campanha: null`. A leitura não expõe a configuração bruta (datas, locais nem o estado do botão). Responde com `Cache-Control: no-store`.'), response:{200:campanhaEnvolvida(avisoSchema)} },
   }, async (_request, reply) => {
     return reply.header('Cache-Control','no-store').send({campanha:await assinaturas.campanhaVisivel('planos')})
   })
   app.get('/api/v1/me/assinatura/campanha', {
-    schema: { tags:['Assinatura'], summary:'Aviso vigente na área da conta', security:secured, response:{200:{type:'object',properties:{campanha:{anyOf:[avisoSchema,{type:'null'}]}}},401:err401} },
+    schema: { tags:['Assinatura'], summary:'Aviso vigente na área da conta', description: privateDoc('Alimenta o aviso interno da conta. Mesma campanha do banner, exibida só quando `exibirConta` está ligado e dentro do período, e devolve apenas título, mensagem e cor — ou `campanha: null`. Para sessão de administradora o resultado é sempre `null`: ela configura a campanha pela rota administrativa e não precisa do aviso. Responde com `Cache-Control: no-store`.'), security:secured, response:{200:campanhaEnvolvida(avisoSchema),401:err401} },
   }, async (request, reply) => {
     const sessao = await request.jwtVerify<DadosSessao>()
     return reply.header('Cache-Control','no-store').send({campanha:sessao.papel==='administradora'?null:await assinaturas.campanhaVisivel('conta')})
   })
   app.get('/api/v1/admin/comercial/campanha', {
-    schema: { tags:['Comercial'], summary:'Consulta configuração da campanha', security:secured, response:{200:{type:'object',properties:{campanha:{anyOf:[campanhaSchema,{type:'null'}]}}},401:err401,403:err403} },
+    schema: { tags:['Comercial'], summary:'Consulta configuração da campanha', description: privateDoc('Somente administradora. Devolve a campanha inteira — inclusive `ativa`, `inicio`, `fim`, `exibirPlanos` e `exibirConta` — para o formulário de configuração. É o estado bruto: pode estar desligada ou fora do período e, ainda assim, aparecer aqui. `null` quando nunca foi configurada. Responde com `Cache-Control: no-store`.'), security:secured, response:{200:campanhaEnvolvida(campanhaSchema),401:err401,403:err403} },
   }, async (request, reply) => {
     if (!(await exigirAdministradora(request, reply))) return
     return reply.header('Cache-Control','no-store').send({campanha:await assinaturas.buscarCampanha()})
   })
   app.put<{Body:CampanhaComercial}>('/api/v1/admin/comercial/campanha', {
-    schema: { tags:['Comercial'], summary:'Configura campanha de banner e aviso da conta', security:secured, body:campanhaSchema, response:{200:campanhaSchema,400:err400,401:err401,403:err403} },
+    schema: { tags:['Comercial'], summary:'Configura campanha de banner e aviso da conta', description: privateDoc('Somente administradora. Substitui a campanha inteira de uma vez: ligada (`ativa: true`) exige título (até 100 caracteres), mensagem (até 500) e pelo menos um dos locais (`exibirPlanos` ou `exibirConta`). `cor` é hexadecimal `#RRGGBB`. `inicio` e `fim` são opcionais e, quando ambos existem, `inicio` precisa ser anterior a `fim`; fora desse intervalo o banner some sozinho. Dados inválidos devolvem 400 `CAMPANHA_INVALIDA`. Antes e depois ficam na auditoria comercial e o efeito é imediato, sem cache.'), security:secured, body:campanhaSchema, response:{200:campanhaSchema,400:err400,401:err401,403:err403} },
   }, async (request, reply) => {
     const sessao=await exigirAdministradora(request,reply)
     if (!sessao) return
@@ -139,13 +124,13 @@ export const registerAssinaturasRoutes = async (
   }}
   const regrasSchema={type:'array',minItems:5,maxItems:5,items:comunicacaoSchema}
   app.get('/api/v1/admin/comercial/comunicacoes',{
-    schema:{tags:['Comercial'],summary:'Consulta regras de comunicação comercial',security:secured,response:{200:regrasSchema,401:err401,403:err403}}
+    schema:{tags:['Comercial'],summary:'Consulta regras de comunicação comercial',description: privateDoc('Somente administradora. Sempre as cinco regras, uma por evento (`boas-vindas`, `trial-vencendo`, `assinatura-vencendo`, `assinatura-vencida`, `pagamento-confirmado`), cada uma com os canais ligados (`email`, `painel`), os dias de antecedência, o assunto e a mensagem tal como foram salvos. Alimenta a tela de comunicações; o envio real é feito pelo serviço de assinaturas. Responde com `Cache-Control: no-store`.'),security:secured,response:{200:regrasSchema,401:err401,403:err403}}
   },async(request,reply)=>{
     if(!(await exigirAdministradora(request,reply)))return
     return reply.header('Cache-Control','no-store').send(await assinaturas.buscarComunicacoes())
   })
   app.put<{Body:RegraComunicacaoComercial[]}>('/api/v1/admin/comercial/comunicacoes',{
-    schema:{tags:['Comercial'],summary:'Configura eventos, mensagens e dias de envio',security:secured,body:regrasSchema,response:{200:regrasSchema,400:err400,401:err401,403:err403}}
+    schema:{tags:['Comercial'],summary:'Configura eventos, mensagens e dias de envio',description: privateDoc('Somente administradora. Substitui as cinco regras de uma vez: nenhuma pode faltar nem se repetir, e nenhum evento novo é aceito. Assunto (até 120 caracteres, sem quebra de linha) e mensagem (até 1500) são obrigatórios; os dias vão de 1 a 30, sem repetição; e um evento de vencimento com algum canal ligado precisa de pelo menos um dia. Só as variáveis `{{nome}}`, `{{plano}}`, `{{dias}}`, `{{vencimento}}` e `{{valor}}` são permitidas no texto — qualquer outra devolve 400 `COMUNICACAO_INVALIDA`. O servidor normaliza (apara textos, ordena dias) e grava antes e depois na auditoria. Desligar os dois canais de um evento silencia aquele aviso, sem apagar a regra.'),security:secured,body:regrasSchema,response:{200:regrasSchema,400:err400,401:err401,403:err403}}
   },async(request,reply)=>{
     const sessao=await exigirAdministradora(request,reply)
     if(!sessao)return
@@ -159,22 +144,22 @@ export const registerAssinaturasRoutes = async (
       planoId:{type:'string',maxLength:60},inicio:{type:'string',maxLength:40},fim:{type:'string',maxLength:40},primeiraCompra:{type:'boolean'}},
   }
   app.get('/api/v1/admin/comercial/cupons',{
-    schema:{tags:['Comercial'],summary:'Lista cupons configurados',security:secured,response:{200:{type:'array',items:cupomSchema},401:err401,403:err403}},
+    schema:{tags:['Comercial'],summary:'Lista cupons configurados',description: privateDoc('Somente administradora. Todos os cupons já criados — ativos ou não, dentro ou fora do período — com código em maiúsculas, tipo (`percentual` ou `fixo`), valor (porcentagem ou centavos), `planoId` restritivo quando houver, datas de vigência e a flag `primeiraCompra`. O visitante comum não tem esta visão: ele só descobre o resultado aplicando o código na simulação da própria conta. Responde com `Cache-Control: no-store`.'),security:secured,response:{200:{type:'array',items:cupomSchema},401:err401,403:err403}},
   },async(request,reply)=>{
     if(!(await exigirAdministradora(request,reply))) return
     return reply.header('Cache-Control','no-store').send(await assinaturas.listarCupons())
   })
   app.put<{Body:CupomComercial}>('/api/v1/admin/comercial/cupons',{
-    schema:{tags:['Comercial'],summary:'Cria ou atualiza cupom pelo código',security:secured,body:cupomSchema,response:{200:cupomSchema,400:err400,401:err401,403:err403}},
+    schema:{tags:['Comercial'],summary:'Cria ou atualiza cupom pelo código',description: privateDoc('Somente administradora. Cria ou substitui o cupom identificado por `codigo`, que é normalizado para maiúsculas e aceita 3 a 32 caracteres de A–Z, 0–9, `_` ou `-`. `valor` é inteiro: até 99 quando `tipo` é `percentual`, ou centavos quando `fixo`. `planoId` restringe o cupom a um plano pago existente (vazio deixa valer para qualquer plano); `primeiraCompra` limita a quem nunca teve pagamento confirmado ou estornado. `inicio` e `fim` são opcionais e, juntos, exigem `inicio` anterior a `fim`. O desconto não pode zerar a cobrança. Fora disso devolve 400 `CUPOM_INVALIDO`, e antes e depois ficam na auditoria. A mudança vale imediatamente para novas simulações e cobranças: uma solicitação de pagamento já aberta guarda o desconto que tinha no momento da criação e não é recalculada.'),security:secured,body:cupomSchema,response:{200:cupomSchema,400:err400,401:err401,403:err403}},
   },async(request,reply)=>{
     const sessao=await exigirAdministradora(request,reply)
     if(!sessao) return
     try{return await assinaturas.atualizarCupom({id:sessao.usuarioId},request.body)}catch(erro){return responderErro(erro,reply)}
   })
   app.post<{Body:{planoId:string;codigo:string}}>('/api/v1/me/assinatura/cupom',{
-    schema:{tags:['Assinatura'],summary:'Simula desconto de um cupom sem criar cobrança',security:secured,
+    schema:{tags:['Assinatura'],summary:'Simula desconto de um cupom sem criar cobrança',description: privateDoc('Confere o cupom e devolve o cálculo pronto para a tela de assinatura: `cupomCodigo`, `descontoCentavos`, `totalCentavos`, `valorOriginalCentavos` e `primeiraCompra`. Não cria solicitação de pagamento nem altera a assinatura — o desconto só passa a valer quando o pagamento é aberto com o mesmo código, e a cobrança guarda a cópia dele. Usa exatamente a mesma validação da contratação, então os erros são os mesmos: 400 `CONTA_NAO_PERMITIDA` para conta de administradora ou inativa, 400 `PLANO_INDISPONIVEL` para plano fora da vitrine, 400 `CUPOM_INVALIDO` para cupom inexistente, inativo, fora do período, restrito a outro plano ou já usado por quem tem pagamento pago/estornado, e 409 `SOLICITACAO_ABERTA` quando já existe cobrança pendente ou informada.'),security:secured,
       body:{type:'object',additionalProperties:false,required:['planoId','codigo'],properties:{planoId:{type:'string',maxLength:60},codigo:{type:'string',minLength:1,maxLength:32}}},
-      response:{200:{type:'object',additionalProperties:true},400:err400,401:err401,409:{ $ref:'ErrorResponse#' }}},
+      response:{200:{type:'object',additionalProperties:false,required:['cupomCodigo','descontoCentavos','totalCentavos','valorOriginalCentavos','primeiraCompra'],properties:{cupomCodigo:{type:'string',examples:['BEMVINDO10']},descontoCentavos:{type:'integer',minimum:0,description:'Desconto aplicado, em centavos.'},totalCentavos:{type:'integer',minimum:1,description:'Total a pagar com o desconto, em centavos.'},valorOriginalCentavos:{type:'integer',minimum:1,description:'Preço do plano sem desconto, em centavos.'},primeiraCompra:{type:'boolean',description:'Se o cupom exige que a conta nunca tenha pago.'}},examples:[{cupomCodigo:'BEMVINDO10',descontoCentavos:199,totalCentavos:1791,valorOriginalCentavos:1990,primeiraCompra:true}]},400:err400,401:err401,409:{ $ref:'ErrorResponse#' }}},
   },async(request,reply)=>{
     const sessao=await request.jwtVerify<DadosSessao>()
     try{return await assinaturas.simularCupom(sessao.usuarioId,request.body.planoId,request.body.codigo)}catch(erro){return responderErro(erro,reply)}
@@ -188,7 +173,7 @@ export const registerAssinaturasRoutes = async (
       summary: 'Mostra o plano, a situação e os pagamentos da própria conta',
       description: privateDoc('Alimenta "Minha assinatura". Mostra plano, Pix, histórico e vencimento somente da conta autenticada. Com cobrança aberta, `brCode` traz o QR gerado (payload com valor e txid, copia e cola e imagem PNG). Informar pagamento não ativa a assinatura; a confirmação é exclusiva da administradora. `periodoGratuito` traz as datas do trial de 30 dias (início na primeira publicação) e `diasRestantes`; é null para quem nunca publicou. `suspenso` indica suspensão manual pela administração.'),
       security: secured,
-      response: { 200: { type: 'object', additionalProperties: true, examples: [{ plano: { id: 'gratuito', nome: 'Gratuito' }, valorCentavos: 0, periodicidade: 'mensal', situacao: 'sem_assinatura', acesso: { origem: 'nenhuma', limiteDeSitesPublicados: 0 }, sitesPublicados: 0, pagamentos: [], contratacaoDisponivel: false }] }, 401: err401 },
+      response: { 200: minhaAssinaturaSchema, 401: err401 },
     },
   }, async (request) => {
     const sessao = await request.jwtVerify<DadosSessao>()
@@ -212,7 +197,7 @@ export const registerAssinaturasRoutes = async (
         },
       },
       response: {
-        200: { type: 'object', additionalProperties: true },
+        200: solicitacaoDePagamentoSchema,
         400: err400, 401: err401, 409: { $ref: 'ErrorResponse#' }, 503: { $ref: 'ErrorResponse#' },
       },
     },
@@ -231,7 +216,7 @@ export const registerAssinaturasRoutes = async (
       description: privateDoc('Registra o nome da pessoa que fez o Pix e muda somente a cobrança da própria conta para "informado". Não ativa a assinatura: a administradora ainda precisa conferir o extrato e confirmar manualmente.'),
       params: { type: 'object', required: ['id'], properties: { id: { type: 'string', format: 'uuid' } } },
       body: { type: 'object', required: ['nomePagador'], additionalProperties: false, properties: { nomePagador: { type: 'string', minLength: 2, maxLength: 120, examples: ['Maria da Silva'] } } },
-      response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 401: err401, 404: { $ref: 'ErrorResponse#' }, 409: { $ref: 'ErrorResponse#' } },
+      response: { 200: pagamentoSchema, 400: err400, 401: err401, 404: { $ref: 'ErrorResponse#' }, 409: { $ref: 'ErrorResponse#' } },
     },
   }, async (request, reply) => {
     const sessao = await request.jwtVerify<DadosSessao>()
@@ -244,7 +229,7 @@ export const registerAssinaturasRoutes = async (
       summary: 'Cancela a assinatura da própria conta',
       description: privateDoc('O acesso continua até o fim do período já pago e os sites publicados não saem do ar. Devolve a assinatura atualizada (mesmo formato de GET /me/assinatura).'),
       security: secured,
-      response: { 200: { type: 'object', additionalProperties: true }, 401: err401, 404: { $ref: 'ErrorResponse#' } },
+      response: { 200: minhaAssinaturaSchema, 401: err401, 404: { $ref: 'ErrorResponse#' } },
     },
   }, async (request, reply) => {
     const sessao = await request.jwtVerify<DadosSessao>()
@@ -264,7 +249,7 @@ export const registerAssinaturasRoutes = async (
       summary: 'Indicadores comerciais',
       description: privateDoc('Somente administradora. Valores em centavos. Receita do mês = pagamentos efetivamente recebidos no mês (UTC); cortesia nunca entra. Receita recorrente = assinaturas ativas, com planos anuais divididos por 12.'),
       security: secured,
-      response: { 200: { type: 'object', additionalProperties: true, examples: [{ mes: '2026-12', receitaDoMesCentavos: 0, receitaRecorrenteCentavos: 0, assinaturasAtivas: 0, pagamentosPendentes: 0, assinaturasVencidas: 0, sitesPublicados: 3 }] }, 401: err401, 403: err403 },
+      response: { 200: visaoGeralSchema, 401: err401, 403: err403 },
     },
   }, async (request, reply) => {
     if (!(await exigirAdministradora(request, reply))) return
@@ -277,7 +262,7 @@ export const registerAssinaturasRoutes = async (
       summary: 'Lista as contas comuns com plano, situação, acesso e pagamentos',
       description: privateDoc('Somente administradora. Cada cliente traz `acesso.origem` (assinatura, cortesia, trial ou nenhuma), os pagamentos, o histórico de cortesias (quem concedeu/revogou e a justificativa), o `periodoGratuito` com dias restantes e o flag `suspenso`. Cortesia sem `concedidaPor` é a de transição criada para sites que já estavam publicados.'),
       security: secured,
-      response: { 200: { type: 'array', items: { type: 'object', additionalProperties: true } }, 401: err401, 403: err403 },
+      response: { 200: { type: 'array', items: clienteComercialSchema }, 401: err401, 403: err403 },
     },
   }, async (request, reply) => {
     if (!(await exigirAdministradora(request, reply))) return
@@ -290,7 +275,7 @@ export const registerAssinaturasRoutes = async (
       summary: 'Lista todas as cobranças e avisos de pagamento',
       description: privateDoc('Somente administradora. Inclui o histórico financeiro de contas promovidas ou removidas, sem confirmar cobranças automaticamente.'),
       security: secured,
-      response: { 200: { type: 'array', items: { type: 'object', additionalProperties: true } }, 401: err401, 403: err403 },
+      response: { 200: { type: 'array', items: pagamentoComercialSchema }, 401: err401, 403: err403 },
     },
   }, async (request, reply) => {
     if (!(await exigirAdministradora(request, reply))) return
@@ -313,7 +298,7 @@ export const registerAssinaturasRoutes = async (
           limiteSitesPublicados: { type: 'integer', minimum: 1, maximum: 5, default: 1 },
         },
       },
-      response: { 201: { type: 'object', additionalProperties: true }, 400: err400, 401: err401, 403: err403, 404: { $ref: 'ErrorResponse#' }, 409: { $ref: 'ErrorResponse#' } },
+      response: { 201: cortesiaSchema, 400: err400, 401: err401, 403: err403, 404: { $ref: 'ErrorResponse#' }, 409: { $ref: 'ErrorResponse#' } },
     },
   }, async (request, reply) => {
     const sessao = await exigirAdministradora(request, reply)
@@ -334,7 +319,7 @@ export const registerAssinaturasRoutes = async (
       security: secured,
       params: paramConta,
       body: { type: 'object', required: ['justificativa'], additionalProperties: false, properties: { justificativa: { type: 'string', minLength: 5, maxLength: 300 } } },
-      response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 401: err401, 403: err403, 404: { $ref: 'ErrorResponse#' } },
+      response: { 200: cortesiaSchema, 400: err400, 401: err401, 403: err403, 404: { $ref: 'ErrorResponse#' } },
     },
   }, async (request, reply) => {
     const sessao = await exigirAdministradora(request, reply)
@@ -354,7 +339,7 @@ export const registerAssinaturasRoutes = async (
       security: secured,
       params: paramConta,
       body: { type: 'object', required: ['justificativa'], additionalProperties: false, properties: { justificativa: { type: 'string', minLength: 5, maxLength: 300 } } },
-      response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 401: err401, 403: err403, 404: { $ref: 'ErrorResponse#' }, 409: { $ref: 'ErrorResponse#' } },
+      response: { 200: suspensaoDeContaSchema, 400: err400, 401: err401, 403: err403, 404: { $ref: 'ErrorResponse#' }, 409: { $ref: 'ErrorResponse#' } },
     },
   }, async (request, reply) => {
     const sessao = await exigirAdministradora(request, reply)
@@ -374,7 +359,7 @@ export const registerAssinaturasRoutes = async (
       security: secured,
       params: paramConta,
       body: { type: 'object', required: ['justificativa'], additionalProperties: false, properties: { justificativa: { type: 'string', minLength: 5, maxLength: 300 } } },
-      response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 401: err401, 403: err403, 404: { $ref: 'ErrorResponse#' }, 409: { $ref: 'ErrorResponse#' } },
+      response: { 200: suspensaoDeContaSchema, 400: err400, 401: err401, 403: err403, 404: { $ref: 'ErrorResponse#' }, 409: { $ref: 'ErrorResponse#' } },
     },
   }, async (request, reply) => {
     const sessao = await exigirAdministradora(request, reply)
@@ -415,7 +400,7 @@ export const registerAssinaturasRoutes = async (
     schema: {
       tags: ['Comercial'], summary: 'Lê a configuração do Pix semiautomático', security: secured,
       description: privateDoc('Somente administradora. A configuração contém chave, nome e cidade do recebedor (base do BR Code gerado por cobrança) e o QR Code personalizado legado, se houver.'),
-      response: { 200: { type: 'object', additionalProperties: true }, 401: err401, 403: err403 },
+      response: { 200: configuracaoPixSchema, 401: err401, 403: err403 },
     },
   }, async (request, reply) => {
     if (!(await exigirAdministradora(request, reply))) return
@@ -435,7 +420,7 @@ export const registerAssinaturasRoutes = async (
           qrCode: { type: 'string', maxLength: 1500000, description: 'QR personalizado legado, opcional. Vazio = usar o QR gerado por cobrança.' },
         },
       },
-      response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 401: err401, 403: err403 },
+      response: { 200: configuracaoPixSchema, 400: err400, 401: err401, 403: err403 },
     },
   }, async (request, reply) => {
     const sessao = await exigirAdministradora(request, reply)
@@ -452,7 +437,7 @@ export const registerAssinaturasRoutes = async (
         type: 'object', required: ['referenciaBancaria'], additionalProperties: false,
         properties: { referenciaBancaria: { type: 'string', minLength: 3, maxLength: 120, description: 'Referência/ID do Pix no extrato bancário.', examples: ['E12345678202612031200abcdef'] } },
       },
-      response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 401: err401, 403: err403, 404: { $ref: 'ErrorResponse#' }, 409: { $ref: 'ErrorResponse#' } },
+      response: { 200: pagamentoSchema, 400: err400, 401: err401, 403: err403, 404: { $ref: 'ErrorResponse#' }, 409: { $ref: 'ErrorResponse#' } },
     },
   }, async (request, reply) => {
     const sessao = await exigirAdministradora(request, reply)
@@ -466,7 +451,7 @@ export const registerAssinaturasRoutes = async (
       description: privateDoc('Somente administradora. Não apaga a solicitação: ela permanece no histórico como não concluída, com justificativa na auditoria.'),
       params: { type: 'object', required: ['id'], properties: { id: { type: 'string', format: 'uuid' } } },
       body: { type: 'object', required: ['justificativa'], additionalProperties: false, properties: { justificativa: { type: 'string', minLength: 5, maxLength: 300 } } },
-      response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 401: err401, 403: err403, 404: { $ref: 'ErrorResponse#' }, 409: { $ref: 'ErrorResponse#' } },
+      response: { 200: pagamentoSchema, 400: err400, 401: err401, 403: err403, 404: { $ref: 'ErrorResponse#' }, 409: { $ref: 'ErrorResponse#' } },
     },
   }, async (request, reply) => {
     const sessao = await exigirAdministradora(request, reply)
@@ -478,7 +463,7 @@ export const registerAssinaturasRoutes = async (
     schema: {
       tags: ['Comercial'], summary: 'Lista o histórico das ações administrativas', security: secured,
       description: privateDoc('Somente administradora. Lista alterações de Pix e planos, confirmações/recusas e concessões/revogações de cortesia, da mais recente para a mais antiga.'),
-      response: { 200: { type: 'array', items: { type: 'object', additionalProperties: true } }, 401: err401, 403: err403 },
+      response: { 200: { type: 'array', items: auditoriaSchema }, 401: err401, 403: err403 },
     },
   }, async (request, reply) => {
     if (!(await exigirAdministradora(request, reply))) return
@@ -499,7 +484,7 @@ export const registerAssinaturasRoutes = async (
   })
 
   app.post<{Body:{origemId:string;nome:string}}>('/api/v1/admin/comercial/planos',{
-    schema:{tags:['Comercial'],summary:'Cria plano ou combo indisponível a partir de plano pago',security:secured,
+    schema:{tags:['Comercial'],summary:'Cria plano ou combo indisponível a partir de plano pago',description: privateDoc('Somente administradora. Copia um plano pago existente (`origemId`) e cria um combo com nome de 2 a 60 caracteres: mesmo preço, periodicidade, limites e permissões da origem, `id` no formato `combo-…` e `disponivel: false`. O combo nasce fora da vitrine e só passa a ser contratável depois de `PUT /api/v1/admin/comercial/planos/{id}` habilitá-lo — assim a administração ajusta o preço e os serviços antes de oferecer. Origem inexistente ou gratuita e nome fora do tamanho devolvem 400 `PLANO_INVALIDO`, cuja mensagem diz o que corrigir; a criação fica na auditoria com o nome e a origem.'),security:secured,
       body:{type:'object',additionalProperties:false,required:['origemId','nome'],properties:{origemId:{type:'string',maxLength:30},nome:{type:'string',minLength:2,maxLength:60}}},
       response:{201:planoSchema,400:err400,401:err401,403:err403}},
   },async(request,reply)=>{

@@ -1835,3 +1835,49 @@ html.modo-previa-publicacao .barra-conta { display: none; }
 .inicio-credito a:hover{text-decoration:underline;text-underline-offset:3px}
 .inicio-credito a:focus-visible{outline:2px solid var(--ds-acento);outline-offset:2px;border-radius:var(--ds-raio-botao)}
 @media(max-width:900px) and (max-height:620px){.inicio-credito{display:block;margin-top:5px;padding-top:4px;font-size:.68rem}}
+
+/* Acesso responsivo: a jornada de entrada tem prioridade sobre o hero promocional. */
+@media(max-width:900px){
+ .inicio{align-content:start;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;padding-bottom:env(safe-area-inset-bottom,0px)}
+ .inicio .inicio-marca{min-height:0;justify-content:flex-start;padding:calc(12px + env(safe-area-inset-top,0px)) clamp(16px,5vw,40px) 8px}
+ .inicio .inicio-lockup{margin:0 0 8px;gap:10px}
+ .inicio .inicio-orbita{width:64px}
+ .inicio .inicio-texto{width:100%;max-width:100%}
+ .inicio .inicio-etiqueta{font-size:.64rem;letter-spacing:.08em;margin:0 0 6px}
+ .inicio h1{font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.14;margin:0 0 6px}
+ .inicio .inicio-descricao{font-size:.87rem;margin:0 0 8px;line-height:1.4}
+ .inicio .inicio-possibilidades,.inicio .inicio-possibilidades-titulo{display:none}
+ .inicio .inicio-credito{display:block;margin:4px 0 0;padding-top:4px;font-size:.7rem;line-height:1.5}
+ .inicio .inicio-acesso{align-items:start;padding:12px clamp(12px,4vw,32px) 24px;border:0;min-width:0}
+ .inicio .inicio-form{width:min(100%,480px);min-width:0;margin:0;gap:12px;padding:clamp(14px,3vw,24px);animation:none}
+ .inicio .inicio-form input{box-sizing:border-box;min-width:0;width:100%;min-height:48px;font-size:16px}
+ .inicio .inicio-abas button,.inicio .inicio-enviar,.inicio .inicio-secundario,.inicio .inicio-tema{min-height:44px}
+ .inicio .inicio-tema{width:44px}
+ .inicio .inicio-topo{top:calc(12px + env(safe-area-inset-top,0px));right:16px}
+ .inicio .inicio-senha input{padding-right:82px}
+ .inicio .inicio-senha button{min-height:44px;min-width:66px}
+ .inicio .inicio-erro{overflow-wrap:anywhere}
+ .inicio .inicio-estrelas i{animation:none}
+}
+@media(max-width:480px){
+ .inicio .inicio-marca{padding-inline:16px}
+ .inicio .inicio-orbita{width:54px}
+ .inicio .inicio-descricao{font-size:.8rem}
+ .inicio .inicio-form h2{font-size:1.35rem}
+ .inicio .inicio-credito{font-size:.66rem}
+ .inicio .inicio-acesso{padding-top:8px}
+}
+@media(max-width:900px) and (max-height:480px){
+ .inicio .inicio-marca{padding-block:6px}
+ .inicio .inicio-texto{display:none}
+ .inicio .inicio-credito{display:none}
+ .inicio .inicio-lockup{margin:0}
+ .inicio .inicio-orbita{width:48px}
+ .inicio .inicio-acesso{padding-top:6px}
+}
+@media(min-width:901px) and (max-width:1180px){
+ .inicio{grid-template-columns:minmax(0,1fr) minmax(380px,1fr)}
+ .inicio .inicio-marca{padding-inline:clamp(24px,4vw,54px)}
+ .inicio .inicio-acesso{padding-inline:24px;min-width:0}
+ .inicio .inicio-form{min-width:0}
+}

@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test'
 import {criarSiteBarbeariaDemo} from '../../frontend/telas/editor/modelo-barbearia-demo'
 test('fila demonstrativa recebe oferta quando outra reserva é cancelada',async({page})=>{
  await page.clock.setFixedTime(new Date('2026-12-07T10:00:00-03:00'))
- await page.route('**/api/v1/portfolios/**',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({endereco:'barbearia-teste',publicado:true,conteudo:{website:criarSiteBarbeariaDemo(),profile:{name:''}}})}))
+ await page.route('**/api/v1/sites/**',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({endereco:'barbearia-teste',publicado:true,conteudo:{website:criarSiteBarbeariaDemo(),profile:{name:''}}})}))
  await page.goto('/site-generico.html?portfolio=barbearia-teste')
  const a=page.locator('.agenda-demo')
  await expect(a).toBeVisible()

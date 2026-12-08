@@ -316,7 +316,7 @@ export const listarUsuarios = (filtro: FiltroDeUsuarios) =>
   chamar<PaginaDe<ClienteComercial> & { contagemPorPlano: Record<string, number> }>(`/admin/usuarios${consulta({ ...filtro, porPagina: 20 })}`)
 export const detalharUsuario = (id: string) => chamar<DetalheDoUsuario>(`/admin/usuarios/${id}`)
 export const alterarStatusDaConta = (id: string, status: 'ativo' | 'bloqueado', justificativa: string) =>
-  chamar<void>(`/admin/users/${id}/status`, 'PUT', { status, justificativa })
+  chamar<void>(`/admin/usuarios/${id}/status`, 'PUT', { status, justificativa })
 export const revogarSessoesDaConta = (id: string, justificativa: string) => chamar<void>(`/admin/usuarios/${id}/revogar-sessoes`, 'POST', { justificativa })
 export const removerConta = (id: string, justificativa: string, confirmacaoDoEmail: string) =>
   chamar<{ exclusaoDefinitivaApos: string }>(`/admin/usuarios/${id}/remover`, 'POST', { justificativa, confirmacaoDoEmail })

@@ -11,8 +11,8 @@ test('video humano real: recorte local, IA e publicacao',async({request,page,con
  expect((await request.post('/api/v1/auth/register',{data:{nome:'Video Humano QA',email,password:'senha-segura-123'}})).status()).toBe(202)
  const ver=await request.post('/api/v1/auth/register/verify',{data:{email,codigo:'123456'}});expect(ver.status()).toBe(200)
  const token=(await ver.json()).accessToken,headers={Authorization:'Bearer '+token}
- const atual=await (await request.get('/api/v1/me/portfolio',{headers})).json(),endereco=atual.endereco
- const url='/api/v1/me/portfolio?endereco='+endereco
+ const atual=await (await request.get('/api/v1/me/sites/rascunho',{headers})).json(),endereco=atual.endereco
+ const url='/api/v1/me/sites/rascunho?endereco='+endereco
  const inicial=await request.put(url,{headers,data:{revisaoEsperada:atual.revisao,conteudo:{...atual.conteudo,website:criarSite('branco','','Video Humano QA')},publicado:false}})
  expect(inicial.status(),await inicial.text()).toBe(200)
  await page.goto('/')
@@ -47,7 +47,7 @@ test('video humano real: recorte local, IA e publicacao',async({request,page,con
  await page.getByRole('button',{name:'Salvar rascunho'}).click()
  await expect.poll(async()=>{const r=await(await request.get(url,{headers})).json();return r.conteudo.website.paginas[0].secoes.flatMap(s=>s.componentes).find(c=>c.tipo==='cena-3d')?.cena3d?.passarela?.video?.recorte}).toBe('ia')
  await page.getByRole('button',{name:'Publicar',exact:true}).click()
- await expect.poll(async()=> (await request.get('/api/v1/portfolios/'+endereco)).status()).toBe(200)
+ await expect.poll(async()=> (await request.get('/api/v1/sites/'+endereco)).status()).toBe(200)
  const publico=await context.newPage();await publico.setViewportSize({width:390,height:844});await publico.goto('/p/'+endereco)
  const p=publico.frameLocator('iframe.prototype-frame').locator('[data-motor-video=true]')
  await p.scrollIntoViewIfNeeded();await expect(p).toHaveAttribute('data-segmentacao-ia','pronta',{timeout:45000})

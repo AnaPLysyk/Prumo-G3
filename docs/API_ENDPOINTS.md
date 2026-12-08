@@ -1,4 +1,6 @@
-# Endpoints — Ana Portfolio API
+# Endpoints — Prumo G3 API
+
+Esta lista é gerada do Swagger realmente registrado (`npm run docs:inventario` mede 106 operações em 93 caminhos, 12 tags). Ela não descreve rotas previstas: uma linha que não exista em `docs/openapi.yaml` é defeito de documentação. A fumaça (`npm run validate:api`) falha se uma rota obrigatória sumir ou se uma rota legada de portfólio único voltar.
 
 Base local:
 
@@ -12,219 +14,190 @@ Swagger:
 http://localhost:3333/docs
 ```
 
-## Health
-
-| Método | Endpoint | Auth | Objetivo |
-|---|---|---:|---|
-| GET | `/health` | Não | Liveness: o processo está de pé (não consulta o banco) |
-| GET | `/health/ready` | Não | Readiness: `200` se o banco responde em 3 s, `503` se não |
-| GET | `/admin/infraestrutura` | Administradora | Diagnóstico real: banco, e-mails, leitura pública, latência, erros, versão/commit, incidentes; o que não é consultável vem `nao_verificado` |
-| PUT | `/admin/infraestrutura/configuracao` | Administradora | Atualizar o inventário editável de componentes da infraestrutura, sem segredos |
-
-Toda resposta traz `X-Request-Id` (aceita o enviado pelo cliente se for simples). O mesmo id aparece nos logs da requisição.
-
-## Autenticação
-
-| Método | Endpoint | Auth | Objetivo |
-|---|---|---:|---|
-| POST | `/auth/register` | Não | Solicitar cadastro e enviar código de confirmação |
-| POST | `/auth/register/verify` | Não | Confirmar cadastro, criar conta/portfólio e iniciar sessão |
-| POST | `/auth/login` | Não | Validar e-mail/senha e criar sessão |
-| POST | `/auth/login/code` | Não | Solicitar código de acesso por e-mail |
-| POST | `/auth/login/code/verify` | Não | Validar código e criar sessão |
-| POST | `/auth/password/forgot` | Não | Solicitar código de recuperação sem revelar se a conta existe |
-| POST | `/auth/password/reset` | Não | Redefinir senha, encerrar sessões e notificar a conta |
-| GET | `/auth/google` | Não | Iniciar login Google OAuth por redirecionamento |
-| POST | `/auth/google/start` | Não | Obter URL de autorização Google para o frontend |
-| GET | `/auth/google/callback` | Não | Validar state/PKCE e concluir login ou vinculação |
-| POST | `/auth/google/session` | Não | Trocar ticket curto de uso único por sessão |
-| POST | `/auth/google/link` | Sim | Iniciar vinculação Google da conta autenticada |
-| GET | `/auth/me` | Sim | Validar sessão/token |
-| GET | `/auth/sessions` | Sim | Listar sessões ativas sem expor tokens |
-| DELETE | `/auth/sessions/:id` | Sim | Revogar uma sessão da conta autenticada |
-| POST | `/auth/logout` | Sim | Revogar a sessão atual |
-| PUT | `/auth/password` | Sim | Alterar senha e revogar sessões |
+Toda resposta traz `X-Request-Id` (aceita o enviado pelo cliente se for simples). O mesmo id aparece nos logs da requisição. `Auth` aqui é quem a rota exige: `Não` = pública, `Sim` = JWT da própria conta (a identidade nunca vem do corpo), `Administradora` = JWT com papel de administradora conferido a cada chamada.
 
 Em desenvolvimento local, a administradora padrão usa `ana@ana.com` e `dev123`. Em produção, credenciais e segredo JWT são configurações privadas. Os códigos expiram em 10 minutos, aceitam até cinco tentativas e têm intervalo mínimo de 60 segundos para reenvio. OAuth usa state de uso único e PKCE; o ticket de login expira em 60 segundos.
 
-## Portfólios por conta
 
-| Método | Endpoint | Auth | Objetivo |
-|---|---|---:|---|
-| GET | `/portfolios/:endereco` | Não | Ler somente portfólio publicado |
-| GET | `/me/portfolio` | Sim | Ler o próprio portfólio |
-| PUT | `/me/portfolio` | Sim | Salvar/publicar o próprio portfólio |
-| GET | `/exemplos` | Não | Galeria curada: só o portfólio da administradora e os sites-modelo oficiais (contas `@exemplos.g3.invalid`) |
-| PUT | `/me/exemplo` | Sim | Mostrar ou ocultar o próprio site em `/exemplos` |
-| GET | `/admin/users` | Administradora | Listar contas |
-| PUT | `/admin/users/:id/status` | Administradora | Bloquear/desbloquear conta comum (justificativa opcional, auditada) |
-| GET | `/admin/usuarios` | Administradora | Contas com busca, filtros (plano, conta, assinatura, vencimento), paginação e `contagemPorPlano` |
-| GET | `/admin/usuarios/:id` | Administradora | Detalhe: plano, pagamentos, cortesias, sites, sessões ativas e histórico de ações |
-| POST | `/admin/usuarios/:id/revogar-sessoes` | Administradora | Encerrar todas as sessões sem bloquear |
-| POST | `/admin/usuarios/:id/remover` | Administradora | Remoção lógica: justificativa + e-mail digitado; retenção de 90 dias |
-| POST | `/admin/usuarios/:id/plano` | Administradora | Trocar o plano de quem já contratou (sem criar pagamento) |
-| GET | `/admin/sites` | Administradora | Todos os sites, com proprietário, plano, disponibilidade e motivo da suspensão |
-| POST | `/admin/sites/:id/suspender` · `/reativar` | Administradora | Suspender ou reativar um site, com justificativa |
+## Health · 5 operações
+| Método | Endpoint | Auth | Objetivo | 2xx |
+|---|---|---:|---|---|
+| GET | `/api/v1/admin/documentacao-codigo` | Administradora | Índice de arquivos e declarações do código | 200 |
+| GET | `/api/v1/admin/infraestrutura` | Administradora | Diagnóstico de infraestrutura (administradora) | 200 |
+| GET | `/api/v1/health/ready` | Não | Readiness: verifica se a API está apta a receber requisições | 200 |
+| GET | `/api/v1/health` | Não | Liveness: verifica se o processo da API está no ar | 200 |
+| PUT | `/api/v1/admin/infraestrutura/configuracao` | Administradora | Atualiza o inventário da infraestrutura | 200 |
 
-Contas: `ativo`, `bloqueado` e `removido`. Bloquear e remover encerram as sessões na hora e tiram os sites do ar (`SITE_SUSPENSO` em `/portfolios/:endereco`); o conteúdo e os registros financeiros ficam guardados. Desbloquear só devolve o login: a assinatura vencida continua sem publicar. A administradora principal devolve `CONTA_PROTEGIDA`.
+## Auth · 20 operações
+| Método | Endpoint | Auth | Objetivo | 2xx |
+|---|---|---:|---|---|
+| DELETE | `/api/v1/auth/account` | Sim | Exclui definitivamente a conta autenticada | 204 |
+| DELETE | `/api/v1/auth/sessions/{id}` | Sim | Revoga uma sessão da conta | 204 |
+| GET | `/api/v1/auth/google/callback` | Não | Recebe a resposta do Google OAuth | — |
+| GET | `/api/v1/auth/google` | Não | Inicia o login com Google | — |
+| GET | `/api/v1/auth/me` | Sim | Retorna a conta autenticada | 200 |
+| GET | `/api/v1/auth/sessions` | Sim | Lista as sessões ativas da conta | 200 |
+| PATCH | `/api/v1/auth/account` | Sim | Atualiza os dados da conta autenticada | 200 |
+| POST | `/api/v1/auth/google/link` | Sim | Inicia a vinculação da conta Google autenticada | 200 |
+| POST | `/api/v1/auth/google/session` | Não | Troca um ticket Google por uma sessão | 200/202 |
+| POST | `/api/v1/auth/google/start` | Não | Prepara o login com Google | 200 |
+| POST | `/api/v1/auth/login/code/verify` | Não | Valida o código de acesso | 200/202 |
+| POST | `/api/v1/auth/login/code` | Não | Solicita um código para entrar | 202 |
+| POST | `/api/v1/auth/login` | Não | Autentica uma conta com senha | 200/202 |
+| POST | `/api/v1/auth/logout` | Sim | Encerra a sessão atual | 204 |
+| POST | `/api/v1/auth/mfa/verify` | Não | Confirma o segundo fator administrativo | 200 |
+| POST | `/api/v1/auth/password/forgot` | Não | Solicita a recuperação de senha | 202 |
+| POST | `/api/v1/auth/password/reset` | Não | Redefine a senha com um código de e-mail | 200 |
+| POST | `/api/v1/auth/register/verify` | Não | Confirma o cadastro e inicia uma sessão | 200 |
+| POST | `/api/v1/auth/register` | Não | Solicita a criação de uma conta | 202 |
+| PUT | `/api/v1/auth/password` | Sim | Altera a senha da conta autenticada | 200 |
 
-## Assinatura e Pix manual
+## Sites · 15 operações
+| Método | Endpoint | Auth | Objetivo | 2xx |
+|---|---|---:|---|---|
+| DELETE | `/api/v1/me/sites/{endereco}` | Sim | Exclui um site da conta | 204 |
+| GET | `/api/v1/admin/sites` | Administradora | Lista todos os sites da plataforma | 200 |
+| GET | `/api/v1/exemplos` | Não | Lista os sites de exemplo | 200 |
+| GET | `/api/v1/me/sites/endereco/disponibilidade` | Sim | Consulta se um endereço público pode ser usado | 200 |
+| GET | `/api/v1/me/sites/rascunho` | Sim | Retorna o rascunho do site da conta autenticada | 200 |
+| GET | `/api/v1/me/sites` | Sim | Lista os sites da conta autenticada | 200 |
+| GET | `/api/v1/sites/{endereco}` | Não | Exibe um site publicado | 200 |
+| GET | `/p/{endereco}` | Não | Página HTML de um site publicado | 200 |
+| POST | `/api/v1/admin/sites/{id}/reativar` | Administradora | Reativa um site suspenso | 200 |
+| POST | `/api/v1/admin/sites/{id}/suspender` | Administradora | Suspende um site | 200 |
+| POST | `/api/v1/me/sites/despublicar` | Sim | Tira o próprio site do ar | 200 |
+| POST | `/api/v1/me/sites` | Sim | Cria um novo site na conta | 201 |
+| PUT | `/api/v1/me/sites/endereco` | Sim | Personaliza o endereço público do próprio site | 200 |
+| PUT | `/api/v1/me/sites/exemplo` | Sim | Escolhe se o próprio site aparece na página de exemplos | 200 |
+| PUT | `/api/v1/me/sites/rascunho` | Sim | Salva o rascunho e, se pedido, publica o próprio site | 200 |
 
-| Método | Endpoint | Auth | Objetivo |
-|---|---|---:|---|
-| GET | `/me/assinatura` | Sim | Ver plano, situação, vencimento, Pix e o próprio histórico |
-| POST | `/me/assinatura/pagamentos` | Sim | Aceitar a proposta e criar ou reutilizar solicitação Pix sem ativar acesso |
-| POST | `/me/assinatura/pagamentos/:id/informar` | Sim | Informar o pagamento e o nome do pagador, ainda sem ativar acesso |
-| POST | `/me/assinatura/cancelar` | Sim | Cancelar renovação sem apagar rascunhos nem retirar site do ar |
-| GET/PUT | `/admin/comercial/pix` | Administradora | Ler/configurar chave, recebedor e QR Code |
-| GET | `/admin/comercial/clientes` | Administradora | Ver solicitações, pagamentos, vencimentos e cortesias |
-| POST | `/admin/comercial/pagamentos/:id/confirmar` | Administradora | Confirmar recebimento e acrescentar um ciclo do plano atomicamente |
-| POST | `/admin/comercial/pagamentos/:id/recusar` | Administradora | Recusar sem apagar o histórico |
-| GET/PUT | `/admin/comercial/planos[/:id]` | Administradora | Listar/alterar valores e limites dos planos |
-| POST | `/admin/comercial/clientes/:id/cortesia` | Administradora | Conceder cortesia justificada |
-| POST | `/admin/comercial/clientes/:id/cortesia/revogar` | Administradora | Revogar cortesia sem despublicar o site |
-| GET | `/admin/comercial/auditoria` | Administradora | Listar ações administrativas comerciais |
+## Desempenho · 5 operações
+| Método | Endpoint | Auth | Objetivo | 2xx |
+|---|---|---:|---|---|
+| GET | `/api/v1/admin/desempenho` | Administradora | Indicadores agregados da plataforma | 200 |
+| GET | `/api/v1/me/desempenho/contatos/exportar` | Sim | Exporta encaminhamentos WhatsApp do próprio site em CSV | 200 |
+| GET | `/api/v1/me/desempenho/exportar` | Sim | Exporta os pedidos encaminhados do próprio site em CSV | 200 |
+| GET | `/api/v1/me/desempenho` | Sim | Indicadores do próprio site | 200 |
+| POST | `/api/v1/sites/{endereco}/eventos` | Não | Registra interação anônima de site publicado | 204 |
 
-O ID do usuário nunca vem do body das rotas `/me`. A criação exige `aceitouAssinatura: true`; o aviso de pagamento exige `nomePagador`. A confirmação é exclusiva da administradora e só aceita solicitação previamente marcada como `informado`. Pagamento e novo vencimento são gravados na mesma transação com bloqueio de linha, portanto duas confirmações simultâneas não concedem dois períodos.
+## Contact · 3 operações
+| Método | Endpoint | Auth | Objetivo | 2xx |
+|---|---|---:|---|---|
+| GET | `/api/v1/me/contatos` | Sim | Lista as mensagens de contato recebidas pelo site | 200 |
+| PATCH | `/api/v1/me/contatos/{id}` | Sim | Marca uma mensagem de contato como lida ou não lida | 200 |
+| POST | `/api/v1/sites/{endereco}/contato` | Não | Envia uma mensagem pelo formulário de contato de um site publicado | 202 |
 
-## Portfólio completo
+## Assistant · 7 operações
+| Método | Endpoint | Auth | Objetivo | 2xx |
+|---|---|---:|---|---|
+| GET | `/api/v1/me/assistant` | Sim | Retorna o rascunho do assistente da conta | 200 |
+| POST | `/api/v1/me/assistant/gerar-fluxos` | Sim | Adiciona conversas a partir do portfólio | 200 |
+| POST | `/api/v1/me/assistant/lab/message` | Sim | Testa uma mensagem no rascunho | 200 |
+| POST | `/api/v1/me/assistant/lab/tests` | Sim | Executa os cenários do laboratório | 200 |
+| POST | `/api/v1/me/assistant/publish` | Sim | Publica o rascunho do assistente | 200 |
+| POST | `/api/v1/sites/{endereco}/assistant/messages` | Não | Conversa com o assistente publicado de um portfólio | 200 |
+| PUT | `/api/v1/me/assistant` | Sim | Salva o rascunho do assistente | 200 |
 
-| Método | Endpoint | Auth | Objetivo |
-|---|---|---:|---|
-| GET | `/portfolio` | Não | Ler documento completo publicado |
-| PUT | `/portfolio` | Sim | Salvar documento completo de uma vez |
+## Editor · 2 operações
+| Método | Endpoint | Auth | Objetivo | 2xx |
+|---|---|---:|---|---|
+| GET | `/api/v1/editor/geracao-ia` | Sim | Consulta disponibilidade e cota mensal UTC de geração por IA | 200 |
+| POST | `/api/v1/editor/geracao-ia` | Sim | Gera proposta editável por IA respeitando as cotas do plano e do ambiente | 200 |
 
-## Perfil
+## Assinatura · 8 operações
+| Método | Endpoint | Auth | Objetivo | 2xx |
+|---|---|---:|---|---|
+| GET | `/api/v1/me/assinatura/campanha` | Sim | Aviso vigente na área da conta | 200 |
+| GET | `/api/v1/me/assinatura` | Sim | Mostra o plano, a situação e os pagamentos da própria conta | 200 |
+| GET | `/api/v1/planos/campanha` | Não | Banner público vigente da vitrine | 200 |
+| GET | `/api/v1/planos` | Não | Lista os planos pagos disponíveis para contratação | 200 |
+| POST | `/api/v1/me/assinatura/cancelar` | Sim | Cancela a assinatura da própria conta | 200 |
+| POST | `/api/v1/me/assinatura/cupom` | Sim | Simula desconto de um cupom sem criar cobrança | 200 |
+| POST | `/api/v1/me/assinatura/pagamentos/{id}/informar` | Sim | Informa que o Pix foi realizado | 200 |
+| POST | `/api/v1/me/assinatura/pagamentos` | Sim | Cria ou reutiliza uma solicitação de pagamento Pix | 200 |
 
-| Método | Endpoint | Auth | Objetivo |
-|---|---|---:|---|
-| GET | `/profile` | Não | Nome, área, cargo, nível, empresa, CEP, endereço, localização, contatos |
-| PUT | `/profile` | Sim | Atualizar dados do perfil |
-| PUT | `/profile/photo` | Sim | Atualizar foto temporariamente por URL/data URL |
+## Comercial · 27 operações
+| Método | Endpoint | Auth | Objetivo | 2xx |
+|---|---|---:|---|---|
+| GET | `/api/v1/admin/comercial/auditoria` | Administradora | Lista o histórico das ações administrativas | 200 |
+| GET | `/api/v1/admin/comercial/autorizacoes` | Administradora | Lista as autorizações de edição de todas as contas | 200 |
+| GET | `/api/v1/admin/comercial/campanha` | Administradora | Consulta configuração da campanha | 200 |
+| GET | `/api/v1/admin/comercial/clientes` | Administradora | Lista as contas comuns com plano, situação, acesso e pagamentos | 200 |
+| GET | `/api/v1/admin/comercial/comunicacoes` | Administradora | Consulta regras de comunicação comercial | 200 |
+| GET | `/api/v1/admin/comercial/cupons` | Administradora | Lista cupons configurados | 200 |
+| GET | `/api/v1/admin/comercial/modalidades-pagamento` | Administradora | Consulta as modalidades de pagamento e preparação do Asaas | 200 |
+| GET | `/api/v1/admin/comercial/pagamentos` | Administradora | Lista todas as cobranças e avisos de pagamento | 200 |
+| GET | `/api/v1/admin/comercial/pix` | Administradora | Lê a configuração do Pix semiautomático | 200 |
+| GET | `/api/v1/admin/comercial/planos` | Administradora | Lista os planos configuráveis | 200 |
+| GET | `/api/v1/admin/comercial/servicos` | Administradora | Lista as solicitações de serviço de todas as contas | 200 |
+| GET | `/api/v1/admin/comercial/sites/{endereco}` | Administradora | Lê o rascunho de um site com autorização de edição ativa | 200 |
+| GET | `/api/v1/admin/comercial/visao-geral` | Administradora | Indicadores comerciais | 200 |
+| POST | `/api/v1/admin/comercial/clientes/{id}/cortesia/revogar` | Administradora | Revoga o acesso cortesia | 200 |
+| POST | `/api/v1/admin/comercial/clientes/{id}/cortesia` | Administradora | Concede acesso cortesia para publicar | 201 |
+| POST | `/api/v1/admin/comercial/clientes/{id}/reativar` | Administradora | Reativa uma conta suspensa | 200 |
+| POST | `/api/v1/admin/comercial/clientes/{id}/suspender` | Administradora | Suspende o acesso público aos sites da conta | 200 |
+| POST | `/api/v1/admin/comercial/pagamentos/{id}/confirmar` | Administradora | Confirma um Pix recebido, registrando a referência bancária | 200 |
+| POST | `/api/v1/admin/comercial/pagamentos/{id}/recusar` | Administradora | Recusa uma solicitação de pagamento | 200 |
+| POST | `/api/v1/admin/comercial/planos` | Administradora | Cria plano ou combo indisponível a partir de plano pago | 201 |
+| PUT | `/api/v1/admin/comercial/campanha` | Administradora | Configura campanha de banner e aviso da conta | 200 |
+| PUT | `/api/v1/admin/comercial/comunicacoes` | Administradora | Configura eventos, mensagens e dias de envio | 200 |
+| PUT | `/api/v1/admin/comercial/cupons` | Administradora | Cria ou atualiza cupom pelo código | 200 |
+| PUT | `/api/v1/admin/comercial/pix` | Administradora | Configura o Pix semiautomático | 200 |
+| PUT | `/api/v1/admin/comercial/planos/{id}` | Administradora | Altera um plano | 200 |
+| PUT | `/api/v1/admin/comercial/servicos/{id}` | Administradora | Responde ou muda o status de uma solicitação de serviço | 200 |
+| PUT | `/api/v1/admin/comercial/sites/{endereco}` | Administradora | Edita um site com autorização de edição ativa da dona | 200 |
 
-## Conteúdo
+## Users · 8 operações
+| Método | Endpoint | Auth | Objetivo | 2xx |
+|---|---|---:|---|---|
+| GET | `/api/v1/admin/administradores` | Administradora | Lista quem administra a plataforma | 200 |
+| GET | `/api/v1/admin/usuarios/{id}` | Administradora | Detalha uma conta | 200 |
+| GET | `/api/v1/admin/usuarios` | Administradora | Lista as contas com busca, filtros e paginação | 200 |
+| POST | `/api/v1/admin/usuarios/{id}/plano` | Administradora | Troca o plano de uma conta com assinatura contratada | 200 |
+| POST | `/api/v1/admin/usuarios/{id}/remover` | Administradora | Remove a conta (exclusão lógica) | 200 |
+| POST | `/api/v1/admin/usuarios/{id}/revogar-sessoes` | Administradora | Encerra todas as sessões da conta | 204 |
+| PUT | `/api/v1/admin/usuarios/{id}/papel` | Administradora | Marca ou desmarca uma conta como administradora | 204 |
+| PUT | `/api/v1/admin/usuarios/{id}/status` | Administradora | Bloqueia ou desbloqueia uma conta | 204 |
 
-| Método | Endpoint | Auth | Objetivo |
-|---|---|---:|---|
-| GET | `/hero` | Não | Ler título/introdução da Home |
-| PUT | `/hero` | Sim | Atualizar Home |
-| GET | `/about` | Não | Ler Sobre |
-| PUT | `/about` | Sim | Atualizar Sobre |
-| GET | `/competencies` | Não | Ler competências |
-| PUT | `/competencies` | Sim | Substituir competências |
-| GET | `/education` | Não | Ler formação/cursos |
-| PUT | `/education` | Sim | Substituir formação/cursos |
-| GET | `/highlights` | Não | Ler destaques/conquistas |
-| PUT | `/highlights` | Sim | Substituir destaques/conquistas |
-| GET | `/content-blocks` | Não | Ler textos editáveis por chave |
-| PUT | `/content-blocks` | Sim | Persistir edição direta de textos |
+## Servicos · 3 operações
+| Método | Endpoint | Auth | Objetivo | 2xx |
+|---|---|---:|---|---|
+| GET | `/api/v1/me/servicos` | Sim | Mostra os serviços previstos no plano e as solicitações da própria conta | 200 |
+| POST | `/api/v1/me/servicos/{id}/cancelar` | Sim | Cancela uma solicitação de serviço ainda não atendida | 200 |
+| POST | `/api/v1/me/servicos` | Sim | Solicita um serviço de design ou manutenção para um site da conta | 201 |
 
-## Projetos
+## Autorizacao · 3 operações
+| Método | Endpoint | Auth | Objetivo | 2xx |
+|---|---|---:|---|---|
+| GET | `/api/v1/me/autorizacoes` | Sim | Lista as autorizações de edição concedidas pela própria conta | 200 |
+| POST | `/api/v1/me/autorizacoes/{id}/revogar` | Sim | Revoga uma autorização de edição concedida pela conta | 200 |
+| POST | `/api/v1/me/autorizacoes` | Sim | Concede à administração autorização para editar UM site, com prazo | 201 |
 
-| Método | Endpoint | Auth | Objetivo |
-|---|---|---:|---|
-| GET | `/projects` | Não | Listar projetos |
-| GET | `/projects/:id` | Não | Buscar projeto |
-| POST | `/projects` | Sim | Criar projeto |
-| PUT | `/projects/:id` | Sim | Atualizar projeto |
-| DELETE | `/projects/:id?expectedRevision=N` | Sim | Remover projeto |
-| PUT | `/projects/order` | Sim | Reordenar projetos |
+## Regras transversais
 
-## Experiência
+- **Sites da conta.** `GET /api/v1/me/sites` lista; as demais rotas `/me/sites/*` aceitam `?endereco=` e, sem ele, usam o site principal da conta. `POST /api/v1/me/sites` cria (aceita `?modelo=studio`); a conta nunca fica sem site (`409 ULTIMO_SITE` no último `DELETE`).
+- **Leitura pública.** `GET /api/v1/sites/{endereco}` devolve somente o documento publicado — sem rascunho e sem o sinal de alterações não publicadas. `/p/{endereco}` é a página HTML.
+- **Endereço.** `endereco-publico.ts` normaliza (3 a 60 caracteres); `GET /api/v1/me/sites/endereco/disponibilidade` antecipa o slug e `PUT /api/v1/me/sites/endereco` aplica a troca. Endereços anteriores voltam na leitura do rascunho e na troca, nunca no salvamento.
+- **Publicar exige conta.** Fora de teste, publicar consulta `ServicoAssinaturas` (plano, cortesia, período gratuito, suspensão e limite de sites). Sem autorização: `402`/`409` conforme o caso.
+- **Escrita com autorização de edição.** As rotas `/api/v1/admin/comercial/sites/{endereco}` só funcionam com grant ativo da dona para aquele site (`403 AUTORIZACAO_NECESSARIA`); cada acesso confere o grant de novo.
+- **Contrato de resposta fechado.** Os schemas `2xx` declaram campo a campo. Um campo que o serviço devolva sem estar no schema é calado pelo serializador do Fastify, e as listas administrativas de serviços e autorizações têm asserção que pega os dois sentidos.
+- **Contato do visitante.** `POST /api/v1/sites/{endereco}/contato` responde `202` também quando o campo-armadilha `empresa` vem preenchido (o robô não descobre a armadilha). Limites: 3 por IP em 10 minutos, 10 por IP por dia, 10 por site por hora, 30 por site por dia; só o resumo HMAC do IP é guardado; o aviso por e-mail à dona tem teto de 50 por dia e a mensagem continua salva depois dele. Não há captcha.
+- **Telemetria.** `POST /api/v1/sites/{endereco}/eventos` é anônimo, aceita `origem` do enum e repete o mesmo `id` sem contar duas vezes; componente fora do site publicado não gera indicador.
+- **Assistente.** `PUT /api/v1/me/assistant` exige `revisaoEsperada`, `identidade`, `conhecimentos`, `fluxos` e `testes`. Cada fluxo tem blocos de `pergunta`, `resposta`, `condicao` ou `ligacao`, com conexões `sim`/`nao` e `targetFlowId`. O `matchScore` devolvido é a pontuação real do algoritmo determinístico, não uma probabilidade. A conversa pública lê exclusivamente o snapshot publicado.
 
-| Método | Endpoint | Auth | Objetivo |
-|---|---|---:|---|
-| GET | `/experience` | Não | Listar trajetória |
-| GET | `/experience/:id` | Não | Buscar experiência |
-| POST | `/experience` | Sim | Criar experiência |
-| PUT | `/experience/:id` | Sim | Atualizar experiência |
-| DELETE | `/experience/:id?expectedRevision=N` | Sim | Remover experiência |
-| PUT | `/experience/order` | Sim | Reordenar trajetória |
+## Revisão otimista (contrato real)
 
-## Aparência
-
-| Método | Endpoint | Auth | Objetivo |
-|---|---|---:|---|
-| GET | `/appearance` | Não | Ler tema/cor/intensidade/espaçamento/formato |
-| PUT | `/appearance` | Sim | Salvar aparência |
-
-## Editor visual
-
-| Método | Endpoint | Auth | Objetivo |
-|---|---|---:|---|
-| GET | `/editor` | Não | Ler estado visual completo |
-| PUT | `/editor` | Sim | Salvar estado visual completo |
-| PUT | `/editor/layouts` | Sim | Salvar layouts por seção |
-| PUT | `/editor/icons` | Sim | Salvar ícones por seção |
-| PUT | `/editor/text-styles` | Sim | Salvar fonte/tamanho/peso/cor/alinhamento |
-| PUT | `/editor/elements` | Sim | Salvar elementos livres/arrastáveis |
-| PUT | `/editor/assistant-layout` | Sim | Salvar posição do robô e CTA |
-
-Correspondência com o front temporário:
-
-| localStorage atual | Endpoint futuro |
-|---|---|
-| `ana_portfolio_appearance_v178` | `PUT /appearance` |
-| `ana_portfolio_section_icons_v178` | `PUT /editor/icons` |
-| `ana_portfolio_section_layouts_v178` | `PUT /editor/layouts` |
-| `ana_portfolio_elements_v181` | `PUT /editor/elements` |
-| `ana_portfolio_block_styles_v182` | `PUT /editor/text-styles` |
-| `ana_portfolio_assistant_layout_v185` | `PUT /editor/assistant-layout` |
-| `ana_portfolio_ai_contexts_v1` | `PUT /assistant/config` |
-| `website` | `PUT /me/portfolio` (`conteudo.website`): páginas, seções, componentes (cartão, container, colunas e grade aceitam `filhos`: até 3 níveis, 50 por elemento e 300 por página, senão 400), conteúdo, aparência e configuração responsiva |
-| `ana_portfolio_editor_v106` | `PUT /me/portfolio` (`prototypeState`): estado legado do editor; seções antigas são preservadas na migração do website |
-
-## Formulário de contato
-
-| Método | Endpoint | Auth | Objetivo |
-|---|---|---:|---|
-| POST | `/portfolios/:endereco/contato` | Não | Visitante envia nome, e-mail e mensagem; 202 aceito, 400 inválido, 404 site não publicado, 429 limite |
-| GET | `/me/contatos?endereco=` | Sim | Mensagens recebidas pelo site da conta (mais recentes primeiro, `limite` e `deslocamento`) |
-| PATCH | `/me/contatos/:id` | Sim | Marcar a mensagem como lida ou não lida (`{ "lida": true }`) |
-
-Proteções do POST público: limite por IP (3 em 10 minutos, 10 por dia) e por site (10 por hora, 30 por dia), campo-armadilha `empresa` (preenchido = 202 sem gravar nem enviar), texto puro sem HTML e só o resumo (HMAC) do IP no banco. O aviso por e-mail à dona sai em segundo plano e não passa de 50 por dia no total, para não esgotar a cota do Brevo usada pelo cadastro; passado o teto a mensagem continua salva. Não há captcha.
-
-O documento `website` é renderizado pelo mesmo componente React na prévia do editor e na publicação. O endereço da administradora (`/p/ana`) continua usando o protótipo original; os demais sites públicos usam a entrada genérica `site-generico.html`.
-
-## Assistente
-
-| Método | Endpoint | Auth | Objetivo |
-|---|---|---:|---|
-| GET | `/assistant/config` | Admin | Ler o rascunho legado da administradora |
-| PUT | `/assistant/config` | Admin | Salvar configuração/contextos legados |
-| POST | `/assistant/messages` | Não | Enviar mensagem ao assistente publicado global |
-| GET | `/me/assistant` | Sim | Ler identidade, fluxos, testes e conhecimentos preservados do próprio rascunho |
-| PUT | `/me/assistant` | Sim | Salvar o próprio rascunho sem alterar visitantes |
-| POST | `/me/assistant/gerar-fluxos` | Sim | Adicionar ao rascunho as conversas que faltam, usando os dados do próprio portfólio |
-| POST | `/me/assistant/publish` | Sim | Validar e publicar o próprio assistente |
-| POST | `/me/assistant/lab/message` | Sim | Testar uma pergunta com resposta, caminho, fluxo, bloco e percentual |
-| POST | `/me/assistant/lab/tests` | Sim | Executar cenários automáticos PASS/FAIL |
-| POST | `/portfolios/:endereco/assistant/messages` | Não | Conversar com a versão publicada de um portfólio |
-
-O corpo de `PUT /me/assistant` usa `revisaoEsperada`, `identidade`, `conhecimentos`, `fluxos`, `testes`, `enabled` e `usePortfolioKnowledge`. Cada fluxo possui blocos de `pergunta`, `resposta`, `condicao` ou `ligacao`; condições usam conexões `sim`/`nao` e ligações apontam para `targetFlowId`. O `matchScore` retornado é a pontuação real do algoritmo determinístico, não uma probabilidade.
-
-## Contrato de escrita
-
-Toda escrita de conteúdo/configuração utiliza revisão otimista.
-
-Exemplo:
+Toda escrita de conteúdo ou configuração envia a revisão que a leitura devolveu:
 
 ```json
 {
-  "expectedRevision": 5,
-  "data": {}
+  "revisaoEsperada": 5,
+  "conteudo": {},
+  "publicado": false
 }
 ```
 
-Sucesso:
-
-```http
-200
-```
-
-e o retorno contém a nova revisão.
-
-Conflito:
+Sucesso: `200` com a nova `revisao`. Conflito:
 
 ```http
 409
@@ -232,37 +205,29 @@ Conflito:
 
 ```json
 {
-  "code": "REVISION_CONFLICT",
-  "message": "O portfólio foi alterado depois que esta edição começou.",
-  "details": {
-    "expectedRevision": 5,
-    "currentRevision": 6
-  }
+  "code": "CONFLITO_REVISAO",
+  "message": "O portfólio mudou. Recarregue antes de salvar."
 }
 ```
 
-## Status que precisam ser validados
+Não há `details.expectedRevision`: o corpo de erro é `{ code, message }` em toda a API.
 
-- 200 — leitura/atualização;
-- 201 — criação;
-- 204 — logout;
-- 400 — contrato inválido / ordem inválida / ID incompatível;
-- 401 — token ausente/inválido ou login inválido;
-- 404 — recurso inexistente;
-- 409 — conflito de revisão ou ID já existente;
-- 503 — autenticação não configurada.
+## Status usados
 
-## Gate antes do banco
+- 200 — leitura/atualização; 201 — criação; 202 — aceito sem corpo (cadastro, aviso de pagamento, contato); 204 — sem corpo (logout, revogar sessões, evento de telemetria, excluir site);
+- 400 — corpo/consulta fora do contrato; 401 — token ausente, inválido ou sessão revogada; 402 — publicação sem assinatura vigente;
+- 403 — fora do papel ou sem autorização de edição; 404 — recurso inexistente (inclusive site de outra conta, para não revelar existência);
+- 409 — conflito de revisão, endereço em uso, último site da conta, transição comercial inválida;
+- 429 — limite de autenticação ou de contato; 503 — autenticação não configurada.
 
-A API avançou para PostgreSQL depois de:
+## Como conferir
 
-1. `npm run build:api` passar;
-2. `npm run validate:api` passar;
-3. Swagger abrir sem erro;
-4. endpoints públicos responderem;
-5. endpoints de escrita exigirem JWT;
-6. CRUD de projetos e experiência funcionar;
-7. revisão retornar 409 quando desatualizada;
-8. editor/aparência/assistente persistirem em memória;
-9. erros seguirem o contrato;
-10. contrato estável para iniciar Playwright (já iniciado em `tests/e2e/`).
+```text
+npm run docs:inventario      # operações, tags, descrições, contratos 2xx e citações de rota da documentação
+npm run docs:openapi         # regrava docs/openapi.yaml a partir do Swagger registrado
+npm run docs:openapi:check   # falha se o YAML estiver diferente do código
+npm run validate:api         # fumaça HTTP real: rotas, isolamento, revisão, telemetria, administração
+npx playwright test swagger-ui   # interface /docs: grupos, busca, deep link, schema, exemplo e CSP
+```
+
+`npm run docs:inventario` sai com `INVENTARIO_API_FALHOU` quando README, `AGENTS.md`, `docs/*.md` ou a tela de documentação técnica citam uma rota `/api/v1/...` que não existe no Swagger registrado. Na primeira vez que foi ligado encontrou sete citações mortas no README e um caminho errado na regra de allowlist; a única exceção declarada é `/api/v1/agenda/*`, pela lacuna em `docs/BACKEND_ARCHITECTURE.md`.

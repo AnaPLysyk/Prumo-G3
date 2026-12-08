@@ -1,7 +1,7 @@
 import { normalizarCelular } from './telefone.js'
 import { randomUUID } from 'node:crypto'
 import { emitirAcesso, validarAcesso } from './acesso-conversa.js'
-import { avisos, lembretes, terminal, criarReserva, aplicarComando, lembreteAindaValido, semConflito, type Comando, type Reserva, type Evento, type Aviso } from './fluxo.js'
+import { avisos, lembretes, terminal, criarReserva, aplicarComando, semConflito, type Comando, type Reserva, type Evento, type Aviso } from './fluxo.js'
 import type { RepositorioAgenda, EstadoAgenda, RegistroReserva } from './repositorio.js'
 
 export interface ConfigAgendaReal {

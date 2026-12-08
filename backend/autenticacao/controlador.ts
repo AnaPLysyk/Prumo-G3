@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import type { DadosSessao, TipoCodigoAutenticacao, UsuarioPublico } from '../compartilhado/contratos.js'
+import type { DadosSessao, UsuarioPublico } from '../compartilhado/contratos.js'
 import type { RepositorioPlataforma } from '../compartilhado/banco/repositorio-plataforma.js'
 import { config } from '../compartilhado/configuracao.js'
 import { err400, err401, privateDoc, publicDoc, secured } from '../compartilhado/documentos/documentos-openapi.js'
@@ -57,6 +57,75 @@ const schemaSenha = {
 
 const schemaEmail = { type: 'string', format: 'email', maxLength: 254 }
 const schemaCodigo = { type: 'string', pattern: '^\\d{6}$', description: 'Código de seis dígitos recebido por e-mail.' }
+
+// O que a API sabe da conta: nunca senha, hash, código ou token de atualização.
+const usuarioPublicoSchema = {
+  type: 'object',
+  required: ['id', 'nome', 'email', 'papel', 'status'],
+  additionalProperties: false,
+  properties: {
+    id: { type: 'string', description: 'Identificador da conta.' },
+    nome: { type: 'string', examples: ['Ana Paula'] },
+    email: { type: 'string', format: 'email' },
+    papel: { type: 'string', enum: ['administradora', 'usuario'], description: 'Vem do token em cada chamada, nunca do corpo.' },
+    status: { type: 'string', enum: ['ativo', 'bloqueado', 'removido'] },
+  },
+}
+
+// Respostas que só avisam ou só entregam uma URL: fechadas porque o serializador do Fastify já corta
+// qualquer chave fora delas (medida com fast-json-stringify), então fechar o schema documenta o que o
+// corpo realmente é — sem esconder nada do front e sem mudar um byte da resposta.
+const avisoSchema = {
+  type: 'object',
+  required: ['message'],
+  additionalProperties: false,
+  properties: { message: { type: 'string' } },
+}
+const urlDeAutorizacaoSchema = {
+  type: 'object',
+  required: ['authorizationUrl'],
+  additionalProperties: false,
+  properties: { authorizationUrl: { type: 'string', format: 'uri' } },
+}
+
+// Uma sessão aberta. Com cookie HttpOnly o accessToken não vai no corpo (só o identificador da sessão);
+// com Bearer o corpo traz o token e não traz sessionId. Os dois campos são mutuamente exclusivos na prática.
+const sessaoSchema = {
+  type: 'object',
+  required: ['tokenType', 'expiresAt', 'usuario'],
+  additionalProperties: false,
+  properties: {
+    accessToken: { type: 'string', description: 'Presente apenas quando a sessão é devolvida como Bearer.' },
+    tokenType: { type: 'string', enum: ['Bearer', 'Cookie'], description: '`Cookie`: a sessão fica só no cookie HttpOnly, o corpo não entrega token.' },
+    sessionId: { type: 'string', description: 'Identificador da sessão, devolvido no modo cookie para permitir encerrar uma sessão específica.' },
+    expiresAt: { type: 'string', format: 'date-time', description: 'Quando a sessão deixa de valer; depois disso é preciso entrar de novo.' },
+    usuario: usuarioPublicoSchema,
+  },
+}
+
+// Segundo fator administrativo: nenhum token é emitido ainda, a pessoa confirma o desafio na rota própria.
+const mfaPendenteSchema = {
+  type: 'object',
+  required: ['mfaPendente', 'desafio', 'email', 'expiresAt'],
+  additionalProperties: false,
+  properties: {
+    mfaPendente: { type: 'boolean', const: true },
+    desafio: { type: 'string', minLength: 43, maxLength: 43, description: 'Desafio de uso único a devolver em POST /api/v1/auth/mfa/verify.' },
+    email: { type: 'string', format: 'email', description: 'Conta que precisa do segundo fator.' },
+    expiresAt: { type: 'string', format: 'date-time', description: 'O desafio expira em cinco minutos.' },
+  },
+}
+
+// Escritas que não devolvem a sessão: só o resultado, com o aviso de que a notificação pode ter falhado.
+const notificacaoSchema = {
+  type: 'object',
+  required: ['message', 'notificationSent'],
+  additionalProperties: false,
+  properties: {
+    message: { type: 'string' },
+    notificationSent: { type: 'boolean', description: '`false` quando a senha mudou mas o e-mail de aviso não saiu: a troca vale do mesmo jeito.' },
+  },
+}
 const respostaCodigoSolicitado = {
   message: 'Se a solicitação puder ser atendida, enviaremos um código para o e-mail informado.',
 }
@@ -188,7 +257,7 @@ export const registerAuthRoutes = async (
           },
         },
         response: {
-          202: { type: 'object', properties: { message: { type: 'string' } } },
+          202: avisoSchema,
           400: err400,
           429: { $ref: 'ErrorResponse#' },
           503: { $ref: 'ErrorResponse#' },
@@ -212,7 +281,7 @@ export const registerAuthRoutes = async (
           additionalProperties: false,
           properties: { email: schemaEmail, codigo: schemaCodigo },
         },
-        response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 401: err401 },
+        response: { 200: sessaoSchema, 400: err400, 401: err401 },
       },
     },
     async (request, reply) => {
@@ -242,7 +311,7 @@ export const registerAuthRoutes = async (
             password: { type: 'string', minLength: 1, maxLength: 128 },
           },
         },
-        response: { 200: { type: 'object', additionalProperties: true }, 202: { type: 'object', additionalProperties: true }, 400: err400, 401: err401, 429: { $ref: 'ErrorResponse#' }, 503: { $ref: 'ErrorResponse#' } },
+        response: { 200: sessaoSchema, 202: mfaPendenteSchema, 400: err400, 401: err401, 429: { $ref: 'ErrorResponse#' }, 503: { $ref: 'ErrorResponse#' } },
       },
     },
     async (request, reply) => {
@@ -264,7 +333,7 @@ export const registerAuthRoutes = async (
         summary: 'Solicita um código para entrar',
         description: publicDoc('Envia um código de uso único ao e-mail de uma conta ativa. A resposta é igual para e-mails existentes e inexistentes. Repetir após o intervalo mínimo solicita um novo código.'),
         body: { type: 'object', required: ['email'], additionalProperties: false, properties: { email: schemaEmail } },
-        response: { 202: { type: 'object', properties: { message: { type: 'string' } } }, 400: err400, 429: { $ref: 'ErrorResponse#' }, 503: { $ref: 'ErrorResponse#' } },
+        response: { 202: avisoSchema, 400: err400, 429: { $ref: 'ErrorResponse#' }, 503: { $ref: 'ErrorResponse#' } },
       },
     },
     async (request, reply) => executarSolicitacaoDeCodigo(request, reply, 'codigo-login', () =>
@@ -279,7 +348,7 @@ export const registerAuthRoutes = async (
         summary: 'Valida o código de acesso',
         description: publicDoc('Valida e consome o código de acesso por e-mail e cria uma sessão revogável.'),
         body: { type: 'object', required: ['email', 'codigo'], additionalProperties: false, properties: { email: schemaEmail, codigo: schemaCodigo } },
-        response: { 200: { type: 'object', additionalProperties: true }, 202: { type: 'object', additionalProperties: true }, 400: err400, 401: err401, 429: { $ref: 'ErrorResponse#' }, 503: { $ref: 'ErrorResponse#' } },
+        response: { 200: sessaoSchema, 202: mfaPendenteSchema, 400: err400, 401: err401, 429: { $ref: 'ErrorResponse#' }, 503: { $ref: 'ErrorResponse#' } },
       },
     },
     async (request, reply) => {
@@ -301,7 +370,7 @@ export const registerAuthRoutes = async (
         summary: 'Solicita a recuperação de senha',
         description: publicDoc('Envia um código temporário para redefinir a senha. A resposta não revela se o e-mail está cadastrado. Repetir após o intervalo mínimo solicita um novo código.'),
         body: { type: 'object', required: ['email'], additionalProperties: false, properties: { email: schemaEmail } },
-        response: { 202: { type: 'object', properties: { message: { type: 'string' } } }, 400: err400, 429: { $ref: 'ErrorResponse#' }, 503: { $ref: 'ErrorResponse#' } },
+        response: { 202: avisoSchema, 400: err400, 429: { $ref: 'ErrorResponse#' }, 503: { $ref: 'ErrorResponse#' } },
       },
     },
     async (request, reply) => executarSolicitacaoDeCodigo(request, reply, 'redefinir-senha', () =>
@@ -321,7 +390,7 @@ export const registerAuthRoutes = async (
           additionalProperties: false,
           properties: { email: schemaEmail, codigo: schemaCodigo, senhaNova: schemaSenha },
         },
-        response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 401: err401, 429: { $ref: 'ErrorResponse#' } },
+        response: { 200: notificacaoSchema, 400: err400, 401: err401, 429: { $ref: 'ErrorResponse#' } },
       },
     },
     async (request, reply) => {
@@ -368,7 +437,7 @@ export const registerAuthRoutes = async (
         tags: ['Auth'],
         summary: 'Prepara o login com Google',
         description: publicDoc('Cria um state de uso único e um desafio PKCE; devolve a URL para abrir a autorização do Google.'),
-        response: { 200: { type: 'object', properties: { authorizationUrl: { type: 'string', format: 'uri' } } }, 503: { $ref: 'ErrorResponse#' } },
+        response: { 200: urlDeAutorizacaoSchema, 503: { $ref: 'ErrorResponse#' } },
       },
     },
     async (_request, reply) => {
@@ -387,7 +456,7 @@ export const registerAuthRoutes = async (
         summary: 'Inicia a vinculação da conta Google autenticada',
         description: privateDoc('Exige uma sessão ativa e que o Google use o mesmo e-mail verificado da conta Prumo.'),
         security: secured,
-        response: { 200: { type: 'object', properties: { authorizationUrl: { type: 'string', format: 'uri' } } }, 401: err401, 503: { $ref: 'ErrorResponse#' } },
+        response: { 200: urlDeAutorizacaoSchema, 401: err401, 503: { $ref: 'ErrorResponse#' } },
       },
     },
     async (request, reply) => {
@@ -469,7 +538,7 @@ export const registerAuthRoutes = async (
           additionalProperties: false,
           properties: { ticket: { type: 'string', minLength: 32, maxLength: 128 } },
         },
-        response: { 200: { type: 'object', additionalProperties: true }, 202: { type: 'object', additionalProperties: true }, 400: err400, 401: err401, 429: { $ref: 'ErrorResponse#' }, 503: { $ref: 'ErrorResponse#' } },
+        response: { 200: sessaoSchema, 202: mfaPendenteSchema, 400: err400, 401: err401, 429: { $ref: 'ErrorResponse#' }, 503: { $ref: 'ErrorResponse#' } },
       },
     },
     async (request, reply) => {
@@ -497,7 +566,7 @@ export const registerAuthRoutes = async (
         body: { type: 'object', required: ['desafio', 'codigo'], additionalProperties: false, properties: {
           desafio: { type: 'string', minLength: 43, maxLength: 43, pattern: '^[A-Za-z0-9_-]+$' }, codigo: { type: 'string', minLength: 6, maxLength: 39 }, recuperacao: { type: 'boolean' },
         } },
-        response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 401: err401 },
+        response: { 200: sessaoSchema, 400: err400, 401: err401 },
       },
     },
     async (request, reply) => {
@@ -523,9 +592,9 @@ export const registerAuthRoutes = async (
       schema: {
         tags: ['Auth'],
         summary: 'Retorna a conta autenticada',
-        description: privateDoc('Confirma a sessão e retorna somente dados públicos da conta.'),
+        description: privateDoc('Confirma a sessão e retorna somente dados públicos da conta. Se a conta deixou de existir enquanto o token ainda valia, responde 200 com corpo `null`: o cliente trata como sessão encerrada.'),
         security: secured,
-        response: { 200: { type: 'object', additionalProperties: true }, 401: err401 },
+        response: { 200: { anyOf: [usuarioPublicoSchema, { type: 'null', description: 'Conta não existe mais.' }] }, 401: err401 },
       },
     },
     async (request) => {
@@ -545,7 +614,17 @@ export const registerAuthRoutes = async (
         summary: 'Lista as sessões ativas da conta',
         description: privateDoc('Retorna somente identificador, data de criação, expiração e indicação da sessão atual. Tokens e hashes nunca são expostos.'),
         security: secured,
-        response: { 200: { type: 'array', items: { type: 'object', additionalProperties: true } }, 401: err401 },
+        response: { 200: { type: 'array', items: {
+          type: 'object',
+          required: ['id', 'criadoEm', 'expiraEm', 'atual'],
+          additionalProperties: false,
+          properties: {
+            id: { type: 'string', description: 'Identificador da sessão, usado para revogá-la.' },
+            criadoEm: { type: 'string', format: 'date-time' },
+            expiraEm: { type: 'string', format: 'date-time' },
+            atual: { type: 'boolean', description: '`true` na sessão que fez esta chamada.' },
+          },
+        } }, 401: err401 },
       },
     },
     async (request) => {
@@ -614,7 +693,7 @@ export const registerAuthRoutes = async (
             senhaNova: schemaSenha,
           },
         },
-        response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 401: err401 },
+        response: { 200: notificacaoSchema, 400: err400, 401: err401 },
       },
     },
     async (request, reply) => {
@@ -651,7 +730,7 @@ export const registerAuthRoutes = async (
           additionalProperties: false,
           properties: { nome: { type: 'string', minLength: 2, maxLength: 80, examples: ['Ana Paula'] } },
         },
-        response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 401: err401 },
+        response: { 200: usuarioPublicoSchema, 400: err400, 401: err401 },
       },
     },
     async (request, reply) => {
@@ -679,7 +758,7 @@ export const registerAuthRoutes = async (
           additionalProperties: false,
           properties: { confirmacaoEmail: { type: 'string', minLength: 3, maxLength: 254, examples: ['pessoa@exemplo.com'] } },
         },
-        response: { 204: { type: 'null', description: 'Conta excluída.' }, 400: err400, 401: err401, 403: { type: 'object', additionalProperties: true } },
+        response: { 204: { type: 'null', description: 'Conta excluída.' }, 400: err400, 401: err401, 403: { $ref: 'ErrorResponse#' } },
       },
     },
     async (request, reply) => {

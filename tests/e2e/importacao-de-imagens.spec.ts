@@ -25,12 +25,29 @@ function pngSolido(largura: number, altura: number) {
 async function abrirEditor(page: Page) {
   await page.goto('/')
   const email = `imagens.${Date.now()}@teste.local`
-  const chamar = (caminho: string, corpo: unknown) => page.evaluate(async ({ caminho, corpo }) => (await fetch(`/api/v1${caminho}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })).json(), { caminho, corpo })
+  // POST para escrever, GET para reler: a sessão só é enviada depois que existe no sessionStorage.
+  const chamar = (caminho: string, corpo: unknown, metodo = 'POST') => page.evaluate(async ({ caminho, corpo, metodo }) => {
+    const token = sessionStorage.getItem('portfolio_access_token')
+    const resposta = await fetch(`/api/v1${caminho}`, {
+      method: metodo,
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: corpo === undefined ? undefined : JSON.stringify(corpo),
+    })
+    return resposta.json()
+  }, { caminho, corpo, metodo })
   await chamar('/auth/register', { nome: 'Dona das Imagens', email, password: 'senha-segura-123' })
   const conta = await chamar('/auth/register/verify', { email, codigo: '123456' })
   await page.evaluate((token) => sessionStorage.setItem('portfolio_access_token', token), conta.accessToken as string)
   await page.reload()
   await expect(page.locator('.site-editor')).toBeVisible({ timeout: 20_000 })
+  // Reconsulta pela API: o cadastro escreveu conta e site no servidor. As imagens deste arquivo entram num site
+  // de uma conta que existe, e é o GET que prova isso — o 200 do POST não provaria.
+  const contaLida = await chamar('/auth/me', undefined, 'GET')
+  expect(contaLida.nome, JSON.stringify(contaLida)).toBe('Dona das Imagens')
+  expect(contaLida.email).toBe(email)
+  expect(contaLida.papel).toBe('usuario')
+  const sites = await chamar('/me/sites', undefined, 'GET')
+  expect(sites, 'a conta criada tem um site onde as imagens entram').toHaveLength(1)
 }
 
 const tamanhoDaImagem = (page: Page, seletor: string) => page.locator(seletor).evaluate(async (img: HTMLImageElement) => { await img.decode(); return Math.max(img.naturalWidth, img.naturalHeight) })

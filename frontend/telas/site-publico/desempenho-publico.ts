@@ -1,6 +1,6 @@
 import type {AcaoMonitorada} from '../../../backend/site-publico/contrato-monitoramento'
 // A telemetria pode ser importada pelo renderizador tamb?m em testes Node.
-const api=(caminho:string)=>{const local=['localhost','127.0.0.1','::1'].includes(window.location.hostname)&&window.location.port==='5173';return (local?'http://127.0.0.1:3333':'')+'/api/v1'+caminho}
+import {api} from '../../compartilhado/origem-da-api'
 
 const visitas = new Map<string,string>()
 const ultimos = new Map<string,{hora:number;id:string}>()
@@ -18,7 +18,7 @@ export function registrarDesempenho(endereco:string,pagina:string,tipo:'acesso'|
   if(encaminhamento&&anterior&&agora-anterior.hora<3000)return anterior.id
   const id=crypto.randomUUID()
   if(encaminhamento){for(const [k,v] of ultimos)if(agora-v.hora>3000)ultimos.delete(k);ultimos.set(chave,{hora:agora,id})}
-  void fetch(api('/portfolios/'+encodeURIComponent(endereco)+'/eventos'),{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',keepalive:true,body:JSON.stringify({id,visita,tipo,pagina,origem:origem(),...dados})}).catch(()=>{})
+  void fetch(api('/sites/'+encodeURIComponent(endereco)+'/eventos'),{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',keepalive:true,body:JSON.stringify({id,visita,tipo,pagina,origem:origem(),...dados})}).catch(()=>{})
   return id
  }catch{/* telemetria não interfere na página pública */}
 }

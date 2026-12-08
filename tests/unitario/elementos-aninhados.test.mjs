@@ -124,12 +124,12 @@ before(async () => {
 after(async () => app.close())
 
 async function salvarComSecoes(secoes) {
-  const inicial = await app.inject({ method: 'GET', url: '/api/v1/me/portfolio', headers: { authorization: `Bearer ${token}` } })
+  const inicial = await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: { authorization: `Bearer ${token}` } })
   const website = structuredClone(inicial.json().conteudo.website)
   website.paginas[0].secoes = secoes
   return app.inject({
     method: 'PUT',
-    url: '/api/v1/me/portfolio',
+    url: '/api/v1/me/sites/rascunho',
     headers: { authorization: `Bearer ${token}` },
     payload: { revisaoEsperada: inicial.json().revisao, conteudo: { ...inicial.json().conteudo, website }, publicado: false },
   })
@@ -150,7 +150,7 @@ test('PUT sem filhos continua funcionando como antes', async () => {
 test('PUT com 3 níveis de elementos é aceito e os filhos voltam na leitura', async () => {
   const resposta = await salvarComSecoes([secao([cadeia(3)])])
   assert.equal(resposta.statusCode, 200, resposta.body)
-  const lido = await app.inject({ method: 'GET', url: '/api/v1/me/portfolio', headers: { authorization: `Bearer ${token}` } })
+  const lido = await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: { authorization: `Bearer ${token}` } })
   const topo = lido.json().conteudo.website.paginas[0].secoes[0].componentes[0]
   assert.equal(topo.filhos[0].filhos[0].id, 'n-folha')
 })

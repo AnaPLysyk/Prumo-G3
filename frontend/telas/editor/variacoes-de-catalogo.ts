@@ -1,4 +1,4 @@
-import { criarComponente,idNovo,type ComponenteDoSite,type EstiloDoSite,type SecaoDoSite,type TipoDeComponente,type AparenciaDoSite,type FormatoDeLista } from '../../compartilhado/modelo-site'
+import { criarComponente,idNovo,type ComponenteDoSite,type EstiloDoSite,type SecaoDoSite,type TipoDeComponente,type AparenciaDoSite } from '../../compartilhado/modelo-site'
 
 export interface VarianteDeElemento {chave:string;rotulo:string;categoria:string;termos:string;receita:ComponenteDoSite}
 const elemento=(chave:string,rotulo:string,categoria:string,tipo:TipoDeComponente,estilo:EstiloDoSite={},extra:Partial<ComponenteDoSite>={}):VarianteDeElemento=>({

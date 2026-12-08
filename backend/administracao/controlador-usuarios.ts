@@ -1,8 +1,8 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { DadosSessao, PapelUsuario, StatusUsuario } from '../compartilhado/contratos.js'
-import type { RepositorioPlataforma } from '../compartilhado/banco/repositorio-plataforma.js'
 import { ErroAssinatura, type ServicoAssinaturas } from '../assinaturas/servico-assinaturas.js'
 import { err400, err401, privateDoc, secured } from '../compartilhado/documentos/documentos-openapi.js'
+import { assinaturaSchema, clienteComercialSchema, detalheUsuarioSchema, paginaDe, siteAdministrativoSchema, suspensaoDeSiteSchema } from '../compartilhado/documentos/contratos-comerciais.js'
 import { ErroAdministracao, type FiltroDeSites, type FiltroDeUsuarios, type ServicoAdministracao } from './servico-administracao.js'
 
 const err403 = { $ref: 'ErrorResponse#' }
@@ -38,7 +38,6 @@ const corpoComJustificativa = (obrigatoria: boolean) => ({
 
 export const registerUsuarioRoutes = async (
   app: FastifyInstance,
-  repositorio: RepositorioPlataforma,
   administracao: ServicoAdministracao,
   assinaturas: ServicoAssinaturas,
 ) => {
@@ -63,29 +62,8 @@ export const registerUsuarioRoutes = async (
 
   const respostas = { 400: err400, 401: err401, 403: err403, 404: err404, 409: err409 }
 
-  app.get(
-    '/api/v1/admin/users',
-    {
-      schema: {
-        tags: ['Users'],
-        summary: 'Lista contas da plataforma',
-        description: privateDoc('Disponível somente para a administradora. Lista simples; para busca, filtros, paginação e plano de cada conta use `GET /api/v1/admin/usuarios`.'),
-        security: secured,
-        response: {
-          200: { type: 'array', items: { type: 'object', additionalProperties: true } },
-          401: err401,
-          403: err403,
-        },
-      },
-    },
-    async (request, reply) => {
-      if (!(await exigirAdministradora(request, reply))) return
-      return (await repositorio.listarUsuarios()).map(({ id, nome, email, papel, status }) => ({ id, nome, email, papel, status }))
-    },
-  )
-
   app.put<{ Params: { id: string }; Body: { status: StatusUsuario; justificativa?: string } }>(
-    '/api/v1/admin/users/:id/status',
+    '/api/v1/admin/usuarios/:id/status',
     {
       schema: {
         tags: ['Users'],
@@ -126,7 +104,7 @@ export const registerUsuarioRoutes = async (
       schema: {
         tags: ['Users'],
         summary: 'Lista as contas com busca, filtros e paginação',
-        description: privateDoc('Somente administradora. Cada item traz nome, e-mail, cadastro, último acesso, plano, valor contratado, status da conta, situação da assinatura, vencimentos, sites, pagamentos pendentes e cortesias. `contagemPorPlano` conta as contas ativas ou bloqueadas por plano, sem considerar os filtros. Contas removidas só aparecem com `statusDaConta=removido`. Nunca devolve senha, hash ou token.'),
+        description: privateDoc('Somente administradora. Cada item traz nome, e-mail, cadastro, último acesso, plano, valor contratado, status da conta, situação da assinatura, vencimentos, sites, pagamentos pendentes e cortesias. `contagemPorPlano` conta as contas ativas ou bloqueadas por plano, sem considerar os filtros. Contas removidas só aparecem com `statusDaConta=removido`. Contas com papel de administradora ficam de fora desta lista (a equipe de gestão tem rota própria). Nunca devolve senha, hash ou token.'),
         security: secured,
         querystring: {
           type: 'object',
@@ -141,7 +119,12 @@ export const registerUsuarioRoutes = async (
             porPagina: { type: 'integer', minimum: 1, maximum: 100, default: 20 },
           },
         },
-        response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 401: err401, 403: err403 },
+        response: {
+          200: paginaDe(clienteComercialSchema, {
+            contagemPorPlano: { type: 'object', additionalProperties: true, description: 'Mapa `planoId` → quantidade de contas (não aplica os filtros).' },
+          }),
+          400: err400, 401: err401, 403: err403,
+        },
       },
     },
     async (request, reply) => {
@@ -159,7 +142,7 @@ export const registerUsuarioRoutes = async (
         description: privateDoc('Somente administradora. Reúne plano, pagamentos, cortesias, período gratuito, todos os sites da conta (com disponibilidade e motivo de suspensão), quantidade de sessões ativas e o histórico de ações administrativas. Sem senha, hash ou token.'),
         security: secured,
         params: paramId,
-        response: { 200: { type: 'object', additionalProperties: true }, ...respostas },
+        response: { 200: detalheUsuarioSchema, ...respostas },
       },
     },
     async (request, reply) => {
@@ -283,7 +266,7 @@ export const registerUsuarioRoutes = async (
             confirmacaoDoEmail: { type: 'string', maxLength: 254, description: 'E-mail da conta, digitado para confirmar.', examples: ['pessoa@exemplo.com'] },
           },
         },
-        response: { 200: { type: 'object', required: ['exclusaoDefinitivaApos'], properties: { exclusaoDefinitivaApos: { type: 'string', format: 'date-time' } } }, ...respostas },
+        response: { 200: { type: 'object', required: ['exclusaoDefinitivaApos'], additionalProperties: false, properties: { exclusaoDefinitivaApos: { type: 'string', format: 'date-time' } } }, ...respostas },
       },
     },
     async (request, reply) => {
@@ -315,7 +298,7 @@ export const registerUsuarioRoutes = async (
             justificativa: { type: 'string', minLength: 5, maxLength: 300, examples: ['Cliente contratou o serviço de design por e-mail.'] },
           },
         },
-        response: { 200: { type: 'object', additionalProperties: true }, ...respostas },
+        response: { 200: assinaturaSchema, ...respostas },
       },
     },
     async (request, reply) => {
@@ -349,7 +332,7 @@ export const registerUsuarioRoutes = async (
             porPagina: { type: 'integer', minimum: 1, maximum: 100, default: 20 },
           },
         },
-        response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 401: err401, 403: err403 },
+        response: { 200: paginaDe(siteAdministrativoSchema), 400: err400, 401: err401, 403: err403 },
       },
     },
     async (request, reply) => {
@@ -368,7 +351,7 @@ export const registerUsuarioRoutes = async (
         security: secured,
         params: paramId,
         body: corpoComJustificativa(true),
-        response: { 200: { type: 'object', additionalProperties: true }, ...respostas },
+        response: { 200: suspensaoDeSiteSchema, ...respostas },
       },
     },
     async (request, reply) => {
@@ -392,7 +375,7 @@ export const registerUsuarioRoutes = async (
         security: secured,
         params: paramId,
         body: corpoComJustificativa(true),
-        response: { 200: { type: 'object', additionalProperties: true }, ...respostas },
+        response: { 200: suspensaoDeSiteSchema, ...respostas },
       },
     },
     async (request, reply) => {

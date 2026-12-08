@@ -10,7 +10,14 @@ const nomes = ['Horários de atendimento', 'Formas de pagamento', 'Como pedir or
 
 async function api(page: Page, metodo: string, caminho: string, corpo?: unknown) {
   return page.evaluate(async ({ metodo, caminho, corpo }) => {
-    const resposta = await fetch(`/api/v1${caminho}`, { method: metodo, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })
+    // A sessão fica no sessionStorage. Mandá-la não altera as chamadas públicas (o cadastro), que acontecem
+    // antes de existir token guardado; depois, é o que permite reler pela API o que a tela salvou.
+    const token = sessionStorage.getItem('portfolio_access_token')
+    const resposta = await fetch(`/api/v1${caminho}`, {
+      method: metodo,
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(corpo),
+    })
     return { status: resposta.status, json: await resposta.json().catch(() => null) as Record<string, any> | null }
   }, { metodo, caminho, corpo })
 }
@@ -301,13 +308,26 @@ test('a dona configura ícone e personalidade, publica 3 fluxos e o visitante co
   // Publica o assistente e depois o site (o botão Publicar do editor fica na aba Conteúdo).
   await ia.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(ia.getByText('Assistente publicado para os visitantes.')).toBeVisible({ timeout: 15_000 })
+
+  // Reconsulta pela API: os 3 fluxos, o nome e o interruptor estão no documento gravado no servidor, e a
+  // publicação tem data. A recarga de tela dos outros casos prova a leitura pelo navegador, não o conteúdo
+  // que a rota devolve.
+  const assistente = await api(page, 'GET', '/me/assistant')
+  expect(assistente.status).toBe(200)
+  const fluxosSalvos = (assistente.json!.rascunho.flows as Array<{ name: string }>).map((f) => f.name)
+  expect(fluxosSalvos, 'o documento gravado tem os 3 fluxos da tela').toHaveLength(3)
+  expect(fluxosSalvos).toEqual(expect.arrayContaining(respostas.map(([nome]) => nome)))
+  expect(assistente.json!.rascunho.identity.name).toBe('Duda')
+  expect(assistente.json!.rascunho.enabled, 'o interruptor ligado foi gravado').toBe(true)
+  expect(typeof assistente.json!.publicadoEm, 'a publicação do assistente ficou registrada').toBe('string')
+
   await page.getByRole('button', { name: /Conteúdo/ }).click()
   await page.getByRole('region', { name: 'Modelos prontos' }).getByRole('button', { name: /^Cardápio/ }).first().click()
   await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: 'salvas e publicadas' })).toBeVisible({ timeout: 20_000 })
   const endereco = await page.evaluate(async () => {
     const token = sessionStorage.getItem('portfolio_access_token')
-    const resposta = await fetch('/api/v1/me/portfolio', { headers: { Authorization: `Bearer ${token}` } })
+    const resposta = await fetch('/api/v1/me/sites/rascunho', { headers: { Authorization: `Bearer ${token}` } })
     return (await resposta.json()).endereco as string
   })
 
@@ -319,6 +339,9 @@ test('a dona configura ícone e personalidade, publica 3 fluxos e o visitante co
   const site = publica.frameLocator('iframe.prototype-frame')
   const icone = site.getByRole('button', { name: 'Abrir Duda' })
   await expect(icone).toBeVisible({ timeout: 20_000 })
+  // O robô 3D só ganha o canvas depois que os dois scripts do visitante carregam e o WebGL inicia; o componente marca
+  // data-robo-pronto quando isso termina. Espera esse sinal (com a mesma folga do ícone, que depende da mesma carga) e só então confere o canvas.
+  await expect(icone.locator('[data-robo-pronto="true"]')).toBeAttached({ timeout: 20_000 })
   await expect(icone.locator('canvas')).toBeVisible()
   await expect(icone).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   await expect(icone).toHaveCSS('border-radius', '0px')

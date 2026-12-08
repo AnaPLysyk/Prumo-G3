@@ -101,7 +101,7 @@ test('trial nasce na publicação, link público funciona e a área da conta tem
   expect(assinatura.status).toBe(200)
   expect(assinatura.json!.acesso.origem).toBe('trial')
   expect(assinatura.json!.periodoGratuito.diasRestantes).toBe(30)
-  const portfolio = await api(page, token, 'GET', '/me/portfolio')
+  const portfolio = await api(page, token, 'GET', '/me/sites/rascunho')
   estado.enderecoDona = portfolio.json!.endereco as string
   estado.tokenDona = token!
   const me = await api(page, token, 'GET', '/auth/me')
@@ -249,7 +249,7 @@ test('Comercial: aba Autorizações permite editar só o site autorizado, com ev
   expect(verificacao.status).toBeLessThan(300)
   const entrada = await api(page, null, 'POST', '/auth/login', { email, password: 'senha-segura-123' })
   const tokenDona = entrada.json!.accessToken as string
-  const portfolio = await api(page, tokenDona, 'GET', '/me/portfolio')
+  const portfolio = await api(page, tokenDona, 'GET', '/me/sites/rascunho')
   const endereco = portfolio.json!.endereco as string
   const prazoEm = new Date(Date.now() + 7 * 86_400_000).toISOString()
   const grant = await api(page, tokenDona, 'POST', '/me/autorizacoes', { prazoEm, endereco })
@@ -272,7 +272,7 @@ test('Comercial: aba Autorizações permite editar só o site autorizado, com ev
   const admin = await tokenAdmin(page)
   const auditoria = await api(page, admin, 'GET', '/admin/comercial/auditoria')
   expect((auditoria.json as unknown as Array<{ acao: string }>).some((evento) => evento.acao === 'edicao_administrativa')).toBe(true)
-  const siteDona = await api(page, tokenDona, 'GET', '/me/portfolio')
+  const siteDona = await api(page, tokenDona, 'GET', '/me/sites/rascunho')
   expect(siteDona.status).toBe(200)
 
   await aplicarTema(page, 'claro')
@@ -297,7 +297,7 @@ test('suspensão manual: visitante vê página neutra sem dados financeiros e o 
   await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: 'salvas e publicadas' })).toBeVisible({ timeout: 20_000 })
   const tokenDona = await tokenDaPagina(page)
-  const portfolio = await api(page, tokenDona, 'GET', '/me/portfolio')
+  const portfolio = await api(page, tokenDona, 'GET', '/me/sites/rascunho')
   const endereco = portfolio.json!.endereco as string
   const me = await api(page, tokenDona, 'GET', '/auth/me')
   const usuarioId = me.json!.id as string
@@ -315,7 +315,7 @@ test('suspensão manual: visitante vê página neutra sem dados financeiros e o 
   await contexto.close()
 
   // Nada foi apagado: a dona continua com o rascunho e o endereço.
-  const rascunho = await api(page, tokenDona, 'GET', '/me/portfolio')
+  const rascunho = await api(page, tokenDona, 'GET', '/me/sites/rascunho')
   expect(rascunho.status).toBe(200)
   expect(rascunho.json!.endereco).toBe(endereco)
 
@@ -607,5 +607,35 @@ test('refinamento comercial: previa, filtros, variaveis e responsividade', async
       }
     }
     await page.setViewportSize({width:1440,height:900})
+  }
+})
+
+test('navegacao responsiva dos modulos administrativos sem corte horizontal', async ({page}) => {
+  test.skip(Boolean(process.env.BASE_URL), 'Somente ambiente descartavel.')
+  await entrarComoAdminPelaUi(page)
+  await page.locator('.barra-conta').getByRole('button',{name:'Administrador',exact:true}).click()
+  const central=page.getByRole('region',{name:'Administrador'})
+  for(const largura of [320,390,768,1024,1440]){
+    await page.setViewportSize({width:largura,height:900})
+    const abas=central.getByRole('tablist').getByRole('tab')
+    await expect(abas).toHaveCount(12)
+    if(largura<=900)expect(await abas.evaluateAll(els=>els.every(el=>el.getBoundingClientRect().height>=44))).toBe(true)
+    expect(await abas.evaluateAll(els=>els.every(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.left>=-1&&r.right<=innerWidth+1}))).toBe(true)
+    for(const id of ['visao-geral','usuarios','sites','desempenho','planos','campanhas','cupons','comunicacoes','pagamentos','servicos','infraestrutura','historico']){
+      await central.locator('button[role="tab"][data-aba="'+id+'"]').click()
+      await expect(central.getByRole('tabpanel')).toHaveAttribute('data-aba',id)
+      await expect(central.getByRole('tabpanel')).toHaveAttribute('aria-labelledby','comercial-aba-'+id)
+      expect(await abas.evaluateAll(els=>els.filter(el=>el.getAttribute('tabindex')==='0').length)).toBe(1)
+    }
+    await abas.last().focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(abas.first()).toBeFocused()
+    await expect(abas.first()).toHaveAttribute('aria-selected','true')
+    await page.keyboard.press('End')
+    await expect(abas.last()).toBeFocused()
+    await expect(abas.last()).toHaveAttribute('aria-selected','true')
+    await page.keyboard.press('Home')
+    await page.keyboard.press('ArrowLeft')
+    await expect(abas.last()).toBeFocused()
   }
 })

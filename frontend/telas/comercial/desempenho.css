@@ -115,3 +115,10 @@ body:has(.des-painel) .barra-conta{visibility:hidden}
 .des-admin .des-bloco>header{margin-bottom:6px}
 .des-admin .des-echarts{height:245px}
 @container(max-width:760px){.des-admin .des-navegacao{align-items:stretch}.des-admin .des-tabs{flex-basis:100%}.des-admin .des-filtros{margin:4px 0 8px}.des-admin .des-echarts{height:220px}}
+
+@container(max-width:760px){
+ .desempenho .des-filtros :is(button,select),.desempenho .des-tabs button{min-height:40px}
+ .desempenho .des-seletor :is(input,select){font-size:16px;min-width:0;max-width:100%}
+ .desempenho .des-metricas>*{min-width:0;overflow-wrap:anywhere}
+ .des-modal>div{max-height:calc(100dvh - 24px);box-sizing:border-box;min-width:0}
+}

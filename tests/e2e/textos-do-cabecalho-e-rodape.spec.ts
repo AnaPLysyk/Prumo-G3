@@ -17,16 +17,16 @@ async function criarContaEPublicar(request: APIRequestContext, website: unknown)
   expect((await request.post('/api/v1/auth/register', { data: { nome: 'Textos QA', email, password: 'senha-segura-123' } })).status()).toBe(202)
   const confirmacao = await request.post('/api/v1/auth/register/verify', { data: { email, codigo: '123456' } })
   const token = String((await confirmacao.json()).accessToken)
-  const lista = await (await request.get('/api/v1/me/portfolios', { headers: cabecalho(token) })).json() as Array<{ endereco: string }>
+  const lista = await (await request.get('/api/v1/me/sites', { headers: cabecalho(token) })).json() as Array<{ endereco: string }>
   const endereco = lista[0].endereco
-  const dados = await (await request.get(`/api/v1/me/portfolio?endereco=${endereco}`, { headers: cabecalho(token) })).json()
-  const salvo = await request.put(`/api/v1/me/portfolio?endereco=${endereco}`, {
+  const dados = await (await request.get(`/api/v1/me/sites/rascunho?endereco=${endereco}`, { headers: cabecalho(token) })).json()
+  const salvo = await request.put(`/api/v1/me/sites/rascunho?endereco=${endereco}`, {
     headers: cabecalho(token),
     data: { revisaoEsperada: dados.revisao, conteudo: { ...dados.conteudo, website }, publicado: true },
   })
   expect(salvo.status(), await salvo.text()).toBe(200)
   // Fora da galeria /exemplos: outros testes contam os cartões dela.
-  await request.put(`/api/v1/me/exemplo?endereco=${endereco}`, { headers: cabecalho(token), data: { mostrar: false } })
+  await request.put(`/api/v1/me/sites/exemplo?endereco=${endereco}`, { headers: cabecalho(token), data: { mostrar: false } })
   return endereco
 }
 

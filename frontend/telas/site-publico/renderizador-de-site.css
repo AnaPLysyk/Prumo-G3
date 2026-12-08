@@ -4308,3 +4308,14 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
 .site-renderer[data-fundo="fluido"] .site-renderer__secao:not(.site-renderer__secao--fundo-proprio){background:transparent;}
 .site-renderer__secao > .site-fluido-imersivo{z-index:-1;}
 .site-renderer[data-fundo=fluido] .site-renderer__secao:not(.site-renderer__secao--fundo-proprio){background-color:transparent;}
+
+/* O texto auxiliar de edicao deve ser legivel sem mudar a legenda publicada. */
+.site-renderer--edicao .site-renderer__legenda:has(.site-editavel:empty){opacity:1}
+.site-renderer--edicao .site-renderer__legenda .site-editavel:empty::before{opacity:1}
+@media(max-width:480px){
+ .site-renderer--edicao:not([data-estrutura]) .site-renderer__marca,
+ .site-renderer--edicao:not([data-estrutura='loja-de-cardapio']):not([data-estrutura='institucional-em-colunas']):not([data-estrutura='portfolio-profissional']) .site-renderer__marca{display:flex;flex-wrap:wrap;gap:4px 8px;min-width:0;max-width:100%;align-items:center}
+ .site-renderer--edicao:not([data-estrutura='loja-de-cardapio']):not([data-estrutura='institucional-em-colunas']):not([data-estrutura='portfolio-profissional']) .site-renderer__marca>.site-editavel{min-width:0;overflow-wrap:anywhere;flex:1 1 110px}
+ .site-renderer--edicao:not([data-estrutura='loja-de-cardapio']):not([data-estrutura='institucional-em-colunas']):not([data-estrutura='portfolio-profissional']) .site-renderer__marca>.site-renderer__legenda{flex-basis:100%;margin:0;overflow-wrap:anywhere}
+ .site-renderer--edicao .site-renderer__logo-vazio{white-space:nowrap;flex:none;min-width:56px;padding:0 6px}
+}

@@ -25,7 +25,14 @@ test('trocar entre dois sites mantém preferências independentes e não faz o p
   const conta = await api(page, null, 'POST', '/auth/register/verify', { email, codigo: '123456' })
   const token = conta.json.accessToken as string
   // Dois sites com conteúdo: o principal (já existe) e um segundo.
-  await api(page, token, 'POST', '/me/portfolios')
+  await api(page, token, 'POST', '/me/sites')
+  // Reconsulta pela API: o POST criou um site novo na conta, com endereço próprio e ainda como rascunho.
+  // Sem esta leitura, o código 201 do POST só diria que o servidor aceitou o pedido.
+  const sitesDaConta = await api(page, token, 'GET', '/me/sites')
+  expect(sitesDaConta.status).toBe(200)
+  expect(sitesDaConta.json.length, 'a conta passou a ter dois sites').toBe(2)
+  expect(new Set(sitesDaConta.json.map((s: { endereco: string }) => s.endereco)).size, 'cada site tem o seu endereço').toBe(2)
+  expect(sitesDaConta.json.every((s: { publicado: boolean }) => s.publicado === false), 'a troca é testada em rascunhos').toBe(true)
   await page.evaluate((valor) => sessionStorage.setItem('portfolio_access_token', valor), token)
   await page.reload()
   await expect(page.locator('.site-editor')).toBeVisible({ timeout: 20_000 })

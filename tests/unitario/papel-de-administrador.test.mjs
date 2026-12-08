@@ -134,7 +134,7 @@ test('regras de proteção: a principal não perde o papel, ninguém altera o pr
   const principalPropria = await admin('PUT', `/api/v1/admin/usuarios/${idDaPrincipal}/papel`, { papel: 'usuario', justificativa: 'tentativa de sair' })
   assert.equal(principalPropria.statusCode, 409)
   // Conta bloqueada não vira administradora.
-  assert.equal((await admin('PUT', `/api/v1/admin/users/${contas.bloqueada.id}/status`, { status: 'bloqueado' })).statusCode, 204)
+  assert.equal((await admin('PUT', `/api/v1/admin/usuarios/${contas.bloqueada.id}/status`, { status: 'bloqueado' })).statusCode, 204)
   const bloqueada = await definirPapel(tokenAdmin, 'bloqueada', 'administradora')
   assert.equal(bloqueada.statusCode, 409)
   assert.equal(bloqueada.json().code, 'CONTA_INATIVA')

@@ -14,7 +14,7 @@ test('transporte HTTP optativo protege a sessão do JavaScript do navegador', as
     const headers = { 'x-prumo-session': 'cookie', 'x-prumo-session-id': sessao.sessionId }
     const conta = await fetch('/api/v1/auth/me', { headers })
     const semModo = await fetch('/api/v1/auth/me')
-    const site = await fetch('/api/v1/me/portfolio', { headers })
+    const site = await fetch('/api/v1/me/sites/rascunho', { headers })
     return {
       cadastro: cadastro.status, login: resposta.status, modo: sessao.tokenType,
       tokenNoJson: Object.hasOwn(sessao, 'accessToken'), sessaoId: sessao.sessionId,
@@ -73,7 +73,9 @@ test('piloto HTTP entra pela interface, abre editor e assistente e encerra outra
   await segunda.getByRole('button',{name:'Sair'}).click()
   await expect(segunda.getByRole('button',{name:'Entrar',exact:true})).toBeVisible()
   await expect(page.getByRole('button',{name:'Entrar',exact:true})).toBeVisible({timeout:5000})
-  expect((await context.cookies()).some(c=>c.name==='prumo_sessao_dev'||c.name==='__Host-prumo_sessao')).toBe(false)
+  // A interface volta ao login na hora e a revogação no servidor (que apaga o cookie HttpOnly) termina em segundo plano:
+  // a condição final é a mesma, só espera a resposta do logout em vez de lê-la antes de ela chegar.
+  await expect.poll(async()=>(await context.cookies()).some(c=>c.name==='prumo_sessao_dev'||c.name==='__Host-prumo_sessao'),{timeout:10000}).toBe(false)
 })
 
 

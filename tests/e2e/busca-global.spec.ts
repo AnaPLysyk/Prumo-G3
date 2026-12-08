@@ -12,7 +12,7 @@ const website={versao:1,nome:'Lanchonete',tipo:'cardapio',segmento:'',paginas:[
 ],aparencia:{tipoDeFundo:'solido',corDeFundo:'#ffffff',corDoTexto:'#111111',corDosTitulos:'#111111',corDeDestaque:'#005862',imagemDeFundo:'',corSobreposta:'#000000',opacidadeSobreposta:0,inicioDoDegrade:'#ffffff',fimDoDegrade:'#eeeeee',fonte:'sans',larguraMaxima:1120,espacamento:32,colunasCelular:1,colunasTablet:2,colunasComputador:3,raioDaBorda:16,movimento:'suave'}}
 
 async function abrir(page){
-  await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({endereco:'lanchonete',publicado:false,revisao:1,conteudo:{website,profile:{name:''}}})}))
+  await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({endereco:'lanchonete',publicado:false,revisao:1,conteudo:{website,profile:{name:''}}})}))
   await page.goto('/')
   await page.evaluate(()=>sessionStorage.setItem('portfolio_access_token','token-de-teste'))
   await page.reload()

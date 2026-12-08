@@ -1,15 +1,15 @@
 import {test,expect} from '@playwright/test'
 import {criarSiteBarbeariaDemo} from '../../frontend/telas/editor/modelo-barbearia-demo'
 import {diaLocal} from '../../frontend/compartilhado/agendamento'
-test('agenda demonstrativa: publicar, solicitar, confirmar, cancelar e configurar',async({request,browser})=>{
+test('agenda demonstrativa: publicar, solicitar, confirmar, cancelar e configurar',async({request,browser},testInfo)=>{
  test.setTimeout(120000)
  const doc={website:criarSiteBarbeariaDemo()}
  const email='agenda-qa-'+Date.now()+'@teste.local'
  expect((await request.post('/api/v1/auth/register',{data:{nome:'Agenda QA',email,password:'senha-segura-123'}})).status()).toBe(202)
  const reg=await request.post('/api/v1/auth/register/verify',{data:{email,codigo:'123456'}});expect(reg.status()).toBe(200)
  const token=(await reg.json()).accessToken,headers={Authorization:'Bearer '+token}
- const atual=await (await request.get('/api/v1/me/portfolio',{headers})).json()
- const put=await request.put('/api/v1/me/portfolio?endereco='+atual.endereco,{headers,data:{revisaoEsperada:atual.revisao,conteudo:{...atual.conteudo,website:doc.website},publicado:true}})
+ const atual=await (await request.get('/api/v1/me/sites/rascunho',{headers})).json()
+ const put=await request.put('/api/v1/me/sites/rascunho?endereco='+atual.endereco,{headers,data:{revisaoEsperada:atual.revisao,conteudo:{...atual.conteudo,website:doc.website},publicado:true}})
  expect(put.status(),await put.text()).toBe(200)
  const ctx=await browser.newContext({baseURL:test.info().project.use.baseURL,viewport:{width:1366,height:844}})
  const p=await ctx.newPage()
@@ -50,16 +50,16 @@ test('agenda demonstrativa: publicar, solicitar, confirmar, cancelar e configura
  await expect.poll(()=>site.evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThanOrEqual(2)
  await a.scrollIntoViewIfNeeded()
  await expect.poll(()=>site.locator('header.site-renderer__topo').evaluate(e=>e.getBoundingClientRect().height)).toBeLessThan(125)
- await p.screenshot({path:'navalha27-mobile-temp.png',animations:'disabled'})
+ await p.screenshot({path:testInfo.outputPath('navalha27-mobile.png'),animations:'disabled'})
  await p.setViewportSize({width:1366,height:844})
  await a.scrollIntoViewIfNeeded()
  await a.locator('.agenda-etapa').evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}))
- await p.screenshot({path:'navalha27-desktop-temp.png',animations:'disabled'})
+ await p.screenshot({path:testInfo.outputPath('navalha27-desktop.png'),animations:'disabled'})
  await site.locator('#navalha-inicio').scrollIntoViewIfNeeded()
  await expect(site.locator('.site-renderer__marca')).toContainText('BARBEARIA DEMO')
  await expect(site.locator('.site-renderer__marca')).toContainText('ESTABELECIMENTO FICTÍCIO')
  await expect(site.locator('video,img')).toHaveCount(0)
- await p.screenshot({path:'navalha27-abertura-temp.png'})
+ await p.screenshot({path:testInfo.outputPath('navalha27-abertura.png')})
  }finally{await ctx.close()}
 })
 
@@ -72,10 +72,10 @@ test('perspectiva 3D: persiste, acompanha rolagem e respeita movimento reduzido'
  expect((await request.post('/api/v1/auth/register',{data:{nome:'Perspectiva QA',email,password:'senha-segura-123'}})).status()).toBe(202)
  const reg=await request.post('/api/v1/auth/register/verify',{data:{email,codigo:'123456'}});expect(reg.status()).toBe(200)
  const headers={Authorization:'Bearer '+(await reg.json()).accessToken}
- const atual=await(await request.get('/api/v1/me/portfolio',{headers})).json()
- const put=await request.put('/api/v1/me/portfolio?endereco='+atual.endereco,{headers,data:{revisaoEsperada:atual.revisao,conteudo:{...atual.conteudo,website},publicado:true}})
+ const atual=await(await request.get('/api/v1/me/sites/rascunho',{headers})).json()
+ const put=await request.put('/api/v1/me/sites/rascunho?endereco='+atual.endereco,{headers,data:{revisaoEsperada:atual.revisao,conteudo:{...atual.conteudo,website},publicado:true}})
  expect(put.status(),await put.text()).toBe(200)
- const publico=await(await request.get('/api/v1/portfolios/'+atual.endereco)).json()
+ const publico=await(await request.get('/api/v1/sites/'+atual.endereco)).json()
  expect(publico.conteudo.website.paginas[0].secoes[1].componentes[4].estilo.animacaoDeEntrada).toBe('perspectiva')
  const ctx=await browser.newContext({baseURL:test.info().project.use.baseURL,viewport:{width:1366,height:844}})
  try{
@@ -109,8 +109,8 @@ test('cinema imersivo: camadas independentes, navegação e responsividade',asyn
  expect((await request.post('/api/v1/auth/register',{data:{nome:'Cinema QA',email,password:'senha-segura-123'}})).status()).toBe(202)
  const reg=await request.post('/api/v1/auth/register/verify',{data:{email,codigo:'123456'}});expect(reg.status()).toBe(200)
  const headers={Authorization:'Bearer '+(await reg.json()).accessToken}
- const atual=await(await request.get('/api/v1/me/portfolio',{headers})).json()
- const put=await request.put('/api/v1/me/portfolio?endereco='+atual.endereco,{headers,data:{revisaoEsperada:atual.revisao,conteudo:{...atual.conteudo,website},publicado:true}})
+ const atual=await(await request.get('/api/v1/me/sites/rascunho',{headers})).json()
+ const put=await request.put('/api/v1/me/sites/rascunho?endereco='+atual.endereco,{headers,data:{revisaoEsperada:atual.revisao,conteudo:{...atual.conteudo,website},publicado:true}})
  expect(put.status(),await put.text()).toBe(200)
  const ctx=await browser.newContext({baseURL:test.info().project.use.baseURL,viewport:{width:1366,height:844}})
  try{

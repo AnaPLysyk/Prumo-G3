@@ -8,19 +8,19 @@ async function conta(request:APIRequestContext){
  const resposta=await request.post('/api/v1/auth/register/verify',{data:{email,codigo:'123456'}})
  expect(resposta.ok()).toBeTruthy()
  const headers={Authorization:'Bearer '+(await resposta.json()).accessToken}
- const lista=await (await request.get('/api/v1/me/portfolios',{headers})).json()
+ const lista=await (await request.get('/api/v1/me/sites',{headers})).json()
  return {headers,endereco:lista[0].endereco as string}
 }
 test('desempenho registra eventos reais, deduplica e isola os proprietarios',async({page,request})=>{
  const dono=await conta(request),outro=await conta(request)
- const url='/api/v1/me/portfolio?endereco='+encodeURIComponent(dono.endereco)
+ const url='/api/v1/me/sites/rascunho?endereco='+encodeURIComponent(dono.endereco)
  const atual=await (await request.get(url,{headers:dono.headers})).json()
  const website=criarSite('branco','','Site de indicadores')
  const cardapio={...criarComponente('cardapio'),id:'cardapio-teste',exemplo:false,cardapio:{categorias:[{id:'cat',nome:'Categoria'}],produtos:[{id:'produto1',categoriaId:'cat',nome:'Produto QA',descricao:'',tamanho:'',precoCentavos:2000,imagem:'',disponivel:true,visivel:true,quantidadeMaxima:99}],complementos:[]}}
  const whatsapp={...criarComponente('whatsapp'),id:'wa-teste',exemplo:false,whatsapp:{...configDoWhatsappPadrao('5551999999999'),ativo:true,incluirPedido:true}}
  const botao={...criarComponente('botao'),id:'botao-teste',titulo:'Clique QA',link:'https://example.com',exemplo:false}
  website.paginas[0].secoes=[{id:'s1',titulo:'Teste',visivel:true,componentes:[botao,cardapio,whatsapp]}]
- const eventoUrl='/api/v1/portfolios/'+dono.endereco+'/eventos'
+ const eventoUrl='/api/v1/sites/'+dono.endereco+'/eventos'
  const acesso={id:randomUUID(),visita:randomUUID(),tipo:'acesso',pagina:website.paginas[0].id,origem:'Direto / desconhecido'}
  expect((await request.post(eventoUrl,{data:acesso})).status()).toBe(404)
  const salvo=await request.put(url,{headers:dono.headers,data:{revisaoEsperada:atual.revisao,conteudo:{...atual.conteudo,website},publicado:true}})
@@ -120,15 +120,15 @@ test('desempenho registra eventos reais, deduplica e isola os proprietarios',asy
 
 test('administracao consulta a plataforma sem detalhes de pedidos de terceiros',async({page,request})=>{
  const dono=await conta(request)
- const url='/api/v1/me/portfolio?endereco='+encodeURIComponent(dono.endereco)
+ const url='/api/v1/me/sites/rascunho?endereco='+encodeURIComponent(dono.endereco)
  const atual=await (await request.get(url,{headers:dono.headers})).json()
  const website=criarSite('branco','','Site QA Admin')
  website.paginas[0].secoes=[{id:'s1',titulo:'Teste',visivel:true,componentes:[{...criarComponente('titulo'),titulo:'Site QA',exemplo:false}]}]
  const salvo=await request.put(url,{headers:dono.headers,data:{revisaoEsperada:atual.revisao,conteudo:{...atual.conteudo,website},publicado:true}})
  expect(salvo.status(),await salvo.text()).toBe(200)
- await request.put('/api/v1/me/exemplo?endereco='+dono.endereco,{headers:dono.headers,data:{mostrar:false}})
+ await request.put('/api/v1/me/sites/exemplo?endereco='+dono.endereco,{headers:dono.headers,data:{mostrar:false}})
  const evento={id:randomUUID(),visita:randomUUID(),tipo:'acesso',pagina:website.paginas[0].id,origem:'Direto / desconhecido'}
- expect((await request.post('/api/v1/portfolios/'+dono.endereco+'/eventos',{data:evento})).status()).toBe(204)
+ expect((await request.post('/api/v1/sites/'+dono.endereco+'/eventos',{data:evento})).status()).toBe(204)
  expect((await request.get('/api/v1/admin/desempenho',{headers:dono.headers})).status()).toBe(403)
  await page.goto('/')
  await page.getByLabel('E-mail').fill('admin-e2e@teste.local')
@@ -159,14 +159,14 @@ test('administracao consulta a plataforma sem detalhes de pedidos de terceiros',
 
 test('site de servicos registra contato WhatsApp e permite exportar referencia sem simular telefone',async({page,request})=>{
  const dono=await conta(request),outro=await conta(request)
- const url='/api/v1/me/portfolio?endereco='+encodeURIComponent(dono.endereco)
+ const url='/api/v1/me/sites/rascunho?endereco='+encodeURIComponent(dono.endereco)
  const atual=await (await request.get(url,{headers:dono.headers})).json()
  const website=criarSite('branco','','Servicos QA')
  const whatsapp={...criarComponente('whatsapp'),id:'contato-wa',titulo:'WhatsApp',exemplo:false,whatsapp:{...configDoWhatsappPadrao('5551999999999'),posicao:'secao' as const,incluirPedido:false}}
  website.paginas[0].secoes=[{id:'s1',titulo:'Contato',visivel:true,componentes:[whatsapp]}]
  const salvo=await request.put(url,{headers:dono.headers,data:{revisaoEsperada:atual.revisao,conteudo:{...atual.conteudo,website},publicado:true}})
  expect(salvo.status(),await salvo.text()).toBe(200)
- await request.put('/api/v1/me/exemplo?endereco='+dono.endereco,{headers:dono.headers,data:{mostrar:false}})
+ await request.put('/api/v1/me/sites/exemplo?endereco='+dono.endereco,{headers:dono.headers,data:{mostrar:false}})
  await page.context().route('https://wa.me/**',route=>route.fulfill({status:200,body:'WhatsApp simulado'}))
  await page.goto('/p/'+dono.endereco)
  const publico=page.frameLocator('iframe.prototype-frame').locator('.site-renderer')
@@ -239,7 +239,7 @@ test('painel sem acessos exibe estado vazio sem graficos ficticios',async({page,
 
 test('monitoramento universal em site branco respeita acoes, paginas e publicacao',async({page,request})=>{
  const dono=await conta(request),outro=await conta(request)
- const url='/api/v1/me/portfolio?endereco='+encodeURIComponent(dono.endereco)
+ const url='/api/v1/me/sites/rascunho?endereco='+encodeURIComponent(dono.endereco)
  const atual=await (await request.get(url,{headers:dono.headers})).json()
  const website=criarSite('branco','','Monitoramento QA')
  const c=(tipo:Parameters<typeof criarComponente>[0],id:string,dados:Record<string,unknown>={})=>({...criarComponente(tipo),id,titulo:id,exemplo:false,decorativa:false,...dados})
@@ -259,7 +259,7 @@ test('monitoramento universal em site branco respeita acoes, paginas e publicaca
  const iniciais=await dados()
  expect(iniciais.monitorados.map((m:any)=>m.id).sort()).toEqual(['faq-qa','formulario-qa','imagem-qa','missao-qa','video-qa'])
  expect(iniciais.temWhatsapp).toBe(false);expect(iniciais.temPedidos).toBe(false)
- const evento='/api/v1/portfolios/'+dono.endereco+'/eventos'
+ const evento='/api/v1/sites/'+dono.endereco+'/eventos'
  const base={visita:randomUUID(),pagina:website.paginas[0].id,origem:'Busca'}
  const postar=(b:any)=>request.post(evento,{data:{...base,id:randomUUID(),...b}})
  expect((await postar({tipo:'interacao',componente:'imagem-qa',acao:'faq_abertura'})).status()).toBe(400)
@@ -304,7 +304,7 @@ test('monitoramento universal em site branco respeita acoes, paginas e publicaca
 
 test('botao comum com destino WhatsApp entra no canal correto sem duplicar cliques',async({page,request})=>{
  const dono=await conta(request)
- const url='/api/v1/me/portfolio?endereco='+encodeURIComponent(dono.endereco)
+ const url='/api/v1/me/sites/rascunho?endereco='+encodeURIComponent(dono.endereco)
  const atual=await (await request.get(url,{headers:dono.headers})).json()
  const website=criarSite('branco','','Contato QA')
  website.whatsapp='51999999999'

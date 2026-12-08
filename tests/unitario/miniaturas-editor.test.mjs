@@ -23,7 +23,7 @@ test('prévia de produto exibe foto e preço reais, sem executar conteúdo exter
  assert.match(html,/Copo QA/)
  assert.match(html,/R\$ 17,00/)
  assert.match(html,/src="\/assets\/copo.webp"/)
- for(const midia of ['javascript:alert(1)','//externo.test/a.png','/api/v1/me/portfolio','data:image/svg+xml;base64,AAAA']){
+ for(const midia of ['javascript:alert(1)','//externo.test/a.png','/api/v1/me/sites/rascunho','data:image/svg+xml;base64,AAAA']){
   const insegura=renderToStaticMarkup(createElement(Miniatura,{c:{...c,midia}}))
   assert.doesNotMatch(insegura,/<img\b/,midia)
  }

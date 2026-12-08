@@ -18,7 +18,7 @@ const site = {
 
 async function abrirEditor(page: Page) {
   const portfolio = { endereco: 'g3-teste', publicado: false, emExemplos: false, revisao: 1, conteudo: { website: site, profile: { name: '' } } }
-  await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/, (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(portfolio) }))
+  await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/, (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(portfolio) }))
   await page.goto('/')
   await page.evaluate(() => sessionStorage.setItem('portfolio_access_token', 'token-de-teste'))
   await page.reload()
@@ -80,7 +80,7 @@ test('dado um logotipo, a marca animada se forma, reage ao cursor e volta ao rep
   const comMarca = structuredClone(site) as typeof site & { paginas: Array<{ secoes: Array<{ componentes: unknown[] }> }> }
   comMarca.paginas[0].secoes[0].componentes.unshift({ id: 'marca', tipo: 'marca-animada', titulo: 'G3', texto: '', link: '', midia: logo, itens: [], preco: '' })
   const portfolio = { endereco: 'g3-teste', publicado: true, emExemplos: false, revisao: 1, conteudo: { website: { ...comMarca, aparencia: { ...site.aparencia, fragmentos: { ativo: true } } }, profile: { name: '' } } }
-  await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/, (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(portfolio) }))
+  await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/, (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(portfolio) }))
   await page.goto('/')
   await page.evaluate(() => sessionStorage.setItem('portfolio_access_token', 'token-de-teste'))
   await page.reload()

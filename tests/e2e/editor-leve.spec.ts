@@ -9,7 +9,14 @@ const pasta = 'test-results/editor-leve'
 
 async function api(page: Page, metodo: string, caminho: string, corpo?: unknown) {
   return page.evaluate(async ({ metodo, caminho, corpo }) => {
-    const resposta = await fetch(`/api/v1${caminho}`, { method: metodo, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })
+    // A sessão fica no sessionStorage. Mandá-la não altera as chamadas públicas (o cadastro), que acontecem
+    // antes de existir token guardado; depois, é o que permite reler pela API o que foi escrito.
+    const token = sessionStorage.getItem('portfolio_access_token')
+    const resposta = await fetch(`/api/v1${caminho}`, {
+      method: metodo,
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(corpo),
+    })
     return { status: resposta.status, json: await resposta.json().catch(() => null) as Record<string, any> | null }
   }, { metodo, caminho, corpo })
 }
@@ -22,6 +29,11 @@ async function abrirEditor(page: Page, tema: 'claro' | 'escuro') {
   await page.evaluate(({ token, tema }) => { sessionStorage.setItem('portfolio_access_token', token); localStorage.setItem('prumo-tema', tema) }, { token: verificada.json!.accessToken as string, tema })
   await page.reload()
   await expect(page.locator('.site-editor')).toBeVisible({ timeout: 20_000 })
+  // Reconsulta pela API: a conta que este arquivo criou por POST existe no servidor com o nome escolhido, e o
+  // token que o cadastro devolveu é o que abriu este editor.
+  const conta = await api(page, 'GET', '/auth/me')
+  expect(conta.status).toBe(200)
+  expect(conta.json).toMatchObject({ nome: 'Dona do Editor Leve', email, papel: 'usuario' })
   await page.getByRole('region', { name: 'Modelos prontos' }).getByRole('button', { name: /^Cardápio/ }).first().click()
 }
 

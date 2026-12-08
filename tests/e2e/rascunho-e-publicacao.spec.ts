@@ -47,7 +47,7 @@ test('editar → salvar (visitante não vê) → publicar (visitante vê) → ed
   await expect(await linkDoSite(false)).toBe('')
   const caminho = `/${(await page.evaluate(async () => {
     const token = sessionStorage.getItem('portfolio_access_token')
-    const resposta = await fetch('/api/v1/me/portfolio', { headers: { Authorization: `Bearer ${token}` } })
+    const resposta = await fetch('/api/v1/me/sites/rascunho', { headers: { Authorization: `Bearer ${token}` } })
     return (await resposta.json()).endereco
   }))}`
 

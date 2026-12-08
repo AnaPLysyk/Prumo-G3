@@ -48,7 +48,7 @@ const pedir = (chave, dados) => app.inject({ method: 'POST', url: '/api/v1/me/se
 const cancelar = (chave, id) => app.inject({ method: 'POST', url: `/api/v1/me/servicos/${id}/cancelar`, headers: auth(contas[chave].token) })
 const responder = (id, dados, token = tokenAdmin) => app.inject({ method: 'PUT', url: `/api/v1/admin/comercial/servicos/${id}`, headers: auth(token), payload: dados })
 const listarAdmin = (token = tokenAdmin) => app.inject({ method: 'GET', url: '/api/v1/admin/comercial/servicos', headers: auth(token) })
-const meuSite = async (chave) => (await app.inject({ method: 'GET', url: '/api/v1/me/portfolio', headers: auth(contas[chave].token) })).json()
+const meuSite = async (chave) => (await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: auth(contas[chave].token) })).json()
 const historico = async () => (await app.inject({ method: 'GET', url: '/api/v1/admin/comercial/auditoria', headers: auth(tokenAdmin) })).json()
 // Os avisos por e-mail são disparados em segundo plano; a espera curta só drena a fila, não simula tempo.
 const drenarAvisos = () => new Promise((resolver) => setTimeout(resolver, 25))
@@ -175,6 +175,15 @@ test('solicitação de design cria o registro, avisa a administração e aparece
   assert.equal(item.cliente.email, 'designer@teste.local')
   assert.equal(item.cliente.nome, 'Conta designer')
 
+  // Contrato fechado: nenhum campo do serviço pode ser calado pelo serializador e nenhum campo
+  // fora do Swagger pode aparecer na lista administrativa.
+  const esquema = app.swagger().paths['/api/v1/admin/comercial/servicos'].get.responses['200'].content['application/json'].schema.items
+  const declarados = new Set(Object.keys(esquema.properties))
+  for (const solicitacao of lista.json()) {
+    for (const campo of Object.keys(solicitacao)) assert.ok(declarados.has(campo), `${campo} não está no contrato fechado`)
+    for (const campo of esquema.required) assert.ok(solicitacao[campo] !== undefined, `${campo} é obrigatório e veio preenchido`)
+  }
+
   await drenarAvisos()
   const aviso = emails.find((email) => email.tipo === 'servico-solicitado' && email.servico?.site === primeiraDesign.endereco)
   assert.ok(aviso, 'a administração recebe o aviso da nova solicitação')
@@ -269,7 +278,7 @@ test('transições da administração, estados finais, auditoria antes/depois e 
 })
 
 test('endereco explícito mira o segundo site; endereco desconhecido ou de outra conta responde 404', async () => {
-  const segundo = await app.inject({ method: 'POST', url: '/api/v1/me/portfolios', headers: auth(contas.designer.token) })
+  const segundo = await app.inject({ method: 'POST', url: '/api/v1/me/sites', headers: auth(contas.designer.token) })
   assert.equal(segundo.statusCode, 201, segundo.body)
   const noSegundo = await pedir('designer', { tipo: 'design', descricao: 'Criação para o segundo site da conta.', endereco: segundo.json().endereco })
   assert.equal(noSegundo.statusCode, 201, noSegundo.body)

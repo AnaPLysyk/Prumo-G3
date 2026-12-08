@@ -6,7 +6,12 @@ test('acesso local, CSP e carregamento da IA somente quando necessário', async 
   const email = 'desempenho.' + Date.now() + '@teste.local'
   const senha = 'senha-segura-123'
   expect((await request.post('/api/v1/auth/register', { data: { nome: 'QA Desempenho', email, password: senha } })).ok()).toBeTruthy()
-  expect((await request.post('/api/v1/auth/register/verify', { data: { email, codigo: '123456' } })).ok()).toBeTruthy()
+  const verificada = await request.post('/api/v1/auth/register/verify', { data: { email, codigo: '123456' } })
+  expect(verificada.ok()).toBeTruthy()
+  // Reconsulta pela API: a conta escrita pelo cadastro existe no servidor e o token que ela devolveu a lê.
+  const contaLida = await request.get('/api/v1/auth/me', { headers: { authorization: `Bearer ${(await verificada.json()).accessToken}` } })
+  expect(contaLida.status()).toBe(200)
+  expect(await contaLida.json()).toMatchObject({ nome: 'QA Desempenho', email, papel: 'usuario' })
   for (const caminho of ['/', '/prototipo.html', '/site-generico.html', '/documentacao', '/planos', '/termos', '/privacidade', '/p/ana', '/rota-alternativa-qa']) {
     const resposta = await request.get(caminho)
     expect(resposta.ok()).toBeTruthy()
@@ -59,6 +64,22 @@ test('Swagger funciona sob CSP bloqueante', async ({page})=>{
   expect(resposta?.headers()['content-security-policy']).toContain("script-src-attr 'none'")
   await expect(page.locator('.swagger-ui .info .title')).toBeVisible({timeout:20000})
   await expect(page.locator('.swagger-ui .opblock-tag').first()).toBeVisible()
+  await expect(page.locator('.swagger-ui .info .title')).toContainText('Prumo G3 | API da plataforma')
+  const filtro=page.getByRole('textbox',{name:'Filter by tag or path'})
+  await filtro.fill('Sites')
+  await expect(page.getByRole('link',{name:'Sites',exact:true})).toBeVisible()
+  await filtro.fill('/api/v1/me/sites/rascunho')
+  const salvar=page.locator('.opblock-put').filter({has:page.locator('.opblock-summary-path[data-path="/api/v1/me/sites/rascunho"]')})
+  await expect(salvar).toHaveCount(1)
+  // O filtro re-renderiza a lista; um clique no instante da troca cai em elemento substituído e não abre nada.
+  // Clica até a operação estar de fato aberta, em vez de supor que o primeiro clique valeu.
+  await expect(async()=>{
+    if(!((await salvar.getAttribute('class'))??'').includes('is-open')) await salvar.locator('.opblock-summary').click()
+    await expect(salvar).toHaveClass(/is-open/,{timeout:1000})
+  }).toPass({timeout:15000})
+  await expect(salvar.getByText('Como usar esta operação',{exact:true})).toBeVisible()
+  await expect(salvar.getByText('Arquivo responsável:',{exact:false}).first()).toBeVisible()
+  await expect(salvar.getByText('revisaoEsperada',{exact:false}).first()).toBeVisible()
   await page.evaluate(()=>{
     const script=document.createElement('script')
     script.textContent="document.documentElement.dataset.qaSwaggerInline='executou'"

@@ -1,5 +1,4 @@
 import type { FastifyInstance } from 'fastify'
-import { writeBody } from './documentos-openapi.js'
 
 // Fragmentos metálicos animados (fundo do site ou de uma seção). Ausente = desligado.
 const SCHEMA_FRAGMENTOS = {
@@ -229,9 +228,6 @@ const optionalUri = (description: string, example: string) => ({
   examples: [example],
 })
 
-const revisionWrite = (data: object, example: unknown) =>
-  writeBody(data, example, 'Corpo de escrita: versão atual + os dados novos.')
-
 export const registerOpenApiSchemas = (app: FastifyInstance) => {
   app.addSchema({
     $id: 'ErrorResponse',
@@ -289,7 +285,7 @@ export const registerOpenApiSchemas = (app: FastifyInstance) => {
         type: 'string',
         maxLength: 3000000,
         description:
-          'Foto (opcional): URL pública ou data URL de imagem. Para trocar só a foto, use PUT /api/v1/profile/photo.',
+          'Foto (opcional): URL pública ou data URL de imagem. Faz parte do documento do site e é salva por PUT /api/v1/me/sites/rascunho, na seção de identidade.',
         examples: ['https://exemplo.com/foto.jpg'],
       },
     },
@@ -1398,61 +1394,6 @@ export const registerOpenApiSchemas = (app: FastifyInstance) => {
     },
   })
 
-  app.addSchema({
-    $id: 'PortfolioSnapshot',
-    type: 'object',
-    description: 'Portfólio completo + controle de versão.',
-    required: ['revision', 'updatedAt', 'data'],
-    properties: {
-      revision: {
-        type: 'integer',
-        minimum: 1,
-        description: 'Versão atual dos dados.',
-        examples: [5],
-      },
-      updatedAt: {
-        type: 'string',
-        format: 'date-time',
-        description: 'Data da última alteração.',
-        examples: ['2025-01-15T12:00:00.000Z'],
-      },
-      data: { $ref: 'PortfolioDocument#' },
-    },
-  })
-
-  app.addSchema({
-    $id: 'ProfileWrite',
-    ...revisionWrite({ $ref: 'Profile#' }, examples.profile),
-  })
-
-  app.addSchema({
-    $id: 'HeroWrite',
-    ...revisionWrite({ $ref: 'HeroContent#' }, examples.hero),
-  })
-
-  app.addSchema({
-    $id: 'AboutWrite',
-    ...revisionWrite({ $ref: 'AboutContent#' }, examples.about),
-  })
-
-  app.addSchema({
-    $id: 'AppearanceWrite',
-    ...revisionWrite({ $ref: 'Appearance#' }, examples.appearance),
-  })
-
-  app.addSchema({
-    $id: 'AssistantWrite',
-    ...revisionWrite({ $ref: 'AssistantConfig#' }, examples.assistant),
-  })
-
-  app.addSchema({
-    $id: 'EditorWrite',
-    ...revisionWrite({ $ref: 'EditorState#' }, {
-      sectionLayouts: examples.sectionLayouts,
-      sectionIcons: { experience: examples.sectionIcon },
-      textStyles: { 'hero.title': examples.textStyle },
-      freeElements: [examples.freeElement],
-      assistantLayout: examples.assistantLayout,
-    }),
-  })
+  // PortfolioSnapshot e os corpos *Write do portfólio único saíram junto das rotas legadas:
+  // a API real devolve o documento do site escolhido por ?endereco=, com `revisao` e `publicado`.
 }

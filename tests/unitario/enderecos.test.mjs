@@ -14,6 +14,8 @@ const repositorio = new RepositorioPlataformaEmMemoria()
 const contas = {}
 let app
 let ip = 0
+const ROTA_RASCUNHO = '/api/v1/me/sites/rascunho'
+const ROTA_ENDERECO = '/api/v1/me/sites/endereco'
 const auth = (token) => ({ authorization: `Bearer ${token}` })
 const enviador = { estaConfigurado: () => true, enviar: async () => ({}) }
 
@@ -25,26 +27,28 @@ async function criarConta(chave) {
   contas[chave] = { token: resposta.json().accessToken, id: resposta.json().usuario.id, email }
 }
 
-const meuSite = async (chave, endereco) => (await app.inject({ method: 'GET', url: `/api/v1/me/portfolio${endereco ? `?endereco=${endereco}` : ''}`, headers: auth(contas[chave].token) })).json()
+const meuSite = async (chave, endereco) => (await app.inject({ method: 'GET', url: `${ROTA_RASCUNHO}${endereco ? `?endereco=${endereco}` : ''}`, headers: auth(contas[chave].token) })).json()
 const salvar = async (chave, publicado, site) => {
   const atual = site ?? await meuSite(chave)
   return app.inject({
-    method: 'PUT', url: `/api/v1/me/portfolio?endereco=${atual.endereco}`, headers: auth(contas[chave].token),
+    method: 'PUT', url: `${ROTA_RASCUNHO}?endereco=${atual.endereco}`, headers: auth(contas[chave].token),
     payload: { revisaoEsperada: atual.revisao, conteudo: atual.conteudo, publicado },
   })
 }
 const disponibilidade = async (chave, desejado, enderecoAtual) =>
   (await app.inject({
     method: 'GET',
-    url: `/api/v1/me/endereco/disponibilidade?desejado=${encodeURIComponent(desejado)}${enderecoAtual ? `&endereco=${encodeURIComponent(enderecoAtual)}` : ''}`,
+    url: `/api/v1/me/sites/endereco/disponibilidade?desejado=${encodeURIComponent(desejado)}${enderecoAtual ? `&endereco=${encodeURIComponent(enderecoAtual)}` : ''}`,
     headers: auth(contas[chave].token),
   })).json()
 const trocar = (chave, novoEndereco, { confirmacao, endereco } = {}) =>
   app.inject({
-    method: 'PUT', url: `/api/v1/me/endereco${endereco ? `?endereco=${encodeURIComponent(endereco)}` : ''}`, headers: auth(contas[chave].token),
+    // Os dois caminhos saem como constantes limpas: dentro de um template interpolado o inventário de
+    // testes não enxerga a rota e a escrita contava como "sem teste" apesar dos 11 cenários abaixo.
+    method: 'PUT', url: `${ROTA_ENDERECO}${endereco ? `?endereco=${encodeURIComponent(endereco)}` : ''}`, headers: auth(contas[chave].token),
     payload: { novoEndereco, ...(confirmacao === undefined ? {} : { confirmacao }) },
   })
-const visitar = (endereco) => app.inject({ method: 'GET', url: `/api/v1/portfolios/${endereco}` })
+const visitar = (endereco) => app.inject({ method: 'GET', url: `/api/v1/sites/${endereco}` })
 const paginaHtml = (endereco) => app.inject({ method: 'GET', url: `/p/${endereco}` })
 
 before(async () => {
@@ -131,13 +135,13 @@ test('endereço antigo continua abrindo o site: API, página HTML, contato, assi
   assert.equal(html.headers.location, `/p/${atual.endereco}`)
   assert.equal((await paginaHtml(atual.endereco)).statusCode, 200)
 
-  const contato = await app.inject({ method: 'POST', url: `/api/v1/portfolios/${antigo}/contato`, payload: { nome: 'Visitante', email: 'v@exemplo.com', mensagem: 'Oi pelo link antigo' } })
+  const contato = await app.inject({ method: 'POST', url: `/api/v1/sites/${antigo}/contato`, payload: { nome: 'Visitante', email: 'v@exemplo.com', mensagem: 'Oi pelo link antigo' } })
   assert.equal(contato.statusCode, 202, contato.body)
 
   // O assistente responde igual pelo alias e pelo endereço atual (mesmo site, mesma configuração).
   const mensagem = { message: 'Olá' }
-  const peloAlias = await app.inject({ method: 'POST', url: `/api/v1/portfolios/${antigo}/assistant/messages`, payload: mensagem })
-  const peloAtual = await app.inject({ method: 'POST', url: `/api/v1/portfolios/${atual.endereco}/assistant/messages`, payload: mensagem })
+  const peloAlias = await app.inject({ method: 'POST', url: `/api/v1/sites/${antigo}/assistant/messages`, payload: mensagem })
+  const peloAtual = await app.inject({ method: 'POST', url: `/api/v1/sites/${atual.endereco}/assistant/messages`, payload: mensagem })
   assert.equal(peloAlias.statusCode, peloAtual.statusCode)
   assert.notEqual(peloAlias.statusCode, 404, 'alias não pode parecer site inexistente')
 
@@ -184,12 +188,12 @@ test('site de outra conta é tratado como inexistente na troca de endereço', as
 })
 
 test('excluir o site libera o endereço atual e os aliases para outras contas', async () => {
-  const novo = await app.inject({ method: 'POST', url: '/api/v1/me/portfolios', headers: auth(contas.apagavel.token) })
+  const novo = await app.inject({ method: 'POST', url: '/api/v1/me/sites', headers: auth(contas.apagavel.token) })
   assert.equal(novo.statusCode, 201, novo.body)
   const enderecoGerado = novo.json().endereco
   const renomeado = await trocar('apagavel', 'temporario-apagavel', { endereco: enderecoGerado })
   assert.equal(renomeado.statusCode, 200, renomeado.body)
-  const excluido = await app.inject({ method: 'DELETE', url: '/api/v1/me/portfolios/temporario-apagavel', headers: auth(contas.apagavel.token) })
+  const excluido = await app.inject({ method: 'DELETE', url: '/api/v1/me/sites/temporario-apagavel', headers: auth(contas.apagavel.token) })
   assert.equal(excluido.statusCode, 204, excluido.body)
   assert.equal((await disponibilidade('outra', 'temporario-apagavel')).disponivel, true, 'endereço atual liberado')
   assert.equal((await disponibilidade('outra', enderecoGerado)).disponivel, true, 'alias liberado junto')
@@ -202,7 +206,7 @@ test('link curto e legado servem o mesmo site, com canonical curto e rotas prote
   assert.equal(legado.statusCode, 200)
   assert.equal(novo.body, legado.body)
   assert.ok(novo.body.includes('/' + atual.endereco + '"'))
-  assert.equal((await app.inject({ method: 'GET', url: '/api/v1/me/portfolio' })).statusCode, 401)
+  assert.equal((await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho' })).statusCode, 401)
   assert.equal((await app.inject({ method: 'GET', url: '/api/v1/rota-nao-existe' })).statusCode, 404)
   const ausente = await app.inject({ method: 'GET', url: '/nao-existe-qa-xyz' })
   assert.ok(ausente.body.includes('noindex'))

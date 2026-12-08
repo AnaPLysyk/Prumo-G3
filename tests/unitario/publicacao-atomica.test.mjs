@@ -26,12 +26,12 @@ before(async () => {
 
 after(async () => app.close())
 
-const meuSite = async () => (await app.inject({ method: 'GET', url: '/api/v1/me/portfolio', headers: auth(token) })).json()
+const meuSite = async () => (await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: auth(token) })).json()
 const gravar = (site, conteudo, publicado) => app.inject({
-  method: 'PUT', url: `/api/v1/me/portfolio?endereco=${site.endereco}`, headers: auth(token),
+  method: 'PUT', url: `/api/v1/me/sites/rascunho?endereco=${site.endereco}`, headers: auth(token),
   payload: { revisaoEsperada: site.revisao, conteudo, publicado },
 })
-const nomePublicado = async (endereco) => (await app.inject({ method: 'GET', url: `/api/v1/portfolios/${endereco}` })).json().conteudo?.profile?.name
+const nomePublicado = async (endereco) => (await app.inject({ method: 'GET', url: `/api/v1/sites/${endereco}` })).json().conteudo?.profile?.name
 
 test('uma publicação que falha preserva a última versão válida no ar', async () => {
   const site = await meuSite()
@@ -92,10 +92,10 @@ test('reiniciar a API não perde sessão, rascunho nem publicação (outro proce
   const reiniciada = await buildApp(opcoesDoApp(repositorio))
   await reiniciada.ready()
   try {
-    const comTokenAntigo = await reiniciada.inject({ method: 'GET', url: '/api/v1/me/portfolio', headers: auth(token) })
+    const comTokenAntigo = await reiniciada.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: auth(token) })
     assert.equal(comTokenAntigo.statusCode, 200, 'a sessão está no banco, então sobrevive ao reinício')
     assert.equal(comTokenAntigo.json().conteudo.profile.name, site.conteudo.profile.name, 'o rascunho está intacto')
-    assert.equal((await reiniciada.inject({ method: 'GET', url: `/api/v1/portfolios/${endereco}` })).json().conteudo.profile.name, publicadoAntes, 'o site continua publicado')
+    assert.equal((await reiniciada.inject({ method: 'GET', url: `/api/v1/sites/${endereco}` })).json().conteudo.profile.name, publicadoAntes, 'o site continua publicado')
   } finally {
     await reiniciada.close()
   }

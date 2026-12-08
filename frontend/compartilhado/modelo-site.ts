@@ -3,7 +3,6 @@ import {
   ESTILOS_INICIAIS,
   FONTES_EXTRAS,
   PALETAS_EXTRAS,
-  PARES_DE_FONTE,
   ehPaletaEscura,
   luminancia,
   misturarCores,

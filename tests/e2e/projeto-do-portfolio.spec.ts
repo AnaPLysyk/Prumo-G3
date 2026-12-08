@@ -46,4 +46,20 @@ test('o projeto não pede valor: tem situação do código como escolha e descri
   await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: 'salvas e publicadas' })).toBeVisible({ timeout: 20_000 })
   await page.getByRole('button', { name: 'Prévia da publicação' }).click().catch(() => undefined)
+
+  // Reconsulta do que a publicação gravou: a situação escolhida tem que estar no documento que o visitante
+  // recebe pela rota pública, não só na tela. É a promessa do arquivo, medida pela API.
+  const endereco = await page.evaluate(async () => {
+    const resposta = await fetch('/api/v1/me/sites/rascunho', { method: 'GET', headers: { Authorization: `Bearer ${sessionStorage.getItem('portfolio_access_token')}` } })
+    return (await resposta.json()).endereco as string
+  })
+  expect(endereco).toMatch(/^[a-z0-9-]+$/)
+  const publicado = await page.evaluate(async (e) => {
+    const resposta = await fetch(`/api/v1/sites/${e}`, { method: 'GET' })
+    return { status: resposta.status, json: await resposta.json() as Record<string, any> }
+  }, endereco)
+  expect(publicado.status).toBe(200)
+  expect(publicado.json.publicado, 'o documento público é a versão publicada').toBe(true)
+  const situacoes = (JSON.stringify(publicado.json.conteudo).match(/"preco":"[^"]*"/g) ?? []).sort()
+  expect(situacoes, `situações gravadas no documento publicado: ${JSON.stringify(situacoes)}`).toContain('"preco":"código privado"')
 })

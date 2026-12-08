@@ -13,7 +13,7 @@ const siteEmBranco = {
 
 test('em um site em branco, escolher G3 Institucional monta a página e a prévia anima a marca', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/, (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ endereco: 'g3', publicado: false, emExemplos: false, revisao: 1, conteudo: { website: siteEmBranco, profile: { name: '' } } }) }))
+  await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/, (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ endereco: 'g3', publicado: false, emExemplos: false, revisao: 1, conteudo: { website: siteEmBranco, profile: { name: '' } } }) }))
   await page.goto('/')
   await page.evaluate(() => sessionStorage.setItem('portfolio_access_token', 'token-de-teste'))
   await page.reload()
@@ -99,7 +99,7 @@ test('em um site em branco, escolher G3 Institucional monta a página e a prévi
 
 test('auditoria G3: os 17 componentes têm seleção e edição de conteúdo refletida na prévia', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/, rota => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ endereco: 'g3', publicado: false, emExemplos: false, revisao: 1, conteudo: { website: siteEmBranco, profile: { name: '' } } }) }))
+  await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/, rota => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ endereco: 'g3', publicado: false, emExemplos: false, revisao: 1, conteudo: { website: siteEmBranco, profile: { name: '' } } }) }))
   await page.goto('/')
   await page.evaluate(() => sessionStorage.setItem('portfolio_access_token', 'token-de-teste'))
   await page.reload()
@@ -191,7 +191,7 @@ test('G3: aparência editada persiste no rascunho e no site público real local'
   await expect.poll(() => titulo.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(original)
   const endereco = await page.evaluate(async () => {
     const token = sessionStorage.getItem('portfolio_access_token')
-    return (await (await fetch('/api/v1/me/portfolio', { headers: { Authorization: 'Bearer ' + token } })).json()).endereco
+    return (await (await fetch('/api/v1/me/sites/rascunho', { headers: { Authorization: 'Bearer ' + token } })).json()).endereco
   })
   await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: 'salvas e publicadas' })).toBeVisible()
@@ -209,7 +209,7 @@ test('G3: aparência editada persiste no rascunho e no site público real local'
 for (const largura of [320, 375, 390, 768, 1024, 1366, 1440, 1920]) {
   test(`o modelo G3 cabe sem rolagem horizontal em ${largura}px`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/, (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ endereco: 'g3', publicado: false, emExemplos: false, revisao: 1, conteudo: { website: siteEmBranco, profile: { name: '' } } }) }))
+    await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/, (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ endereco: 'g3', publicado: false, emExemplos: false, revisao: 1, conteudo: { website: siteEmBranco, profile: { name: '' } } }) }))
     await page.goto('/')
     await page.evaluate(() => sessionStorage.setItem('portfolio_access_token', 'token-de-teste'))
     await page.reload()

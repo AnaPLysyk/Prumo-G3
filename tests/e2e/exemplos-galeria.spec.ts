@@ -62,7 +62,7 @@ for (const largura of [1440, 390]) {
 test('os nove sites têm identidades visuais todas distintas', async ({ request, browser }) => {
   const documentos = []
   for (const item of semeados) {
-    const resposta = await (await request.get(`/api/v1/portfolios/${item.endereco}`)).json()
+    const resposta = await (await request.get(`/api/v1/sites/${item.endereco}`)).json()
     documentos.push({ chave: item.chave, website: resposta.conteudo.website })
   }
   const campos = [

@@ -1,8 +1,8 @@
 import {chromium,expect,test,type Page} from '@playwright/test'
 const site={versao:1,nome:'Coleções QA',tipo:'institucional',segmento:'',paginas:[{id:'p1',titulo:'Início',slug:'/',secoes:[{id:'s1',titulo:'Abertura',visivel:true,componentes:[]}]}],aparencia:{tipoDeFundo:'solido',corDeFundo:'#fff',corDoTexto:'#111111',corDosTitulos:'#111111',corDeDestaque:'#005862',imagemDeFundo:'',corSobreposta:'#000000',opacidadeSobreposta:0,inicioDoDegrade:'#ffffff',fimDoDegrade:'#eeeeee',fonte:'sans',larguraMaxima:1120,espacamento:32,colunasCelular:1,colunasTablet:2,colunasComputador:3,raioDaBorda:16,movimento:'suave'}}
 async function abrir(page:Page,captura:{corpo?:any}={},documento:unknown=site){
- await page.route(/\/api\/v1\/me\/portfolio(\?.*)?$/,r=>{const corpo=r.request().method()==='PUT'?r.request().postDataJSON():null;if(corpo)captura.corpo=corpo;return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({endereco:'colecoes-qa',publicado:false,revisao:corpo?2:1,conteudo:corpo?.conteudo??{website:documento,profile:{name:''}}})})})
- await page.route(/\/api\/v1\/me\/portfolios$/,r=>r.request().method()==='GET'?r.fulfill({json:[]}):r.fallback())
+ await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/,r=>{const corpo=r.request().method()==='PUT'?r.request().postDataJSON():null;if(corpo)captura.corpo=corpo;return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({endereco:'colecoes-qa',publicado:false,revisao:corpo?2:1,conteudo:corpo?.conteudo??{website:documento,profile:{name:''}}})})})
+ await page.route(/\/api\/v1\/me\/sites$/,r=>r.request().method()==='GET'?r.fulfill({json:[]}):r.fallback())
  await page.goto('/')
  await page.evaluate(()=>sessionStorage.setItem('portfolio_access_token','token-de-teste'))
  await page.reload()
@@ -236,18 +236,18 @@ test('cena 3D publicada preserva todas as propriedades e isola o rascunho',async
  const verifica=await request.post('/api/v1/auth/register/verify',{data:{email,codigo:'123456'}})
  expect(verifica.ok()).toBe(true)
  const headers={Authorization:'Bearer '+(await verifica.json()).accessToken}
- const resposta=await request.get('/api/v1/me/portfolio',{headers})
+ const resposta=await request.get('/api/v1/me/sites/rascunho',{headers})
  expect(resposta.ok()).toBe(true)
  const original=await resposta.json()
  const website=criarSite('branco','','Cena QA')
  const cena=criarComponente('cena-3d')
  cena.cena3d={forma:'anel',cor:'#704080',quantidade:3,metal:70,rugosidade:25,velocidade:0,inclinacao:45,giro:-35,luz:80,distancia:8,interativo:false,objetos:[{},{forma:'esfera',cor:'#123456',x:2,metal:10,escala:1.2},{}]}
  website.paginas=[{id:'pagina-qa',titulo:'Início',slug:'/',secoes:[{id:'secao-qa',titulo:'Cena QA',visivel:true,componentes:[cena]}]}]
- const caminho='/api/v1/me/portfolio?endereco='+encodeURIComponent(original.endereco)
+ const caminho='/api/v1/me/sites/rascunho?endereco='+encodeURIComponent(original.endereco)
  const publicada=await request.put(caminho,{headers,data:{revisaoEsperada:original.revisao,conteudo:{...original.conteudo,website},publicado:true}})
  expect(publicada.status(),await publicada.text()).toBe(200)
  const salvo=await publicada.json()
- const caminhoPublico='/api/v1/portfolios/'+encodeURIComponent(original.endereco)
+ const caminhoPublico='/api/v1/sites/'+encodeURIComponent(original.endereco)
  const buscarCena=async()=>{const r=await request.get(caminhoPublico);expect(r.status()).toBe(200);return (await r.json()).conteudo.website.paginas[0].secoes[0].componentes[0].cena3d}
  expect(await buscarCena()).toMatchObject(cena.cena3d)
  await page.goto('/p/'+original.endereco)

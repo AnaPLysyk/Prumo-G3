@@ -34,7 +34,7 @@ test('nenhum arquivo do portfólio falha ao carregar', async ({ page, baseURL })
 })
 
 test('a API da homologação publica o portfólio da Ana', async ({ request }) => {
-  const resposta = await request.get('/api/v1/portfolios/ana')
+  const resposta = await request.get('/api/v1/sites/ana')
   expect(resposta.status()).toBe(200)
   const portfolio = await resposta.json()
   expect(portfolio.publicado).toBe(true)

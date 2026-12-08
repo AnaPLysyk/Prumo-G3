@@ -32,18 +32,18 @@ async function criarConta(chave) {
 }
 
 const entrar = (chave) => app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { email: contas[chave].email, password: SENHA } })
-const meuSite = async (chave) => (await app.inject({ method: 'GET', url: '/api/v1/me/portfolio', headers: auth(contas[chave].token) })).json()
+const meuSite = async (chave) => (await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: auth(contas[chave].token) })).json()
 async function publicar(chave, nome) {
   const atual = await meuSite(chave)
   atual.conteudo.profile.name = nome
   const resposta = await app.inject({
-    method: 'PUT', url: `/api/v1/me/portfolio?endereco=${atual.endereco}`, headers: auth(contas[chave].token),
+    method: 'PUT', url: `/api/v1/me/sites/rascunho?endereco=${atual.endereco}`, headers: auth(contas[chave].token),
     payload: { revisaoEsperada: atual.revisao, conteudo: atual.conteudo, publicado: true },
   })
   assert.equal(resposta.statusCode, 200, resposta.body)
   return resposta.json()
 }
-const visitar = (endereco) => app.inject({ method: 'GET', url: `/api/v1/portfolios/${endereco}` })
+const visitar = (endereco) => app.inject({ method: 'GET', url: `/api/v1/sites/${endereco}` })
 const admin = (metodo, url, payload) => app.inject({ method: metodo, url, headers: auth(tokenAdmin), ...(payload ? { payload } : {}) })
 const detalhe = async (chave) => (await admin('GET', `/api/v1/admin/usuarios/${contas[chave].id}`)).json()
 
@@ -75,7 +75,7 @@ test('dado um usuário comum, quando chama a administração, então não passa 
     ['POST', `/api/v1/admin/usuarios/${contas.bloqueio.id}/remover`, { justificativa: 'tentativa indevida', confirmacaoDoEmail: contas.bloqueio.email }],
     ['POST', `/api/v1/admin/usuarios/${contas.bloqueio.id}/revogar-sessoes`, {}],
     ['POST', `/api/v1/admin/usuarios/${contas.bloqueio.id}/plano`, { planoId: 'designer', justificativa: 'tentativa indevida' }],
-    ['PUT', `/api/v1/admin/users/${contas.bloqueio.id}/status`, { status: 'bloqueado' }],
+    ['PUT', `/api/v1/admin/usuarios/${contas.bloqueio.id}/status`, { status: 'bloqueado' }],
     ['GET', '/api/v1/admin/sites'],
     ['POST', `/api/v1/admin/sites/${id}/suspender`, { justificativa: 'tentativa indevida' }],
   ]
@@ -92,12 +92,12 @@ test('bloqueio: sessão cai na hora, login e edição param, site sai do ar e o 
   const site = await publicar('bloqueio', 'Site do bloqueio')
   assert.equal((await visitar(site.endereco)).statusCode, 200)
 
-  const bloqueada = await admin('PUT', `/api/v1/admin/users/${contas.bloqueio.id}/status`, { status: 'bloqueado', justificativa: 'Uso indevido do site.' })
+  const bloqueada = await admin('PUT', `/api/v1/admin/usuarios/${contas.bloqueio.id}/status`, { status: 'bloqueado', justificativa: 'Uso indevido do site.' })
   assert.equal(bloqueada.statusCode, 204, bloqueada.body)
 
-  const comTokenAntigo = await app.inject({ method: 'GET', url: '/api/v1/me/portfolio', headers: auth(contas.bloqueio.token) })
+  const comTokenAntigo = await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: auth(contas.bloqueio.token) })
   assert.equal(comTokenAntigo.statusCode, 401, 'o token que já existia deixa de valer')
-  const gravando = await app.inject({ method: 'PUT', url: `/api/v1/me/portfolio?endereco=${site.endereco}`, headers: auth(contas.bloqueio.token), payload: { revisaoEsperada: site.revisao, conteudo: site.conteudo, publicado: true } })
+  const gravando = await app.inject({ method: 'PUT', url: `/api/v1/me/sites/rascunho?endereco=${site.endereco}`, headers: auth(contas.bloqueio.token), payload: { revisaoEsperada: site.revisao, conteudo: site.conteudo, publicado: true } })
   assert.equal(gravando.statusCode, 401, 'conta bloqueada não grava nem publica')
   assert.notEqual((await entrar('bloqueio')).statusCode, 200, 'conta bloqueada não entra')
   // O site continua guardado no banco, só não é servido.
@@ -112,7 +112,7 @@ test('bloqueio: sessão cai na hora, login e edição param, site sai do ar e o 
   assert.equal(detalheBloqueada.sites[0].motivoDaSuspensao, 'Conta bloqueada pela administração')
   assert.ok(detalheBloqueada.acoes.some((evento) => evento.acao === 'conta_bloqueada' && evento.detalhes.justificativa === 'Uso indevido do site.' && evento.administradoraId === idDaAdmin), 'bloqueio fica na auditoria')
 
-  assert.equal((await admin('PUT', `/api/v1/admin/users/${contas.bloqueio.id}/status`, { status: 'ativo' })).statusCode, 204)
+  assert.equal((await admin('PUT', `/api/v1/admin/usuarios/${contas.bloqueio.id}/status`, { status: 'ativo' })).statusCode, 204)
   const novaEntrada = await entrar('bloqueio')
   assert.equal(novaEntrada.statusCode, 200)
   contas.bloqueio.token = novaEntrada.json().accessToken
@@ -120,7 +120,7 @@ test('bloqueio: sessão cai na hora, login e edição param, site sai do ar e o 
 })
 
 test('a administradora principal não pode ser bloqueada nem removida', async () => {
-  const bloqueio = await admin('PUT', `/api/v1/admin/users/${idDaAdmin}/status`, { status: 'bloqueado' })
+  const bloqueio = await admin('PUT', `/api/v1/admin/usuarios/${idDaAdmin}/status`, { status: 'bloqueado' })
   assert.equal(bloqueio.statusCode, 403)
   assert.equal(bloqueio.json().code, 'CONTA_PROTEGIDA')
   const remocao = await admin('POST', `/api/v1/admin/usuarios/${idDaAdmin}/remover`, { justificativa: 'tentativa de remover', confirmacaoDoEmail: 'admin@teste.local' })
@@ -145,10 +145,10 @@ test('remoção lógica exige confirmação e justificativa, preserva histórico
   assert.ok(dias > 89 && dias < 91, 'retenção de 90 dias')
 
   assert.notEqual((await entrar('remocao')).statusCode, 200)
-  assert.equal((await app.inject({ method: 'GET', url: '/api/v1/me/portfolio', headers: auth(contas.remocao.token) })).statusCode, 401)
+  assert.equal((await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: auth(contas.remocao.token) })).statusCode, 401)
   assert.equal((await visitar(site.endereco)).statusCode, 403)
   assert.equal((await admin('POST', url, { justificativa: 'Pedido de encerramento da conta.', confirmacaoDoEmail: contas.remocao.email })).statusCode, 409, 'remover duas vezes')
-  assert.equal((await admin('PUT', `/api/v1/admin/users/${contas.remocao.id}/status`, { status: 'ativo' })).statusCode, 409, 'conta removida não volta por desbloqueio')
+  assert.equal((await admin('PUT', `/api/v1/admin/usuarios/${contas.remocao.id}/status`, { status: 'ativo' })).statusCode, 409, 'conta removida não volta por desbloqueio')
 
   const usuarios = (await admin('GET', '/api/v1/admin/usuarios?porPagina=100')).json()
   assert.ok(!usuarios.itens.some((item) => item.id === contas.remocao.id), 'removida some da lista padrão')
@@ -164,7 +164,7 @@ test('revogar sessões derruba o token sem bloquear a conta', async () => {
   const antes = await detalhe('sessoes')
   assert.ok(antes.sessoesAtivas >= 1)
   assert.equal((await admin('POST', `/api/v1/admin/usuarios/${contas.sessoes.id}/revogar-sessoes`, { justificativa: 'Suspeita de acesso indevido.' })).statusCode, 204)
-  assert.equal((await app.inject({ method: 'GET', url: '/api/v1/me/portfolio', headers: auth(contas.sessoes.token) })).statusCode, 401)
+  assert.equal((await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: auth(contas.sessoes.token) })).statusCode, 401)
   assert.equal((await entrar('sessoes')).statusCode, 200, 'a conta continua podendo entrar')
   assert.ok((await detalhe('sessoes')).acoes.some((evento) => evento.acao === 'sessoes_revogadas'))
 })
@@ -241,15 +241,15 @@ test('sites: lista com dono e plano, suspende um site só, e reativar respeita o
   const fora = await visitar(site.endereco)
   assert.equal(fora.statusCode, 403)
   assert.equal(fora.json().code, 'SITE_SUSPENSO')
-  const galeria = (await app.inject({ method: 'GET', url: '/api/v1/portfolios' })).body
+  const galeria = (await app.inject({ method: 'GET', url: '/api/v1/exemplos' })).body
   assert.ok(!galeria.includes(site.endereco), 'site suspenso sai da galeria')
   const marcado = (await admin('GET', '/api/v1/admin/sites?busca=sitesup@teste')).json().itens[0]
   assert.equal(marcado.disponibilidade, 'fora_do_ar')
   assert.equal(marcado.motivoDaSuspensao, 'Conteúdo em análise por denúncia.')
   assert.equal(marcado.suspensoPelaAdministracao, true)
-  assert.equal((await app.inject({ method: 'GET', url: '/api/v1/me/portfolio', headers: auth(contas.sitesup.token) })).statusCode, 200, 'o editor da pessoa segue funcionando')
+  assert.equal((await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: auth(contas.sitesup.token) })).statusCode, 200, 'o editor da pessoa segue funcionando')
   // A dona vê o site como fora do ar, com motivo genérico: a justificativa da administradora é anotação interna.
-  const dosSites = async () => (await app.inject({ method: 'GET', url: '/api/v1/me/portfolios', headers: auth(contas.sitesup.token) })).json()
+  const dosSites = async () => (await app.inject({ method: 'GET', url: '/api/v1/me/sites', headers: auth(contas.sitesup.token) })).json()
   const paraADona = (await dosSites()).find((item) => item.endereco === site.endereco)
   assert.equal(paraADona.suspenso, true)
   assert.equal(paraADona.motivoDaSuspensao, 'Suspenso pela administração')
@@ -269,9 +269,9 @@ test('sites: lista com dono e plano, suspende um site só, e reativar respeita o
 test('desbloquear não libera assinatura vencida: com o período gratuito expirado o site continua fora do ar', async () => {
   const site = await publicar('vencida', 'Site da conta vencida')
   assert.equal((await visitar(site.endereco)).statusCode, 200)
-  assert.equal((await admin('PUT', `/api/v1/admin/users/${contas.vencida.id}/status`, { status: 'bloqueado', justificativa: 'Teste de bloqueio.' })).statusCode, 204)
+  assert.equal((await admin('PUT', `/api/v1/admin/usuarios/${contas.vencida.id}/status`, { status: 'bloqueado', justificativa: 'Teste de bloqueio.' })).statusCode, 204)
   deslocamentoMs = 31 * DIA_MS // o relógio do servidor avança; nada de esperar de verdade
-  assert.equal((await admin('PUT', `/api/v1/admin/users/${contas.vencida.id}/status`, { status: 'ativo' })).statusCode, 204)
+  assert.equal((await admin('PUT', `/api/v1/admin/usuarios/${contas.vencida.id}/status`, { status: 'ativo' })).statusCode, 204)
   assert.equal((await entrar('vencida')).statusCode, 200, 'o login volta')
   const publico = await visitar(site.endereco)
   assert.equal(publico.statusCode, 403, 'mas o período já venceu')

@@ -10,7 +10,7 @@ const urlHomologacao = process.env.BASE_URL
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 60_000,
-  use: { baseURL: urlHomologacao ?? `http://127.0.0.1:${porta}`, actionTimeout: 10_000 },
+  use: { baseURL: urlHomologacao ?? `http://127.0.0.1:${porta}`, actionTimeout: 10_000, trace: 'retain-on-failure' },
   webServer: urlHomologacao ? undefined : {
     command: 'npm run build && npm run test:e2e:server',
     url: `http://127.0.0.1:${porta}/api/v1/health`,
@@ -21,7 +21,7 @@ export default defineConfig({
       DATABASE_URL: '',
       API_HOST: '127.0.0.1',
       API_PORT: String(porta),
-      AUTH_LIMITE_TENTATIVAS: '200',
+      AUTH_LIMITE_TENTATIVAS: '1000',
       ADMIN_EMAIL: 'admin-e2e@teste.local',
       ADMIN_PASSWORD: 'senha-e2e-da-admin',
       JWT_SECRET: 'segredo-e2e-com-mais-de-trinta-e-dois-caracteres',

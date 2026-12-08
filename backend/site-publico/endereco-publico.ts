@@ -38,8 +38,12 @@ export function problemaDoEndereco(endereco: string): string | null {
 
 // Rotas do produto nunca podem ser interpretadas como sites de clientes.
 const ROTAS_DA_PLATAFORMA = new Set(['exemplos','documentacao','planos','termos','privacidade','api','assets','docs','auth','admin','administracao','app','editor','login','logout','conta','me','p','prototipo','site-generico','sitemap'])
+// Formato que todo endereço de site guardado respeita: minúsculas, números e hífens entre palavras.
+export function enderecoComFormatoValido(endereco: string): boolean {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(endereco) && endereco.length <= 80
+}
 export function enderecoNaRaiz(endereco: string): boolean {
-  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(endereco) && endereco.length <= 80 && !ROTAS_DA_PLATAFORMA.has(endereco)
+  return enderecoComFormatoValido(endereco) && !ROTAS_DA_PLATAFORMA.has(endereco)
 }
 export function caminhoPublico(endereco: string): string {
   return (enderecoNaRaiz(endereco) ? '/' : '/p/') + encodeURIComponent(endereco)

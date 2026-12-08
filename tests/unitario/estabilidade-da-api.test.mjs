@@ -102,7 +102,7 @@ test('Brevo fora do ar: o envio de código falha de forma controlada e o resto d
     assert.equal((await app.inject({ method: 'GET', url: '/api/v1/health/ready' })).statusCode, 200, 'a plataforma continua pronta')
     const comSenha = await app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { email: 'comum@teste.local', password: 'senha-segura-123' } })
     assert.equal(comSenha.statusCode, 200, 'quem já tem conta entra normalmente')
-    assert.equal((await app.inject({ method: 'GET', url: '/api/v1/me/portfolio', headers: auth(tokenComum) })).statusCode, 200, 'o editor segue funcionando')
+    assert.equal((await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: auth(tokenComum) })).statusCode, 200, 'o editor segue funcionando')
   } finally {
     emailFora = false
   }

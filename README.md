@@ -134,11 +134,14 @@ Health:
 http://localhost:3333/api/v1/health
 ```
 
-Crie as tabelas antes do primeiro uso com PostgreSQL:
+Crie as tabelas antes do primeiro uso com PostgreSQL. Primeiro veja em qual banco o comando vai cair e o que falta aplicar — `db:migrate:check` não escreve nada:
 
 ```bash
+npm run db:migrate:check
 npm run db:migrate
 ```
+
+`db:migrate:check` imprime `MIGRATION_APLICADA`/`MIGRATION_PENDENTE` por arquivo, a linha `AMBIENTE | banco=...` e sai com código 1 quando há pendência. O schema que essas migrations produzem está medido em `docs/inventario-banco.json`; `npm run db:inventario:check` falha se o conjunto de arquivos deixar de gerar aquele estado.
 
 Sem `DATABASE_URL`, a API usa memória somente para desenvolvimento e testes.
 
@@ -152,10 +155,10 @@ Sem `DATABASE_URL`, a API usa memória somente para desenvolvimento e testes.
 - `/api/v1/auth/google` inicia OAuth; `/api/v1/auth/google/session` troca o ticket de uso único por uma sessão;
 - `/api/v1/auth/sessions` lista sessões, e `/api/v1/auth/sessions/:id` revoga uma sessão;
 - `PUT /api/v1/auth/password` altera a senha autenticada;
-- `GET/PUT /api/v1/me/portfolio` acessa somente o portfólio da sessão;
-- `GET /api/v1/portfolios/:endereco` expõe somente conteúdo publicado;
-- `/api/v1/admin/users` e `/api/v1/admin/usuarios` permitem à administradora listar, bloquear, revogar sessões e remover (logicamente) contas; `/api/v1/admin/sites` gerencia os sites;
-- usuários comuns não acessam escrita legada do portfólio da Ana.
+- `GET/PUT /api/v1/me/sites/rascunho` acessa somente o rascunho do site da sessão;
+- `GET /api/v1/sites/{endereco}` expõe somente conteúdo publicado;
+- `/api/v1/admin/usuarios` permite à administradora listar, bloquear, revogar sessões e remover (logicamente) contas; `/api/v1/admin/sites` gerencia os sites;
+- a conta comum só edita os próprios sites pelas rotas `/api/v1/me/sites/...`; as escritas administrativas de um site exigem autorização de edição da dona.
 
 O endereço público individual pode ser aberto como `/p/endereco` ou `/?portfolio=endereco` quando frontend e API estiverem no mesmo Web Service.
 
@@ -190,7 +193,7 @@ O motor não usa IA externa. Ele normaliza a pergunta, calcula uma pontuação d
 - `POST /api/v1/me/assistant/publish` publica uma cópia validada;
 - `POST /api/v1/me/assistant/lab/message` retorna resposta, caminho, percentual e diagnóstico;
 - `POST /api/v1/me/assistant/lab/tests` executa os cenários PASS/FAIL;
-- `POST /api/v1/portfolios/:endereco/assistant/messages` conversa somente com a versão pública.
+- `POST /api/v1/sites/{endereco}/assistant/messages` conversa somente com a versão pública.
 
 ## Cardápio com pedido, WhatsApp e movimento contínuo
 
@@ -287,14 +290,15 @@ Principais endpoints (lista completa em `/docs` e `docs/openapi.yaml`):
 
 - `GET /api/v1/health`
 - `GET /api/v1/exemplos` — galeria curada: portfólio da administradora e sites-modelo oficiais (contas `@exemplos.g3.invalid`) publicados, exceto os ocultados pela dona
-- `PUT /api/v1/me/exemplo` — a dona desmarca ou marca "Em exemplos" para ocultar ou mostrar o próprio site
+- `PUT /api/v1/me/sites/exemplo` — a dona desmarca ou marca "Em exemplos" para ocultar ou mostrar o próprio site
 - `POST /api/v1/auth/register`
 - `POST /api/v1/auth/login`
 - `GET /api/v1/auth/me`
 - `POST /api/v1/auth/logout`
-- `GET /api/v1/portfolio`
-- `PUT /api/v1/portfolio`
-- `POST /api/v1/assistant/messages`
+- `GET /api/v1/me/sites` — lista os sites da própria conta
+- `GET /api/v1/me/sites/rascunho` — rascunho do site escolhido (ou do principal)
+- `PUT /api/v1/me/sites/rascunho` — salva com `revisaoEsperada`
+- `POST /api/v1/sites/{endereco}/assistant/messages`
 
 ## Organização
 

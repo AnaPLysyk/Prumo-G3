@@ -27,7 +27,7 @@ async function publicar(page: Page) {
   await expect(page.getByText('Alterações salvas e publicadas.')).toBeVisible({ timeout: 30_000 })
   const token = await page.evaluate(() => sessionStorage.getItem('portfolio_access_token'))
   const corpo = await page.evaluate(async (acesso) => {
-    const resposta = await fetch('/api/v1/me/portfolio', { headers: { authorization: `Bearer ${acesso}` } })
+    const resposta = await fetch('/api/v1/me/sites/rascunho', { headers: { authorization: `Bearer ${acesso}` } })
     return resposta.json()
   }, token)
   const endereco = (corpo as { endereco: string }).endereco
