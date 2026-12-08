@@ -3,6 +3,7 @@ import type { WebsiteDocument } from '../../compartilhado/modelo-site'
 
 // Fala com a API e guarda a sessão na mesma chave que o editor (frontend/compartilhado/ponte-api.js) já usa.
 import { api, origemApi } from '../../compartilhado/origem-da-api'
+import { enderecoComFormatoValido } from '../../../backend/site-publico/endereco-publico'
 export { api }
 
 export interface MeuPortfolio {
@@ -405,8 +406,8 @@ const respostaIndisponivel = (resposta: Response) => resposta.status >= 500
 // Devolve null só quando a API respondeu que não há site para esta sessão (401, 403, 404).
 // Falha de rede e erro 5xx lançam ServicoIndisponivelError.
 export async function buscarMeuPortfolio(endereco?: string): Promise<MeuPortfolio | null> {
-  // Endereço público só tem letras minúsculas, números e hífens (ver endereco-publico.ts): qualquer outro valor não é de site nenhum.
-  if (endereco && !/^[a-z0-9-]{1,80}$/.test(endereco)) return null
+  // Formato canônico do endereço (endereco-publico.ts): qualquer outro valor não pode ser de site nenhum.
+  if (endereco && !enderecoComFormatoValido(endereco)) return null
   const resposta = await fetch(api(`/me/sites/rascunho${consultaDoSite(endereco)}`), { headers: cabecalho(), cache: 'no-store' }).catch(() => {
     throw new ServicoIndisponivelError()
   })
