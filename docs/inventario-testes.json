@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-08T06:31:17.953Z",
+  "geradoEm": "2026-12-08T06:54:37.786Z",
   "medido": {
     "arquivos": 189,
     "casos": 856,
     "assercoes": 6368,
-    "linhas": 25964,
+    "linhas": 25965,
     "rotasCitadas": 91,
     "caminhosRegistrados": 93,
     "operacoesRegistradas": 106,
@@ -50,7 +50,7 @@
       "arquivos": 2,
       "casos": 0,
       "assercoes": 30,
-      "linhas": 267
+      "linhas": 268
     },
     "sonda": {
       "arquivos": 35,
@@ -134,7 +134,7 @@
     "tests/e2e/largura-e-rolagem-do-site.spec.ts": "0ff850f7e565ed0d",
     "tests/e2e/layout-editor.spec.ts": "562aaf8a2b9ba428",
     "tests/e2e/mfa-administrativa.spec.ts": "dacf36904ec35ac8",
-    "tests/e2e/migrations-postgres-ci.mjs": "f2df5b7c846f80a3",
+    "tests/e2e/migrations-postgres-ci.mjs": "307260770d6fd2e1",
     "tests/e2e/modelo-g3-institucional.spec.ts": "fc4bb9f6ab21a499",
     "tests/e2e/modelos-completos-editor.spec.ts": "c7d974570dda774f",
     "tests/e2e/monitoramento-navegador.spec.ts": "99e85201e77affed",
@@ -1693,7 +1693,7 @@
         "natureza": "postgres-ci",
         "casos": 0,
         "assercoes": 18,
-        "linhas": 217,
+        "linhas": 218,
         "metodos": [],
         "status": [],
         "rotas": [],
