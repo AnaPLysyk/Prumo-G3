@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Contratos, inventários, segurança, testes unitários e pilotos de agenda: tudo o que não precisa de navegador.
+  # Contratos, inventários, segurança, unitários e pilotos de agenda (estes usam Chromium).
   contratos-e-unitarios:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -65,6 +65,9 @@ jobs:
 
       - name: Run unit tests
         run: npm run test:unit
+
+      - name: Install Playwright browser for appointment pilots
+        run: npx playwright install --with-deps chromium
 
       - name: Validate appointment and walk-in pilots
         env:
