@@ -38,6 +38,7 @@ const exemploDeMensagem = {
 const schemaMensagem = {
   type: 'object',
   required: ['id', 'nome', 'email', 'mensagem', 'criadaEm', 'lida', 'lidaEm', 'avisoEnviado'],
+  additionalProperties: false,
   properties: {
     id: { type: 'string', format: 'uuid' },
     nome: { type: 'string', examples: ['João Pereira'] },
@@ -69,7 +70,7 @@ export const registerContatoRoutes = async (
   const contatos = new ContatoService(repositorio, enviadorEmail, app.log, assinaturas)
 
   app.post<{ Params: { endereco: string }; Body: { nome: string; email: string; mensagem: string; empresa?: string } }>(
-    '/api/v1/portfolios/:endereco/contato',
+    '/api/v1/sites/:endereco/contato',
     {
       schema: {
         tags: ['Contact'],
@@ -104,6 +105,8 @@ export const registerContatoRoutes = async (
           202: {
             description: 'Mensagem recebida.',
             type: 'object',
+            required: ['message'],
+            additionalProperties: false,
             properties: { message: { type: 'string', examples: ['Mensagem enviada. Obrigado pelo contato!'] } },
           },
           400: err400,
@@ -146,6 +149,7 @@ export const registerContatoRoutes = async (
             description: 'Página de mensagens.',
             type: 'object',
             required: ['itens', 'total', 'limite', 'deslocamento'],
+            additionalProperties: false,
             properties: {
               itens: { type: 'array', items: schemaMensagem },
               total: { type: 'integer', description: 'Total de mensagens do site, ignorando a paginação.', examples: [1] },

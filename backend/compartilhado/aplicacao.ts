@@ -14,21 +14,13 @@ import { adminEmail, config, editorPassword, isLocalDevelopment, origemPublica, 
 import type { DadosSessao } from './contratos.js'
 import { criarRepositorioPlataforma, type RepositorioPlataforma } from './banco/repositorio-plataforma.js'
 import { registerOpenApiSchemas } from './documentos/schemas.js'
-import { documentarOperacoes } from './documentos/documentos-openapi.js'
-import type { OpenAPIV3 } from 'openapi-types'
-import { RevisionConflictError } from '../site-publico/banco/repositorio-portfolio.js'
-import { registerAppearanceRoutes } from '../editor/controlador-aparencia.js'
 import { registerAssistantRoutes } from '../assistente/controlador.js'
 import { registerAuthRoutes } from '../autenticacao/controlador.js'
 import { origemDoCookieValida, solicitaCookie, tokenDoCookie } from '../autenticacao/sessao-http.js'
 import { mfaAdminObrigatoria, versaoMfaAdmin } from '../autenticacao/mfa-admin.js'
-import { registerContentRoutes } from '../editor/controlador-conteudo.js'
-import { registerEditorRoutes } from '../editor/controlador-editor.js'
 import { registerGeracaoIARoutes } from '../editor/controlador-geracao-ia.js'
-import { registerExperienceRoutes } from '../editor/controlador-experiencia.js'
 import { registerHealthRoutes } from './controlador-saude.js'
 import { Monitoramento } from './monitoramento.js'
-import { registerPortfolioRoutes } from '../site-publico/controlador-publico.js'
 import { registerPortfolioUsuarioRoutes } from '../site-publico/controlador-usuario.js'
 import { registerDesempenhoRoutes } from '../site-publico/controlador-desempenho.js'
 import { registrarAgenda } from '../agendamentos/controlador.js'
@@ -39,8 +31,6 @@ import { AgendadorAgenda } from '../agendamentos/agendador.js'
 import { registrarWebhookAgenda } from '../agendamentos/webhook.js'
 import { ProcessadorAgenda, type ConfigProcessador } from '../agendamentos/processador.js'
 import { registerContatoRoutes } from '../site-publico/controlador-contato.js'
-import { registerProfileRoutes } from '../editor/controlador-perfil.js'
-import { registerProjectRoutes } from '../editor/controlador-projetos.js'
 import { registerUsuarioRoutes } from '../administracao/controlador-usuarios.js'
 import { ServicoAdministracao } from '../administracao/servico-administracao.js'
 import { registerAssinaturasRoutes } from '../assinaturas/controlador-assinaturas.js'
@@ -54,12 +44,26 @@ import { BrevoEmailSender } from '../autenticacao/servico-email.js'
 import type { DependenciasRotasAutenticacao } from '../autenticacao/controlador.js'
 import { ErroPortfolioUsuario, PortfolioUsuarioService } from '../site-publico/servico-usuario.js'
 import { aplicarMetadadosNoHtml, metadadosDoSite } from '../site-publico/metadados-da-pagina.js'
-import {
-  InvalidOrderError,
-  InvalidResourceIdError,
-  ResourceAlreadyExistsError,
-  ResourceNotFoundError,
-} from '../site-publico/servico-portfolio.js'
+
+// HTTP e mensagem de cada código de erro das regras de site, iguais aos dos controladores.
+// Fica fora dos controladores para que uma rota nova sem tratamento próprio não responda 500
+// nem invente um código diferente do que a API já promete.
+const RESPOSTA_DO_ERRO_DE_SITE: Record<string, { status: number; mensagem: string }> = {
+  PORTFOLIO_NAO_ENCONTRADO: { status: 404, mensagem: 'Site não encontrado nesta conta.' },
+  ULTIMO_SITE: { status: 409, mensagem: 'A conta precisa ficar com pelo menos um site.' },
+  SITE_NAO_PERMITIDO: { status: 403, mensagem: 'Esta conta não pode criar sites novos.' },
+  LIMITE_DE_SITES: { status: 409, mensagem: 'Limite de sites da conta atingido.' },
+  LIMITE_DE_PUBLICACAO: { status: 409, mensagem: 'Seu plano já está com o limite de sites publicados. Tire outro site do ar antes de publicar este.' },
+  CONFLITO_REVISAO: { status: 409, mensagem: 'O portfólio mudou. Recarregue antes de salvar.' },
+  ENDERECO_INVALIDO: { status: 400, mensagem: 'O endereço público não é válido.' },
+  ENDERECO_EM_USO: { status: 409, mensagem: 'Este endereço já está em uso. Escolha outro.' },
+  CONFIRMACAO_NECESSARIA: { status: 400, mensagem: 'Confirme a troca de endereço para continuar.' },
+  ELEMENTOS_INVALIDOS: { status: 400, mensagem: 'A estrutura de elementos do site não é válida.' },
+  ASSINATURA_NECESSARIA: { status: 402, mensagem: 'Para publicar, contrate um plano ou peça a liberação à administração. Você continua podendo editar e salvar rascunhos.' },
+  RECURSO_NAO_INCLUSO: { status: 403, mensagem: 'Seu plano não inclui este recurso.' },
+  CONTA_SUSPENSA: { status: 403, mensagem: 'Sua conta está suspensa pela administração e não pode publicar agora.' },
+  SITE_SUSPENSO: { status: 403, mensagem: 'Este site está temporariamente indisponível.' },
+}
 
 function caminhoDecodificado(url: string) {
   const semQuery = url.split('?')[0]
@@ -166,40 +170,68 @@ export const buildApp = async (options: {
   })
 
   await app.register(swagger, {
-    transformObject: (documento) => 'openapiObject' in documento ? documentarOperacoes(documento.openapiObject as OpenAPIV3.Document) : documento.swaggerObject,
     openapi: {
       info: {
-        title: 'Prumo G3 | API da plataforma',
+        title: 'Prumo G3 API',
         description: [
-
-          '### Entenda a plataforma',
-          'Prumo G3 é uma plataforma multiusuário e multissite. O navegador usa a API REST; o backend valida a sessão e as permissões, executa as regras de negócio e consulta o PostgreSQL. A API nunca recebe uma conexão SQL do cliente.',
+          '### O que é esta API?',
+          'Esta API é a forma de consultar e alterar os dados dos sites da plataforma: cada conta tem um ou mais sites, cada site tem um rascunho (o que a dona edita) e uma versão publicada (o que o visitante vê). Pelo Swagger você pode testar essas operações manualmente, sem precisar usar o frontend.',
           '',
-          '### Comece por aqui (em homologação isolada)',
-          '1. POST /api/v1/auth/login — entre com uma conta de teste; se houver MFA, conclua a verificação.',
-          '2. GET /api/v1/me/portfolios — liste os sites da própria conta. POST na mesma rota cria um rascunho.',
-          '3. GET /api/v1/me/portfolio?endereco=meu-site — leia o rascunho autorizado. Copie revisao e conteudo.',
-          '4. PUT /api/v1/me/portfolio?endereco=meu-site — envie revisaoEsperada, conteudo completo e publicado=false para salvar; true para publicar, sujeito às regras comerciais.',
-          '5. GET /api/v1/portfolios/{endereco} — consulta a versão publicada, sem login.',
+          '### Como testar um endpoint?',
+          '1. Abra o endpoint.',
+          '2. Clique em **Try it out**.',
+          '3. Preencha os campos mostrados.',
+          '4. Clique em **Execute**.',
+          '5. Confira o código e a resposta retornada.',
           '',
-          '### Como ler e executar',
-          'GET consulta; POST cria ou executa uma ação; PUT substitui ou atualiza conforme o contrato; PATCH altera campos específicos; DELETE remove ou revoga. Path é parte da URL, query vem após ?, header é informação de controle, body é o JSON enviado e response é a resposta.',
-          'Abra uma operação, leia descrição, Parameters, Request body e Responses. Try it out habilita os campos; Execute envia uma requisição real. O servidor padrão é o ambiente onde este Swagger foi aberto. Nunca execute escrita em produção por curiosidade.',
+          '### GET, POST, PUT e DELETE',
+          '- **GET** = consultar dados.',
+          '- **POST** = criar algo novo.',
+          '- **PUT** = alterar dados existentes.',
+          '- **DELETE** = remover.',
           '',
-          '### Identidade e segurança',
-          'Rotas /me usam a identidade da sessão; não aceite IDs de outras contas. Rotas /admin exigem papel administrativo. Rotas públicas de sites mostram conteúdo publicado. Nas sessões Bearer use accessToken no botão Authorize; fluxos HttpOnly usam cookie e cabeçalhos definidos pelo backend, não cole credenciais em exemplos.',
-          'O grupo Legado pertence ao portfólio original: não é o contrato de edição multissite. As escritas legadas são reservadas à administração. Não utilize essas operações para editar sites comuns.',
+          '### Login e token',
+          'Operações públicas ficam marcadas com 🔓 e as demais exigem login. Depois do login, a API devolve um `accessToken`. Esse token funciona como uma identificação temporária para permitir alterações. Copie o valor e informe no botão **Authorize**.',
           '',
-          '### Revisão e respostas',
-          'No G3 multiusuário o GET retorna revisao e o PUT recebe revisaoEsperada. Nos endpoints legados, os campos são revision e expectedRevision. Não misture os contratos. Em conflito de revisão (409), faça novo GET e reconcilie a mudança; outros 409 podem indicar limites ou duplicidade.',
-          '200 sucesso; 201 criado; 204 sem corpo; 400 dados inválidos; 401 sessão ausente/inválida; 402 assinatura necessária; 403 sem permissão; 404 recurso não encontrado no escopo; 409 conflito; 429 limite de tentativas; 503 serviço indisponível. Consulte os status específicos de cada operação.',
+          '### revisao e revisaoEsperada',
+          '`revisao` é o número da versão atual do site.',
+          '',
+          'Antes de alterar alguma informação, faça o GET correspondente e veja o valor de `revisao`.',
+          '',
+          'Ao salvar, envie esse mesmo número em `revisaoEsperada`.',
+          '',
+          'Isso evita que uma alteração sobrescreva outra feita depois.',
+          '',
+          'Exemplo curto:',
+          '',
+          'GET retornou: `revisao: 4`',
+          '',
+          'Então no PUT ou POST, envie: `revisaoEsperada: 4`',
+          '',
+          'Se retornar **409 CONFLITO_REVISAO**, faça um novo GET porque os dados mudaram.',
+          '',
+          '### Escolher qual site editar',
+          'Quem tem mais de um site escolhe o site com `?endereco=` nas rotas `/api/v1/me/sites/...`. Sem o parâmetro, vale o site principal da conta (o mais antigo). A lista completa está em `GET /api/v1/me/sites`.',
+          '',
+          '### Códigos de resposta',
+          '- **200** = operação realizada.',
+          '- **201** = item criado.',
+          '- **204** = operação realizada sem conteúdo na resposta.',
+          '- **400** = algum dado enviado está incorreto ou faltando.',
+          '- **401** = precisa fazer login ou o token não é mais válido.',
+          '- **402** = o plano atual não permite publicar (é preciso assinatura ou liberação).',
+          '- **403** = sem permissão para esta operação, ou recurso fora do plano.',
+          '- **404** = o site ou o item procurado não existe.',
+          '- **409** = os dados mudaram desde o último GET, ou a operação violaria um limite.',
+          '- **429** = muitas tentativas seguidas; aguarde antes de tentar de novo.',
+          '- **503** = autenticação ainda não foi configurada no ambiente.',
         ].join('\n'),
         version: '1.0.0',
       },
       servers: [
         {
-          url: '/',
-          description: 'Ambiente atual (use homologacao isolada para escrita)',
+          url: 'http://localhost:3333',
+          description: 'Desenvolvimento local',
         },
       ],
       components: {
@@ -213,18 +245,13 @@ export const buildApp = async (options: {
       },
       tags: [
         { name: 'Health', description: '🔓 Teste se a API está no ar' },
-        { name: 'Auth', description: 'Login e sessão. O token vai no botão Authorize' },
-        { name: 'Users', description: 'Contas e administração da plataforma' },
-        { name: 'Portfolio', description: 'Sites publicados e rascunhos por conta (multissite)' },
-        { name: 'Legado', description: 'Portfólio original; não utilizar para edição de sites de contas comuns' },
-        { name: 'Profile', description: 'Identidade, contato e foto' },
-        { name: 'Content', description: 'Home, Sobre, competências, formação e textos' },
-        { name: 'Projects', description: 'Projetos e ordenação' },
-        { name: 'Experience', description: 'Trajetória profissional e ordenação' },
-        { name: 'Appearance', description: 'Tema, cor, espaçamento e formato' },
-        { name: 'Editor', description: 'Layouts, ícones, estilos e elementos livres' },
-        { name: 'Assistant', description: 'Configuração, contextos e chat' },
+        { name: 'Auth', description: 'Cadastro, login e sessão. O token vai no botão Authorize' },
+        { name: 'Sites', description: '🔓 Site publicado e galeria de exemplos; 🔒 rascunho, criação, exclusão, endereço e publicação dos sites da própria conta' },
         { name: 'Contact', description: 'Formulário de contato dos sites e mensagens recebidas' },
+        { name: 'Desempenho', description: '🔓 Eventos de visita de um site; 🔒 métricas agregadas da própria conta e da plataforma' },
+        { name: 'Assistant', description: 'Configuração, contextos, fluxos e chat do assistente de cada site' },
+        { name: 'Editor', description: 'Geração de conteúdo por IA com cota do plano' },
+        { name: 'Users', description: 'Contas e administração da plataforma' },
         { name: 'Assinatura', description: 'Plano, Pix manual, assinatura e pagamentos da própria conta' },
         { name: 'Servicos', description: 'Solicitações de design e manutenção previstas no plano' },
         { name: 'Autorizacao', description: 'Autorização explícita de edição por site, com prazo e revogação' },
@@ -238,9 +265,11 @@ export const buildApp = async (options: {
     uiConfig: {
       docExpansion: 'list',
       deepLinking: true,
-      filter: true,
       defaultModelRendering: 'model',
       defaultModelsExpandDepth: -1,
+      // Com 106 operações ninguém procura rolando a página. O Swagger UI esconde a caixa de
+      // busca quando `filter` fica no padrão (false); ligado, a barra filtra por rota, resumo e tag.
+      filter: true,
     },
   })
 
@@ -279,10 +308,9 @@ export const buildApp = async (options: {
       caminho.startsWith('/api/v1/auth/') ||
       caminho.startsWith('/api/v1/me/') ||
       caminho.startsWith('/api/v1/admin/') ||
-      caminho === '/api/v1/assistant/messages' ||
       caminho === '/api/v1/editor/geracao-ia' ||
       (options.agendaPiloto && (caminho.startsWith('/api/v1/agenda/')||(options.agendaWebhookPiloto&&caminho==='/api/v1/agenda-webhook/whatsapp'))) ||
-      /^\/api\/v1\/portfolios\/[^/]+\/(assistant\/messages|contato|eventos)$/.test(caminho)
+      /^\/api\/v1\/sites\/[^/]+\/(assistant\/messages|contato|eventos)$/.test(caminho)
     if (!escrita || rotaNova || !caminho.startsWith('/api/v1/')) return
 
     const sessao = await request.jwtVerify<DadosSessao>()
@@ -300,7 +328,7 @@ export const buildApp = async (options: {
   const assinaturas = new ServicoAssinaturas(repositorioPlataforma, { enviadorEmail, relogio: options.relogio })
   const controleDePublicacao = options.publicacaoSemAssinatura ? undefined : assinaturas
   const administracao = new ServicoAdministracao(repositorioPlataforma, assinaturas, { relogio: options.relogio, emailDaAdministradoraPrincipal: adminEmail() })
-  await registerUsuarioRoutes(app, repositorioPlataforma, administracao, assinaturas)
+  await registerUsuarioRoutes(app, administracao, assinaturas)
   await registerPortfolioUsuarioRoutes(app, repositorioPlataforma, controleDePublicacao)
   await registerDesempenhoRoutes(app, repositorioPlataforma, controleDePublicacao)
   await registerAssinaturasRoutes(app, assinaturas)
@@ -355,13 +383,6 @@ export const buildApp = async (options: {
     app.addHook('onClose',async()=>{await agendador.parar()})
    }
   }
-  await registerPortfolioRoutes(app)
-  await registerProfileRoutes(app)
-  await registerContentRoutes(app)
-  await registerProjectRoutes(app)
-  await registerExperienceRoutes(app)
-  await registerAppearanceRoutes(app)
-  await registerEditorRoutes(app)
   await registerGeracaoIARoutes(app, repositorioPlataforma)
   await registerAssistantRoutes(app, repositorioPlataforma, controleDePublicacao)
 
@@ -390,63 +411,12 @@ export const buildApp = async (options: {
       })
     }
 
-    if (error instanceof RevisionConflictError) {
-      return reply.code(409).send({
-        code: 'REVISION_CONFLICT',
-        message:
-          'O portfólio foi alterado depois que esta edição começou. Recarregue a revisão atual antes de salvar.',
-        details: {
-          expectedRevision: error.expectedRevision,
-          currentRevision: error.currentRevision,
-        },
-      })
-    }
-
-    if (error instanceof ResourceNotFoundError) {
-      return reply.code(404).send({
-        code: 'RESOURCE_NOT_FOUND',
-        message: `${error.resource} não encontrado.`,
-        details: { id: error.id },
-      })
-    }
-
-    if (error instanceof ResourceAlreadyExistsError) {
-      return reply.code(409).send({
-        code: 'RESOURCE_ALREADY_EXISTS',
-        message: `${error.resource} já existe.`,
-        details: { id: error.id },
-      })
-    }
-
-    if (error instanceof InvalidOrderError) {
-      return reply.code(400).send({
-        code: 'INVALID_ORDER',
-        message:
-          'A ordenação precisa conter exatamente os IDs atuais, sem duplicidade.',
-        details: { resource: error.resource },
-      })
-    }
-
-    if (error instanceof InvalidResourceIdError) {
-      return reply.code(400).send({
-        code: 'RESOURCE_ID_MISMATCH',
-        message: 'O ID da URL deve ser o mesmo ID enviado no corpo.',
-        details: {
-          resource: error.resource,
-          pathId: error.pathId,
-          bodyId: error.bodyId,
-        },
-      })
-    }
-
+    // Rede de segurança: os controladores de site já tratam cada código explicitamente.
+    // A tabela abaixo mantém o mesmo HTTP de cada controlador quando um caminho novo esquece o tratamento.
     if (error instanceof ErroPortfolioUsuario) {
-      const conflito = error.codigo === 'CONFLITO_REVISAO'
-      return reply.code(conflito ? 409 : 404).send({
-        code: error.codigo,
-        message: conflito
-          ? 'O portfólio mudou. Recarregue antes de salvar.'
-          : 'Portfólio não encontrado.',
-      })
+      const resposta = RESPOSTA_DO_ERRO_DE_SITE[error.codigo] ?? { status: 409, mensagem: error.message }
+      const mensagem = error.message && error.message !== error.codigo ? error.message : resposta.mensagem
+      return reply.code(resposta.status).send({ code: error.codigo, message: mensagem })
     }
 
     if (error.code === 'FST_ERR_CTP_BODY_TOO_LARGE') {
@@ -529,10 +499,10 @@ export const buildApp = async (options: {
     }
     app.get<{ Params: { endereco: string } }>('/p/:endereco', {
       schema: {
-        tags: ['Portfolio'],
+        tags: ['Sites'],
         summary: 'Página HTML de um site publicado',
         description:
-          '🔓 Não exige login. Devolve a página do site com título, descrição, Open Graph e URL canônica do próprio site, para buscadores e prévias de compartilhamento. Endereço antigo (alias de uma troca de endereço) redireciona com 301 para o endereço atual. Endereço inexistente ou não publicado recebe metadados neutros com `noindex`. O conteúdo do site é carregado depois por `GET /api/v1/portfolios/{endereco}`.',
+          '🔓 Não exige login. Devolve a página do site com título, descrição, Open Graph e URL canônica do próprio site, para buscadores e prévias de compartilhamento. Endereço antigo (alias de uma troca de endereço) redireciona com 301 para o endereço atual. Endereço inexistente ou não publicado recebe metadados neutros com `noindex`. O conteúdo do site é carregado depois por `GET /api/v1/sites/{endereco}`.',
         params: {
           type: 'object',
           required: ['endereco'],

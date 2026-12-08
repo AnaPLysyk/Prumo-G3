@@ -28,7 +28,6 @@ import type {
   FiltroContatos,
   FiltroEventosEnvioEmail,
   MensagemContato,
-  PerfilGoogle,
   PeriodoGratuito,
   ResultadoCodigoAutenticacao,
   SessaoUsuario,

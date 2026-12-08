@@ -113,9 +113,10 @@ export async function semearExemplos({
     }
     if (!token) throw new Error(`Não foi possível entrar com ${email}.`)
 
-    const atual = await chamar(baseUrl, '/me/portfolio', { token })
-    if (atual.status !== 200) throw new Error(`Não foi possível ler o portfólio de ${email} (${atual.status}).`)
-    const salvo = await chamar(baseUrl, '/me/portfolio', {
+    // O site principal da conta de exemplo é lido e salvo pelas rotas de sites (sem `endereco`).
+    const atual = await chamar(baseUrl, '/me/sites/rascunho', { token })
+    if (atual.status !== 200) throw new Error(`Não foi possível ler o site de ${email} (${atual.status}).`)
+    const salvo = await chamar(baseUrl, '/me/sites/rascunho', {
       metodo: 'PUT',
       token,
       corpo: {
@@ -125,7 +126,7 @@ export async function semearExemplos({
       },
     })
     if (salvo.status !== 200) throw new Error(`Publicação de ${exemplo.chave} falhou (${salvo.status}): ${salvo.dados.message ?? ''}`)
-    const exposto = await chamar(baseUrl, '/me/exemplo', { metodo: 'PUT', token, corpo: { mostrar: true } })
+    const exposto = await chamar(baseUrl, '/me/sites/exemplo', { metodo: 'PUT', token, corpo: { mostrar: true } })
     if (exposto.status !== 200) throw new Error(`Não foi possível marcar ${exemplo.chave} em Exemplos (${exposto.status}).`)
     semeados.push({ chave: exemplo.chave, email, endereco: String(salvo.dados.endereco) })
   }

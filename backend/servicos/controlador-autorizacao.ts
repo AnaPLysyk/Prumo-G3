@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { DadosSessao } from '../compartilhado/contratos.js'
 import type { PortfolioDocument } from '../compartilhado/tipos.js'
-import { err400, err401, privateDoc, secured } from '../compartilhado/documentos/documentos-openapi.js'
+import { err400, err401, privateDoc, secured, siteDaDona } from '../compartilhado/documentos/documentos-openapi.js'
 import { ErroPortfolioUsuario } from '../site-publico/servico-usuario.js'
 import { ErroAutorizacao, type ServicoAutorizacao } from './servico-autorizacao.js'
 
@@ -10,6 +10,9 @@ const err403 = { $ref: 'ErrorResponse#' }
 const autorizacaoSchema = {
   type: 'object',
   required: ['id', 'usuarioId', 'portfolioId', 'endereco', 'concedidaPor', 'prazoEm', 'criadaEm'],
+  // `revogadaEm`/`revogadaPor` só existem depois de POST /me/autorizacoes/{id}/revogar; a autorização
+  // ativa omite as duas chaves (medido em T-013), por isso ficam fora de `required`.
+  additionalProperties: false,
   properties: {
     id: { type: 'string', format: 'uuid' },
     usuarioId: { type: 'string', format: 'uuid', description: 'Dona do site.' },
@@ -140,11 +143,19 @@ export const registerAutorizacaoRoutes = async (
           type: 'array',
           items: {
             type: 'object',
-            additionalProperties: true,
+            // Contrato fechado: só os campos de AutorizacaoEdicao + `situacao` + `cliente`,
+            // exatamente o que `listarParaAdministracao` monta.
+            additionalProperties: false,
+            required: [...autorizacaoSchema.required, 'situacao', 'cliente'],
             properties: {
               ...autorizacaoSchema.properties,
               situacao: { type: 'string', enum: ['ativa', 'vencida', 'revogada'] },
-              cliente: { type: 'object', properties: { nome: { type: 'string' }, email: { type: 'string' } } },
+              cliente: {
+                type: 'object',
+                additionalProperties: false,
+                required: ['nome', 'email'],
+                properties: { nome: { type: 'string' }, email: { type: 'string' } },
+              },
             },
           },
         },
@@ -164,7 +175,7 @@ export const registerAutorizacaoRoutes = async (
       security: secured,
       params: { type: 'object', required: ['endereco'], properties: { endereco: { type: 'string', minLength: 1, maxLength: 80 } } },
       response: {
-        200: { type: 'object', additionalProperties: true },
+        200: siteDaDona({ aliases: true }),
         401: err401, 403: err403, 404: { $ref: 'ErrorResponse#' },
       },
     },
@@ -184,7 +195,7 @@ export const registerAutorizacaoRoutes = async (
     schema: {
       tags: ['Comercial'],
       summary: 'Edita um site com autorização de edição ativa da dona',
-      description: privateDoc('Somente administradora, e só com autorização ativa da dona para ESTE site (403 AUTORIZACAO_NECESSARIA sem grant vigente). O corpo é o mesmo de PUT /me/portfolio: `revisaoEsperada`, `conteudo` e `publicado`. As regras da dona continuam valendo (conflito de revisão 409, limite de publicação 409, assinatura necessária para publicar 402). Cada edição fica na auditoria comercial e a dona recebe aviso por e-mail. Sem compartilhamento de senhas ou acesso irrestrito.'),
+      description: privateDoc('Somente administradora, e só com autorização ativa da dona para ESTE site (403 AUTORIZACAO_NECESSARIA sem grant vigente). O corpo é o mesmo de PUT /api/v1/me/sites/rascunho: `revisaoEsperada`, `conteudo` e `publicado`. As regras da dona continuam valendo (conflito de revisão 409, limite de publicação 409, assinatura necessária para publicar 402). Cada edição fica na auditoria comercial e a dona recebe aviso por e-mail. Sem compartilhamento de senhas ou acesso irrestrito.'),
       security: secured,
       params: { type: 'object', required: ['endereco'], properties: { endereco: { type: 'string', minLength: 1, maxLength: 80 } } },
       body: {
@@ -198,7 +209,7 @@ export const registerAutorizacaoRoutes = async (
         },
       },
       response: {
-        200: { type: 'object', additionalProperties: true },
+        200: siteDaDona(),
         400: err400, 401: err401, 402: { $ref: 'ErrorResponse#' }, 403: err403,
         404: { $ref: 'ErrorResponse#' }, 409: { $ref: 'ErrorResponse#' },
       },

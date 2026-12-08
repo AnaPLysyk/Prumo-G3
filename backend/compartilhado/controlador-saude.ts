@@ -5,6 +5,7 @@ import type { RepositorioPlataforma } from './banco/repositorio-plataforma.js'
 import type { EnviadorEmail } from '../autenticacao/servico-email.js'
 import type { Monitoramento } from './monitoramento.js'
 import { err401, privateDoc, publicDoc, secured } from './documentos/documentos-openapi.js'
+import { configuracaoInfraestruturaSchema, indiceDeCodigoSchema, infraestruturaSchema } from './documentos/contratos-comerciais.js'
 import { ErroInfraestrutura, ServicoInfraestrutura } from './servico-infraestrutura.js'
 
 // Tudo que não puder ser consultado de verdade volta como 'nao_verificado': a tela mostra "Não verificado"
@@ -34,6 +35,7 @@ export const registerHealthRoutes = async (
             description: 'Processo disponível.',
             type: 'object',
             required: ['status', 'service', 'timestamp'],
+            additionalProperties: false,
             properties: {
               status: { type: 'string', const: 'ok', description: 'Sempre "ok" quando o processo está no ar.', examples: ['ok'] },
               service: { type: 'string', description: 'Nome do serviço.', examples: ['ana-portfolio-api'] },
@@ -62,6 +64,7 @@ export const registerHealthRoutes = async (
             description: 'Apta a receber requisições.',
             type: 'object',
             required: ['status', 'banco'],
+            additionalProperties: false,
             properties: { status: { type: 'string', const: 'pronta' }, banco: { type: 'string', examples: ['ok'] } },
           },
           503: {
@@ -94,7 +97,7 @@ export const registerHealthRoutes = async (
           'Somente administradora. Estado da aplicação, do banco (com latência medida agora), do serviço de e-mails (configurado ou não), da leitura pública, latência e taxa de erros das últimas requisições (guardadas na memória do processo: reiniciar zera), versão e commit implantados e incidentes desde a última inicialização. O que não pode ser consultado pela aplicação (último deploy, backups, entrega real de e-mails) vem como `nao_verificado`. Não expõe credenciais.',
         ),
         security: secured,
-        response: { 200: { type: 'object', additionalProperties: true }, 401: err401, 403: { $ref: 'ErrorResponse#' } },
+        response: { 200: infraestruturaSchema, 401: err401, 403: { $ref: 'ErrorResponse#' } },
       },
     },
     async (request, reply) => {
@@ -150,7 +153,7 @@ export const registerHealthRoutes = async (
       summary: 'Índice de arquivos e declarações do código',
       description: privateDoc('Somente administradora. Metadados do código desta compilação: caminhos, linhas, declarações, dependências, referências HTTP e migrations. Não inclui conteúdo de arquivos, valores de configuração ou dados de contas.'),
       security: secured,
-      response: { 200: { type: 'array', items: { type: 'object', additionalProperties: true } }, 401: err401, 403: { $ref: 'ErrorResponse#' }, 503: { $ref: 'ErrorResponse#' } },
+      response: { 200: indiceDeCodigoSchema, 401: err401, 403: { $ref: 'ErrorResponse#' }, 503: { $ref: 'ErrorResponse#' } },
     },
   }, async (request, reply) => {
     const sessao = await request.jwtVerify<DadosSessao>()
@@ -181,7 +184,7 @@ export const registerHealthRoutes = async (
             observacoes: { type: 'string', maxLength: 1000 },
           },
         },
-        response: { 200: { type: 'object', additionalProperties: true }, 400: { $ref: 'ErrorResponse#' }, 401: err401, 403: { $ref: 'ErrorResponse#' } },
+        response: { 200: configuracaoInfraestruturaSchema, 400: { $ref: 'ErrorResponse#' }, 401: err401, 403: { $ref: 'ErrorResponse#' } },
       },
     },
     async (request, reply) => {
