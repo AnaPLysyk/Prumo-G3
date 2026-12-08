@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-08T15:04:24.759Z",
+  "geradoEm": "2026-12-08T15:05:43.333Z",
   "medido": {
     "arquivos": 189,
     "casos": 856,
-    "assercoes": 6369,
-    "linhas": 25980,
+    "assercoes": 6370,
+    "linhas": 25983,
     "rotasCitadas": 91,
     "caminhosRegistrados": 93,
     "operacoesRegistradas": 106,
@@ -43,8 +43,8 @@
     "playwright": {
       "arquivos": 63,
       "casos": 311,
-      "assercoes": 2892,
-      "linhas": 11920
+      "assercoes": 2893,
+      "linhas": 11923
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -100,7 +100,7 @@
     "tests/e2e/barra-da-conta.spec.ts": "afdb8ed61a21a589",
     "tests/e2e/biblioteca-entre-projetos.spec.ts": "d6df2e6c64c1df5a",
     "tests/e2e/busca-global.spec.ts": "0709dec521fe1f5d",
-    "tests/e2e/canvas-integral.spec.ts": "90a46f2b69bba6f7",
+    "tests/e2e/canvas-integral.spec.ts": "121a3d25f8f7c1e5",
     "tests/e2e/canvas-sem-faixa.spec.ts": "0fc59b6b59947f68",
     "tests/e2e/cardapio-pedido-whatsapp.spec.ts": "e63c7a58c6592501",
     "tests/e2e/central-administrativa.spec.ts": "8020fb7746c4e984",
@@ -679,8 +679,8 @@
         "arquivo": "tests/e2e/canvas-integral.spec.ts",
         "natureza": "playwright",
         "casos": 12,
-        "assercoes": 113,
-        "linhas": 380,
+        "assercoes": 114,
+        "linhas": 383,
         "metodos": [],
         "status": [
           "200"

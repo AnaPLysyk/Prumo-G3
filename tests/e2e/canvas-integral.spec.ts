@@ -248,6 +248,9 @@ for(const [width,height] of [[1440,900],[1366,636],[1024,600],[657,666],[390,844
   })
   for(const aba of ['Conteúdo','Aparência','Conteúdo']){
    await page.getByRole('navigation',{name:'Áreas do editor'}).getByRole('button',{name:aba,exact:true}).click()
+   // O CSS do editor é um chunk preguiçoso: mede só depois de ele assentar (estilo calculado e fontes prontos).
+   await page.evaluate(()=>document.fonts.ready)
+   await expect.poll(()=>corpo.evaluate(el=>getComputedStyle(el).flex)).toBe('1 1 0px')
    const m=await medir()
    expect(m.flex).toBe('1 1 0px')
    expect(Math.abs(m.rodape-m.lateral)).toBeLessThanOrEqual(2)
