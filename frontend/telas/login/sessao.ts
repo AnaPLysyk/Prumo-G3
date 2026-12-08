@@ -405,7 +405,9 @@ const respostaIndisponivel = (resposta: Response) => resposta.status >= 500
 // Devolve null só quando a API respondeu que não há site para esta sessão (401, 403, 404).
 // Falha de rede e erro 5xx lançam ServicoIndisponivelError.
 export async function buscarMeuPortfolio(endereco?: string): Promise<MeuPortfolio | null> {
-  const resposta = await fetch(api(`/me/sites/rascunho${endereco ? `?endereco=${encodeURIComponent(endereco)}` : ''}`), { headers: cabecalho(), cache: 'no-store' }).catch(() => {
+  // Endereço público só tem letras minúsculas, números e hífens (ver endereco-publico.ts): qualquer outro valor não é de site nenhum.
+  if (endereco && !/^[a-z0-9-]{1,80}$/.test(endereco)) return null
+  const resposta = await fetch(api(`/me/sites/rascunho${consultaDoSite(endereco)}`), { headers: cabecalho(), cache: 'no-store' }).catch(() => {
     throw new ServicoIndisponivelError()
   })
   if (respostaIndisponivel(resposta)) throw new ServicoIndisponivelError()
