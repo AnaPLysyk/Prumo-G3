@@ -14,6 +14,7 @@ import { adminEmail, config, editorPassword, isLocalDevelopment, origemPublica, 
 import type { DadosSessao } from './contratos.js'
 import { criarRepositorioPlataforma, type RepositorioPlataforma } from './banco/repositorio-plataforma.js'
 import { registerOpenApiSchemas } from './documentos/schemas.js'
+import { arquivoDoControlador, documentarOperacoes } from './documentos/documentos-openapi.js'
 import { registerAssistantRoutes } from '../assistente/controlador.js'
 import { registerAuthRoutes } from '../autenticacao/controlador.js'
 import { origemDoCookieValida, solicitaCookie, tokenDoCookie } from '../autenticacao/sessao-http.js'
@@ -169,10 +170,19 @@ export const buildApp = async (options: {
     },
   })
 
+  // Guarda qual controlador registrou cada rota, para o Swagger dizer o "arquivo responsável" sem lista manual.
+  const arquivosPorRota = new Map<string, string>()
+  app.addHook('onRoute', (rota) => {
+    const arquivo = arquivoDoControlador(new Error().stack)
+    if (!arquivo) return
+    for (const metodo of [rota.method].flat()) arquivosPorRota.set(`${metodo.toLowerCase()} ${rota.url.replace(/:(\w+)/g, '{$1}')}`, arquivo)
+  })
+
   await app.register(swagger, {
+    transformObject: (documento) => ('openapiObject' in documento ? documentarOperacoes(documento.openapiObject as never, arquivosPorRota) as never : documento.swaggerObject),
     openapi: {
       info: {
-        title: 'Prumo G3 API',
+        title: 'Prumo G3 | API da plataforma',
         description: [
           '### O que é esta API?',
           'Esta API é a forma de consultar e alterar os dados dos sites da plataforma: cada conta tem um ou mais sites, cada site tem um rascunho (o que a dona edita) e uma versão publicada (o que o visitante vê). Pelo Swagger você pode testar essas operações manualmente, sem precisar usar o frontend.',

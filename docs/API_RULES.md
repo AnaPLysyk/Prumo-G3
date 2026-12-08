@@ -20,7 +20,7 @@ A interface do Swagger está em `/docs`; o servidor padrão é o ambiente que se
 | Abrir o editor | GET /api/v1/me/sites/rascunho?endereco=meu-site | Sem body; o backend confere sessão e propriedade | backend/site-publico/controlador-usuario.ts |
 | Salvar | PUT /api/v1/me/sites/rascunho?endereco=meu-site | revisaoEsperada, conteudo completo devolvido pelo GET (com a alteração), publicado=false | backend/site-publico/controlador-usuario.ts |
 | Publicar | PUT /api/v1/me/sites/rascunho?endereco=meu-site | Mesma estrutura com publicado=true e a revisão atualizada; passa pela regra comercial | backend/site-publico/servico-usuario.ts |
-| Visitar | GET /api/v1/sites/meu-site | Sem body nem JWT | backend/site-publico/controlador-usuario.ts |
+| Visitar | GET /api/v1/sites/{endereco} | Sem body nem JWT; troque {endereco} por meu-site | backend/site-publico/controlador-usuario.ts |
 
 A versão atual do rascunho é `revisao`; no PUT envie `revisaoEsperada`. Não envie conteúdo parcial ou vazio na gravação.
 

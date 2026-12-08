@@ -1,14 +1,14 @@
 {
-  "geradoEm": "2026-12-07T21:24:07.594Z",
-  "migrations": 36,
-  "intervalo": "001-plataforma.sql .. 041-agenda-persistente.sql",
+  "geradoEm": "2026-12-08T06:04:47.409Z",
+  "migrations": 37,
+  "intervalo": "001-plataforma.sql .. 042-dicionario-de-dados.sql",
   "lacunasDeNumeracao": [
     "35 a 39"
   ],
   "medido": {
-    "arquivos": 36,
-    "sentencas": 123,
-    "statementsDeDados": 16,
+    "arquivos": 37,
+    "sentencas": 189,
+    "statementsDeDados": 82,
     "tabelas": 33,
     "colunas": 232,
     "fks": 38,
@@ -71,7 +71,8 @@
     "033-comunicacoes-comerciais.sql": "9992f27083bb2f48",
     "034-contrato-cobranca.sql": "f02474f31c03663f",
     "040-monitoramento-componentes.sql": "eb6875f37de2dbfa",
-    "041-agenda-persistente.sql": "b171e382e30dfef7"
+    "041-agenda-persistente.sql": "b171e382e30dfef7",
+    "042-dicionario-de-dados.sql": "9d92c449df73baa0"
   },
   "detalhes": {
     "fkSemTabelaDestino": [],

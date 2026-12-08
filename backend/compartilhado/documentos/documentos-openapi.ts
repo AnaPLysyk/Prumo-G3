@@ -145,3 +145,68 @@ export const err409Revision = errorBody(
   'O site mudou depois que esta edição começou. Recarregue a revisão atual antes de salvar.',
   { expectedRevision: 3, currentRevision: 4 },
 )
+
+// --- Explicação de cada operação no Swagger ---------------------------------------------------
+// Acrescenta ao fim da descrição de cada operação: quem pode chamar, a requisição, os parâmetros, os
+// campos do corpo e o ARQUIVO RESPONSÁVEL. O arquivo não vem de uma lista escrita à mão: é o arquivo do
+// controlador que registrou a rota, capturado na hora do registro (ver `arquivoDoControlador`).
+
+// A pilha de chamadas de `app.get(...)` aponta o controlador. Aceita o .ts (dev) e o .js (dist-server).
+export function arquivoDoControlador(pilha: string | undefined): string | undefined {
+  for (const linha of (pilha ?? '').split('\n')) {
+    const achado = /(?:backend|dist-server)[\\/]([^:()\s]*(?:controlador|aplicacao)[^:()\s]*?)\.(?:ts|js)/.exec(linha)
+    if (achado) return `backend/${achado[1].replace(/\\/g, '/')}.ts`
+  }
+  return undefined
+}
+
+type Operacao = {
+  description?: string
+  summary?: string
+  security?: unknown[]
+  parameters?: { name: string; in: string; required?: boolean; description?: string }[]
+  requestBody?: { content?: Record<string, { schema?: { properties?: Record<string, { type?: string; description?: string }>; required?: string[] } }> }
+  responses?: Record<string, unknown>
+  externalDocs?: { description: string; url: string }
+}
+type DocumentoOpenApi = { paths?: Record<string, Record<string, unknown>> }
+
+const ONDE_FICA_O_PARAMETRO: Record<string, string> = { path: 'parte da URL', query: 'depois do ?', header: 'cabeçalho', cookie: 'cookie' }
+
+export function documentarOperacoes(documento: DocumentoOpenApi, arquivosPorRota: Map<string, string>, repositorio = 'https://github.com/AnaPLysyk/G3/blob/dev/') {
+  for (const [caminho, itens] of Object.entries(documento.paths ?? {})) {
+    for (const metodo of ['get', 'post', 'put', 'patch', 'delete']) {
+      const operacao = itens[metodo] as Operacao | undefined
+      if (!operacao) continue
+
+      const exigeLogin = Boolean(operacao.security?.length)
+      const escopo = caminho.startsWith('/api/v1/admin/')
+        ? 'Administração: exige sessão e papel de administradora.'
+        : exigeLogin ? 'Exige sessão: a identidade vem do token, nunca do corpo.' : 'Pública: não exige login.'
+
+      const parametros = (operacao.parameters ?? []).map((p) => {
+        const onde = ONDE_FICA_O_PARAMETRO[p.in] ?? p.in
+        return `- \`${p.name}\` (${onde}${p.required ? ', obrigatório' : ''})${p.description ? `: ${p.description}` : ''}`
+      })
+      const corpo = operacao.requestBody?.content?.['application/json']?.schema
+      const campos = Object.entries(corpo?.properties ?? {}).map(([nome, campo]) => {
+        const obrigatorio = corpo?.required?.includes(nome) ? 'obrigatório' : 'opcional'
+        return `- \`${nome}\` (${obrigatorio}${campo.type ? `, ${campo.type}` : ''})${campo.description ? `: ${campo.description}` : ''}`
+      })
+
+      const arquivo = arquivosPorRota.get(`${metodo} ${caminho}`)
+      operacao.description = [
+        operacao.description ?? operacao.summary ?? '',
+        '### Como usar esta operação',
+        `**Quem pode chamar:** ${escopo}`,
+        `**Requisição:** \`${metodo.toUpperCase()} ${caminho}\``,
+        parametros.length ? `**Parâmetros:**\n${parametros.join('\n')}` : 'Não há parâmetros de URL.',
+        operacao.requestBody ? `**Corpo (body):** JSON com \`Content-Type: application/json\`.${campos.length ? `\n${campos.join('\n')}` : ''}` : 'Não envia corpo.',
+        `**Respostas possíveis:** ${Object.keys(operacao.responses ?? {}).join(', ')}.`,
+        arquivo ? `**Arquivo responsável:** \`${arquivo}\`` : '',
+      ].filter(Boolean).join('\n\n')
+      if (arquivo) operacao.externalDocs = { description: 'Abrir o arquivo responsável no GitHub (dev)', url: repositorio + arquivo }
+    }
+  }
+  return documento
+}

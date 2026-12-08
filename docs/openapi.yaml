@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: Prumo G3 API
+  title: Prumo G3 | API da plataforma
   description: >-
     ### O que é esta API?
 
@@ -4052,6 +4052,33 @@ paths:
         após a validação do código; a resposta não revela se o e-mail já está
         cadastrado. Repetir a solicitação após o intervalo mínimo reenvia o
         código.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `POST /api/v1/auth/register`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `nome` (obrigatório, string)
+
+        - `email` (obrigatório, string)
+
+        - `password` (obrigatório, string): Senha com pelo menos 8 caracteres.
+
+
+        **Respostas possíveis:** 202, 400, 429, 503.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -4130,6 +4157,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/auth/register/verify:
     post:
       summary: Confirma o cadastro e inicia uma sessão
@@ -4142,6 +4172,32 @@ paths:
         Valida o código temporário, cria a conta comum e seu portfólio vazio e
         devolve uma sessão revogável. O código expira em 10 minutos, permite até
         cinco tentativas e só pode ser usado uma vez.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `POST /api/v1/auth/register/verify`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `email` (obrigatório, string)
+
+        - `codigo` (obrigatório, string): Código de seis dígitos recebido por
+        e-mail.
+
+
+        **Respostas possíveis:** 200, 400, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -4276,6 +4332,9 @@ paths:
               example:
                 code: UNAUTHORIZED
                 message: Autenticação obrigatória ou token inválido.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/auth/login:
     post:
       summary: Autentica uma conta com senha
@@ -4285,6 +4344,22 @@ paths:
         🔓 **Não precisa de login.**
 
         Valida e-mail e senha no backend e cria uma sessão revogável.
+
+        ### Como usar esta operação
+
+        **Quem pode chamar:** Pública: não exige login.
+
+        **Requisição:** `POST /api/v1/auth/login`
+
+        Não há parâmetros de URL.
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+        - `email` (obrigatório, string)
+        - `password` (obrigatório, string)
+
+        **Respostas possíveis:** 200, 202, 400, 401, 429, 503.
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -4461,6 +4536,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/auth/login/code:
     post:
       summary: Solicita um código para entrar
@@ -4473,6 +4551,29 @@ paths:
         Envia um código de uso único ao e-mail de uma conta ativa. A resposta é
         igual para e-mails existentes e inexistentes. Repetir após o intervalo
         mínimo solicita um novo código.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `POST /api/v1/auth/login/code`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `email` (obrigatório, string)
+
+
+        **Respostas possíveis:** 202, 400, 429, 503.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -4538,6 +4639,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/auth/login/code/verify:
     post:
       summary: Valida o código de acesso
@@ -4549,6 +4653,32 @@ paths:
 
         Valida e consome o código de acesso por e-mail e cria uma sessão
         revogável.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `POST /api/v1/auth/login/code/verify`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `email` (obrigatório, string)
+
+        - `codigo` (obrigatório, string): Código de seis dígitos recebido por
+        e-mail.
+
+
+        **Respostas possíveis:** 200, 202, 400, 401, 429, 503.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -4725,6 +4855,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/auth/password/forgot:
     post:
       summary: Solicita a recuperação de senha
@@ -4737,6 +4870,29 @@ paths:
         Envia um código temporário para redefinir a senha. A resposta não revela
         se o e-mail está cadastrado. Repetir após o intervalo mínimo solicita um
         novo código.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `POST /api/v1/auth/password/forgot`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `email` (obrigatório, string)
+
+
+        **Respostas possíveis:** 202, 400, 429, 503.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -4802,6 +4958,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/auth/password/reset:
     post:
       summary: Redefine a senha com um código de e-mail
@@ -4813,6 +4972,34 @@ paths:
 
         Consome o código, atualiza a senha, encerra todas as sessões existentes
         e envia uma notificação de segurança.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `POST /api/v1/auth/password/reset`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `email` (obrigatório, string)
+
+        - `codigo` (obrigatório, string): Código de seis dígitos recebido por
+        e-mail.
+
+        - `senhaNova` (obrigatório, string): Senha com pelo menos 8 caracteres.
+
+
+        **Respostas possíveis:** 200, 400, 401, 429.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -4914,6 +5101,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/auth/google:
     get:
       summary: Inicia o login com Google
@@ -4925,6 +5115,27 @@ paths:
 
         Redireciona ao Google usando OAuth no servidor, state de uso único e
         PKCE. Exige GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `GET /api/v1/auth/google`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 302, 503.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       responses:
         "302":
           description: Redireciona para a página de autorização do Google.
@@ -4938,6 +5149,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/auth/google/start:
     post:
       summary: Prepara o login com Google
@@ -4949,6 +5163,27 @@ paths:
 
         Cria um state de uso único e um desafio PKCE; devolve a URL para abrir a
         autorização do Google.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `POST /api/v1/auth/google/start`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 503.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       responses:
         "200":
           description: Default Response
@@ -4969,6 +5204,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/auth/google/link:
     post:
       summary: Inicia a vinculação da conta Google autenticada
@@ -4980,6 +5218,28 @@ paths:
 
         Exige uma sessão ativa e que o Google use o mesmo e-mail verificado da
         conta Prumo.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/auth/google/link`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 503.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: &a1
         - bearerAuth: []
       responses:
@@ -5028,6 +5288,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/auth/google/callback:
     get:
       summary: Recebe a resposta do Google OAuth
@@ -5041,6 +5304,33 @@ paths:
         vinculação. Em uma conta nova, orienta a pessoa a definir uma senha
         própria do Prumo com código enviado ao e-mail. A sessão de login é
         trocada por um ticket curto de uso único; o JWT não aparece na URL.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `GET /api/v1/auth/google/callback`
+
+
+        **Parâmetros:**
+
+        - `code` (depois do ?)
+
+        - `state` (depois do ?)
+
+        - `error` (depois do ?)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 302.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -5064,6 +5354,9 @@ paths:
             application/json:
               schema:
                 description: Retorna à aplicação após o fluxo Google.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/auth/google/session:
     post:
       summary: Troca um ticket Google por uma sessão
@@ -5075,6 +5368,29 @@ paths:
 
         Consome um ticket de curta duração e uso único, criado no callback
         OAuth, e devolve um JWT revogável.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `POST /api/v1/auth/google/session`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `ticket` (obrigatório, string)
+
+
+        **Respostas possíveis:** 200, 202, 400, 401, 429, 503.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -5246,6 +5562,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/auth/mfa/verify:
     post:
       summary: Confirma o segundo fator administrativo
@@ -5258,6 +5577,33 @@ paths:
         Exige desafio de autenticação primária ainda válido e código do
         aplicativo autenticador. Máximo cinco tentativas; códigos e desafios não
         podem ser reutilizados.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `POST /api/v1/auth/mfa/verify`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `desafio` (obrigatório, string)
+
+        - `codigo` (obrigatório, string)
+
+        - `recuperacao` (opcional, boolean)
+
+
+        **Respostas possíveis:** 200, 400, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -5395,6 +5741,9 @@ paths:
               example:
                 code: UNAUTHORIZED
                 message: Autenticação obrigatória ou token inválido.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/auth/me:
     get:
       summary: Retorna a conta autenticada
@@ -5407,6 +5756,28 @@ paths:
         Confirma a sessão e retorna somente dados públicos da conta. Se a conta
         deixou de existir enquanto o token ainda valia, responde 200 com corpo
         `null`: o cliente trata como sessão encerrada.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/auth/me`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -5471,6 +5842,9 @@ paths:
               example:
                 code: UNAUTHORIZED
                 message: Autenticação obrigatória ou token inválido.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/auth/sessions:
     get:
       summary: Lista as sessões ativas da conta
@@ -5482,6 +5856,28 @@ paths:
 
         Retorna somente identificador, data de criação, expiração e indicação da
         sessão atual. Tokens e hashes nunca são expostos.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/auth/sessions`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -5537,15 +5933,43 @@ paths:
               example:
                 code: UNAUTHORIZED
                 message: Autenticação obrigatória ou token inválido.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/auth/sessions/{id}:
     delete:
       summary: Revoga uma sessão da conta
       tags:
         - Auth
-      description: |-
+      description: >-
         🔒 **Precisa de login.**
 
+
         Só pode revogar uma sessão pertencente à conta autenticada.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `DELETE /api/v1/auth/sessions/{id}`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 204, 400, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -5609,15 +6033,41 @@ paths:
               example:
                 code: UNAUTHORIZED
                 message: Autenticação obrigatória ou token inválido.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/auth/logout:
     post:
       summary: Encerra a sessão atual
       tags:
         - Auth
-      description: |-
+      description: >-
         🔒 **Precisa de login.**
 
+
         Revoga a sessão no servidor; o mesmo token deixa de ser aceito.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/auth/logout`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 204, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "204":
@@ -5648,6 +6098,9 @@ paths:
               example:
                 code: UNAUTHORIZED
                 message: Autenticação obrigatória ou token inválido.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/auth/password:
     put:
       summary: Altera a senha da conta autenticada
@@ -5659,6 +6112,32 @@ paths:
 
         Exige a senha atual e revoga todas as sessões. Envia uma notificação de
         segurança por e-mail.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `PUT /api/v1/auth/password`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `senhaAtual` (obrigatório, string)
+
+        - `senhaNova` (obrigatório, string): Senha com pelo menos 8 caracteres.
+
+
+        **Respostas possíveis:** 200, 400, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -5750,6 +6229,9 @@ paths:
               example:
                 code: UNAUTHORIZED
                 message: Autenticação obrigatória ou token inválido.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/auth/account:
     patch:
       summary: Atualiza os dados da conta autenticada
@@ -5761,6 +6243,30 @@ paths:
 
         Hoje só o nome pode ser alterado. A troca de e-mail exige verificação e
         não está disponível.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `PATCH /api/v1/auth/account`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `nome` (obrigatório, string)
+
+
+        **Respostas possíveis:** 200, 400, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -5865,6 +6371,9 @@ paths:
               example:
                 code: UNAUTHORIZED
                 message: Autenticação obrigatória ou token inválido.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
     delete:
       summary: Exclui definitivamente a conta autenticada
       tags:
@@ -5876,6 +6385,30 @@ paths:
         Apaga a conta, o site (rascunho e publicado), as sessões e o vínculo
         Google. Não há como desfazer. Exige o e-mail da conta digitado em
         `confirmacaoEmail`. A conta da administradora não pode ser excluída.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `DELETE /api/v1/auth/account`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `confirmacaoEmail` (obrigatório, string)
+
+
+        **Respostas possíveis:** 204, 400, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -5953,6 +6486,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/health:
     get:
       summary: "Liveness: verifica se o processo da API está no ar"
@@ -5965,6 +6501,27 @@ paths:
         Teste rápido: se responder `status: "ok"`, o processo está funcionando.
         **Não** consulta o banco; para saber se a API está apta a atender use
         `GET /api/v1/health/ready`.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `GET /api/v1/health`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       responses:
         "200":
           description: Processo disponível.
@@ -5994,6 +6551,9 @@ paths:
                     format: date-time
                     description: Hora atual do servidor.
                     example: 2025-01-15T12:00:00.000Z
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/health/ready:
     get:
       summary: "Readiness: verifica se a API está apta a receber requisições"
@@ -6006,6 +6566,27 @@ paths:
         Confere a dependência crítica (banco de dados) com limite de 3 segundos.
         `200` quando o banco responde; `503` quando não responde. Não expõe
         credenciais nem detalhes internos.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `GET /api/v1/health/ready`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 503.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       responses:
         "200":
           description: Apta a receber requisições.
@@ -6044,6 +6625,9 @@ paths:
                   banco:
                     type: string
                     example: falha
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/infraestrutura:
     get:
       summary: Diagnóstico de infraestrutura (administradora)
@@ -6060,6 +6644,28 @@ paths:
         incidentes desde a última inicialização. O que não pode ser consultado
         pela aplicação (último deploy, backups, entrega real de e-mails) vem
         como `nao_verificado`. Não expõe credenciais.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/infraestrutura`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -6349,6 +6955,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/documentacao-codigo:
     get:
       summary: Índice de arquivos e declarações do código
@@ -6361,6 +6970,28 @@ paths:
         Somente administradora. Metadados do código desta compilação: caminhos,
         linhas, declarações, dependências, referências HTTP e migrations. Não
         inclui conteúdo de arquivos, valores de configuração ou dados de contas.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/documentacao-codigo`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 403, 503.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -6518,6 +7149,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/infraestrutura/configuracao:
     put:
       summary: Atualiza o inventário da infraestrutura
@@ -6531,6 +7165,32 @@ paths:
         sustentam o sistema. Não aceita nem deve receber credenciais, chaves,
         tokens ou endereços privados. A alteração fica registrada na auditoria
         comercial.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `PUT /api/v1/admin/infraestrutura/configuracao`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `itens` (obrigatório, array)
+
+        - `observacoes` (opcional, string)
+
+
+        **Respostas possíveis:** 200, 400, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -6657,6 +7317,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/usuarios/{id}/status:
     put:
       summary: Bloqueia ou desbloqueia uma conta
@@ -6673,6 +7336,34 @@ paths:
         calculado pela data. A administradora principal e contas removidas
         devolvem erro. Toda alteração fica na auditoria; a justificativa é
         opcional aqui.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `PUT /api/v1/admin/usuarios/{id}/status`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `status` (obrigatório, string)
+
+        - `justificativa` (opcional, string)
+
+
+        **Respostas possíveis:** 204, 400, 401, 403, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -6775,6 +7466,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/usuarios:
     get:
       summary: Lista as contas com busca, filtros e paginação
@@ -6792,6 +7486,43 @@ paths:
         `statusDaConta=removido`. Contas com papel de administradora ficam de
         fora desta lista (a equipe de gestão tem rota própria). Nunca devolve
         senha, hash ou token.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/usuarios`
+
+
+        **Parâmetros:**
+
+        - `busca` (depois do ?): Parte do nome ou do e-mail.
+
+        - `plano` (depois do ?): Id do plano (gratuito, essencial, designer,
+        designer-manutencao).
+
+        - `statusDaConta` (depois do ?)
+
+        - `situacao` (depois do ?): Situação financeira da assinatura.
+
+        - `vencimento` (depois do ?)
+
+        - `pagina` (depois do ?)
+
+        - `porPagina` (depois do ?)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 400, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -7220,6 +7951,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/usuarios/{id}:
     get:
       summary: Detalha uma conta
@@ -7233,6 +7967,30 @@ paths:
         gratuito, todos os sites da conta (com disponibilidade e motivo de
         suspensão), quantidade de sessões ativas e o histórico de ações
         administrativas. Sem senha, hash ou token.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/usuarios/{id}`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 400, 401, 403, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -7759,6 +8517,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/administradores:
     get:
       summary: Lista quem administra a plataforma
@@ -7773,6 +8534,28 @@ paths:
         **principal** (a conta de gestão original) vem com `principal: true` e
         não pode ser rebaixada. As contas comuns ficam em `GET
         /api/v1/admin/usuarios`.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/administradores`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -7838,6 +8621,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/usuarios/{id}/papel:
     put:
       summary: Marca ou desmarca uma conta como administradora
@@ -7856,6 +8642,35 @@ paths:
         vale para a própria conta (409), só contas ativas podem ser promovidas
         (409), a administradora principal não pode ser rebaixada (403) e a
         plataforma precisa de ao menos uma administradora (409).
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `PUT /api/v1/admin/usuarios/{id}/papel`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `papel` (obrigatório, string)
+
+        - `justificativa` (obrigatório, string): Motivo da mudança; aparece no
+        histórico.
+
+
+        **Respostas possíveis:** 204, 400, 401, 403, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -7960,6 +8775,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/usuarios/{id}/revogar-sessoes:
     post:
       summary: Encerra todas as sessões da conta
@@ -7971,6 +8789,33 @@ paths:
 
         Somente administradora. A pessoa precisa entrar de novo; nada é
         bloqueado. Fica na auditoria.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `POST /api/v1/admin/usuarios/{id}/revogar-sessoes`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `justificativa` (opcional, string): Motivo da operação; fica na
+        auditoria.
+
+
+        **Respostas possíveis:** 204, 400, 401, 403, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -8066,6 +8911,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/usuarios/{id}/remover:
     post:
       summary: Remove a conta (exclusão lógica)
@@ -8082,6 +8930,35 @@ paths:
         definitiva depois disso é decisão manual da administradora
         (`exclusaoDefinitivaApos`). A administradora principal não pode ser
         removida.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `POST /api/v1/admin/usuarios/{id}/remover`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `justificativa` (obrigatório, string)
+
+        - `confirmacaoDoEmail` (obrigatório, string): E-mail da conta, digitado
+        para confirmar.
+
+
+        **Respostas possíveis:** 200, 400, 401, 403, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -8195,6 +9072,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/usuarios/{id}/plano:
     post:
       summary: Troca o plano de uma conta com assinatura contratada
@@ -8208,6 +9088,34 @@ paths:
         e mantém o vencimento. **Não cria pagamento** e não altera os pagamentos
         já registrados (eles guardam o valor da época). Só vale para quem já
         contratou; para liberar a publicação sem pagamento use a cortesia.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `POST /api/v1/admin/usuarios/{id}/plano`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `planoId` (obrigatório, string)
+
+        - `justificativa` (obrigatório, string)
+
+
+        **Respostas possíveis:** 200, 400, 401, 403, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -8363,6 +9271,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/sites:
     get:
       summary: Lista todos os sites da plataforma
@@ -8376,6 +9287,37 @@ paths:
         endereço público (`/p/:endereco`), tipo, publicação, criação, última
         atualização, `disponibilidade` (`no_ar` ou `fora_do_ar`) e o
         `motivoDaSuspensao` quando existir. Não devolve o conteúdo do site.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/sites`
+
+
+        **Parâmetros:**
+
+        - `busca` (depois do ?): Parte do nome, do endereço, do nome ou do
+        e-mail do proprietário.
+
+        - `publicacao` (depois do ?)
+
+        - `pagina` (depois do ?)
+
+        - `porPagina` (depois do ?)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 400, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -8572,6 +9514,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/sites/{id}/suspender:
     post:
       summary: Suspende um site
@@ -8585,6 +9530,33 @@ paths:
         assistente, contato e galeria); o conteúdo e o endereço ficam guardados
         e o editor da pessoa continua funcionando. Sites da administradora não
         podem ser suspensos.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `POST /api/v1/admin/sites/{id}/suspender`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `justificativa` (obrigatório, string): Motivo da operação; fica na
+        auditoria.
+
+
+        **Respostas possíveis:** 200, 400, 401, 403, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -8714,6 +9686,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/sites/{id}/reativar:
     post:
       summary: Reativa um site suspenso
@@ -8725,6 +9700,33 @@ paths:
 
         Somente administradora. Remove só a suspensão do site; conta bloqueada,
         conta suspensa ou assinatura vencida continuam tirando o site do ar.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `POST /api/v1/admin/sites/{id}/reativar`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `justificativa` (obrigatório, string): Motivo da operação; fica na
+        auditoria.
+
+
+        **Respostas possíveis:** 200, 400, 401, 403, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -8854,6 +9856,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/sites/{endereco}:
     get:
       summary: Exibe um site publicado
@@ -8871,6 +9876,29 @@ paths:
         resposta é o JSON já montado e guardado em cache com ETag, com
         exatamente as chaves descritas aqui: id e usuarioId são internos e a
         página pública não os usa.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `GET /api/v1/sites/{endereco}`
+
+
+        **Parâmetros:**
+
+        - `endereco` (parte da URL, obrigatório)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 403, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -8936,6 +9964,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/exemplos:
     get:
       summary: Lista os sites de exemplo
@@ -8949,6 +9980,27 @@ paths:
         desmarcando "Em exemplos". O site da administradora fica primeiro. Cada
         item traz o endereço, o título, o tipo e um identificador anônimo do
         "dono": quem tem mais de um site publicado aparece como um carrossel.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `GET /api/v1/exemplos`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       responses:
         "200":
           description: Default Response
@@ -8999,6 +10051,9 @@ paths:
                     atualizadoEm:
                       type: string
                       format: date-time
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/sites/exemplo:
     put:
       summary: Escolhe se o próprio site aparece na página de exemplos
@@ -9011,6 +10066,34 @@ paths:
         A opção começa ligada para contas novas e existentes. Sites publicados
         aparecem automaticamente; desmarque para ocultar o seu. Não altera o
         conteúdo nem a revisão do site.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `PUT /api/v1/me/sites/exemplo`
+
+
+        **Parâmetros:**
+
+        - `endereco` (depois do ?): Endereço do site da conta. Opcional: sem
+        ele, o site principal.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `mostrar` (obrigatório, boolean): Verdadeiro para aparecer em
+        exemplos.
+
+
+        **Respostas possíveis:** 200, 400, 401, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -9106,6 +10189,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/sites:
     get:
       summary: Lista os sites da conta autenticada
@@ -9119,6 +10205,28 @@ paths:
         primeiro é o site principal, usado quando uma rota "me" não recebe
         ?endereco=. O campo "nome" vem vazio enquanto o site ainda não foi
         nomeado. `suspenso` indica site publicado que está fora do ar.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/me/sites`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -9190,6 +10298,9 @@ paths:
               example:
                 code: UNAUTHORIZED
                 message: Autenticação obrigatória ou token inválido.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
     post:
       summary: Cria um novo site na conta
       tags:
@@ -9201,6 +10312,31 @@ paths:
         Cria um rascunho novo e devolve o site completo (use o "endereco"
         retornado em ?endereco= nas demais rotas). Limite de 5 sites por conta
         comum. A conta da administradora cria sites sem limite.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/me/sites`
+
+
+        **Parâmetros:**
+
+        - `modelo` (depois do ?): Modelo demonstrativo exclusivo da
+        administradora
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 201, 401, 403, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -9309,6 +10445,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/sites/{endereco}:
     delete:
       summary: Exclui um site da conta
@@ -9321,6 +10460,30 @@ paths:
         Apaga o rascunho e a versão publicada do site; o endereço deixa de
         existir. A conta sempre fica com pelo menos um site: excluir o último
         devolve 409.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `DELETE /api/v1/me/sites/{endereco}`
+
+
+        **Parâmetros:**
+
+        - `endereco` (parte da URL, obrigatório)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 204, 401, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -9371,6 +10534,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/sites/rascunho:
     get:
       summary: Retorna o rascunho do site da conta autenticada
@@ -9384,6 +10550,31 @@ paths:
         conta; sem endereço, vale o site principal. O visitante nunca recebe
         este rascunho. O campo "publicado" diz se existe versão no ar e
         "alteracoesNaoPublicadas" diz se o rascunho já difere dela.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/me/sites/rascunho`
+
+
+        **Parâmetros:**
+
+        - `endereco` (depois do ?): Endereço do site da conta. Opcional: sem
+        ele, o site principal.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -9487,6 +10678,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
     put:
       summary: Salva o rascunho e, se pedido, publica o próprio site
       tags:
@@ -9511,6 +10705,38 @@ paths:
         com "publicado": false). Se a conta já está no limite de sites
         publicados do plano, a resposta é 409 LIMITE_DE_PUBLICACAO; publicações
         simultâneas nunca ultrapassam o limite.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `PUT /api/v1/me/sites/rascunho`
+
+
+        **Parâmetros:**
+
+        - `endereco` (depois do ?): Endereço do site da conta. Opcional: sem
+        ele, o site principal.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `revisaoEsperada` (obrigatório, integer)
+
+        - `conteudo` (obrigatório)
+
+        - `publicado` (obrigatório, boolean): false: só salva o rascunho. true:
+        salva e publica (a versão pública passa a ser este conteúdo).
+
+
+        **Respostas possíveis:** 200, 400, 401, 402, 403, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -9679,6 +10905,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/sites/endereco/disponibilidade:
     get:
       summary: Consulta se um endereço público pode ser usado
@@ -9693,6 +10922,34 @@ paths:
         livre entre sites e aliases de todas as contas. O endereço atual do
         próprio site e os próprios aliases contam como disponíveis. Não reserva
         nada: a reserva acontece em PUT /me/sites/endereco.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/me/sites/endereco/disponibilidade`
+
+
+        **Parâmetros:**
+
+        - `desejado` (depois do ?, obrigatório): Texto desejado, ex.: "Meu
+        Portfólio".
+
+        - `endereco` (depois do ?): Endereço atual do site consultado; sem ele,
+        o site principal.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 400, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -9787,6 +11044,9 @@ paths:
               example:
                 code: UNAUTHORIZED
                 message: Autenticação obrigatória ou token inválido.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/sites/endereco:
     put:
       summary: Personaliza o endereço público do próprio site
@@ -9805,6 +11065,37 @@ paths:
         por outra conta. Endereço em uso devolve 409; slug inválido ou reservado
         devolve 400 com a explicação; site de outra conta é tratado como
         inexistente (404).
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `PUT /api/v1/me/sites/endereco`
+
+
+        **Parâmetros:**
+
+        - `endereco` (depois do ?): Endereço do site da conta. Opcional: sem
+        ele, o site principal.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `novoEndereco` (obrigatório, string): Texto desejado; o servidor
+        normaliza para slug.
+
+        - `confirmacao` (opcional, boolean): Obrigatório (true) quando o site já
+        está publicado.
+
+
+        **Respostas possíveis:** 200, 400, 401, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -9959,6 +11250,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/sites/despublicar:
     post:
       summary: Tira o próprio site do ar
@@ -9970,6 +11264,33 @@ paths:
 
         Visitantes passam a receber 404. O rascunho não é apagado e, ao publicar
         de novo, o endereço é o mesmo.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/me/sites/despublicar`
+
+
+        **Parâmetros:**
+
+        - `endereco` (depois do ?): Endereço do site da conta. Opcional: sem
+        ele, o site principal.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `revisaoEsperada` (obrigatório, integer)
+
+
+        **Respostas possíveis:** 200, 400, 401, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -10112,6 +11433,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/sites/{endereco}/eventos:
     post:
       summary: Registra interação anônima de site publicado
@@ -10127,6 +11451,61 @@ paths:
         tem teto de envios por minuto, por endereço e por IP; acima disso a
         resposta é 429 com `Retry-After`. Evento de página ou componente que não
         existe na versão publicada é descartado sem alterar as métricas.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `POST /api/v1/sites/{endereco}/eventos`
+
+
+        **Parâmetros:**
+
+        - `endereco` (parte da URL, obrigatório): Endereço público do site
+        visitado.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `id` (obrigatório, string): UUID deste evento; repetir o mesmo `id`
+        não conta duas vezes.
+
+        - `visita` (obrigatório, string): UUID da sessão de navegação, criado no
+        primeiro acesso e reaproveitado nas visitas seguintes.
+
+        - `tipo` (obrigatório, string): `acesso` abre a página, `permanencia`
+        informa tempo na página, `interacao`/`observacao` são gestos em um
+        componente, `pedido` e `whatsapp` são contatos.
+
+        - `pagina` (obrigatório, string): Identificador da página visitada, como
+        aparece no site publicado.
+
+        - `origem` (obrigatório, string): De onde a pessoa veio.
+
+        - `acao` (opcional, string): Gesto específico dentro do componente.
+        Obrigatório em `interacao` e `observacao`.
+
+        - `duracaoMs` (opcional, integer): Segundos gastos, em milissegundos.
+        Obrigatório só em `permanencia` e na observação de vídeo.
+
+        - `componente` (opcional, string)
+
+        - `whatsappId` (opcional, string)
+
+        - `entrega` (opcional, string)
+
+        - `bairroEntregaId` (opcional, string)
+
+        - `itens` (opcional, array)
+
+
+        **Respostas possíveis:** 204, 400, 404, 429.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -10288,6 +11667,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/desempenho:
     get:
       summary: Indicadores do próprio site
@@ -10304,6 +11686,38 @@ paths:
         mapa de calor exibido sobre o site. Se o site ainda não foi publicado,
         `publicado` é `false` e não há métricas: a telemetria só existe para a
         versão que o visitante vê.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/me/desempenho`
+
+
+        **Parâmetros:**
+
+        - `endereco` (depois do ?)
+
+        - `dias` (depois do ?)
+
+        - `horaInicio` (depois do ?)
+
+        - `horaFim` (depois do ?)
+
+        - `data` (depois do ?)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 400, 401, 403, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -10691,6 +12105,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/desempenho/exportar:
     get:
       summary: Exporta os pedidos encaminhados do próprio site em CSV
@@ -10705,6 +12122,38 @@ paths:
         subtotal, taxa, total e forma de recebimento), em UTF-8 com BOM para
         abrir certo no Excel. Acima de 10 mil pedidos no período a resposta é
         413 — reduza os dias.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/me/desempenho/exportar`
+
+
+        **Parâmetros:**
+
+        - `endereco` (depois do ?)
+
+        - `dias` (depois do ?)
+
+        - `horaInicio` (depois do ?)
+
+        - `horaFim` (depois do ?)
+
+        - `data` (depois do ?)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 400, 401, 404, 413.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -10773,6 +12222,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/desempenho/contatos/exportar:
     get:
       summary: Exporta encaminhamentos WhatsApp do próprio site em CSV
@@ -10785,6 +12237,38 @@ paths:
         Uma linha por contato aberto no WhatsApp (pedido ou clique direto no
         canal), com data, hora, origem e tipo. Vale apenas um site da própria
         conta; o número do visitante nunca é coletado nem aparece aqui.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/me/desempenho/contatos/exportar`
+
+
+        **Parâmetros:**
+
+        - `endereco` (depois do ?)
+
+        - `dias` (depois do ?)
+
+        - `horaInicio` (depois do ?)
+
+        - `horaFim` (depois do ?)
+
+        - `data` (depois do ?)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 400, 401, 404, 413.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -10853,6 +12337,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/desempenho:
     get:
       summary: Indicadores agregados da plataforma
@@ -10867,6 +12354,38 @@ paths:
         detalhamento por componente fica desligado aqui, por isso `contatos` e
         `registros` voltam vazios e `medicoes` não é preenchida. `sites` é o
         seletor da tela e `totalSites`/`publicados` os contadores do topo.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/desempenho`
+
+
+        **Parâmetros:**
+
+        - `endereco` (depois do ?)
+
+        - `dias` (depois do ?)
+
+        - `horaInicio` (depois do ?)
+
+        - `horaFim` (depois do ?)
+
+        - `data` (depois do ?)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 400, 401, 403, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -11233,6 +12752,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/planos:
     get:
       summary: Lista os planos pagos disponíveis para contratação
@@ -11244,6 +12766,27 @@ paths:
 
         Alimenta a página pública /planos. Mostra só planos pagos que estão
         disponíveis; valores em centavos. Não traz dados de nenhuma conta.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `GET /api/v1/planos`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       responses:
         "200":
           description: Default Response
@@ -11356,6 +12899,9 @@ paths:
                     atualizadoEm:
                       type: string
                       format: date-time
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/planos/campanha:
     get:
       summary: Banner público vigente da vitrine
@@ -11370,6 +12916,27 @@ paths:
         para aparecer nos planos e dentro do período; fora disso devolve
         `campanha: null`. A leitura não expõe a configuração bruta (datas,
         locais nem o estado do botão). Responde com `Cache-Control: no-store`.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `GET /api/v1/planos/campanha`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       responses:
         "200":
           description: Default Response
@@ -11396,6 +12963,9 @@ paths:
                       cor:
                         type: string
                     nullable: true
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/assinatura/campanha:
     get:
       summary: Aviso vigente na área da conta
@@ -11411,6 +12981,28 @@ paths:
         administradora o resultado é sempre `null`: ela configura a campanha
         pela rota administrativa e não precisa do aviso. Responde com
         `Cache-Control: no-store`.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/me/assinatura/campanha`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -11464,6 +13056,9 @@ paths:
               example:
                 code: UNAUTHORIZED
                 message: Autenticação obrigatória ou token inválido.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/campanha:
     get:
       summary: Consulta configuração da campanha
@@ -11478,6 +13073,28 @@ paths:
         configuração. É o estado bruto: pode estar desligada ou fora do período
         e, ainda assim, aparecer aqui. `null` quando nunca foi configurada.
         Responde com `Cache-Control: no-store`.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/comercial/campanha`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -11557,6 +13174,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
     put:
       summary: Configura campanha de banner e aviso da conta
       tags:
@@ -11573,6 +13193,44 @@ paths:
         banner some sozinho. Dados inválidos devolvem 400 `CAMPANHA_INVALIDA`.
         Antes e depois ficam na auditoria comercial e o efeito é imediato, sem
         cache.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `PUT /api/v1/admin/comercial/campanha`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `ativa` (obrigatório, boolean)
+
+        - `titulo` (obrigatório, string)
+
+        - `mensagem` (obrigatório, string)
+
+        - `cor` (obrigatório, string)
+
+        - `inicio` (obrigatório, string)
+
+        - `fim` (obrigatório, string)
+
+        - `exibirPlanos` (obrigatório, boolean)
+
+        - `exibirConta` (obrigatório, boolean)
+
+
+        **Respostas possíveis:** 200, 400, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -11709,6 +13367,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/comunicacoes:
     get:
       summary: Consulta regras de comunicação comercial
@@ -11725,6 +13386,28 @@ paths:
         mensagem tal como foram salvos. Alimenta a tela de comunicações; o envio
         real é feito pelo serviço de assinaturas. Responde com `Cache-Control:
         no-store`.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/comercial/comunicacoes`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -11805,6 +13488,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
     put:
       summary: Configura eventos, mensagens e dias de envio
       tags:
@@ -11823,6 +13509,28 @@ paths:
         `COMUNICACAO_INVALIDA`. O servidor normaliza (apara textos, ordena dias)
         e grava antes e depois na auditoria. Desligar os dois canais de um
         evento silencia aquele aviso, sem apagar a regra.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `PUT /api/v1/admin/comercial/comunicacoes`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+
+        **Respostas possíveis:** 200, 400, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -11975,6 +13683,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/cupons:
     get:
       summary: Lista cupons configurados
@@ -11990,6 +13701,28 @@ paths:
         houver, datas de vigência e a flag `primeiraCompra`. O visitante comum
         não tem esta visão: ele só descobre o resultado aplicando o código na
         simulação da própria conta. Responde com `Cache-Control: no-store`.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/comercial/cupons`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -12069,6 +13802,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
     put:
       summary: Cria ou atualiza cupom pelo código
       tags:
@@ -12089,6 +13825,44 @@ paths:
         mudança vale imediatamente para novas simulações e cobranças: uma
         solicitação de pagamento já aberta guarda o desconto que tinha no
         momento da criação e não é recalculada.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `PUT /api/v1/admin/comercial/cupons`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `codigo` (obrigatório, string)
+
+        - `ativo` (obrigatório, boolean)
+
+        - `tipo` (obrigatório, string)
+
+        - `valor` (obrigatório, integer)
+
+        - `planoId` (obrigatório, string)
+
+        - `inicio` (obrigatório, string)
+
+        - `fim` (obrigatório, string)
+
+        - `primeiraCompra` (obrigatório, boolean)
+
+
+        **Respostas possíveis:** 200, 400, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -12235,6 +14009,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/assinatura/cupom:
     post:
       summary: Simula desconto de um cupom sem criar cobrança
@@ -12256,6 +14033,32 @@ paths:
         restrito a outro plano ou já usado por quem tem pagamento
         pago/estornado, e 409 `SOLICITACAO_ABERTA` quando já existe cobrança
         pendente ou informada.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/me/assinatura/cupom`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `planoId` (obrigatório, string)
+
+        - `codigo` (obrigatório, string)
+
+
+        **Respostas possíveis:** 200, 400, 401, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -12372,6 +14175,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/assinatura:
     get:
       summary: Mostra o plano, a situação e os pagamentos da própria conta
@@ -12388,6 +14194,28 @@ paths:
         administradora. `periodoGratuito` traz as datas do trial de 30 dias
         (início na primeira publicação) e `diasRestantes`; é null para quem
         nunca publicou. `suspenso` indica suspensão manual pela administração.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/me/assinatura`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -12908,6 +14736,9 @@ paths:
               example:
                 code: UNAUTHORIZED
                 message: Autenticação obrigatória ou token inválido.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/assinatura/pagamentos:
     post:
       summary: Cria ou reutiliza uma solicitação de pagamento Pix
@@ -12921,6 +14752,39 @@ paths:
         instruções Pix e o `brCode` da cobrança. Aceitar a assinatura não
         confirma pagamento e não ativa o plano. Uma nova chamada reutiliza a
         solicitação ainda aberta do mesmo plano, evitando duplicidade.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/me/assinatura/pagamentos`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `planoId` (opcional, string)
+
+        - `cupomCodigo` (opcional, string)
+
+        - `valorAceitoCentavos` (opcional, integer): Total exibido e aceito em
+        centavos; obrigatorio para cupom. Clientes atuais devem enviar tambem
+        sem cupom.
+
+        - `aceitouAssinatura` (obrigatório, boolean): Confirma que a pessoa leu
+        e aceitou a proposta da assinatura antes de gerar o Pix.
+
+
+        **Respostas possíveis:** 200, 400, 401, 409, 503.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -13173,6 +15037,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/assinatura/pagamentos/{id}/informar:
     post:
       summary: Informa que o Pix foi realizado
@@ -13185,6 +15052,32 @@ paths:
         Registra o nome da pessoa que fez o Pix e muda somente a cobrança da
         própria conta para "informado". Não ativa a assinatura: a administradora
         ainda precisa conferir o extrato e confirmar manualmente.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/me/assinatura/pagamentos/{id}/informar`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `nomePagador` (obrigatório, string)
+
+
+        **Respostas possíveis:** 200, 400, 401, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -13377,6 +15270,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/assinatura/cancelar:
     post:
       summary: Cancela a assinatura da própria conta
@@ -13389,6 +15285,28 @@ paths:
         O acesso continua até o fim do período já pago e os sites publicados não
         saem do ar. Devolve a assinatura atualizada (mesmo formato de GET
         /me/assinatura).
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/me/assinatura/cancelar`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -13915,6 +15833,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/visao-geral:
     get:
       summary: Indicadores comerciais
@@ -13927,6 +15848,28 @@ paths:
         Somente administradora. Valores em centavos. Receita do mês = pagamentos
         efetivamente recebidos no mês (UTC); cortesia nunca entra. Receita
         recorrente = assinaturas ativas, com planos anuais divididos por 12.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/comercial/visao-geral`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -14015,6 +15958,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/clientes:
     get:
       summary: Lista as contas comuns com plano, situação, acesso e pagamentos
@@ -14029,6 +15975,28 @@ paths:
         (quem concedeu/revogou e a justificativa), o `periodoGratuito` com dias
         restantes e o flag `suspenso`. Cortesia sem `concedidaPor` é a de
         transição criada para sites que já estavam publicados.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/comercial/clientes`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -14343,6 +16311,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/pagamentos:
     get:
       summary: Lista todas as cobranças e avisos de pagamento
@@ -14354,6 +16325,28 @@ paths:
 
         Somente administradora. Inclui o histórico financeiro de contas
         promovidas ou removidas, sem confirmar cobranças automaticamente.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/comercial/pagamentos`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -14524,6 +16517,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/clientes/{id}/cortesia:
     post:
       summary: Concede acesso cortesia para publicar
@@ -14536,6 +16532,34 @@ paths:
         Somente administradora. Exige justificativa (5 a 300 caracteres) e fica
         registrado quem concedeu. Cortesia é autorização de acesso: não gera
         pagamento. Uma cortesia ativa por conta (409 se já existir).
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `POST /api/v1/admin/comercial/clientes/{id}/cortesia`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `justificativa` (obrigatório, string)
+
+        - `limiteSitesPublicados` (opcional, integer)
+
+
+        **Respostas possíveis:** 201, 400, 401, 403, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -14679,6 +16703,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/clientes/{id}/cortesia/revogar:
     post:
       summary: Revoga o acesso cortesia
@@ -14691,6 +16718,33 @@ paths:
         Somente administradora. Exige justificativa. O site publicado **não** é
         despublicado: a conta só deixa de poder publicar de novo sem outra
         autorização.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `POST
+        /api/v1/admin/comercial/clientes/{id}/cortesia/revogar`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `justificativa` (obrigatório, string)
+
+
+        **Respostas possíveis:** 200, 400, 401, 403, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -14822,6 +16876,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/clientes/{id}/suspender:
     post:
       summary: Suspende o acesso público aos sites da conta
@@ -14836,6 +16893,32 @@ paths:
         assistente, contato e galeria), mas nada é apagado: conteúdo, endereço,
         rascunho e versão publicada ficam guardados e o editor continua
         acessível. 409 se a conta já estiver suspensa.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `POST /api/v1/admin/comercial/clientes/{id}/suspender`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `justificativa` (obrigatório, string)
+
+
+        **Respostas possíveis:** 200, 400, 401, 403, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -14963,6 +17046,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/clientes/{id}/reativar:
     post:
       summary: Reativa uma conta suspensa
@@ -14976,6 +17062,32 @@ paths:
         sites voltam ao ar no mesmo endereço, com o mesmo conteúdo. A reativação
         não estende o período gratuito nem a assinatura: o acesso volta a valer
         pelas datas vigentes. 409 se a conta não estiver suspensa.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `POST /api/v1/admin/comercial/clientes/{id}/reativar`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `justificativa` (obrigatório, string)
+
+
+        **Respostas possíveis:** 200, 400, 401, 403, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -15103,6 +17215,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/modalidades-pagamento:
     get:
       summary: Consulta as modalidades de pagamento e preparação do Asaas
@@ -15116,6 +17231,28 @@ paths:
         operacional. O Asaas ainda não está integrado: informa apenas presença
         das variáveis privadas e ambiente selecionado, sem expor valores nem
         verificar credenciais.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/comercial/modalidades-pagamento`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -15188,6 +17325,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/pix:
     get:
       summary: Lê a configuração do Pix semiautomático
@@ -15200,6 +17340,28 @@ paths:
         Somente administradora. A configuração contém chave, nome e cidade do
         recebedor (base do BR Code gerado por cobrança) e o QR Code
         personalizado legado, se houver.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/comercial/pix`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -15263,6 +17425,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
     put:
       summary: Configura o Pix semiautomático
       tags:
@@ -15275,6 +17440,38 @@ paths:
         recebedor alimentam o BR Code gerado por cobrança, com valor e txid. O
         QR Code personalizado (URL HTTPS ou data URL) é opcional e legado. A
         alteração entra na auditoria; a chave fica mascarada no histórico.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `PUT /api/v1/admin/comercial/pix`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `chave` (obrigatório, string)
+
+        - `nomeRecebedor` (obrigatório, string)
+
+        - `cidade` (obrigatório, string): Cidade do recebedor; normalizada para
+        o campo 59 do BR Code.
+
+        - `qrCode` (opcional, string): QR personalizado legado, opcional. Vazio
+        = usar o QR gerado por cobrança.
+
+
+        **Respostas possíveis:** 200, 400, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -15395,6 +17592,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/pagamentos/{id}/confirmar:
     post:
       summary: Confirma um Pix recebido, registrando a referência bancária
@@ -15412,6 +17612,33 @@ paths:
         planos mensais somam 30 dias e planos anuais somam 365 dias; antes do
         vencimento o ciclo soma ao período vigente e, depois, conta da
         confirmação. Site suspenso por vencimento volta ao ar no mesmo endereço.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `POST /api/v1/admin/comercial/pagamentos/{id}/confirmar`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `referenciaBancaria` (obrigatório, string): Referência/ID do Pix no
+        extrato bancário.
+
+
+        **Respostas possíveis:** 200, 400, 401, 403, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -15611,6 +17838,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/pagamentos/{id}/recusar:
     post:
       summary: Recusa uma solicitação de pagamento
@@ -15622,6 +17852,32 @@ paths:
 
         Somente administradora. Não apaga a solicitação: ela permanece no
         histórico como não concluída, com justificativa na auditoria.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `POST /api/v1/admin/comercial/pagamentos/{id}/recusar`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `justificativa` (obrigatório, string)
+
+
+        **Respostas possíveis:** 200, 400, 401, 403, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -15819,6 +18075,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/auditoria:
     get:
       summary: Lista o histórico das ações administrativas
@@ -15831,6 +18090,28 @@ paths:
         Somente administradora. Lista alterações de Pix e planos,
         confirmações/recusas e concessões/revogações de cortesia, da mais
         recente para a mais antiga.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/comercial/auditoria`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -15953,15 +18234,41 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/planos:
     get:
       summary: Lista os planos configuráveis
       tags:
         - Comercial
-      description: |-
+      description: >-
         🔒 **Precisa de login.**
 
+
         Somente administradora. Valores em centavos.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/comercial/planos`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -16107,6 +18414,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
     post:
       summary: Cria plano ou combo indisponível a partir de plano pago
       tags:
@@ -16124,6 +18434,32 @@ paths:
         inexistente ou gratuita e nome fora do tamanho devolvem 400
         `PLANO_INVALIDO`, cuja mensagem diz o que corrigir; a criação fica na
         auditoria com o nome e a origem.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `POST /api/v1/admin/comercial/planos`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `origemId` (obrigatório, string)
+
+        - `nome` (obrigatório, string)
+
+
+        **Respostas possíveis:** 201, 400, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -16311,6 +18647,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/planos/{id}:
     put:
       summary: Altera um plano
@@ -16325,6 +18664,66 @@ paths:
         contratados. Design e manutenção seguem as permissões atuais do plano. A
         alteração fica registrada na auditoria comercial. O plano Gratuito não
         pode ter valor, criação inicial nem manutenção.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `PUT /api/v1/admin/comercial/planos/{id}`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `nome` (opcional, string)
+
+        - `descricao` (opcional, string)
+
+        - `valorCentavos` (opcional, integer)
+
+        - `periodicidade` (opcional, string)
+
+        - `limiteSitesPublicados` (opcional, integer)
+
+        - `valorCriacaoCentavos` (opcional, integer): Criação inicial cobrada à
+        parte, em centavos.
+
+        - `limiteManutencao` (opcional, integer): Solicitações de manutenção por
+        período (0 = sem manutenção).
+
+        - `servicosInclusos` (opcional, array)
+
+        - `designDisponivel` (opcional, boolean)
+
+        - `cardapioDisponivel` (opcional, boolean)
+
+        - `whatsappDisponivel` (opcional, boolean)
+
+        - `gamificacaoDisponivel` (opcional, boolean)
+
+        - `cena3dDisponivel` (opcional, boolean)
+
+        - `efeitosDisponiveis` (opcional, boolean)
+
+        - `limiteGeracoesIA` (opcional, integer)
+
+        - `disponivel` (opcional, boolean)
+
+        - `vitrine` (opcional, object)
+
+
+        **Respostas possíveis:** 200, 400, 401, 403, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -16592,6 +18991,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/servicos:
     get:
       summary: Mostra os serviços previstos no plano e as solicitações da própria conta
@@ -16607,6 +19009,28 @@ paths:
         não). `limiteManutencao` é o teto de solicitações de manutenção em
         aberto. `solicitacoes` traz o histórico da conta, da mais recente para a
         mais antiga, com a resposta da administração.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/me/servicos`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -16713,6 +19137,9 @@ paths:
               example:
                 code: UNAUTHORIZED
                 message: Autenticação obrigatória ou token inválido.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
     post:
       summary: Solicita um serviço de design ou manutenção para um site da conta
       tags:
@@ -16729,6 +19156,36 @@ paths:
         libera vaga. Sem `endereco`, vale o site principal da conta. A
         solicitação não altera o site: a edição depende de autorização explícita
         da dona.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/me/servicos`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `tipo` (obrigatório, string)
+
+        - `descricao` (obrigatório, string): O que precisa ser feito, em texto
+        livre.
+
+        - `endereco` (opcional, string): Endereço do site da conta; sem ele, o
+        site principal.
+
+
+        **Respostas possíveis:** 201, 400, 401, 403, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -16890,6 +19347,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/servicos/{id}/cancelar:
     post:
       summary: Cancela uma solicitação de serviço ainda não atendida
@@ -16903,6 +19363,30 @@ paths:
         disso). Solicitação de outra conta é tratada como inexistente (404).
         Cancelar libera a vaga de manutenção e o site para um novo pedido de
         design.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/me/servicos/{id}/cancelar`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -17011,6 +19495,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/servicos:
     get:
       summary: Lista as solicitações de serviço de todas as contas
@@ -17023,6 +19510,28 @@ paths:
         Somente administradora. Da mais recente para a mais antiga, com
         `cliente` (nome e e-mail) para responder sem abrir outra tela. Alimenta
         a aba Serviços da área Comercial.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/comercial/servicos`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -17132,6 +19641,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/servicos/{id}:
     put:
       summary: Responde ou muda o status de uma solicitação de serviço
@@ -17148,6 +19660,35 @@ paths:
         acrescentar resposta. A mudança fica na auditoria comercial
         (antes/depois) e a dona recebe aviso por e-mail. Responder não edita o
         site: a edição continua dependendo de autorização explícita.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `PUT /api/v1/admin/comercial/servicos/{id}`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `status` (opcional, string)
+
+        - `resposta` (opcional, string): Resposta da administração à dona do
+        site.
+
+
+        **Respostas possíveis:** 200, 400, 401, 403, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -17309,6 +19850,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/autorizacoes:
     get:
       summary: Lista as autorizações de edição concedidas pela própria conta
@@ -17321,6 +19865,28 @@ paths:
         Alimenta "Autorização de edição" em Minha conta. Da mais recente para a
         mais antiga; `revogadaEm` preenchida é histórico. Uma autorização vale
         enquanto não revogada e dentro do prazo (`prazoEm`).
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/me/autorizacoes`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -17397,6 +19963,9 @@ paths:
               example:
                 code: UNAUTHORIZED
                 message: Autenticação obrigatória ou token inválido.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
     post:
       summary: Concede à administração autorização para editar UM site, com prazo
       tags:
@@ -17412,6 +19981,34 @@ paths:
         (409 AUTORIZACAO_JA_ATIVA); conceder sobre uma autorização já vencida a
         encerra e cria a nova. A concessão fica na auditoria comercial e a
         administração recebe aviso por e-mail.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/me/autorizacoes`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `endereco` (opcional, string): Endereço do site da conta; sem ele, o
+        site principal.
+
+        - `prazoEm` (obrigatório, string): Fim do prazo da autorização (data
+        futura).
+
+
+        **Respostas possíveis:** 201, 400, 401, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -17544,6 +20141,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/autorizacoes/{id}/revogar:
     post:
       summary: Revoga uma autorização de edição concedida pela conta
@@ -17557,6 +20157,30 @@ paths:
         tratada como inexistente (404). Revogar encerra o acesso administrativo
         imediatamente (409 se já revogada). A revogação fica na auditoria
         comercial e a administração recebe aviso por e-mail.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/me/autorizacoes/{id}/revogar`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -17650,6 +20274,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/autorizacoes:
     get:
       summary: Lista as autorizações de edição de todas as contas
@@ -17662,6 +20289,28 @@ paths:
         Somente administradora. Cada item traz `cliente` (nome e e-mail) e
         `situacao` (ativa, vencida ou revogada). Só autorizações ativas permitem
         ler/editar o site pelas rotas dedicadas.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/comercial/autorizacoes`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 403.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -17763,6 +20412,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/sites/{endereco}:
     get:
       summary: Lê o rascunho de um site com autorização de edição ativa
@@ -17776,6 +20428,30 @@ paths:
         site (não revogada, prazo vigente): sem ela a resposta é 403
         AUTORIZACAO_NECESSARIA e nada é devolvido. Endereço inexistente responde
         404. Não há acesso irrestrito às contas.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `GET /api/v1/admin/comercial/sites/{endereco}`
+
+
+        **Parâmetros:**
+
+        - `endereco` (parte da URL, obrigatório)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 403, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -17884,6 +20560,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
     put:
       summary: Edita um site com autorização de edição ativa da dona
       tags:
@@ -17899,6 +20578,37 @@ paths:
         409, limite de publicação 409, assinatura necessária para publicar 402).
         Cada edição fica na auditoria comercial e a dona recebe aviso por
         e-mail. Sem compartilhamento de senhas ou acesso irrestrito.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `PUT /api/v1/admin/comercial/sites/{endereco}`
+
+
+        **Parâmetros:**
+
+        - `endereco` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `revisaoEsperada` (obrigatório, integer)
+
+        - `conteudo` (obrigatório)
+
+        - `publicado` (obrigatório, boolean): false: só salva o rascunho. true:
+        salva e publica, sujeito às regras da conta da dona.
+
+
+        **Respostas possíveis:** 200, 400, 401, 402, 403, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -18065,6 +20775,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/sites/{endereco}/contato:
     post:
       summary: Envia uma mensagem pelo formulário de contato de um site publicado
@@ -18088,6 +20801,39 @@ paths:
         O aviso por e-mail é feito em segundo plano: se falhar (ou se o e-mail
         não estiver configurado), a mensagem continua salva e a resposta
         continua **202**.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `POST /api/v1/sites/{endereco}/contato`
+
+
+        **Parâmetros:**
+
+        - `endereco` (parte da URL, obrigatório): Endereço público do site, por
+        exemplo `ana`.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `nome` (obrigatório, string)
+
+        - `email` (obrigatório, string): E-mail para a dona responder.
+
+        - `mensagem` (obrigatório, string)
+
+        - `empresa` (opcional, string): Campo-armadilha contra robôs. Deve ficar
+        vazio.
+
+
+        **Respostas possíveis:** 202, 400, 403, 404, 429.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -18237,6 +20983,9 @@ paths:
               example:
                 code: MUITAS_MENSAGENS
                 message: Muitas mensagens enviadas. Aguarde alguns minutos e tente de novo.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/contatos:
     get:
       summary: Lista as mensagens de contato recebidas pelo site
@@ -18249,6 +20998,36 @@ paths:
         Só a dona do site vê as mensagens dele. Sem `endereco`, vale o site
         principal da conta. Mais recentes primeiro; use `limite` (até 50) e
         `deslocamento` para paginar e compare com `total`.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/me/contatos`
+
+
+        **Parâmetros:**
+
+        - `endereco` (depois do ?): Endereço do site da conta. Opcional: sem
+        ele, o site principal.
+
+        - `limite` (depois do ?): Quantas mensagens devolver.
+
+        - `deslocamento` (depois do ?): Quantas mensagens pular (a partir das
+        mais recentes).
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 400, 401, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -18437,6 +21216,9 @@ paths:
               example:
                 code: SITE_NAO_ENCONTRADO
                 message: Site não encontrado.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/contatos/{id}:
     patch:
       summary: Marca uma mensagem de contato como lida ou não lida
@@ -18448,6 +21230,34 @@ paths:
 
         Só a dona do site pode alterar. Mensagem de outra conta responde 404,
         como se não existisse.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `PATCH /api/v1/me/contatos/{id}`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório): Identificador da mensagem, vindo de
+        `GET /me/contatos`.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `lida` (obrigatório, boolean): true marca como lida; false volta para
+        não lida.
+
+
+        **Respostas possíveis:** 200, 400, 401, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -18600,6 +21410,9 @@ paths:
               example:
                 code: CONTATO_NAO_ENCONTRADO
                 message: Mensagem não encontrada nesta conta.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/editor/geracao-ia:
     get:
       summary: Consulta disponibilidade e cota mensal UTC de geração por IA
@@ -18616,6 +21429,28 @@ paths:
         desligado mesmo se ainda restar cota — a tela usa este campo para
         mostrar ou esconder o botão. Falha ao ler a cota devolve 503
         `IA_INDISPONIVEL`.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/editor/geracao-ia`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 503.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       security: *a1
       responses:
         "200":
@@ -18651,6 +21486,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
     post:
       summary: Gera proposta editável por IA respeitando as cotas do plano e do ambiente
       tags:
@@ -18673,6 +21511,32 @@ paths:
         provedor falha, com a garantia de que nenhum conteúdo foi alterado. O
         `pedido` é validado antes de reservar cota: abaixo de 10 caracteres ou
         acima de 2000 devolve 400 sem gastar a tentativa.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/editor/geracao-ia`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `modo` (obrigatório, string)
+
+        - `pedido` (obrigatório, string)
+
+
+        **Respostas possíveis:** 200, 400, 401, 403, 429, 502, 503.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -18807,6 +21671,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/assistant:
     get:
       summary: Retorna o rascunho do assistente da conta
@@ -18818,6 +21685,31 @@ paths:
 
         A identidade vem da sessão. Testes e rascunhos nunca são expostos ao
         visitante.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/me/assistant`
+
+
+        **Parâmetros:**
+
+        - `endereco` (depois do ?): Endereço do site da conta. Opcional: sem
+        ele, o site principal.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -18906,6 +21798,9 @@ paths:
               example:
                 code: UNAUTHORIZED
                 message: Autenticação obrigatória ou token inválido.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
     put:
       summary: Salva o rascunho do assistente
       tags:
@@ -18916,6 +21811,46 @@ paths:
 
         Salva identidade, conhecimentos, fluxos e testes sem alterar a versão
         pública.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `PUT /api/v1/me/assistant`
+
+
+        **Parâmetros:**
+
+        - `endereco` (depois do ?): Endereço do site da conta. Opcional: sem
+        ele, o site principal.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `revisaoEsperada` (obrigatório, integer)
+
+        - `identidade` (obrigatório)
+
+        - `conhecimentos` (obrigatório, array)
+
+        - `fluxos` (obrigatório, array)
+
+        - `testes` (obrigatório, array)
+
+        - `enabled` (opcional, boolean): Liga ou desliga o assistente.
+
+        - `usePortfolioKnowledge` (opcional, boolean): Permite usar o conteúdo
+        público do portfólio além dos fluxos.
+
+
+        **Respostas possíveis:** 200, 400, 401, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -19111,6 +22046,9 @@ paths:
                 details:
                   expectedRevision: 3
                   currentRevision: 4
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/assistant/gerar-fluxos:
     post:
       summary: Adiciona conversas a partir do portfólio
@@ -19123,6 +22061,33 @@ paths:
         Cria somente os fluxos que ainda faltam usando perfil, experiência,
         competências, projetos, formação, destaques e contato. Fluxos existentes
         e editados são preservados.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/me/assistant/gerar-fluxos`
+
+
+        **Parâmetros:**
+
+        - `endereco` (depois do ?): Endereço do site da conta. Opcional: sem
+        ele, o site principal.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `revisaoEsperada` (obrigatório, integer)
+
+
+        **Respostas possíveis:** 200, 401, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -19304,15 +22269,46 @@ paths:
                 details:
                   expectedRevision: 3
                   currentRevision: 4
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/assistant/publish:
     post:
       summary: Publica o rascunho do assistente
       tags:
         - Assistant
-      description: |-
+      description: >-
         🔒 **Precisa de login.**
 
+
         Valida os fluxos e cria uma cópia pública. O rascunho continua editável.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/me/assistant/publish`
+
+
+        **Parâmetros:**
+
+        - `endereco` (depois do ?): Endereço do site da conta. Opcional: sem
+        ele, o site principal.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `revisaoEsperada` (obrigatório, integer)
+
+
+        **Respostas possíveis:** 200, 400, 401, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -19484,15 +22480,52 @@ paths:
                 details:
                   expectedRevision: 3
                   currentRevision: 4
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/assistant/lab/message:
     post:
       summary: Testa uma mensagem no rascunho
       tags:
         - Assistant
-      description: |-
+      description: >-
         🔒 **Precisa de login.**
 
+
         Retorna intenção, contexto, caminho e motivo da resposta alternativa.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/me/assistant/lab/message`
+
+
+        **Parâmetros:**
+
+        - `endereco` (depois do ?): Endereço do site da conta. Opcional: sem
+        ele, o site principal.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `message` (obrigatório, string)
+
+        - `recentContextId` (opcional, string)
+
+        - `recentBlockId` (opcional, string)
+
+        - `flowId` (opcional, string)
+
+
+        **Respostas possíveis:** 200, 400, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -19637,15 +22670,44 @@ paths:
               example:
                 code: UNAUTHORIZED
                 message: Autenticação obrigatória ou token inválido.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/me/assistant/lab/tests:
     post:
       summary: Executa os cenários do laboratório
       tags:
         - Assistant
-      description: |-
+      description: >-
         🔒 **Precisa de login.**
 
+
         Compara respostas normalizadas e informa PASS ou FAIL para cada cenário.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/me/assistant/lab/tests`
+
+
+        **Parâmetros:**
+
+        - `endereco` (depois do ?): Endereço do site da conta. Opcional: sem
+        ele, o site principal.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -19788,6 +22850,9 @@ paths:
               example:
                 code: UNAUTHORIZED
                 message: Autenticação obrigatória ou token inválido.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/sites/{endereco}/assistant/messages:
     post:
       summary: Conversa com o assistente publicado de um portfólio
@@ -19799,6 +22864,37 @@ paths:
 
         Usa somente a versão publicada e os dados públicos do portfólio
         indicado.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `POST /api/v1/sites/{endereco}/assistant/messages`
+
+
+        **Parâmetros:**
+
+        - `endereco` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `message` (obrigatório, string)
+
+        - `recentContextId` (opcional, string)
+
+        - `recentBlockId` (opcional, string)
+
+        - `flowId` (opcional, string)
+
+
+        **Respostas possíveis:** 200, 400, 403, 404, 429.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       requestBody:
         required: true
         content:
@@ -19933,17 +23029,45 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /p/{endereco}:
     get:
       summary: Página HTML de um site publicado
       tags:
         - Sites
-      description: 🔓 Não exige login. Devolve a página do site com título, descrição,
-        Open Graph e URL canônica do próprio site, para buscadores e prévias de
+      description: >-
+        🔓 Não exige login. Devolve a página do site com título, descrição, Open
+        Graph e URL canônica do próprio site, para buscadores e prévias de
         compartilhamento. Endereço antigo (alias de uma troca de endereço)
         redireciona com 301 para o endereço atual. Endereço inexistente ou não
         publicado recebe metadados neutros com `noindex`. O conteúdo do site é
         carregado depois por `GET /api/v1/sites/{endereco}`.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `GET /p/{endereco}`
+
+
+        **Parâmetros:**
+
+        - `endereco` (parte da URL, obrigatório): Endereço público do site, por
+        exemplo `ana`.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 301.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
       parameters:
         - schema:
             type: string
@@ -19963,6 +23087,9 @@ paths:
                 type: string
         "301":
           description: "Alias: redireciona para o endereço atual do site."
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
 servers:
   - url: http://localhost:3333
     description: Desenvolvimento local

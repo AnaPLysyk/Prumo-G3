@@ -687,6 +687,7 @@
       ],
       "documentos": [
         "docs/API_ENDPOINTS.md",
+        "docs/API_RULES.md",
         "docs/BACKEND_ARCHITECTURE.md",
         "docs/INFRAESTRUTURA.md"
       ]
@@ -820,6 +821,7 @@
         "tests/e2e/central-administrativa.spec.ts",
         "tests/e2e/colecoes-e-recursos.spec.ts",
         "tests/e2e/comercial-g3.spec.ts",
+        "tests/e2e/desempenho-acesso.spec.ts",
         "tests/e2e/desempenho-site.spec.ts",
         "tests/e2e/emulador-responsivo.spec.ts",
         "tests/e2e/estabilidade-do-editor.spec.ts",
@@ -855,7 +857,8 @@
         "tests/unitario/publicacao-atomica.test.mjs"
       ],
       "documentos": [
-        "docs/API_ENDPOINTS.md"
+        "docs/API_ENDPOINTS.md",
+        "docs/INFRAESTRUTURA.md"
       ]
     },
     {
@@ -874,7 +877,8 @@
         "tests/carga/leitura-publica.mjs"
       ],
       "documentos": [
-        "docs/API_ENDPOINTS.md"
+        "docs/API_ENDPOINTS.md",
+        "docs/INFRAESTRUTURA.md"
       ]
     },
     {

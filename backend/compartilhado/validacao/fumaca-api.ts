@@ -133,6 +133,15 @@ try {
     )
     .sort()
   check(semDescricao.length === 0, `toda operação do Swagger tem descrição (faltando: ${semDescricao.join(', ') || 'nenhuma'})`)
+  // Cada operação explica quem chama, a requisição e o arquivo responsável (vem do registro da rota).
+  const semArquivo = Object.entries<any>(contrato.paths ?? {})
+    .flatMap(([caminho, metodos]) =>
+      Object.entries<any>(metodos)
+        .filter(([, operacao]) => !String(operacao.description).includes('**Arquivo responsável:**') || !operacao.description.includes('**Requisição:**'))
+        .map(([metodo]) => `${metodo} ${caminho}`),
+    )
+    .sort()
+  check(semArquivo.length === 0, `toda operação do Swagger traz requisição e arquivo responsável (faltando: ${semArquivo.join(', ') || 'nenhuma'})`)
 
   // ---- Autenticação ----
   // Escrita sem token tem que ser recusada antes de qualquer efeito. Os corpos aqui são válidos de

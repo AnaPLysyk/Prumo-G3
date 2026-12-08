@@ -60,7 +60,7 @@ test('a interface mostra exatamente as operações do contrato', async ({ page }
   expect(operacoes).toBeGreaterThan(0)
   expect(operacoes).toBe(operacoesDoContratoCommitado())
 
-  await expect(page.locator('.swagger-ui .info .title')).toContainText('Prumo G3 API')
+  await expect(page.locator('.swagger-ui .info .title')).toContainText('Prumo G3 | API da plataforma')
   await expect(page.locator('.swagger-ui .opblock')).toHaveCount(operacoes)
   // Falha de carregamento do documento (spec inválida, URL errada) aparece aqui.
   await expect(page.locator('.swagger-ui .errors-wrapper')).toHaveCount(0)

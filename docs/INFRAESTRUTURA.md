@@ -27,7 +27,7 @@ Navegador → React/TypeScript → API REST Fastify no Render → serviço de ne
 | Build, inicialização e migrations | `package.json`, `render.yaml`, `backend/compartilhado/servidor.ts`, `backend/compartilhado/banco/migracoes/executar.ts` |
 | Estado atual, métricas e guia interno | `frontend/telas/comercial/AbaInfraestrutura.tsx`, `frontend/telas/comercial/DocumentacaoTecnica.tsx`, `backend/compartilhado/controlador-saude.ts` |
 
-O GET `/api/v1/me/portfolio` verifica a sessão e consulta o site do usuário antes de o frontend montar o editor. O PUT revalida sessão, contrato e escopo da gravação; publicar também exige autorização comercial e controle de revisão. Centralizar autenticação adicional em hooks de rotas protegidas é uma proposta de melhoria, não uma alteração implementada aqui.
+O GET `/api/v1/me/sites/rascunho` verifica a sessão e consulta o site do usuário antes de o frontend montar o editor. O PUT revalida sessão, contrato e escopo da gravação; publicar também exige autorização comercial e controle de revisão. Centralizar autenticação adicional em hooks de rotas protegidas é uma proposta de melhoria, não uma alteração implementada aqui.
 
 Observação: o plano Free do Render hiberna o serviço após inatividade, então a primeira visita depois de um tempo parado demora (partida a frio). Isso não é falha, mas é indisponibilidade percebida.
 
