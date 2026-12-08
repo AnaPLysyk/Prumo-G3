@@ -34,7 +34,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Security dependency audit
         run: npm audit --audit-level=high
@@ -67,7 +67,7 @@ jobs:
         run: npm run test:unit
 
       - name: Install Playwright browser for appointment pilots
-        run: npx playwright install --with-deps chromium
+        run: ./node_modules/.bin/playwright install --with-deps chromium
 
       - name: Validate appointment and walk-in pilots
         env:
@@ -100,13 +100,13 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+        run: ./node_modules/.bin/playwright install --with-deps chromium
 
       - name: Run local end-to-end tests (slice ${{ matrix.fatia }} of 4)
-        run: npx playwright test --shard=${{ matrix.fatia }}/4
+        run: ./node_modules/.bin/playwright test --shard=${{ matrix.fatia }}/4
 
   # Os cenários que precisam de servidor configurado de outro jeito (regra real de publicação e MFA).
   e2e-comercial-e-sessoes:
@@ -124,16 +124,16 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+        run: ./node_modules/.bin/playwright install --with-deps chromium
 
       - name: Run commercial end-to-end tests (real publishing rule)
-        run: E2E_COM_ASSINATURA=1 npx playwright test tests/e2e/comercial-g3.spec.ts
+        run: E2E_COM_ASSINATURA=1 ./node_modules/.bin/playwright test tests/e2e/comercial-g3.spec.ts
 
       - name: Validate HttpOnly and administrative MFA pilots
-        run: VITE_PRUMO_SESSAO_HTTP=true E2E_MFA_ADMIN=1 npx playwright test tests/e2e/sessao-http.spec.ts tests/e2e/mfa-administrativa.spec.ts --workers=1
+        run: VITE_PRUMO_SESSAO_HTTP=true E2E_MFA_ADMIN=1 ./node_modules/.bin/playwright test tests/e2e/sessao-http.spec.ts tests/e2e/mfa-administrativa.spec.ts --workers=1
 
   # Gate final, com o nome que o check "api" sempre teve: só passa se TODO job obrigatório terminou
   # com sucesso. Job cancelado, ignorado ou reprovado derruba o gate (if: always() impede o "skipped" silencioso).
@@ -173,7 +173,7 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: Validate transactional walk-in queue on PostgreSQL
         env:
           QA_AGENDA_DATABASE_URL: postgresql://agenda_ci:fixture_ci_only@127.0.0.1:5432/agenda_ci
