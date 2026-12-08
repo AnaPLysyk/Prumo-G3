@@ -701,8 +701,8 @@
         "frontend/compartilhado/App.tsx",
         "frontend/telas/editor/modelo-prumo-g3.ts",
         "frontend/telas/institucional/PaginasPublicas.tsx",
-        "frontend/telas/login/TelaInicial.tsx",
-        "frontend/telas/login/sessao.ts"
+        "frontend/telas/login/sessao.ts",
+        "frontend/telas/login/TelaInicial.tsx"
       ],
       "consumidoresAutomacao": [],
       "citadaPeloFrontSemMetodo": [],

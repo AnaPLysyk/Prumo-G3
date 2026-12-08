@@ -35,7 +35,7 @@ const varrer = (pasta: string, prefixo = '') => {
   }
 }
 for (const pasta of PASTAS) varrer(pasta)
-arquivos.sort()
+arquivos.sort((a, b) => a.localeCompare(b, 'en'))
 
 // Fim de linha normalizado: o checkout no Windows vira CRLF e hashes/linhas divergiriam do CI (LF).
 const fontes = arquivos.map((arquivo): [string, string] => [arquivo, readFileSync(fileURLToPath(new URL(arquivo, RAIZ)), 'utf8').replace(/\r\n/g, '\n')])

@@ -6,13 +6,14 @@
 // à parte (`testes`), mas não bastam para manter uma operação. E ausência de correspondência textual
 // não prova que ninguém usa: quando existe citação dinâmica no front que poderia cobrir a rota, a
 // operação é INCONCLUSIVA, nunca "sem consumidor". Nenhuma exclusão acontece a partir deste relatório.
+import { randomUUID } from 'node:crypto'
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { montarMatriz } from './matriz-de-rastreabilidade.js'
 import { criarResolver, juntarConcatenacao, mapaDeRotas, normalizar, BURACO } from './auditoria-de-testes.js'
 
-process.env.ADMIN_PASSWORD ??= 'auditoria-operacoes'
+process.env.ADMIN_PASSWORD ??= randomUUID()
 process.env.JWT_SECRET ??= 'auditoria-operacoes-secret-with-enough-entropy'
 
 const raiz = fileURLToPath(new URL('../../../', import.meta.url))
@@ -173,26 +174,26 @@ const docs = citacoesDe(arquivosDocs, resolver)
 const registroDeRota = new Map<string, string>()
 for (const arquivo of arquivosBackend) {
   const texto = readFileSync(arquivo, 'utf8')
-  for (const m of texto.matchAll(/\bapp\.(get|post|put|patch|delete)\s*(?:<[^>]*(?:<[^>]*>[^>]*)*>)?\s*\(\s*['"`](\/api\/v1[^'"`]*)['"`]/g)) {
+  for (const m of texto.matchAll(/\bapp\.(get|post|put|patch|delete)\s*(?:<[^()]*>)?\s*\(\s*['"`](\/api\/v1[^'"`]*)['"`]/g)) {
     registroDeRota.set(`${m[1].toUpperCase()} ${m[2].replace(/:(\w+)/g, '{$1}').replace(/\/+$/, '')}`, rel(arquivo))
   }
 }
 
 const consumidoresDe = (lista: Citacao[], rota: string, metodo: string) =>
-  [...new Set(lista.filter((c) => c.rota === rota && c.metodos.has(metodo)).map((c) => c.arquivo))].sort()
+  [...new Set(lista.filter((c) => c.rota === rota && c.metodos.has(metodo)).map((c) => c.arquivo))].sort((a, b) => a.localeCompare(b, 'en'))
 const semMetodoDe = (lista: Citacao[], rota: string) =>
-  [...new Set(lista.filter((c) => c.rota === rota && c.indeterminado).map((c) => c.arquivo))].sort()
+  [...new Set(lista.filter((c) => c.rota === rota && c.indeterminado).map((c) => c.arquivo))].sort((a, b) => a.localeCompare(b, 'en'))
 
 const operacoes = []
 for (const [rota, metodos] of caminhos) {
-  for (const metodo of [...metodos].map((m) => m.toUpperCase()).sort()) {
+  for (const metodo of [...metodos].map((m) => m.toUpperCase()).sort((a, b) => a.localeCompare(b, 'en'))) {
     const id = `${metodo} ${rota}`
     const noFront = consumidoresDe(front.citacoes, rota, metodo)
     const naAutomacao = consumidoresDe(automacao.citacoes, rota, metodo)
     const metodoIndeterminado = semMetodoDe(front.citacoes, rota)
     const dinamicasPossiveis = front.dinamicas.filter((d) => rota.startsWith(d.prefixo)).map((d) => d.arquivo)
     const emTestes = consumidoresDe(testes.citacoes, rota, metodo)
-    const emDocs = [...new Set(docs.citacoes.filter((c) => c.rota === rota).map((c) => c.arquivo))].sort()
+    const emDocs = [...new Set(docs.citacoes.filter((c) => c.rota === rota).map((c) => c.arquivo))].sort((a, b) => a.localeCompare(b, 'en'))
 
     let classe: Classe
     let motivo: string
@@ -238,7 +239,7 @@ for (const [rota, metodos] of caminhos) {
       consumidoresFront: noFront,
       consumidoresAutomacao: naAutomacao,
       citadaPeloFrontSemMetodo: metodoIndeterminado,
-      familiaDinamicaNoFront: classe === 'inconclusiva' ? [...new Set(dinamicasPossiveis)].sort() : [],
+      familiaDinamicaNoFront: classe === 'inconclusiva' ? [...new Set(dinamicasPossiveis)].sort((a, b) => a.localeCompare(b, 'en')) : [],
       arquivosDeTeste: emTestes,
       documentos: emDocs,
     })

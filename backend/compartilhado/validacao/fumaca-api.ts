@@ -131,7 +131,7 @@ try {
         .filter(([, operacao]: [string, any]) => typeof operacao.description !== 'string' || operacao.description.length === 0)
         .map(([metodo]) => `${metodo} ${caminho}`),
     )
-    .sort()
+    .sort((a, b) => a.localeCompare(b, 'en'))
   check(semDescricao.length === 0, `toda operação do Swagger tem descrição (faltando: ${semDescricao.join(', ') || 'nenhuma'})`)
   // Cada operação explica quem chama, a requisição e o arquivo responsável (vem do registro da rota).
   const semArquivo = Object.entries<any>(contrato.paths ?? {})
@@ -140,7 +140,7 @@ try {
         .filter(([, operacao]) => !String(operacao.description).includes('**Arquivo responsável:**') || !operacao.description.includes('**Requisição:**'))
         .map(([metodo]) => `${metodo} ${caminho}`),
     )
-    .sort()
+    .sort((a, b) => a.localeCompare(b, 'en'))
   check(semArquivo.length === 0, `toda operação do Swagger traz requisição e arquivo responsável (faltando: ${semArquivo.join(', ') || 'nenhuma'})`)
 
   // ---- Autenticação ----
@@ -176,9 +176,10 @@ try {
   check(typeof idDaAdministradora === 'string' && idDaAdministradora.length > 0, 'a sessão devolve o identificador da própria conta')
   check(!/senhaHash|tokenHash|codigoHash/.test(JSON.stringify(sessao)), 'a sessão não devolve credencial nenhuma')
 
+  const senhaDaConta = `Fumaca-${randomUUID()}`
   const registro = corpo<any>(await chamar('POST', '/api/v1/auth/register', {
     remoteAddress: '203.0.113.9',
-    payload: { nome: 'Conta Fumaça', email: 'fumaca@teste.local', password: 'senha-forte-fumaca' },
+    payload: { nome: 'Conta Fumaça', email: 'fumaca@teste.local', password: senhaDaConta },
   }))
   check(typeof registro.message === 'string', 'POST /api/v1/auth/register não revela se o e-mail já existe')
   const convite = emailsEnviados.find((mensagem) => mensagem.tipo === 'confirmar-cadastro' && mensagem.para === 'fumaca@teste.local')

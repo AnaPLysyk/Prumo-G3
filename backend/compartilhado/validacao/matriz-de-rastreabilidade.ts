@@ -69,7 +69,7 @@ export function montarMatriz(raiz: string, swagger: { paths: Record<string, Reco
     if (!corpo) return []
     return [...new Set([...corpo.matchAll(/\b(?:FROM|INTO|UPDATE|JOIN)\s+([a-z_]{3,})\b/g)].map((m) => m[1]))]
       .filter((t) => !['unnest', 'set', 'select', 'only', 'encerrado'].includes(t))
-      .sort()
+      .sort((a, b) => a.localeCompare(b, 'en'))
   }
 
   const linhasPorModulo = new Map<string, string[]>()
@@ -86,7 +86,7 @@ export function montarMatriz(raiz: string, swagger: { paths: Record<string, Reco
     let tabelas = new Set<string>()
     if (op.controlador && texto.has(op.controlador)) {
       const ctrl = texto.get(op.controlador)!
-      const registros = [...ctrl.matchAll(/\bapp\.(?:get|post|put|patch|delete)\s*(?:<[^>]*(?:<[^>]*>[^>]*)*>)?\s*\(\s*['"`](\/api\/v1[^'"`]*)['"`]/g)]
+      const registros = [...ctrl.matchAll(/\bapp\.(?:get|post|put|patch|delete)\s*(?:<[^()]*>)?\s*\(\s*['"`](\/api\/v1[^'"`]*)['"`]/g)]
       const dele = registros.findIndex((r) => r[1].replace(/:(\w+)/g, '{$1}') === rota && ctrl.slice(r.index!, r.index! + 20).includes(metodo.toLowerCase()))
       if (dele >= 0) {
         const regiao = ctrl.slice(registros[dele].index!, registros[dele + 1]?.index ?? ctrl.length)
@@ -115,7 +115,7 @@ export function montarMatriz(raiz: string, swagger: { paths: Record<string, Reco
     const testes = op.testesDaOperacao.length
       ? `${op.testesDaOperacao.length}: ${op.testesDaOperacao.slice(0, 3).map((t) => t.replace('tests/', '')).join(', ')}${op.testesDaOperacao.length > 3 ? '…' : ''}`
       : '—'
-    const linha = `| ${telas} | \`${metodo} ${rota.replace('/api/v1', '')}\` | ${op.controlador?.split('/').pop() ?? '—'} | ${servico} | ${[...repo].sort().join(', ') || '—'} | ${[...tabelas].sort().join(', ') || '—'} | ${meta.summary ?? '—'} | ${testes} |`
+    const linha = `| ${telas} | \`${metodo} ${rota.replace('/api/v1', '')}\` | ${op.controlador?.split('/').pop() ?? '—'} | ${servico} | ${[...repo].sort((a, b) => a.localeCompare(b, 'en')).join(', ') || '—'} | ${[...tabelas].sort((a, b) => a.localeCompare(b, 'en')).join(', ') || '—'} | ${meta.summary ?? '—'} | ${testes} |`
 
     if (tag === 'Health') infra.push(linha)
     else {

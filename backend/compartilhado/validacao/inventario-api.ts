@@ -2,10 +2,11 @@
 // Uso: npm run docs:inventario           -> resumo na saída
 //      npm run docs:inventario -- --json -> mesmo resumo em JSON (para comparar rodadas)
 // Saída com erro quando a documentação cita uma rota que a API não tem.
+import { randomUUID } from 'node:crypto'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-process.env.ADMIN_PASSWORD ??= 'inventario-api'
+process.env.ADMIN_PASSWORD ??= randomUUID()
 process.env.JWT_SECRET ??= 'inventario-api-secret-with-enough-entropy'
 
 const { buildApp } = await import('../aplicacao.js')
@@ -141,7 +142,7 @@ if (process.argv.includes('--json')) {
 } else {
   console.log(`Operações: ${operacoes}`)
   console.log(`Caminhos: ${caminhos.size}`)
-  console.log(`Tags: ${[...tagsUsadas.keys()].sort().join(', ')}`)
+  console.log(`Tags: ${[...tagsUsadas.keys()].sort((a, b) => a.localeCompare(b, 'en')).join(', ')}`)
   console.log(`Sem descrição: ${saida.problemas.semDescricao}`)
   console.log(`Sem tag: ${saida.problemas.semTag}`)
   console.log(`Respostas 2xx genéricas: ${saida.problemas.respostaGenericas}`)

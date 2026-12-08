@@ -83,7 +83,7 @@ export function acaoAoApagar(codigo) {
   return { a: 'NO ACTION', r: 'RESTRICT', c: 'CASCADE', n: 'SET NULL', d: 'SET DEFAULT' }[codigo] ?? '?'
 }
 
-const ordenar = (lista) => [...lista].sort()
+const ordenar = (lista) => [...lista].sort((a, b) => a.localeCompare(b, 'en'))
 const diferenca = (a, b) => `(só inventário: ${a.filter((x) => !b.includes(x)).join(', ') || '-'}; só banco: ${b.filter((x) => !a.includes(x)).join(', ') || '-'})`
 const igual = (a, b) => JSON.stringify(ordenar(a)) === JSON.stringify(ordenar(b))
 

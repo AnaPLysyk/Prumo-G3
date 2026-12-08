@@ -451,14 +451,14 @@ export function auditarFonte(arquivo: string, fonte: string, ctx: Contexto): Reg
     linhas: fonte.split('\n').length,
     casos: contarCasos(fonte),
     assercoes: (fonte.match(/\bassert\.\w+\s*\(|\bexpect\s*[.(]|\bshould\.\w+/g) ?? []).length,
-    rotas: [...rotas].sort(),
-    rotasInterceptadas: [...rotasInterceptadas].sort(),
-    metodos: [...metodos].sort(),
-    status: [...status].sort(),
-    citacoesFora: [...new Set(citacoesFora)].sort(),
-    inconclusivas: [...inconclusivas].sort(),
+    rotas: [...rotas].sort((a, b) => a.localeCompare(b, 'en')),
+    rotasInterceptadas: [...rotasInterceptadas].sort((a, b) => a.localeCompare(b, 'en')),
+    metodos: [...metodos].sort((a, b) => a.localeCompare(b, 'en')),
+    status: [...status].sort((a, b) => a.localeCompare(b, 'en')),
+    citacoesFora: [...new Set(citacoesFora)].sort((a, b) => a.localeCompare(b, 'en')),
+    inconclusivas: [...inconclusivas].sort((a, b) => a.localeCompare(b, 'en')),
     esperaAusencia,
-    condicionais: [...condicionais].sort(),
+    condicionais: [...condicionais].sort((a, b) => a.localeCompare(b, 'en')),
     fixture,
     skips: pulados.reais,
     skipsEmTexto: pulados.emTexto,
@@ -485,7 +485,7 @@ export function montarInventario(fontes: [string, string][], caminhos: MapaRotas
   const citadas = new Map<string, string[]>()
   for (const r of registros) for (const rota of r.rotas) citadas.set(rota, [...(citadas.get(rota) ?? []), r.arquivo])
 
-  const rotasSoComMock = [...new Set(registros.flatMap((r) => r.rotasInterceptadas))].filter((rota) => !citadas.has(rota)).sort()
+  const rotasSoComMock = [...new Set(registros.flatMap((r) => r.rotasInterceptadas))].filter((rota) => !citadas.has(rota)).sort((a, b) => a.localeCompare(b, 'en'))
 
   // Leituras sem teste. Admin e escrita têm listas próprias abaixo, com peso próprio.
   const operacoesSemTeste: string[] = []
@@ -510,7 +510,7 @@ export function montarInventario(fontes: [string, string][], caminhos: MapaRotas
   const duplicidade = [...citadas.entries()]
     .filter(([, lista]) => new Set(lista).size > 3)
     .map(([rota, lista]) => `${rota} em ${new Set(lista).size} arquivos`)
-    .sort()
+    .sort((a, b) => a.localeCompare(b, 'en'))
 
   const semAssercao = registros.filter((r) => r.casos > 0 && r.assercoes === 0).map((r) => r.arquivo)
   const assercaoRala = registros.filter((r) => r.casos >= 3 && r.assercoes / r.casos < 1).map((r) => `${r.arquivo} (${r.assercoes}/${r.casos})`)
@@ -541,7 +541,7 @@ export function montarInventario(fontes: [string, string][], caminhos: MapaRotas
     skipsPresosEmTexto: registros.reduce((a, r) => a + r.skipsEmTexto, 0),
   }
   const porNatureza = Object.fromEntries(
-    [...new Set(registros.map((r) => r.natureza))].sort().map((n) => {
+    [...new Set(registros.map((r) => r.natureza))].sort((a, b) => a.localeCompare(b, 'en')).map((n) => {
       const grupo = registros.filter((r) => r.natureza === n)
       return [n, {
         arquivos: grupo.length,

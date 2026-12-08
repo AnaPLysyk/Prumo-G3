@@ -121,7 +121,8 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_USER: migrations_ci
-          POSTGRES_PASSWORD: fixture_ci_only
+          # Banco descartável do job, acessível só dentro do runner: autenticação por confiança, sem senha no repositório.
+          POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: migrations_ci
         ports:
           - 5432:5432
@@ -136,8 +137,8 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: Apply, replay and audit every migration on PostgreSQL 16
         env:
-          QA_MIGRATIONS_DATABASE_URL: postgresql://migrations_ci:fixture_ci_only@127.0.0.1:5432/migrations_ci
+          QA_MIGRATIONS_DATABASE_URL: postgresql://migrations_ci@127.0.0.1:5432/migrations_ci
         run: node --import tsx tests/e2e/migrations-postgres-ci.mjs

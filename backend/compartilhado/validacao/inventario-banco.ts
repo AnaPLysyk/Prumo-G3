@@ -292,7 +292,7 @@ const aplicarSentenca = (sentenca: string, arquivo: string): void => {
 }
 
 // ── Aplica as migrations em ordem de nome (a mesma ordem do runner) ────────
-const arquivos = readdirSync(fileURLToPath(PASTA_MIGRACOES)).filter((n) => n.endsWith('.sql')).sort()
+const arquivos = readdirSync(fileURLToPath(PASTA_MIGRACOES)).filter((n) => n.endsWith('.sql')).sort((a, b) => a.localeCompare(b, 'en'))
 const hashes = new Map<string, string>()
 for (const arquivo of arquivos) {
   // Fim de linha normalizado: no Windows o checkout vira CRLF e o hash divergiria do CI (LF).
@@ -401,11 +401,11 @@ for (const caminho of ARQUIVOS_COM_SQL) {
     }
   }
 }
-const tabelasSemSql = [...tabelas.keys()].filter((t) => !usadas.has(t) && t !== 'migracoes_aplicadas').sort()
+const tabelasSemSql = [...tabelas.keys()].filter((t) => !usadas.has(t) && t !== 'migracoes_aplicadas').sort((a, b) => a.localeCompare(b, 'en'))
 // Tabela da qual o repositório nunca apaga nada. A maioria é intencional (configuração de linha
 // única, histórico financeiro, trilha de auditoria); o que importa é a tabela de eventos, que cresce
 // sem limite. A lista é medida aqui e interpretada em docs/BACKEND_ARCHITECTURE.md, sem regra esperta.
-const tabelasSemPoda = [...insercoes].filter((t) => tabelas.has(t) && !podas.has(t)).sort()
+const tabelasSemPoda = [...insercoes].filter((t) => tabelas.has(t) && !podas.has(t)).sort((a, b) => a.localeCompare(b, 'en'))
 
 // ── Guarda contra editar migration já commitada ───────────────────────────
 // O runner registra só o nome (migracoes_aplicadas): mudar o texto de uma migration aplicada não
@@ -422,7 +422,7 @@ if (existsSync(baseline)) {
 for (const t of tabelas.values()) { medido.tabelas++; medido.colunas += t.colunas.size }
 medido.indices = indices.length
 // Mesma causa listada uma vez: 40 ocorrências do mesmo problema escondem as outras.
-const unificar = (lista: string[]) => [...new Set(lista)].sort()
+const unificar = (lista: string[]) => [...new Set(lista)].sort((a, b) => a.localeCompare(b, 'en'))
 for (const chave of Object.keys(problemas)) problemas[chave] = unificar(problemas[chave])
 
 const falhas = [
@@ -467,10 +467,10 @@ const saida = {
     tabelas: [...tabelas.values()].map((t) => ({
       nome: t.nome,
       criadaEm: t.criadaEm,
-      colunas: [...t.colunas.keys()].sort(),
+      colunas: [...t.colunas.keys()].sort((a, b) => a.localeCompare(b, 'en')),
       // NOT NULL sem DEFAULT e sem PRIMARY KEY: toda INSERT precisa fornecer estas colunas, ou o
       // servidor recusa. É o que permite auditar o SQL dos cenários de CI sem um banco disponível.
-      obrigatorias: [...t.colunas.values()].filter((c) => !c.nula && !c.padrao && !c.primaria).map((c) => c.nome).sort(),
+      obrigatorias: [...t.colunas.values()].filter((c) => !c.nula && !c.padrao && !c.primaria).map((c) => c.nome).sort((a, b) => a.localeCompare(b, 'en')),
       primarias: t.pks,
       estrangeiras: t.fks.map((f) => `${f.coluna}->${f.tabela}.${f.remota} ${f.aoApagar}`),
       unicas: t.unicos.map((u) => `${u.nome}(${u.cols.join(',')})`),

@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-08T11:04:43.146Z",
+  "geradoEm": "2026-12-08T11:33:58.359Z",
   "medido": {
     "arquivos": 189,
     "casos": 856,
@@ -108,7 +108,7 @@
     "tests/e2e/colecoes-e-recursos.spec.ts": "afcd7b9abc752085",
     "tests/e2e/comercial-g3.spec.ts": "27f179499ecd2598",
     "tests/e2e/configuracoes-da-conta.spec.ts": "819cbddb035c8db6",
-    "tests/e2e/contrato-migrations.mjs": "85b41c7da5c87869",
+    "tests/e2e/contrato-migrations.mjs": "bbd8fb1b983dd29d",
     "tests/e2e/demonstracao-prumo-qa-direta.spec.ts": "6cfcc41c31a65aee",
     "tests/e2e/demonstracao-prumo-qa-real.spec.ts": "23e4bdfe5f0c970c",
     "tests/e2e/desempenho-acesso.spec.ts": "dca951833ff87279",
@@ -786,8 +786,8 @@
         ],
         "citacoesFora": [],
         "inconclusivas": [
-          "/api/v1${caminho}",
-          "/api/v1/admin/sites§"
+          "/api/v1/admin/sites§",
+          "/api/v1${caminho}"
         ],
         "esperaAusencia": 0,
         "condicionais": [],
@@ -1314,8 +1314,8 @@
         "rotas": [
           "/api/v1/auth/register",
           "/api/v1/auth/register/verify",
-          "/api/v1/me/sites/rascunho",
-          "/api/v1/me/sites/{endereco}"
+          "/api/v1/me/sites/{endereco}",
+          "/api/v1/me/sites/rascunho"
         ],
         "citacoesFora": [],
         "inconclusivas": [
@@ -3930,9 +3930,9 @@
           "/api/v1/me/assinatura/pagamentos",
           "/api/v1/me/assinatura/pagamentos/{id}/informar",
           "/api/v1/me/sites",
+          "/api/v1/me/sites/{endereco}",
           "/api/v1/me/sites/endereco",
           "/api/v1/me/sites/rascunho",
-          "/api/v1/me/sites/{endereco}",
           "/api/v1/planos/campanha",
           "/api/v1/sites/{endereco}"
         ],
@@ -4444,10 +4444,10 @@
           "/api/v1/auth/register/verify",
           "/api/v1/exemplos",
           "/api/v1/me/sites",
+          "/api/v1/me/sites/{endereco}",
           "/api/v1/me/sites/endereco",
           "/api/v1/me/sites/endereco/disponibilidade",
           "/api/v1/me/sites/rascunho",
-          "/api/v1/me/sites/{endereco}",
           "/api/v1/sites/{endereco}",
           "/api/v1/sites/{endereco}/assistant/messages",
           "/api/v1/sites/{endereco}/contato",
@@ -4787,18 +4787,18 @@
           "/api/v1/admin/comercial/pix",
           "/api/v1/auth/login",
           "/api/v1/me/sites",
-          "/api/v1/me/sites/rascunho",
           "/api/v1/me/sites/{endereco}",
+          "/api/v1/me/sites/rascunho",
           "/api/v1/sites/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [
-          "/api/v1${caminho}",
+          "/api/v1§",
           "/api/v1/me/${a}-${b}/lista",
-          "/api/v1\\${c}\\",
           "/api/v1\\/(a|b)\\/lista",
           "/api/v1\\/me\\/sites\\/[^",
-          "/api/v1§"
+          "/api/v1\\${c}\\",
+          "/api/v1${caminho}"
         ],
         "esperaAusencia": 1,
         "condicionais": [
@@ -5177,9 +5177,9 @@
           "/api/v1/me/assinatura/pagamentos",
           "/api/v1/me/assinatura/pagamentos/{id}/informar",
           "/api/v1/me/sites",
+          "/api/v1/me/sites/{endereco}",
           "/api/v1/me/sites/despublicar",
           "/api/v1/me/sites/rascunho",
-          "/api/v1/me/sites/{endereco}",
           "/api/v1/sites/{endereco}",
           "/api/v1/sites/{endereco}/assistant/messages",
           "/api/v1/sites/{endereco}/contato",
@@ -5320,18 +5320,18 @@
           "/api/v1/me/assistant/lab/tests",
           "/api/v1/me/assistant/publish",
           "/api/v1/me/sites",
+          "/api/v1/me/sites/{endereco}",
           "/api/v1/me/sites/despublicar",
           "/api/v1/me/sites/exemplo",
           "/api/v1/me/sites/rascunho",
-          "/api/v1/me/sites/{endereco}",
           "/api/v1/sites/{endereco}",
           "/api/v1/sites/{endereco}/assistant/messages",
           "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [
-          "/api${alvo}?x=1",
-          "/api/v1${url}"
+          "/api/v1${url}",
+          "/api${alvo}?x=1"
         ],
         "esperaAusencia": 0,
         "condicionais": [],
@@ -5775,9 +5775,9 @@
       "/api/v1/me/assistant em 5 arquivos",
       "/api/v1/me/desempenho em 5 arquivos",
       "/api/v1/me/sites em 19 arquivos",
+      "/api/v1/me/sites/{endereco} em 7 arquivos",
       "/api/v1/me/sites/exemplo em 6 arquivos",
       "/api/v1/me/sites/rascunho em 56 arquivos",
-      "/api/v1/me/sites/{endereco} em 7 arquivos",
       "/api/v1/planos em 4 arquivos",
       "/api/v1/sites/{endereco} em 18 arquivos",
       "/api/v1/sites/{endereco}/assistant/messages em 5 arquivos",
