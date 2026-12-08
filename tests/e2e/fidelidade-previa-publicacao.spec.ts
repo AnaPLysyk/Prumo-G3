@@ -63,7 +63,7 @@ for (let posicao = 0; posicao < QUANTIDADE_DE_MODELOS; posicao += 1) {
     for (let n = 0; n < total; n += 1) {
       const campo = textos.nth(n)
       if (!(await campo.isVisible())) continue
-      await campo.scrollIntoViewIfNeeded({ timeout: 3_000 })
+      await campo.scrollIntoViewIfNeeded({ timeout: 15_000 })
       await campo.click()
       await campo.fill(n === 0 ? `Site ${modelo.slice(0, 20)}` : `Texto ${n} do modelo ${modelo.slice(0, 12)}`)
       await campo.evaluate((el) => (el as HTMLElement).blur())

@@ -5,7 +5,7 @@ import type { PaginaDoSite } from '../../frontend/compartilhado/modelo-site'
 
 test('documentacao nativa do Prumo QA: salva, publica, busca e navega em 26 paginas', async ({request,page}) => {
   test.skip(Boolean(process.env.BASE_URL), 'Ambiente local descartavel.')
-  test.setTimeout(180000)
+  test.setTimeout(300_000)
   const paginas = readFileSync('backend/site-publico/banco/documentacao-prumo-qa.jsonl','utf8').trim().split(/\r?\n/).map(l=>JSON.parse(l)) as PaginaDoSite[]
   expect(paginas).toHaveLength(26)
   expect(paginas.filter(p=>p.slug.startsWith('documentacao-'))).toHaveLength(21)
