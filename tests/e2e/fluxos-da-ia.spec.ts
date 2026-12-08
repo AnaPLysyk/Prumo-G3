@@ -339,6 +339,9 @@ test('a dona configura ícone e personalidade, publica 3 fluxos e o visitante co
   const site = publica.frameLocator('iframe.prototype-frame')
   const icone = site.getByRole('button', { name: 'Abrir Duda' })
   await expect(icone).toBeVisible({ timeout: 20_000 })
+  // O robô 3D só ganha o canvas depois que os dois scripts do visitante carregam e o WebGL inicia; o componente marca
+  // data-robo-pronto quando isso termina. Espera esse sinal (com a mesma folga do ícone, que depende da mesma carga) e só então confere o canvas.
+  await expect(icone.locator('[data-robo-pronto="true"]')).toBeAttached({ timeout: 20_000 })
   await expect(icone.locator('canvas')).toBeVisible()
   await expect(icone).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   await expect(icone).toHaveCSS('border-radius', '0px')
