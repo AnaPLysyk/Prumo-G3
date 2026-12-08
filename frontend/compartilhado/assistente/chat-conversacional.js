@@ -316,7 +316,7 @@
     const typing = showTyping();
 
     try {
-      const response = await fetch(api(`/portfolios/${encodeURIComponent(portfolioAddress())}/assistant/messages`), {
+      const response = await fetch(api(`/sites/${encodeURIComponent(portfolioAddress())}/assistant/messages`), {
         method: 'POST',
         credentials: 'same-origin',
         cache: 'no-store',

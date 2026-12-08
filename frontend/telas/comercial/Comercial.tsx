@@ -14,7 +14,7 @@ import AbaHistorico from './AbaHistorico'
 import AbaCampanhas from './AbaCampanhas'
 import AbaCupons from './AbaCupons'
 import AbaComunicacoes from './AbaComunicacoes'
-import { dataEHora, mensagemDe } from './rotulos'
+import { mensagemDe } from './rotulos'
 import './comercial.css'
 
 type Aba = 'visao-geral' | 'usuarios' | 'sites' | 'planos' | 'pagamentos' | 'servicos' | 'infraestrutura' | 'historico' | 'desempenho' | 'campanhas' | 'cupons' | 'comunicacoes'

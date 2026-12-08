@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react'
 import {useAtualizacaoAgenda} from '../../compartilhado/atualizacao-agenda'
 import {diaLocal,horariosDisponiveis,moeda,type ConfigAgendamento} from '../../compartilhado/agendamento'
+import {api as urlDaApi} from '../../compartilhado/origem-da-api'
 import './agenda-demo.css'
 
 type Reserva={id:string;estado:string;revisao:number;inicio:number;fim:number;profissionalId:string;encaixe?:{solicitadoEm:number;limite:number;ofertaAte?:number}}
@@ -21,7 +22,7 @@ export default function AgendaReal({config:c,endereco,edicao}:{config:ConfigAgen
  const [horarios,setHorarios]=useState<{inicio:number;disponivel:boolean}[]>([])
  const [acesso,setAcesso]=useState<Acesso|undefined>(()=>edicao?undefined:lerAcesso()),[atendimento,setAtendimento]=useState<Atendimento>()
  const [aviso,setAviso]=useState(''),[ocupado,setOcupado]=useState(false),[mensagem,setMensagem]=useState(''),[minutos,setMinutos]=useState(10)
- const base='/api/v1/agenda/'+encodeURIComponent(endereco??'')
+ const base=urlDaApi('/agenda/'+encodeURIComponent(endereco??''))
  async function api(path:string,body?:unknown,credencial?:Acesso,signal?:AbortSignal){
   const resposta=await fetch(base+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(credencial?{'x-agendamento-token':credencial.token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal,cache:'no-store'})
   if(!resposta.ok){let code='';try{code=(await resposta.json()).code}catch{}throw new Error(mensagens[code]??'Agenda indisponível. Nenhuma confirmação foi realizada.')}

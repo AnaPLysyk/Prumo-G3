@@ -2,9 +2,8 @@
 import type { WebsiteDocument } from '../../compartilhado/modelo-site'
 
 // Fala com a API e guarda a sessão na mesma chave que o editor (frontend/compartilhado/ponte-api.js) já usa.
-const emLocalhost = ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)
-const origemApi = emLocalhost && window.location.port === '5173' ? 'http://127.0.0.1:3333' : ''
-export const api = (caminho: string) => `${origemApi}/api/v1${caminho}`
+import { api, origemApi } from '../../compartilhado/origem-da-api'
+export { api }
 
 export interface MeuPortfolio {
   endereco: string
@@ -406,7 +405,7 @@ const respostaIndisponivel = (resposta: Response) => resposta.status >= 500
 // Devolve null só quando a API respondeu que não há site para esta sessão (401, 403, 404).
 // Falha de rede e erro 5xx lançam ServicoIndisponivelError.
 export async function buscarMeuPortfolio(endereco?: string): Promise<MeuPortfolio | null> {
-  const resposta = await fetch(api(`/me/portfolio${consultaDoSite(endereco)}`), { headers: cabecalho(), cache: 'no-store' }).catch(() => {
+  const resposta = await fetch(api(`/me/sites/rascunho${consultaDoSite(endereco)}`), { headers: cabecalho(), cache: 'no-store' }).catch(() => {
     throw new ServicoIndisponivelError()
   })
   if (respostaIndisponivel(resposta)) throw new ServicoIndisponivelError()
@@ -453,7 +452,7 @@ export async function buscarPortfolioPublicado(endereco: string): Promise<MeuPor
   try {
     // Sem 'no-store': o servidor manda ETag + must-revalidate, então conteúdo repetido
     // volta como 304 (sem corpo) e publicação nova muda o ETag — nunca fica velho.
-    const resposta = await fetch(api(`/portfolios/${encodeURIComponent(endereco)}`))
+    const resposta = await fetch(api(`/sites/${encodeURIComponent(endereco)}`))
     if (resposta.status === 403) {
       const corpo = await resposta.json().catch(() => null)
       if (corpo?.code === 'SITE_SUSPENSO') throw new SiteSuspensoError()
@@ -492,7 +491,7 @@ export class ContaSuspensaError extends Error {
 
 // publicar=false grava só o rascunho; publicar=true também atualiza o site que os visitantes veem.
 export async function salvarMeuPortfolio(portfolio: MeuPortfolio, website: WebsiteDocument, publicar: boolean): Promise<MeuPortfolio> {
-  const resposta = await fetch(api(`/me/portfolio${consultaDoSite(portfolio.endereco)}`), {
+  const resposta = await fetch(api(`/me/sites/rascunho${consultaDoSite(portfolio.endereco)}`), {
     method: 'PUT',
     headers: { ...cabecalho(), 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -524,7 +523,7 @@ export async function salvarMeuPortfolio(portfolio: MeuPortfolio, website: Websi
 
 // Consulta se o endereço público desejado está livre; o servidor normaliza e valida (slug, reservadas, uso).
 export async function consultarEnderecoPublico(desejado: string, enderecoAtual?: string): Promise<{ endereco: string; disponivel: boolean; problema: string | null }> {
-  const resposta = await fetch(api(`/me/endereco/disponibilidade?desejado=${encodeURIComponent(desejado)}${enderecoAtual ? `&endereco=${encodeURIComponent(enderecoAtual)}` : ''}`), { headers: cabecalho(), cache: 'no-store' })
+  const resposta = await fetch(api(`/me/sites/endereco/disponibilidade?desejado=${encodeURIComponent(desejado)}${enderecoAtual ? `&endereco=${encodeURIComponent(enderecoAtual)}` : ''}`), { headers: cabecalho(), cache: 'no-store' })
   if (!resposta.ok) throw new Error(await mensagemDeErro(resposta))
   return resposta.json()
 }
@@ -532,7 +531,7 @@ export async function consultarEnderecoPublico(desejado: string, enderecoAtual?:
 // Troca o endereço público do site. Com o site publicado, o servidor exige confirmacao=true.
 // O endereço antigo vira alias: continua abrindo o site e não pode ser usado por outra conta.
 export async function alterarEnderecoPublico(portfolio: MeuPortfolio, novoEndereco: string, confirmacao: boolean): Promise<MeuPortfolio> {
-  const resposta = await fetch(api(`/me/endereco${consultaDoSite(portfolio.endereco)}`), {
+  const resposta = await fetch(api(`/me/sites/endereco${consultaDoSite(portfolio.endereco)}`), {
     method: 'PUT',
     headers: { ...cabecalho(), 'Content-Type': 'application/json' },
     body: JSON.stringify({ novoEndereco, confirmacao }),
@@ -553,7 +552,7 @@ export async function alterarEnderecoPublico(portfolio: MeuPortfolio, novoEndere
 // Liga ou desliga a presença do próprio site na página de exemplos. Devolve false se falhar.
 export async function definirEmExemplos(mostrar: boolean, endereco?: string) {
   try {
-    const resposta = await fetch(api(`/me/exemplo${consultaDoSite(endereco)}`), {
+    const resposta = await fetch(api(`/me/sites/exemplo${consultaDoSite(endereco)}`), {
       method: 'PUT',
       headers: { ...cabecalho(), 'Content-Type': 'application/json' },
       body: JSON.stringify({ mostrar }),
@@ -578,20 +577,20 @@ export interface ResumoDeSite {
 }
 
 export async function listarMeusSites(): Promise<ResumoDeSite[]> {
-  const resposta = await fetch(api('/me/portfolios'), { headers: cabecalho(), cache: 'no-store' })
+  const resposta = await fetch(api('/me/sites'), { headers: cabecalho(), cache: 'no-store' })
   if (!resposta.ok) throw new Error(await mensagemDeErro(resposta))
   return resposta.json()
 }
 
 // Cria um site em branco (rascunho) e devolve o endereço dele.
 export async function criarMeuSite(studio = false): Promise<string> {
-  const resposta = await fetch(api(studio ? '/me/portfolios?modelo=studio' : '/me/portfolios'), { method: 'POST', headers: cabecalho() })
+  const resposta = await fetch(api(studio ? '/me/sites?modelo=studio' : '/me/sites'), { method: 'POST', headers: cabecalho() })
   if (!resposta.ok) throw new Error(await mensagemDeErro(resposta))
   return (await resposta.json()).endereco
 }
 
 export async function excluirMeuSite(endereco: string) {
-  const resposta = await fetch(api(`/me/portfolios/${encodeURIComponent(endereco)}`), { method: 'DELETE', headers: cabecalho() })
+  const resposta = await fetch(api(`/me/sites/${encodeURIComponent(endereco)}`), { method: 'DELETE', headers: cabecalho() })
   if (!resposta.ok) throw new Error(await mensagemDeErro(resposta))
 }
 
@@ -614,7 +613,7 @@ export async function portfolioPublicadoExiste(endereco: string) {
   try {
     // HEAD responde só os cabeçalhos: a existência do site não precisa baixar o conteúdo
     // inteiro (sites com imagens embutidas passam de 300 kB) antes de abrir o quadro.
-    const resposta = await fetch(api(`/portfolios/${encodeURIComponent(endereco)}`), { method: 'HEAD' })
+    const resposta = await fetch(api(`/sites/${encodeURIComponent(endereco)}`), { method: 'HEAD' })
     // Num site estático, /api/... devolve HTML: isso não é resposta da API.
     if (!resposta.headers.get('content-type')?.includes('json')) return 'sem-api'
     // 403 nesta rota é só SITE_SUSPENSO: o site existe, mas o acesso público está suspenso.

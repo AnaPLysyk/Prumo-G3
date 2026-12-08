@@ -76,7 +76,7 @@ window.__portfolioLoadFromServer = async (authenticated=false) => {
     try{address=new URLSearchParams(window.parent.location.search).get('portfolio') || ''}catch{}
   }
   address=address || 'ana';
-  const path=authenticated && token ? '/me/portfolio' : `/portfolios/${address}`;
+  const path=authenticated && token ? '/me/sites/rascunho' : `/sites/${address}`;
   // O protótipo carrega o conteúdo sozinho e o quadro React pede de novo ao abrir.
   // As duas leituras públicas compartilham a busca em voo: uma requisição, não duas.
   const emVoo=!authenticated && window.__portfolioBuscaPublica?.path===path ? window.__portfolioBuscaPublica.promessa : null;
@@ -112,7 +112,7 @@ window.__portfolioPersistEditor = async () => {
     }
   }
   const atual=window.__portfolioCurrent;
-  const response=await fetch(window.__portfolioApiEndpoint('/me/portfolio'),{
+  const response=await fetch(window.__portfolioApiEndpoint('/me/sites/rascunho'),{
     method:'PUT',headers:{'Content-Type':'application/json',...window.__portfolioAuthHeaders(token)},
     body:JSON.stringify({
       revisaoEsperada:atual.revisao,

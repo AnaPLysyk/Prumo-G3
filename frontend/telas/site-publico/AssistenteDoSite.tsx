@@ -127,7 +127,7 @@ export default function AssistenteDoSite({ endereco, assistente }: { endereco: s
     setTexto('')
     setEnviando(true)
     try {
-      const resposta = await fetch(api(`/portfolios/${encodeURIComponent(endereco)}/assistant/messages`), {
+      const resposta = await fetch(api(`/sites/${encodeURIComponent(endereco)}/assistant/messages`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: limpa, ...(ultimo.blockId ? { recentBlockId: ultimo.blockId } : {}) }),
