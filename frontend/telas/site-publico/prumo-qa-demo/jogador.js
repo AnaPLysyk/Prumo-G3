@@ -198,10 +198,11 @@ window.PRUMO_ROTEIRO_REAL=[{"cap":0,"texto":"Esta é a entrada do Prumo QA, uma 
   async function abrirContexto(i,token,mesmaRota=false){
     const entrada=i<9||(i>=12&&i<=14);
     if(entrada!==telaEntrada()){
-      if(entrada){window.PrumoGuardaDeSaida=null;await api.contaSair();if(token!==sequenciaDireta)return false;await window.PrumoConta.iniciar();if(!telaEntrada())throw Error('Entrada fictícia não abriu');}
+      if(entrada){fecharCamada();window.PrumoGuardaDeSaida=null;await api.contaSair();if(token!==sequenciaDireta)return false;await window.PrumoConta.iniciar();if(!telaEntrada())throw Error('Entrada fictícia não abriu');}
       else {const r=await api.contaEntrar('conta-demo@prumo.test','Demonstracao-2026','pt');if(token!==sequenciaDireta)return false;if(!r?.ok||!await window.PrumoConta.iniciar())throw Error('Sessão fictícia indisponível');if(token!==sequenciaDireta)return false;document.querySelector('#entrada[open]')?.close();await window.PRUMO_DEMO_MONTAR(rotaDaEtapa(i));if(token!==sequenciaDireta)return false;}
     }
     if(entrada){
+      if((i===0||i>=12)&&document.querySelector('#primeiro-nome,#confirmar-codigo'))[...document.querySelectorAll('#entrada a,#entrada button')].find(x=>x.textContent.trim()==='Entrar'&&x.id!=='entrada-enviar')?.click();
       if(i>=1&&i<=8&&!document.querySelector('#primeiro-nome,#confirmar-codigo'))document.querySelector('#entrada-ir-cadastro')?.click();
       if(i>=7&&i<=8&&!document.querySelector('#confirmar-codigo')){for(const j of [2,3,4,5])preencherFicticio(document.querySelector(ROTEIRO[j].alvo),ROTEIRO[j].digitar);document.querySelector('#entrada-enviar')?.click();await esperaCurta(()=>document.querySelector('#confirmar-codigo'),token,1500)}
       return token===sequenciaDireta;
