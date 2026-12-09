@@ -44,7 +44,17 @@ function primeiraDiferenca(daPrevia: string[], doPublicado: string[]) {
 
 // Largura da janela que contém o site e largura do próprio site (só para a mensagem de falha).
 function larguras(raiz: Locator) {
-  return raiz.evaluate((no) => `${no.ownerDocument.defaultView?.innerWidth}px / site ${Math.round(no.getBoundingClientRect().width)}px / data-largura=${no.getAttribute('data-largura')} / conteudo ${Math.round(no.querySelector('.site-renderer__conteudo')?.getBoundingClientRect().width ?? -1)}px`)
+  return raiz.evaluate((no) => {
+    const cadeia = (el: Element | null) => {
+      const linhas: string[] = []
+      for (let atual = el; atual && linhas.length < 4; atual = atual.parentElement) {
+        const css = getComputedStyle(atual)
+        linhas.push(`${atual.tagName.toLowerCase()}.${atual.className}[display=${css.display} ml=${css.marginLeft} left=${css.left} pl=${css.paddingLeft} jc=${css.justifyContent} ji=${css.justifyItems} tr=${css.transform} w=${Math.round(atual.getBoundingClientRect().width)}]`)
+      }
+      return linhas.join(' < ')
+    }
+    return `${no.ownerDocument.defaultView?.innerWidth}px / site ${Math.round(no.getBoundingClientRect().width)}px / data-largura=${no.getAttribute('data-largura')} / conteudo ${Math.round(no.querySelector('.site-renderer__conteudo')?.getBoundingClientRect().width ?? -1)}px a ${Math.round(no.querySelector('.site-renderer__conteudo')?.getBoundingClientRect().left ?? -1)}px da esquerda | cadeia: ${cadeia(no.querySelector('.site-renderer__conteudo'))}`
+  })
 }
 
 async function criarConta(page: Page, nome: string) {
