@@ -209,7 +209,7 @@ export interface EstiloDoSite {
   varianteDoHero?: 'dividido' | 'centralizado' | 'fundo-cheio' | 'minimalista' | 'cartao' | 'editorial'
   estiloDosCards?: 'borda' | 'sombra' | 'vidro' | 'plano' | 'contornado'
   estiloDosBotoes?: 'cheio' | 'contorno' | 'pilula' | 'quadrado' | 'sublinhado' | 'gradiente'
-  divisorDeSecao?: 'reto' | 'onda' | 'diagonal' | 'curva'
+  divisorDeSecao?: 'reto' | 'onda' | 'diagonal' | 'curva' | 'degrau' | 'zigue-zague'
   alturaDaSecao?: 'auto' | 'tela'
   alinhamentoVertical?: 'topo' | 'centro' | 'base'
   disposicao?: 'empilhado' | 'duas-colunas' | 'rotulo-e-conteudo' | 'vitrine' | 'a-direita' | 'cinema'
@@ -438,7 +438,7 @@ export interface AparenciaDoSite {
   varianteDoHero?: 'dividido' | 'centralizado' | 'fundo-cheio' | 'minimalista' | 'cartao' | 'editorial'
   estiloDosCards?: 'borda' | 'sombra' | 'vidro' | 'plano' | 'contornado'
   estiloDosBotoes?: 'cheio' | 'contorno' | 'pilula' | 'quadrado' | 'sublinhado' | 'gradiente'
-  divisorDeSecao?: 'reto' | 'onda' | 'diagonal' | 'curva'
+  divisorDeSecao?: 'reto' | 'onda' | 'diagonal' | 'curva' | 'degrau' | 'zigue-zague'
   varianteDoCabecalho?: 'solido' | 'transparente' | 'centralizado' | 'minimo' | 'lateral'
   varianteDoRodape?: 'simples' | 'colunas' | 'centralizado' | 'navegacao'
   corDoPadrao?: string

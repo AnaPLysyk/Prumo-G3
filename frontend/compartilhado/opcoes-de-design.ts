@@ -49,6 +49,8 @@ export const DIVISORES_DE_SECAO = [
   { valor: 'onda', rotulo: 'Onda' },
   { valor: 'diagonal', rotulo: 'Diagonal' },
   { valor: 'curva', rotulo: 'Curva' },
+  { valor: 'degrau', rotulo: 'Degrau' },
+  { valor: 'zigue-zague', rotulo: 'Zigue-zague' },
 ] as const
 export type DivisorDeSecao = (typeof DIVISORES_DE_SECAO)[number]['valor']
 

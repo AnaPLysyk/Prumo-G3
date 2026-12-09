@@ -1193,6 +1193,8 @@ h1.site-componente--titulo { margin-block: 0; }
 }
 .site-renderer__secao[data-divisor='diagonal']::after { clip-path: polygon(0 100%, 100% 0, 100% 100%); }
 .site-renderer__secao[data-divisor='curva']::after { border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.site-renderer__secao[data-divisor='degrau']::after { clip-path: polygon(0 100%, 0 66%, 25% 66%, 25% 33%, 50% 33%, 50% 0, 100% 0, 100% 100%); }
+.site-renderer__secao[data-divisor='zigue-zague']::after { clip-path: polygon(0 100%, 0 50%, 6.25% 0, 12.5% 50%, 18.75% 0, 25% 50%, 31.25% 0, 37.5% 50%, 43.75% 0, 50% 50%, 56.25% 0, 62.5% 50%, 68.75% 0, 75% 50%, 81.25% 0, 87.5% 50%, 93.75% 0, 100% 50%, 100% 100%); }
 .site-renderer__secao[data-divisor]:not([data-divisor='reto']):last-child::after { display: none; }
 .site-renderer__secao[data-divisor]:not([data-divisor='reto']) { padding-bottom: calc(clamp(36px, 6vw, 80px) + clamp(28px, 5vw, 64px) * .6); }
 

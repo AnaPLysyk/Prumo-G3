@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-09T18:58:42.052Z",
+  "geradoEm": "2026-12-09T19:24:12.713Z",
   "medido": {
     "arquivos": 188,
     "casos": 859,
-    "assercoes": 6359,
-    "linhas": 26026,
+    "assercoes": 6360,
+    "linhas": 26030,
     "rotasCitadas": 91,
     "caminhosRegistrados": 93,
     "operacoesRegistradas": 106,
@@ -43,8 +43,8 @@
     "playwright": {
       "arquivos": 62,
       "casos": 310,
-      "assercoes": 2880,
-      "linhas": 11915
+      "assercoes": 2881,
+      "linhas": 11919
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -155,7 +155,7 @@
     "tests/e2e/sessao-de-2-horas.spec.ts": "70a876230d8926f7",
     "tests/e2e/sessao-http.spec.ts": "865f9062f34642ef",
     "tests/e2e/sistema-de-design.spec.ts": "4227858616d6a9f9",
-    "tests/e2e/site-builder.spec.ts": "c12c772a1473d7c1",
+    "tests/e2e/site-builder.spec.ts": "fc85b4fae6fcd21a",
     "tests/e2e/studio-prumo.spec.ts": "9fd342a2b7101c40",
     "tests/e2e/swagger-ui.spec.ts": "e565b45d7bfa27f7",
     "tests/e2e/textos-do-cabecalho-e-rodape.spec.ts": "fa35e4a87514ef78",
@@ -2322,8 +2322,8 @@
         "arquivo": "tests/e2e/site-builder.spec.ts",
         "natureza": "playwright",
         "casos": 24,
-        "assercoes": 250,
-        "linhas": 1249,
+        "assercoes": 251,
+        "linhas": 1253,
         "metodos": [
           "GET"
         ],

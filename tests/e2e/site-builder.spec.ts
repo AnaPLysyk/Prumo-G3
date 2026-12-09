@@ -975,6 +975,10 @@ test('opções de design: variações de bloco, tipografia, fundo e paletas pers
   await expect(raiz.locator('.site-renderer__secao--hero')).toHaveAttribute('data-hero', 'fundo-cheio')
   await grupoDeOpcoes(page, 'Cabeçalho').getByRole('button', { name: 'Lateral' }).click()
   await expect(raiz).toHaveAttribute('data-cabecalho', 'lateral')
+  for (const [rotulo, valor] of [['Degrau', 'degrau'], ['Zigue-zague', 'zigue-zague']]) {
+    await grupoDeOpcoes(page, 'Divisor entre seções').getByRole('button', { name: rotulo }).click()
+    await expect(raiz.locator('.site-renderer__secao').first()).toHaveAttribute('data-divisor', valor)
+  }
   await grupoDeOpcoes(page, 'Divisor entre seções').getByRole('button', { name: 'Diagonal' }).click()
   await expect(raiz.locator('.site-renderer__secao').first()).toHaveAttribute('data-divisor', 'diagonal')
   await grupoDeOpcoes(page, 'Rodapé').getByRole('button', { name: 'Colunas', exact: true }).click()

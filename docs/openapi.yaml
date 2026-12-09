@@ -2541,6 +2541,8 @@ components:
                 - onda
                 - diagonal
                 - curva
+                - degrau
+                - zigue-zague
             posicaoLivre:
               type: boolean
             deslocamentoX:
@@ -3087,6 +3089,8 @@ components:
                                 - onda
                                 - diagonal
                                 - curva
+                                - degrau
+                                - zigue-zague
                             apresentacao:
                               type: string
                               enum:
@@ -3901,6 +3905,8 @@ components:
                     - onda
                     - diagonal
                     - curva
+                    - degrau
+                    - zigue-zague
                 larguraDaPagina:
                   type: string
                   enum:

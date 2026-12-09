@@ -676,6 +676,8 @@
 .site-editor .mini--div-onda { background: linear-gradient(var(--mini-forte) 0 55%, transparent 55%); } .site-editor .mini--div-onda b { display: none; }
 .site-editor .mini--div-diagonal { background: linear-gradient(160deg, var(--mini-forte) 0 55%, transparent 56%); } .site-editor .mini--div-diagonal b { display: none; }
 .site-editor .mini--div-curva { background: radial-gradient(120% 90% at 50% 0, var(--mini-forte) 0 62%, transparent 63%); } .site-editor .mini--div-curva b { display: none; }
+.site-editor .mini--div-degrau { background: linear-gradient(var(--mini-forte), var(--mini-forte)) 0 0 / 100% 35% no-repeat, linear-gradient(var(--mini-forte), var(--mini-forte)) 0 0 / 66% 55% no-repeat, linear-gradient(var(--mini-forte), var(--mini-forte)) 0 0 / 33% 75% no-repeat; } .site-editor .mini--div-degrau b { display: none; }
+.site-editor .mini--div-zigue-zague { background: linear-gradient(135deg, var(--mini-forte) 25%, transparent 25%) 0 0 / 16px 100%, linear-gradient(225deg, var(--mini-forte) 25%, transparent 25%) 0 0 / 16px 100%; } .site-editor .mini--div-zigue-zague b { display: none; }
 /* rodapé */
 .site-editor .mini--rod-simples { align-content: end; } .site-editor .mini--rod-simples b { height: 3px; width: 70%; } .site-editor .mini--rod-simples b:nth-child(n+2) { display: none; }
 .site-editor .mini--rod-colunas { grid-template-columns: repeat(3, 1fr); align-content: end; } .site-editor .mini--rod-colunas b { height: 14px; }
