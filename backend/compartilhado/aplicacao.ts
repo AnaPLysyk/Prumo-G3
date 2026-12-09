@@ -448,7 +448,7 @@ export const buildApp = async (options: {
     if (error.statusCode >= 400 && error.statusCode < 500) {
       return reply.code(error.statusCode).send({
         code: 'REQUISICAO_INVALIDA',
-        message: 'Não foi possível ler a requisição: corpo vazio, JSON inválido ou tipo de conteúdo não aceito.',
+        message: 'Não foi possível ler a requisição: corpo vazio, JSON inválido, tipo de conteúdo não aceito ou endereço longo demais.',
       })
     }
 

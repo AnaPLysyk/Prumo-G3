@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-09T02:57:39.517Z",
+  "geradoEm": "2026-12-09T02:58:22.626Z",
   "medido": {
     "arquivos": 189,
-    "casos": 860,
-    "assercoes": 6382,
-    "linhas": 26065,
+    "casos": 861,
+    "assercoes": 6384,
+    "linhas": 26076,
     "rotasCitadas": 91,
     "caminhosRegistrados": 93,
     "operacoesRegistradas": 106,
@@ -66,9 +66,9 @@
     },
     "unit-unidade": {
       "arquivos": 55,
-      "casos": 256,
-      "assercoes": 1253,
-      "linhas": 3804
+      "casos": 257,
+      "assercoes": 1255,
+      "linhas": 3815
     }
   },
   "problemas": {
@@ -274,7 +274,7 @@
     "tests/unitario/servicos.test.mjs": "a6d45dc308ce2593",
     "tests/unitario/site-document.test.mjs": "fe5dc20abba45e05",
     "tests/unitario/site-suspenso-pagina-neutra.test.mjs": "793ac96a3089fbe3",
-    "tests/unitario/studio-prumo.test.mjs": "08713127e846a70d",
+    "tests/unitario/studio-prumo.test.mjs": "1c584e9c3c24009e",
     "tests/unitario/webhook-agenda.test.mjs": "c2d20f3ca667688b",
     "tests/unitario/whatsapp-agendamento.test.mjs": "0d60627a351a3cd1"
   },
@@ -5648,9 +5648,9 @@
       {
         "arquivo": "tests/unitario/studio-prumo.test.mjs",
         "natureza": "unit-unidade",
-        "casos": 2,
-        "assercoes": 9,
-        "linhas": 27,
+        "casos": 3,
+        "assercoes": 11,
+        "linhas": 38,
         "metodos": [],
         "status": [],
         "rotas": [],
