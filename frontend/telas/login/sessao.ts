@@ -223,6 +223,12 @@ export async function confirmarMfa(desafio: string, codigo: string, recuperacao 
   await guardarSessao(await solicitar('/auth/mfa/verify', { desafio, codigo, recuperacao }))
 }
 
+// No plano gratuito o servidor e o banco dormem quando ninguém usa. A primeira chamada leva alguns segundos para acordá-los.
+// Pedir isso assim que a tela de acesso abre faz o despertar acontecer enquanto a pessoa digita os dados.
+export function acordarServidor() {
+  void fetch(api('/health/ready'), { cache: 'no-store' }).catch(() => undefined)
+}
+
 export async function entrar(email: string, senha: string) {
   const resposta = await solicitar('/auth/login', { email: email.trim().toLowerCase(), password: senha })
   await guardarSessao(resposta)

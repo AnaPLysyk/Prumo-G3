@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import {
+  acordarServidor,
   confirmarCadastro,
   confirmarMfa,
   MfaPendente,
@@ -76,6 +77,7 @@ export default function TelaInicial({ aoEntrar }: Props) {
   // A aba inicial é do Prumo; cada site publicado define o próprio título ao carregar.
   useEffect(() => {
     document.title = 'Prumo | G3'
+    acordarServidor()
     if (new URLSearchParams(window.location.search).get('criar') === 'conta') {
       document.querySelector('.inicio-acesso')?.scrollIntoView({ block: 'center' })
     }
