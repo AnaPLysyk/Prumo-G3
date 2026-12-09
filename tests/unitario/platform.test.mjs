@@ -102,6 +102,21 @@ test('conta comum nasce vazia e não herda informações da administradora', asy
   assert.doesNotMatch(JSON.stringify(conteudo), /Ana Paula|AnaPLysyk|lysykana|Testing Company/)
 })
 
+test('salvar rascunho em endereço que não é da conta devolve 404, não 500', async () => {
+  const inicial = await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: auth(tokenB) })
+  const alheio = await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: auth(tokenA) })
+  for (const endereco of [alheio.json().endereco, 'endereco-que-nao-existe']) {
+    const resposta = await app.inject({
+      method: 'PUT',
+      url: `/api/v1/me/sites/rascunho?endereco=${endereco}`,
+      headers: auth(tokenB),
+      payload: { revisaoEsperada: inicial.json().revisao, conteudo: inicial.json().conteudo, publicado: false },
+    })
+    assert.equal(resposta.statusCode, 404, resposta.body)
+    assert.equal(resposta.json().code, 'PORTFOLIO_NAO_ENCONTRADO')
+  }
+})
+
 test('documento de site genérico é validado, salvo e publicado sem alterar o site legado', async () => {
   const inicial = await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: auth(tokenB) })
   const website = structuredClone(inicial.json().conteudo.website)

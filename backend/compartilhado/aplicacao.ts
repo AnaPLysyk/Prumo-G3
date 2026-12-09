@@ -444,6 +444,14 @@ export const buildApp = async (options: {
       })
     }
 
+    // Erro do cliente que o Fastify detecta antes da rota (corpo vazio, JSON malformado, tipo de conteúdo): não é falha do servidor.
+    if (error.statusCode >= 400 && error.statusCode < 500) {
+      return reply.code(error.statusCode).send({
+        code: 'REQUISICAO_INVALIDA',
+        message: 'Não foi possível ler a requisição: corpo vazio, JSON inválido ou tipo de conteúdo não aceito.',
+      })
+    }
+
     request.log.error(error)
 
     return reply.code(error.statusCode ?? 500).send({
