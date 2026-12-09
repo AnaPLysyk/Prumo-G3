@@ -7,8 +7,18 @@ const ultimos = new Map<string,{hora:number;id:string}>()
 function origem(){
  try { const host=new URL(document.referrer).hostname.toLowerCase();if(host===location.hostname)return 'Direto / desconhecido';if(/(^|\.)whatsapp\.(com|net)$/.test(host)||host==='wa.me')return 'WhatsApp';if(/(^|\.)(instagram|facebook|linkedin|tiktok)\.com$/.test(host))return 'Redes sociais';if(/(^|\.)(google\.[a-z.]+|bing\.com|duckduckgo\.com)$/.test(host))return 'Busca';return 'Outros' }catch{return 'Direto / desconhecido'}
 }
+// A galeria /exemplos mostra o site de outra pessoa dentro de um quadro. Isso é vitrine, não visita:
+// contar essa abertura inflaria o Desempenho do dono do site. Vale para qualquer janela dentro da galeria.
+export function ehPreviaDaGaleria(janela: { top: { location: { pathname: string } } | null } | undefined) {
+ try {
+  const caminho = janela?.top?.location.pathname.replace(/\/+$/, '')
+  return caminho === '/exemplos'
+ } catch { return false }
+}
+
 export function registrarDesempenho(endereco:string,pagina:string,tipo:'acesso'|'interacao'|'pedido'|'whatsapp'|'permanencia'|'observacao',dados:{componente?:string;itens?:{produtoId:string;quantidade:number;complementoIds?:string[];copos?:{produtoId:string;complementoIds:string[]}[]}[];entrega?:'entrega'|'retirada';bairroEntregaId?:string;whatsappId?:string;duracaoMs?:number;acao?:AcaoMonitorada}={}){
  if(!endereco||!pagina||!crypto.randomUUID)return
+ if(typeof window!=='undefined'&&ehPreviaDaGaleria(window))return
  try{
   let visita=visitas.get(endereco)
   if(!visita){try{visita=sessionStorage.getItem('prumo_visita_'+endereco)||undefined}catch{};if(!visita)visita=crypto.randomUUID();visitas.set(endereco,visita);try{sessionStorage.setItem('prumo_visita_'+endereco,visita)}catch{}}

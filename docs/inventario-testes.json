@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-09T02:58:22.626Z",
+  "geradoEm": "2026-12-09T03:17:34.737Z",
   "medido": {
     "arquivos": 189,
-    "casos": 861,
-    "assercoes": 6384,
-    "linhas": 26076,
+    "casos": 862,
+    "assercoes": 6391,
+    "linhas": 26089,
     "rotasCitadas": 91,
     "caminhosRegistrados": 93,
     "operacoesRegistradas": 106,
@@ -66,9 +66,9 @@
     },
     "unit-unidade": {
       "arquivos": 55,
-      "casos": 257,
-      "assercoes": 1255,
-      "linhas": 3815
+      "casos": 258,
+      "assercoes": 1262,
+      "linhas": 3828
     }
   },
   "problemas": {
@@ -227,7 +227,7 @@
     "tests/unitario/contratos-de-corpo.test.mjs": "3b0b498c75c32023",
     "tests/unitario/demonstracao-sem-dados-reais.test.mjs": "8208230bc46d7450",
     "tests/unitario/desempenho-resumos.test.mjs": "dfc85e15a6e5621a",
-    "tests/unitario/desempenho-site.test.mjs": "636b54e8ea188cfc",
+    "tests/unitario/desempenho-site.test.mjs": "93fc83175923157e",
     "tests/unitario/editor-auth.test.mjs": "466d20a0eea4488d",
     "tests/unitario/editor-sob-demanda.test.mjs": "8a45cf7fe8e4b98c",
     "tests/unitario/elementos-aninhados.test.mjs": "eeaa7fb1ff843ea3",
@@ -4271,14 +4271,17 @@
       {
         "arquivo": "tests/unitario/desempenho-site.test.mjs",
         "natureza": "unit-unidade",
-        "casos": 7,
-        "assercoes": 37,
-        "linhas": 79,
+        "casos": 8,
+        "assercoes": 44,
+        "linhas": 92,
         "metodos": [
           "GET"
         ],
         "status": [],
-        "rotas": [],
+        "rotas": [
+          "/api/v1/exemplos",
+          "/p/{endereco}"
+        ],
         "citacoesFora": [],
         "inconclusivas": [],
         "esperaAusencia": 0,
@@ -5767,7 +5770,7 @@
       "/api/v1/auth/me em 14 arquivos",
       "/api/v1/auth/register em 54 arquivos",
       "/api/v1/auth/register/verify em 54 arquivos",
-      "/api/v1/exemplos em 9 arquivos",
+      "/api/v1/exemplos em 10 arquivos",
       "/api/v1/health em 5 arquivos",
       "/api/v1/me/assinatura em 10 arquivos",
       "/api/v1/me/assinatura/pagamentos em 12 arquivos",
@@ -5782,7 +5785,7 @@
       "/api/v1/sites/{endereco} em 18 arquivos",
       "/api/v1/sites/{endereco}/assistant/messages em 5 arquivos",
       "/api/v1/sites/{endereco}/contato em 4 arquivos",
-      "/p/{endereco} em 20 arquivos"
+      "/p/{endereco} em 21 arquivos"
     ]
   }
 }
