@@ -746,7 +746,7 @@ export default function PainelDeAparencia({ edicao, aoErrar, camada=null }: { ed
         {escopo === 'site' && (
           <fieldset className="visuais">
             <legend>Pares de fonte prontos</legend>
-            <ul className="pares">
+            <TrilhoVisual grade lista rotulo="Pares de fonte prontos" classe="pares">
               {PARES_DE_FONTE.map((par) => (
                 <li key={par.chave}>
                   <button type="button" aria-pressed={chaveDeFonte(a.fonteDosTitulos) === par.titulos && chaveDeFonte(a.fonte) === par.texto} onClick={() => edicao.atualizarSite((atual) => ({ ...atual, aparencia: { ...atual.aparencia, fonteDosTitulos: par.titulos, fonte: par.texto } }))}>
@@ -755,7 +755,7 @@ export default function PainelDeAparencia({ edicao, aoErrar, camada=null }: { ed
                   </button>
                 </li>
               ))}
-            </ul>
+            </TrilhoVisual>
           </fieldset>
         )}
         <label className="campo">{escopo === 'site' ? 'Fonte dos textos' : 'Fonte'}

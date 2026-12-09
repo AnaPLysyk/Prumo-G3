@@ -7,7 +7,7 @@ import {MiniaturaDeSecao} from './MiniaturaDeComponente'
 import type { Edicao } from './EditorDeSite'
 import type { EstiloDoSite, FormatoDeLista } from '../../compartilhado/modelo-site'
 import { ROTULO_COMPONENTE, TIPOS_COM_FORMATO } from './catalogo-de-componentes'
-import { acompanharFundo, aplicarEstiloInicial, estilosDoTipo, caminhoDoComponente } from '../../compartilhado/modelo-site'
+import { acompanharFundo, aplicarEstiloInicial, estilosDoTipo, caminhoDoComponente, TIPOS_DE_SITE } from '../../compartilhado/modelo-site'
 
 type Variante = { id:string; nome:string; forma:string; estilo?:Partial<EstiloDoSite>; formato?:FormatoDeLista }
 const cards: Variante[] = [
@@ -68,7 +68,9 @@ export default function InspetorVisual({edicao,aoAparencia,aoConteudo,aoDisposit
  const {componente:c,secao:s,site}=edicao
  const [dispositivo,setDispositivo]=useState<'tablet'|'celular'>('celular')
  if(!s) {
-  const estilos=estilosDoTipo(site.tipo==='branco'?'institucional':site.tipo)
+  // Primeiro os estilos do tipo do site, depois os dos outros tipos: são só combinações de cores, fontes e blocos.
+  const tipoBase=site.tipo==='branco'?'institucional':site.tipo
+  const estilos=[tipoBase,...TIPOS_DE_SITE.filter(t=>t!==tipoBase)].flatMap(estilosDoTipo).filter((e,i,todos)=>todos.findIndex(x=>x.chave===e.chave)===i)
   return <section className="inspetor-visual" aria-label="Identidade do site"><div className="inspetor-identidade"><span className="inspetor-tipo">Site</span><strong>{site.nome}</strong><small>Identidade global</small></div><div className="inspetor-grupo"><h3>Experimente um estilo</h3><TrilhoVisual grade classe="inspetor-opcoes" rotulo="Estilos do site">{estilos.map(e=>{const design=aplicarEstiloInicial(site.aparencia,e,true);return <button type="button" key={e.chave} onClick={()=>edicao.atualizarSite(atual=>acompanharFundo({...atual,aparencia:aplicarEstiloInicial(atual.aparencia,e,true)}))}><span className="inspetor-mini" style={{background:design.corDeFundo,color:design.corDoTexto}}><span className="inspetor-mini-identidade"><strong style={{color:design.corDosTitulos}}>Aa</strong><span>{[design.corDeDestaque,design.corDoBotao,design.corDoCard].map((cor,i)=><i key={i} style={{background:cor}}/>)}</span></span></span><span>{e.rotulo}</span></button>})}</TrilhoVisual></div><small className="inspetor-nota">Preserva os ajustes próprios das seções e elementos.</small></section>
  }
  const a=site.aparencia

@@ -174,6 +174,21 @@ export const PARES_DE_FONTE: ReadonlyArray<{ chave: string; rotulo: string; titu
   { chave: 'compacto', rotulo: 'Compacto', titulos: 'condensada', texto: 'sans' },
   { chave: 'acolhedor', rotulo: 'Acolhedor', titulos: 'humanista', texto: 'serif' },
   { chave: 'classico', rotulo: 'Clássico', titulos: 'serif', texto: 'serif' },
+  { chave: 'jornal', rotulo: 'Jornal', titulos: 'palatino', texto: 'garamond' },
+  { chave: 'boutique', rotulo: 'Boutique', titulos: 'didot', texto: 'humanista' },
+  { chave: 'startup', rotulo: 'Startup', titulos: 'geometrica', texto: 'moderna' },
+  { chave: 'esportivo', rotulo: 'Esportivo', titulos: 'impacto', texto: 'condensada' },
+  { chave: 'minimalista', rotulo: 'Minimalista', titulos: 'moderna', texto: 'sans' },
+  { chave: 'divertido', rotulo: 'Divertido', titulos: 'arredondada', texto: 'arredondada' },
+  { chave: 'artistico', rotulo: 'Artístico', titulos: 'manuscrita', texto: 'garamond' },
+  { chave: 'industrial', rotulo: 'Industrial', titulos: 'condensada', texto: 'mono' },
+  { chave: 'sofisticado', rotulo: 'Sofisticado', titulos: 'garamond', texto: 'geometrica' },
+  { chave: 'natural', rotulo: 'Natural', titulos: 'humanista', texto: 'palatino' },
+  { chave: 'tecnologia', rotulo: 'Tecnologia', titulos: 'geometrica', texto: 'mono' },
+  { chave: 'gastronomia', rotulo: 'Gastronomia', titulos: 'slab', texto: 'humanista' },
+  { chave: 'jovem', rotulo: 'Jovem', titulos: 'impacto', texto: 'arredondada' },
+  { chave: 'sereno', rotulo: 'Sereno', titulos: 'garamond', texto: 'sans' },
+  { chave: 'institucional', rotulo: 'Institucional', titulos: 'palatino', texto: 'helvetica' },
 ]
 
 export function parDeFonte(chave: string) {
