@@ -392,7 +392,9 @@
       "classe": "infraestrutura",
       "motivo": "Sondas de saúde: usadas pela hospedagem e pelo monitoramento, não por tela.",
       "controlador": "backend/compartilhado/controlador-saude.ts",
-      "consumidoresFront": [],
+      "consumidoresFront": [
+        "frontend/telas/login/sessao.ts"
+      ],
       "consumidoresAutomacao": [],
       "citadaPeloFrontSemMetodo": [],
       "familiaDinamicaNoFront": [],
@@ -831,6 +833,7 @@
         "tests/e2e/fluxos-da-ia.spec.ts",
         "tests/e2e/geometria-do-portfolio-publicado.spec.ts",
         "tests/e2e/modelo-g3-institucional.spec.ts",
+        "tests/e2e/modelo-no-editor.ts",
         "tests/e2e/modelos-completos-editor.spec.ts",
         "tests/e2e/monitoramento-navegador.spec.ts",
         "tests/e2e/passarela-3d.spec.ts",
@@ -876,7 +879,8 @@
       "citadaPeloFrontSemMetodo": [],
       "familiaDinamicaNoFront": [],
       "arquivosDeTeste": [
-        "tests/carga/leitura-publica.mjs"
+        "tests/carga/leitura-publica.mjs",
+        "tests/e2e/modelo-no-editor.ts"
       ],
       "documentos": [
         "docs/API_ENDPOINTS.md",

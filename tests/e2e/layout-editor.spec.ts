@@ -151,6 +151,11 @@ test('painel redimensionável, canvas livre e carrossel de inserção contextual
   const acabamentos=inspetor.getByRole('group',{name:'Acabamento'})
   await expect(acabamentos).toBeVisible()
   await expect(acabamentos.getByRole('button')).toHaveCount(5)
+  // As opções acompanham a largura do painel (mais colunas quando ele é maior). A rolagem só é exigida na largura padrão,
+  // então o painel volta ao tamanho inicial antes de medir.
+  await divisor.focus()
+  for (let i=0;i<40&&(await caixa(painel)).width>lateralAntes.width+4;i++) await page.keyboard.press('ArrowRight')
+  expect((await caixa(painel)).width).toBeLessThanOrEqual(lateralAntes.width+4)
   const trilhoAcabamentos=acabamentos.locator('..')
   expect(await trilhoAcabamentos.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
   expect(await acabamentos.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeGreaterThan(0)

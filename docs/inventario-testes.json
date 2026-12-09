@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-09T19:24:12.713Z",
+  "geradoEm": "2026-12-09T19:51:43.090Z",
   "medido": {
     "arquivos": 188,
     "casos": 859,
-    "assercoes": 6360,
-    "linhas": 26030,
+    "assercoes": 6361,
+    "linhas": 26035,
     "rotasCitadas": 91,
     "caminhosRegistrados": 93,
     "operacoesRegistradas": 106,
@@ -43,8 +43,8 @@
     "playwright": {
       "arquivos": 62,
       "casos": 310,
-      "assercoes": 2881,
-      "linhas": 11919
+      "assercoes": 2882,
+      "linhas": 11924
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -131,7 +131,7 @@
     "tests/e2e/itens-internos-editor.spec.ts": "4436cc4727d7e82c",
     "tests/e2e/jornada-acai.spec.ts": "8db001a29da3966f",
     "tests/e2e/largura-e-rolagem-do-site.spec.ts": "0ff850f7e565ed0d",
-    "tests/e2e/layout-editor.spec.ts": "562aaf8a2b9ba428",
+    "tests/e2e/layout-editor.spec.ts": "267bd2ce12933f06",
     "tests/e2e/mfa-administrativa.spec.ts": "dacf36904ec35ac8",
     "tests/e2e/migrations-postgres-ci.mjs": "307260770d6fd2e1",
     "tests/e2e/modelo-g3-institucional.spec.ts": "58e222f9e339dc0a",
@@ -1618,8 +1618,8 @@
         "arquivo": "tests/e2e/layout-editor.spec.ts",
         "natureza": "playwright",
         "casos": 8,
-        "assercoes": 80,
-        "linhas": 325,
+        "assercoes": 81,
+        "linhas": 330,
         "metodos": [
           "GET"
         ],
