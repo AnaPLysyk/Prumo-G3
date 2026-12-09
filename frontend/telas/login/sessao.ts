@@ -156,7 +156,9 @@ export const mensagemDeErro = async (resposta: Response) => {
 const solicitar = async (caminho: string, dados: Record<string, string | boolean>, autenticada = false) => {
   // Operacoes de envio de e-mail podem depender de um provedor externo.
   // Nao repetir POST automaticamente: o servidor pode ter processado a tentativa.
-  const limite = ['/auth/register', '/auth/login/code', '/auth/password/forgot'].includes(caminho) ? 30_000 : 15_000
+  // No plano gratuito do Render o servidor "dorme" e leva até ~1 min para acordar (API + banco);
+  // um prazo curto transformava essa espera normal em erro para quem tentava entrar.
+  const limite = ['/auth/register', '/auth/login/code', '/auth/password/forgot'].includes(caminho) ? 60_000 : 45_000
   const controle = new AbortController()
   const prazo = window.setTimeout(() => controle.abort(), limite)
   let resposta: Response

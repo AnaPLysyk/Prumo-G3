@@ -81,15 +81,16 @@ test('passadas as 2 horas, a sessão guardada é descartada e pede login', async
 })
 
 test('login lento termina com aviso e permite nova tentativa', async ({ page }) => {
+  await page.clock.install()
   await page.goto('/')
   await page.route('**/api/v1/auth/login', async route => {
-    await new Promise(resolve => setTimeout(resolve, 17_000))
-    await route.abort().catch(() => {})
+    await new Promise(() => {})
   })
   await page.getByLabel('E-mail').fill('qa-timeout@teste.local')
   await page.getByLabel('Senha').fill('senha-segura-123')
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
-  await expect(page.getByRole('alert')).toContainText('O servidor demorou para responder', { timeout: 20_000 })
+  await page.clock.fastForward(46_000)
+  await expect(page.getByRole('alert')).toContainText('O servidor demorou para responder')
   await page.unroute('**/api/v1/auth/login')
   await page.route('**/api/v1/auth/login', route => route.fulfill({status:401,json:{message:'Credenciais invalidas'}}))
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
