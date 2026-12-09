@@ -1276,7 +1276,7 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
             </button>
           ))}
         </nav>
-        {aba==='ia'&&<details className="editor-ferramenta-geracao"><summary>Ferramenta de criação de sites (experimental)</summary><p>Separada do Assistente de atendimento e seus fluxos.</p><Suspense fallback={<p role="status">Carregando opcoes...</p>}><PainelDeGeracaoIA edicao={edicao} aoInserir={()=>setAba('conteudo')}/></Suspense></details>}
+        {aba==='ia'&&<details className="editor-ferramenta-geracao"><summary>Criar site com IA</summary><Suspense fallback={<p role="status">Carregando opcoes...</p>}><PainelDeGeracaoIA edicao={edicao} aoInserir={()=>setAba('conteudo')}/></Suspense></details>}
         {aba==='aparencia'&&<button type="button" className="editor-busca-global" aria-label="Buscar ou criar recurso" onClick={()=>{setCamada(null);setAba('conteudo');requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('busca-universal-editor')?.focus()))}}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg> Buscar ou criar</button>}
 
         {aba!=='ia'&&!previsualizandoPublicacao&&<>
