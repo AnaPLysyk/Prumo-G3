@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-09T11:02:40.044Z",
+  "geradoEm": "2026-12-09T11:06:15.146Z",
   "medido": {
     "arquivos": 189,
     "casos": 863,
@@ -235,7 +235,7 @@
     "tests/unitario/encaixe.test.mjs": "4a87f3943c9b25ad",
     "tests/unitario/enderecos.test.mjs": "8688713659ca4522",
     "tests/unitario/escala-do-quadro.test.mjs": "af852225c73cd0fa",
-    "tests/unitario/estabilidade-da-api.test.mjs": "7f846d4d0f8311fb",
+    "tests/unitario/estabilidade-da-api.test.mjs": "fae9d282536fa196",
     "tests/unitario/fila-agenda.test.mjs": "0a29bb11a8e8c5c4",
     "tests/unitario/fluxo-agendamento.test.mjs": "98fe3013922b8d17",
     "tests/unitario/fluxos-do-portfolio.test.mjs": "0d56b22d71c8531c",
