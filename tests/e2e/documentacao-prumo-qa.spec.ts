@@ -84,6 +84,8 @@ test('documentacao nativa do Prumo QA: salva, publica, busca e navega em 26 pagi
   await expect(downloads.locator('.docs-download__alvo a')).toHaveCount(1)
   await expect(downloads.locator('.docs-download__historico')).not.toHaveAttribute('open','')
   await expect(downloads.locator('.docs-download__alerta')).toBeVisible()
+  // Quem teve o instalador bloqueado como "não seguro" precisa achar o passo a passo sem procurar: o link está no próprio aviso.
+  await expect(downloads.locator('.docs-download__alerta').getByRole('link',{name:'Como instalar'})).toBeVisible()
   await expect(downloads.locator('.docs-download__detalhes')).not.toHaveAttribute('open','')
   for(const w of [390,820,1440,1920]){
     await page.setViewportSize({width:w,height:900})

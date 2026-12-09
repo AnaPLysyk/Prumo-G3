@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-09T10:55:37.710Z",
+  "geradoEm": "2026-12-09T11:02:40.044Z",
   "medido": {
     "arquivos": 189,
     "casos": 863,
-    "assercoes": 6395,
-    "linhas": 26099,
+    "assercoes": 6396,
+    "linhas": 26101,
     "rotasCitadas": 91,
     "caminhosRegistrados": 93,
     "operacoesRegistradas": 106,
@@ -43,8 +43,8 @@
     "playwright": {
       "arquivos": 63,
       "casos": 312,
-      "assercoes": 2897,
-      "linhas": 11967
+      "assercoes": 2898,
+      "linhas": 11969
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -113,7 +113,7 @@
     "tests/e2e/demonstracao-prumo-qa-real.spec.ts": "23e4bdfe5f0c970c",
     "tests/e2e/desempenho-acesso.spec.ts": "dca951833ff87279",
     "tests/e2e/desempenho-site.spec.ts": "61aadb433f2b6580",
-    "tests/e2e/documentacao-prumo-qa.spec.ts": "3af4b21891ce8e63",
+    "tests/e2e/documentacao-prumo-qa.spec.ts": "7b49fb65d370bf69",
     "tests/e2e/editor-leve.spec.ts": "36da4d39665bb9d8",
     "tests/e2e/emulador-responsivo.spec.ts": "8eb7504a5c1e2e27",
     "tests/e2e/encaixe-barbearia.spec.ts": "c07e5039f4ab7ab4",
@@ -1102,8 +1102,8 @@
         "arquivo": "tests/e2e/documentacao-prumo-qa.spec.ts",
         "natureza": "playwright",
         "casos": 2,
-        "assercoes": 105,
-        "linhas": 224,
+        "assercoes": 106,
+        "linhas": 226,
         "metodos": [
           "GET",
           "POST",

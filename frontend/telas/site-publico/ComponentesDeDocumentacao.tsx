@@ -53,7 +53,7 @@ function IconeSistema({ sistema }: { sistema:string }) {
     {sistema==='Windows'?<path d="M3 5l12-2v12H3zm15-2 11-2v14H18zM3 18h12v12L3 28zm15 0h11v14l-11-2z" fill="currentColor" stroke="none"/>:sistema==='macOS'?<><rect x="5" y="5" width="22" height="17" rx="2"/><path d="M2 26h28l-3-4H5zM13 25h6"/></>:<><rect x="3" y="5" width="26" height="22" rx="3"/><path d="m8 12 5 5-5 5m9 0h7"/></>}
   </svg>
 }
-export function SeletorDeDownloads({ opcoes, versao, data, titulo, atalhos, seguranca, historico }: { opcoes: OpcaoDownload[]; versao?:string; data?:string; titulo?:ReactNode; atalhos?:ReactNode; seguranca?:ReactNode; historico?:ReactNode }) {
+export function SeletorDeDownloads({ opcoes, versao, data, titulo, atalhos, seguranca, historico, ajuda }: { opcoes: OpcaoDownload[]; versao?:string; data?:string; titulo?:ReactNode; atalhos?:ReactNode; seguranca?:ReactNode; historico?:ReactNode; ajuda?:ReactNode }) {
   const [id, setId] = useState(opcoes[0]?.id)
   const [aviso, setAviso] = useState('')
   const atual = opcoes.find(o => o.id === id) ?? opcoes[0]
@@ -81,7 +81,7 @@ export function SeletorDeDownloads({ opcoes, versao, data, titulo, atalhos, segu
     </div>
     <div className="docs-download__painel">
       <div className="docs-download__alvo"><div><strong>{atual.sistema} · {atual.rotulo}</strong><code>{atual.arquivo}</code></div>{atual.link}</div>
-      <p className="docs-download__alerta">Instalador sem assinatura digital. Confira o SHA-256 antes de abrir e não desative as proteções do sistema.</p>
+      <div className="docs-download__alerta"><strong>O sistema avisou que o aplicativo não é seguro ou bloqueou a abertura?</strong> O instalador ainda não tem assinatura digital, então o aviso é esperado. Confira o SHA-256 antes de abrir e não desative as proteções do sistema. {ajuda ? <>Passo a passo: {ajuda}</> : null}</div>
       <div className="docs-download__acoes">{atalhos}</div>
       {atual.hash && <details key={atual.id}><summary>Verificar SHA-256</summary><code className="docs-download__hash">{atual.hash}</code><button type="button" onClick={e=>void copiar(e.currentTarget)}>Copiar SHA-256</button><p role="status">{aviso}</p></details>}
       <details className="docs-download__detalhes"><summary>Instalação e segurança</summary>{atual.instrucao}{seguranca}</details>
