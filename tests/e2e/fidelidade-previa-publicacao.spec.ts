@@ -44,7 +44,7 @@ function primeiraDiferenca(daPrevia: string[], doPublicado: string[]) {
 
 // Largura da janela que contém o site e largura do próprio site (só para a mensagem de falha).
 function larguras(raiz: Locator) {
-  return raiz.evaluate((no) => `${no.ownerDocument.defaultView?.innerWidth}px / site ${Math.round(no.getBoundingClientRect().width)}px / data-largura=${no.getAttribute('data-largura')} / conteudo ${Math.round(no.querySelector('.site-renderer__conteudo')?.getBoundingClientRect().width ?? -1)}px`)
+  return raiz.evaluate((no) => `${no.ownerDocument.defaultView?.innerWidth}px / site ${Math.round(no.getBoundingClientRect().width)}px / data-largura=${no.getAttribute('data-largura')} / conteudo ${Math.round(no.querySelector('.site-renderer__conteudo')?.getBoundingClientRect().width ?? -1)}px a ${Math.round(no.querySelector('.site-renderer__conteudo')?.getBoundingClientRect().left ?? -1)}px da esquerda`)
 }
 
 async function criarConta(page: Page, nome: string) {
