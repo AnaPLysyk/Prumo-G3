@@ -78,7 +78,7 @@ test('documentacao nativa do Prumo QA: salva, publica, busca e navega em 26 pagi
   await page.setViewportSize({width:1440,height:900})
   await site.locator('header').getByRole('link',{name:'Download',exact:true}).click()
   const downloads=site.locator('.docs-download')
-  await expect(downloads.locator('.docs-download__versao strong')).toHaveText('v2.23.3')
+  await expect(downloads.locator('.docs-download__versao strong')).toHaveText('v2.23.8')
   await expect(downloads.locator('.docs-download__sistema')).toHaveCount(3)
   await expect(downloads.locator('.docs-download__variantes button')).toHaveCount(5)
   await expect(downloads.locator('.docs-download__alvo a')).toHaveCount(1)

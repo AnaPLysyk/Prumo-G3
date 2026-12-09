@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-09T03:17:34.737Z",
+  "geradoEm": "2026-12-09T10:49:47.017Z",
   "medido": {
     "arquivos": 189,
     "casos": 862,
@@ -113,7 +113,7 @@
     "tests/e2e/demonstracao-prumo-qa-real.spec.ts": "23e4bdfe5f0c970c",
     "tests/e2e/desempenho-acesso.spec.ts": "dca951833ff87279",
     "tests/e2e/desempenho-site.spec.ts": "61aadb433f2b6580",
-    "tests/e2e/documentacao-prumo-qa.spec.ts": "f8d0fb3102bea89b",
+    "tests/e2e/documentacao-prumo-qa.spec.ts": "3af4b21891ce8e63",
     "tests/e2e/editor-leve.spec.ts": "36da4d39665bb9d8",
     "tests/e2e/emulador-responsivo.spec.ts": "8eb7504a5c1e2e27",
     "tests/e2e/encaixe-barbearia.spec.ts": "c07e5039f4ab7ab4",
