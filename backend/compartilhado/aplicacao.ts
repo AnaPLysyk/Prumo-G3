@@ -75,6 +75,28 @@ function caminhoDecodificado(url: string) {
   }
 }
 
+// Diz, em português, o primeiro campo que o contrato recusou. Sem isso a pessoa só lê "não atende ao contrato"
+// e não sabe o que corrigir. O detalhe técnico completo continua em `details.validation`.
+function mensagemDeValidacao(erros: any[] | undefined) {
+  const base = 'A requisição não atende ao contrato da API.'
+  const primeiro = erros?.[0]
+  if (!primeiro) return base
+  const campo = String(primeiro.keyword === 'required' ? primeiro.params?.missingProperty : (primeiro.instancePath ?? '').replace(/^\//, '').replace(/\//g, ' › ')) || 'corpo'
+  const limite = primeiro.params?.limit
+  const motivos: Record<string, string> = {
+    minLength: `precisa ter pelo menos ${limite} caracteres`,
+    maxLength: `aceita no máximo ${limite} caracteres`,
+    required: 'é obrigatório',
+    pattern: 'está em um formato que não é aceito',
+    enum: 'não é uma das opções aceitas',
+    minimum: `precisa ser no mínimo ${limite}`,
+    maximum: `precisa ser no máximo ${limite}`,
+    type: `precisa ser do tipo ${primeiro.params?.type}`,
+    additionalProperties: 'não faz parte do contrato',
+  }
+  return `${base} O campo "${campo}" ${motivos[primeiro.keyword] ?? primeiro.message ?? 'está inválido'}.`
+}
+
 export const buildApp = async (options: {
   repositorioPlataforma?: RepositorioPlataforma
   autenticacao?: DependenciasRotasAutenticacao
@@ -415,7 +437,7 @@ export const buildApp = async (options: {
     if (error.validation) {
       return reply.code(400).send({
         code: 'VALIDATION_ERROR',
-        message: 'A requisição não atende ao contrato da API.',
+        message: mensagemDeValidacao(error.validation),
         details: {
           validation: error.validation,
         },

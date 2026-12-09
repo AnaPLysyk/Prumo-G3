@@ -215,4 +215,14 @@ test('cadastro com nome só de espaços é recusado já no cadastro, não depois
   const resposta = await app.inject({ method: 'POST', url: '/api/v1/auth/register', payload: { nome: '    ', email: 'so-espacos@teste.local', password: 'senha-segura-123' } })
   assert.equal(resposta.statusCode, 400)
   assert.equal(resposta.json().code, 'VALIDATION_ERROR')
+})
+
+test('erro de validação diz qual campo está errado e por quê, sem esconder o detalhe técnico', async () => {
+  const curto = await app.inject({ method: 'POST', url: '/api/v1/auth/register', payload: { nome: 'A', email: 'curto@teste.local', password: 'senha-segura-123' } })
+  assert.equal(curto.statusCode, 400)
+  assert.match(curto.json().message, /campo "nome" precisa ter pelo menos 2 caracteres/)
+  assert.equal(curto.json().details.validation[0].keyword, 'minLength')
+
+  const faltando = await app.inject({ method: 'POST', url: '/api/v1/auth/register', payload: { nome: 'Maria' } })
+  assert.match(faltando.json().message, /campo "(email|password)" é obrigatório/)
 })

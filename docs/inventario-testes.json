@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-09T10:49:47.017Z",
+  "geradoEm": "2026-12-09T10:55:37.710Z",
   "medido": {
     "arquivos": 189,
-    "casos": 862,
-    "assercoes": 6391,
-    "linhas": 26089,
+    "casos": 863,
+    "assercoes": 6395,
+    "linhas": 26099,
     "rotasCitadas": 91,
     "caminhosRegistrados": 93,
     "operacoesRegistradas": 106,
@@ -60,9 +60,9 @@
     },
     "unit-http": {
       "arquivos": 27,
-      "casos": 292,
-      "assercoes": 2123,
-      "linhas": 7901
+      "casos": 293,
+      "assercoes": 2127,
+      "linhas": 7911
     },
     "unit-unidade": {
       "arquivos": 55,
@@ -235,7 +235,7 @@
     "tests/unitario/encaixe.test.mjs": "4a87f3943c9b25ad",
     "tests/unitario/enderecos.test.mjs": "8688713659ca4522",
     "tests/unitario/escala-do-quadro.test.mjs": "af852225c73cd0fa",
-    "tests/unitario/estabilidade-da-api.test.mjs": "9b72dc884946ccd3",
+    "tests/unitario/estabilidade-da-api.test.mjs": "7f846d4d0f8311fb",
     "tests/unitario/fila-agenda.test.mjs": "0a29bb11a8e8c5c4",
     "tests/unitario/fluxo-agendamento.test.mjs": "98fe3013922b8d17",
     "tests/unitario/fluxos-do-portfolio.test.mjs": "0d56b22d71c8531c",
@@ -4496,9 +4496,9 @@
       {
         "arquivo": "tests/unitario/estabilidade-da-api.test.mjs",
         "natureza": "unit-http",
-        "casos": 10,
-        "assercoes": 62,
-        "linhas": 219,
+        "casos": 11,
+        "assercoes": 66,
+        "linhas": 229,
         "metodos": [
           "GET",
           "POST",
