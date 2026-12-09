@@ -702,7 +702,8 @@
         "frontend/telas/editor/modelo-prumo-g3.ts",
         "frontend/telas/institucional/PaginasPublicas.tsx",
         "frontend/telas/login/sessao.ts",
-        "frontend/telas/login/TelaInicial.tsx"
+        "frontend/telas/login/TelaInicial.tsx",
+        "frontend/telas/site-publico/desempenho-publico.ts"
       ],
       "consumidoresAutomacao": [],
       "citadaPeloFrontSemMetodo": [],
@@ -713,6 +714,7 @@
         "tests/e2e/prototipos-aprovados.spec.ts",
         "tests/unitario/administracao-de-contas.test.mjs",
         "tests/unitario/contratos-de-corpo.test.mjs",
+        "tests/unitario/desempenho-site.test.mjs",
         "tests/unitario/enderecos.test.mjs",
         "tests/unitario/periodo-gratuito.test.mjs",
         "tests/unitario/platform.test.mjs"
@@ -1965,6 +1967,7 @@
         "tests/e2e/qualidade-site-publicado.spec.ts",
         "tests/e2e/site-builder.spec.ts",
         "tests/e2e/textos-do-cabecalho-e-rodape.spec.ts",
+        "tests/unitario/desempenho-site.test.mjs",
         "tests/unitario/editor-auth.test.mjs",
         "tests/unitario/enderecos.test.mjs",
         "tests/unitario/periodo-gratuito.test.mjs",
