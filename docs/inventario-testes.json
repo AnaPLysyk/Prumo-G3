@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-08T23:29:26.720Z",
+  "geradoEm": "2026-12-09T00:06:06.302Z",
   "medido": {
     "arquivos": 189,
     "casos": 856,
     "assercoes": 6370,
-    "linhas": 26000,
+    "linhas": 26001,
     "rotasCitadas": 91,
     "caminhosRegistrados": 93,
     "operacoesRegistradas": 106,
@@ -44,7 +44,7 @@
       "arquivos": 63,
       "casos": 311,
       "assercoes": 2893,
-      "linhas": 11940
+      "linhas": 11941
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -150,7 +150,7 @@
     "tests/e2e/qualidade-site-publicado.spec.ts": "da9ef910ed6e2eee",
     "tests/e2e/rascunho-e-publicacao.spec.ts": "ed667f98733a81f6",
     "tests/e2e/recursos-do-editor-para-todas-as-contas.spec.ts": "70de07e0fb57b52f",
-    "tests/e2e/selecao-em-lote.spec.ts": "915f0c54f4fb0204",
+    "tests/e2e/selecao-em-lote.spec.ts": "6925636d55619a99",
     "tests/e2e/servidor-teste.ts": "eaceb01b829f2eab",
     "tests/e2e/sessao-de-2-horas.spec.ts": "70a876230d8926f7",
     "tests/e2e/sessao-http.spec.ts": "865f9062f34642ef",
@@ -2164,7 +2164,7 @@
         "natureza": "playwright",
         "casos": 14,
         "assercoes": 84,
-        "linhas": 325,
+        "linhas": 326,
         "metodos": [],
         "status": [
           "200"

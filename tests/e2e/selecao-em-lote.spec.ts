@@ -305,13 +305,14 @@ test('galeria ampliada permite comparar prévias maiores, inserir e retornar ao 
  await page.getByRole('button',{name:/Biblioteca ampliada de modelos/}).click()
  const biblioteca=page.getByRole('region',{name:'Biblioteca ampliada de modelos'})
  await biblioteca.getByRole('searchbox',{name:'Filtrar biblioteca ampliada'}).fill('Botão arredondado')
- const antes=await biblioteca.locator('.mini-preview').first().boundingBox()
+ // Mede só depois que fonte e layout assentaram: o CSS do editor é preguiçoso e a altura lida antes disso é provisória.
+ const alturaAssentada=async(minipreview:import('@playwright/test').Locator)=>{await minipreview.evaluate(async el=>{await el.ownerDocument.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});return (await minipreview.boundingBox())!.height}
+ const antes=await alturaAssentada(biblioteca.locator('.mini-preview').first())
  await biblioteca.getByRole('button',{name:'Ampliar galeria'}).click()
  const dialogo=page.getByRole('dialog',{name:'Galeria visual ampliada'})
  await expect(dialogo).toBeVisible()
  await expect(dialogo.locator('.mini-preview').first()).toBeVisible()
- const depois=await dialogo.locator('.mini-preview').first().boundingBox()
- expect(depois!.height).toBeGreaterThan(antes!.height)
+ await expect.poll(()=>alturaAssentada(dialogo.locator('.mini-preview').first())).toBeGreaterThan(antes)
  await page.keyboard.press('Escape')
  await expect(dialogo).toHaveCount(0)
  await expect(biblioteca.getByRole('button',{name:'Ampliar galeria'})).toBeFocused()
