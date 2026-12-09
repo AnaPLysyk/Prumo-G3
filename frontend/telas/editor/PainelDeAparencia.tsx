@@ -188,7 +188,7 @@ function Opcoes<T extends string>({ titulo, lista, valor, classe, aoMudar, herda
 
 function Cor({ rotulo, valor, aoMudar }: { rotulo: string; valor: string; aoMudar: (valor: string) => void }) {
   return (
-    <label className="cor">
+    <label className="cor" data-valor={/^#[0-9a-f]{6}$/i.test(valor) ? valor : undefined}>
       <input type="color" value={/^#[0-9a-f]{6}$/i.test(valor) ? valor : '#000000'} onChange={(evento) => aoMudar(evento.target.value)} />
       <span>{rotulo}</span>
     </label>
