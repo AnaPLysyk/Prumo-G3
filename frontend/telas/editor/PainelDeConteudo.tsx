@@ -589,10 +589,6 @@ export default function PainelDeConteudo({ edicao, aoErrar, somenteModelos=false
     }
   }
 
-  function aplicarModeloGunzelBarber() {
-    void carregarModelo(async () => (await import('./modelo-gunzel-barber')).criarSiteGunzelBarber())
-  }
-
   function aplicarModeloG3() {
     void carregarModelo(async () => (await import('./modelo-g3-institucional')).criarSiteG3Institucional())
   }
@@ -984,13 +980,6 @@ export default function PainelDeConteudo({ edicao, aoErrar, somenteModelos=false
           <p className="dica">Sites demonstrativos prontos, feitos com os mesmos recursos disponíveis no editor.</p>
           {modeloCarregando && <p role="status">Carregando modelo completo…</p>}
           <TrilhoVisual lista rotulo="Modelos completos" classe="modelos-trilho">
-            <li>
-              <button type="button" disabled={modeloCarregando} onClick={aplicarModeloGunzelBarber}>
-                <span className="modelo__miniatura modelo__miniatura--servicos" aria-hidden="true" style={{ ['--m1' as string]: '#f5e8d3', ['--m2' as string]: '#c9a467', ['--m3' as string]: '#151412' }}><i /><i /><i /><i /></span>
-                Gunzel Barber
-              </button>
-              <span className="modelo__estilos">Demonstração não oficial · dados públicos e agenda externa</span>
-            </li>
             <li>
               <button type="button" disabled={modeloCarregando} onClick={aplicarModeloPortfolioProfissional}>
                 <span className="modelo__miniatura modelo__miniatura--portfolio" aria-hidden="true" style={{ ['--m1' as string]: '#4f8fe8', ['--m2' as string]: '#10233f', ['--m3' as string]: '#edf5ff' }}><i /><i /><i /><i /></span>

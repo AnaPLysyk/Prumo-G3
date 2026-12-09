@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-09T11:06:15.146Z",
+  "geradoEm": "2026-12-09T17:56:53.561Z",
   "medido": {
-    "arquivos": 189,
-    "casos": 863,
-    "assercoes": 6396,
-    "linhas": 26101,
+    "arquivos": 187,
+    "casos": 860,
+    "assercoes": 6375,
+    "linhas": 26038,
     "rotasCitadas": 91,
     "caminhosRegistrados": 93,
     "operacoesRegistradas": 106,
@@ -41,10 +41,10 @@
       "linhas": 37
     },
     "playwright": {
-      "arquivos": 63,
-      "casos": 312,
-      "assercoes": 2898,
-      "linhas": 11969
+      "arquivos": 62,
+      "casos": 311,
+      "assercoes": 2892,
+      "linhas": 11941
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -65,10 +65,10 @@
       "linhas": 7911
     },
     "unit-unidade": {
-      "arquivos": 55,
-      "casos": 258,
-      "assercoes": 1262,
-      "linhas": 3828
+      "arquivos": 54,
+      "casos": 256,
+      "assercoes": 1247,
+      "linhas": 3793
     }
   },
   "problemas": {
@@ -83,7 +83,7 @@
     "assercaoRala": 0,
     "skips": 19,
     "retries": 0,
-    "mocks": 29,
+    "mocks": 28,
     "rotasSoComMock": 0,
     "duplicidade": 31
   },
@@ -126,7 +126,6 @@
     "tests/e2e/fluxos-da-ia.spec.ts": "66bd128afe0950c2",
     "tests/e2e/fragmentos-metalicos.spec.ts": "ad84138e1645c1aa",
     "tests/e2e/geometria-do-portfolio-publicado.spec.ts": "4bcf5ccde1659110",
-    "tests/e2e/gunzel-barber.spec.ts": "0d4317ad5ae01ca4",
     "tests/e2e/homologacao.spec.ts": "969b4ea8fd49fe58",
     "tests/e2e/importacao-de-imagens.spec.ts": "976c12255e7d14b2",
     "tests/e2e/itens-internos-editor.spec.ts": "4436cc4727d7e82c",
@@ -244,7 +243,6 @@
     "tests/unitario/gestao-agenda.test.mjs": "3b0f3ac254c01446",
     "tests/unitario/graficos-de-desempenho.test.mjs": "f06645cc76e9e14f",
     "tests/unitario/guias-inteligentes.test.mjs": "e82e80d9bebbcc56",
-    "tests/unitario/gunzel-barber.test.mjs": "1ae7b8fe0609460c",
     "tests/unitario/insercao-da-biblioteca.test.mjs": "9d867ffcad5753c5",
     "tests/unitario/inventario-testes.test.mjs": "729bbf869c9e3511",
     "tests/unitario/mfa-administrativa.test.mjs": "e4617de71b4b3b2f",
@@ -1475,29 +1473,6 @@
         "onlyEmTexto": 0,
         "retries": 0,
         "mocks": 0,
-        "reconsulta": false,
-        "getImplicito": 0
-      },
-      {
-        "arquivo": "tests/e2e/gunzel-barber.spec.ts",
-        "natureza": "playwright",
-        "casos": 1,
-        "assercoes": 6,
-        "linhas": 28,
-        "metodos": [],
-        "status": [],
-        "rotas": [],
-        "citacoesFora": [],
-        "inconclusivas": [],
-        "esperaAusencia": 0,
-        "condicionais": [],
-        "fixture": false,
-        "skips": 0,
-        "only": 0,
-        "skipsEmTexto": 0,
-        "onlyEmTexto": 0,
-        "retries": 0,
-        "mocks": 1,
         "reconsulta": false,
         "getImplicito": 0
       },
@@ -4707,29 +4682,6 @@
         "casos": 2,
         "assercoes": 4,
         "linhas": 14,
-        "metodos": [],
-        "status": [],
-        "rotas": [],
-        "citacoesFora": [],
-        "inconclusivas": [],
-        "esperaAusencia": 0,
-        "condicionais": [],
-        "fixture": false,
-        "skips": 0,
-        "only": 0,
-        "skipsEmTexto": 0,
-        "onlyEmTexto": 0,
-        "retries": 0,
-        "mocks": 0,
-        "reconsulta": false,
-        "getImplicito": 0
-      },
-      {
-        "arquivo": "tests/unitario/gunzel-barber.test.mjs",
-        "natureza": "unit-unidade",
-        "casos": 2,
-        "assercoes": 15,
-        "linhas": 35,
         "metodos": [],
         "status": [],
         "rotas": [],
