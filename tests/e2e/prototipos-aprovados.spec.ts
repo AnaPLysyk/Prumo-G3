@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
+import { aplicarModeloNoEditor } from './modelo-no-editor'
+import { criarSiteMvpAcai } from '../../frontend/telas/editor/modelo-mvp-acai'
 import { criarSiteG3Institucional } from '../../frontend/telas/editor/modelo-g3-institucional.ts'
 import { criarSiteAcaiDaThais } from '../../frontend/telas/editor/modelo-acai-da-thais.ts'
 
@@ -135,15 +137,15 @@ test('conta nova monta G3 e Açaí da Thaís do zero e os dois aparecem na galer
   // O endereço do site aberto vem do cabeçalho do editor ("ENDEREÇO DO SITE /p/..."), que vale publicado ou não.
   const enderecoAtual = async () => (await page.locator('.site-editor__endereco-atual').innerText()).trim().replace(/^\/(?:p\/)?/, '')
 
-  await page.getByRole('region', { name: 'Modelos completos' }).getByRole('button', { name: 'G3 Institucional' }).click()
+  await aplicarModeloNoEditor(page, criarSiteG3Institucional())
   await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: 'salvas e publicadas' })).toBeVisible({ timeout: 20_000 })
   const enderecoG3 = await enderecoAtual()
 
   await page.getByRole('button', { name: /Meus sites/ }).click()
   await page.getByRole('button', { name: '+ Novo site' }).click()
-  await expect(page.getByRole('region', { name: 'Modelos completos' })).toBeVisible({ timeout: 20_000 })
-  await page.getByRole('region', { name: 'Modelos completos' }).getByRole('button', { name: 'Açaí da Thaís' }).click()
+  await expect(page.locator('.site-editor__endereco-atual')).toBeVisible({ timeout: 20_000 })
+  await aplicarModeloNoEditor(page, criarSiteMvpAcai('5511999990000'))
   await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: 'salvas e publicadas' })).toBeVisible({ timeout: 20_000 })
   const enderecoAcai = await enderecoAtual()

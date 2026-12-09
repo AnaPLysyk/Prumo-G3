@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test'
+import { aplicarModeloNoEditor } from './modelo-no-editor'
+import { criarSiteG3Institucional } from '../../frontend/telas/editor/modelo-g3-institucional'
 
 test('emulador seleciona viewport real e mantém a resolução entre edição e publicação', async ({ page, browser }) => {
   test.setTimeout(90000)
@@ -13,7 +15,7 @@ test('emulador seleciona viewport real e mantém a resolução entre edição e 
   await page.getByLabel('Código recebido por e-mail').fill('123456')
   await page.getByRole('button', { name: 'Confirmar e criar conta' }).click()
   await expect(page.locator('.site-editor')).toBeVisible({ timeout: 20000 })
-  await page.getByRole('button', { name: /G3 Institucional/ }).click()
+  await aplicarModeloNoEditor(page, criarSiteG3Institucional())
   const quadro = page.frameLocator('iframe[title="Prévia responsiva do site"]')
   const renderer = quadro.locator('.site-renderer')
   for (const [categoria, nome, largura, altura] of [

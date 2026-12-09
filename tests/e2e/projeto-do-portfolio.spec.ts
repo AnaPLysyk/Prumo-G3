@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
+import { aplicarModeloNoEditor } from './modelo-no-editor'
+import { criarSitePortfolioProfissional } from '../../frontend/telas/editor/modelo-portfolio-profissional'
 
 // Projeto (repositório) no editor: sem "R$", com a situação do código como escolha e a descrição em dois campos
 // com nome. O que foi escolhido na edição aparece no site publicado. Evidências em test-results/projeto-do-portfolio/.
@@ -18,7 +20,7 @@ async function abrirEditorComPortfolio(page: Page) {
   await page.evaluate((token) => sessionStorage.setItem('portfolio_access_token', token), conta.accessToken as string)
   await page.reload()
   await expect(page.locator('.site-editor')).toBeVisible({ timeout: 20_000 })
-  await page.getByRole('region', { name: 'Modelos completos' }).getByRole('button', { name: /Portfólio profissional/ }).click()
+  await aplicarModeloNoEditor(page, criarSitePortfolioProfissional())
   return page.locator('.site-editor__moldura .site-renderer')
 }
 

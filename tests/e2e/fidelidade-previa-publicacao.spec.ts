@@ -1,4 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { aplicarModeloNoEditor } from './modelo-no-editor'
+import { criarSiteG3Institucional } from '../../frontend/telas/editor/modelo-g3-institucional'
 
 // Fidelidade: o que a pessoa vê na "prévia da publicação" do editor precisa ser o que o visitante vê na URL pública.
 // Compara estrutura, textos e estilos computados em quatro tamanhos de tela, para cada modelo oferecido.
@@ -135,7 +137,7 @@ test('prévia da publicação e site publicado são iguais — G3 Institucional'
   const dono = await browser.newContext({ baseURL: test.info().project.use.baseURL, viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
   const pagina = await dono.newPage()
   await criarConta(pagina, 'Fidelidade G3')
-  await pagina.getByRole('button', { name: /G3 Institucional/ }).click()
+  await aplicarModeloNoEditor(pagina, criarSiteG3Institucional())
   await pagina.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(pagina.getByRole('status').filter({ hasText: 'salvas e publicadas' })).toBeVisible({ timeout: 20_000 })
   const endereco = await pagina.evaluate(async () => {

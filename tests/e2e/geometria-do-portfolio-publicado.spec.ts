@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
+import { aplicarModeloNoEditor } from './modelo-no-editor'
+import { criarSitePortfolioProfissional } from '../../frontend/telas/editor/modelo-portfolio-profissional'
 
 // Geometria do portfólio publicado: o acabamento "Abertura de portfólio" precisa chegar às medidas do
 // protótipo aprovado por um caminho que qualquer conta tem (modelo + painéis), mesmo com "Largura do site =
@@ -16,7 +18,7 @@ async function criarContaEAplicarModelo(page: Page) {
   await page.getByLabel('Código recebido por e-mail').fill('123456')
   await page.getByRole('button', { name: 'Confirmar e criar conta' }).click()
   await expect(page.locator('.site-editor')).toBeVisible({ timeout: 20_000 })
-  await page.getByRole('region', { name: 'Modelos completos' }).getByRole('button', { name: /Portfólio profissional/ }).click()
+  await aplicarModeloNoEditor(page, criarSitePortfolioProfissional())
   const previa = page.locator('.site-editor__moldura .site-renderer')
   await expect(previa).toHaveAttribute('data-estrutura', 'portfolio-profissional')
   await expect(previa.locator("[data-apresentacao='abertura-de-portfolio']")).toHaveCount(1)

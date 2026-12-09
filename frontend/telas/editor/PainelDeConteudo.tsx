@@ -54,7 +54,6 @@ import {
   type CampoDoComponente,
 } from './catalogo-de-componentes'
 import type { ConfigDoWhatsapp } from '../../compartilhado/pedido'
-import { criarSitePortfolioProfissional } from './modelo-portfolio-profissional'
 import { importarImagem, type PerfilDeImagem } from './importar-imagem'
 import { FormularioNovoWhatsapp, PainelDeRecursos } from './PainelDeRecursos'
 import PainelAgenda from './PainelAgenda'
@@ -559,55 +558,6 @@ export default function PainelDeConteudo({ edicao, aoErrar, somenteModelos=false
   const arrastando = useRef<{ lista: 'secoes' | 'componentes' | 'paginas'; indice: number } | null>(null)
   const secoes = pagina?.secoes ?? []
 
-  const [modeloCarregando, definirModeloCarregando] = useState(false)
-  const carregamento = useRef(false)
-  const ativo = useRef(true)
-  const siteAtual = useRef(site)
-  siteAtual.current = site
-  useEffect(() => { ativo.current = true; return () => { ativo.current = false } }, [])
-
-  async function carregarModelo(gerar: () => Promise<WebsiteDocument>) {
-    if (carregamento.current) return
-    carregamento.current = true
-    definirModeloCarregando(true)
-    const origem = site
-    try {
-      const modelo = await gerar()
-      if (!ativo.current) return
-      if (siteAtual.current !== origem) {
-        aoErrar('O site foi alterado durante o carregamento. Selecione o modelo novamente.')
-        return
-      }
-      edicao.atualizarSite((atual) => atual !== origem ? atual : ({ ...modelo, paginas: [{ ...modelo.paginas[0], id: atual.paginas[0]?.id ?? modelo.paginas[0].id }] }))
-      definirPersonalizado(false)
-      edicao.selecionar('', '')
-    } catch {
-      if (ativo.current) aoErrar('Não foi possível carregar o modelo. Seu conteúdo foi preservado. Tente novamente.')
-    } finally {
-      carregamento.current = false
-      if (ativo.current) definirModeloCarregando(false)
-    }
-  }
-
-  function aplicarModeloG3() {
-    void carregarModelo(async () => (await import('./modelo-g3-institucional')).criarSiteG3Institucional())
-  }
-
-  function aplicarModeloBarbeariaDemo() {
-    void carregarModelo(async () => (await import('./modelo-barbearia-demo')).criarSiteBarbeariaDemo())
-  }
-
-  function aplicarModeloAcaiDaThais() {
-    void carregarModelo(async () => (await import('./modelo-mvp-acai')).criarSiteMvpAcai('555194053059'))
-  }
-
-  function aplicarModeloPortfolioProfissional() {
-    const modelo = criarSitePortfolioProfissional()
-    edicao.atualizarSite((atual) => ({ ...modelo, paginas: [{ ...modelo.paginas[0], id: atual.paginas[0]?.id ?? modelo.paginas[0].id }] }))
-    definirPersonalizado(false)
-    edicao.selecionar('', '')
-  }
-
   function aplicarModelo(tipo: TipoDeSite, estilo = '', segmento = '') {
     const modelo = criarSite(tipo, segmento, site.nome, estilo)
     edicao.atualizarSite((atual) => ({
@@ -974,43 +924,6 @@ export default function PainelDeConteudo({ edicao, aoErrar, somenteModelos=false
   return (
     <div className={somenteModelos?"conteudo biblioteca-modelos":"conteudo"}>
 
-      {site.tipo === 'branco' && site.paginas.every((item) => item.secoes.length === 0) && (
-        <section className="bloco modelos" aria-label="Modelos completos">
-          <h2>Modelos completos</h2>
-          <p className="dica">Sites demonstrativos prontos, feitos com os mesmos recursos disponíveis no editor.</p>
-          {modeloCarregando && <p role="status">Carregando modelo completo…</p>}
-          <TrilhoVisual lista rotulo="Modelos completos" classe="modelos-trilho">
-            <li>
-              <button type="button" disabled={modeloCarregando} onClick={aplicarModeloPortfolioProfissional}>
-                <span className="modelo__miniatura modelo__miniatura--portfolio" aria-hidden="true" style={{ ['--m1' as string]: '#4f8fe8', ['--m2' as string]: '#10233f', ['--m3' as string]: '#edf5ff' }}><i /><i /><i /><i /></span>
-                Portfólio profissional
-              </button>
-              <span className="modelo__estilos">A mesma estrutura do portfólio da Ana</span>
-            </li>
-            <li>
-              <button type="button" disabled={modeloCarregando} onClick={aplicarModeloG3}>
-                <span className="modelo__miniatura modelo__miniatura--institucional" aria-hidden="true" style={{ ['--m1' as string]: '#005862', ['--m2' as string]: '#7fb9b6', ['--m3' as string]: '#050a0b' }}><i /><i /><i /><i /></span>
-                G3 Institucional
-              </button>
-              <span className="modelo__estilos">Marca animada e fragmentos metálicos</span>
-            </li>
-            <li>
-              <button type="button" disabled={modeloCarregando} onClick={aplicarModeloBarbeariaDemo}>
-                <span className="modelo__miniatura modelo__miniatura--institucional" aria-hidden="true" style={{ ['--m1' as string]: '#d5ad75', ['--m2' as string]: '#201e1b', ['--m3' as string]: '#111110' }}><i /><i /><i /><i /></span>
-                Barbearia Demo — Estabelecimento fictício
-              </button>
-              <span className="modelo__estilos">Serviços, horários e agenda demonstrativa</span>
-            </li>
-            <li>
-              <button type="button" disabled={modeloCarregando} onClick={aplicarModeloAcaiDaThais}>
-                <span className="modelo__miniatura modelo__miniatura--cardapio" aria-hidden="true" style={{ ['--m1' as string]: '#512476', ['--m2' as string]: '#f0cdb2', ['--m3' as string]: '#2b071d' }}><i /><i /><i /><i /></span>
-                Açaí da Thaís
-              </button>
-              <span className="modelo__estilos">Cardápio, pedido e movimento contínuo</span>
-            </li>
-          </TrilhoVisual>
-        </section>
-      )}
       {site.tipo === 'branco' && site.paginas.every((item) => item.secoes.length === 0) && (
         <section className="bloco modelos" aria-label="Modelos prontos">
           <h2>Comece por um modelo pronto</h2>

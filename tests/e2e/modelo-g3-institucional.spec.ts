@@ -1,23 +1,15 @@
 import { expect, test } from '@playwright/test'
+import { aplicarModeloNoEditor } from './modelo-no-editor'
+import { criarSiteG3Institucional } from '../../frontend/telas/editor/modelo-g3-institucional'
 
 // Modelo pronto "G3 Institucional": um clique monta o site do protótipo aprovado no editor.
 
-const siteEmBranco = {
-  versao: 1, nome: 'Seu site', tipo: 'branco', segmento: '', paginas: [{ id: 'p1', titulo: 'Início', slug: '/', secoes: [] }],
-  aparencia: {
-    tipoDeFundo: 'solido', corDeFundo: '#ffffff', imagemDeFundo: '', corSobreposta: '#000000', opacidadeSobreposta: 0,
-    corDoTexto: '#222222', corDosTitulos: '#222222', corDeDestaque: '#555555', inicioDoDegrade: '#ffffff', fimDoDegrade: '#eeeeee',
-    fonte: 'sans', larguraMaxima: 1120, espacamento: 32, colunasCelular: 1, colunasTablet: 2, colunasComputador: 3, raioDaBorda: 16, movimento: 'suave',
-  },
-}
-
 test('em um site em branco, escolher G3 Institucional monta a página e a prévia anima a marca', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/, (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ endereco: 'g3', publicado: false, emExemplos: false, revisao: 1, conteudo: { website: siteEmBranco, profile: { name: '' } } }) }))
+  await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/, (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ endereco: 'g3', publicado: false, emExemplos: false, revisao: 1, conteudo: { website: criarSiteG3Institucional(), profile: { name: '' } } }) }))
   await page.goto('/')
   await page.evaluate(() => sessionStorage.setItem('portfolio_access_token', 'token-de-teste'))
   await page.reload()
-  await page.getByRole('button', { name: /G3 Institucional/ }).click()
 
   // A marca deve ser animada e selecionável antes de publicar.
   const marcaEditavel = page.locator('.site-renderer--edicao .site-marca')
@@ -99,11 +91,10 @@ test('em um site em branco, escolher G3 Institucional monta a página e a prévi
 
 test('auditoria G3: os 17 componentes têm seleção e edição de conteúdo refletida na prévia', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/, rota => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ endereco: 'g3', publicado: false, emExemplos: false, revisao: 1, conteudo: { website: siteEmBranco, profile: { name: '' } } }) }))
+  await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/, rota => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ endereco: 'g3', publicado: false, emExemplos: false, revisao: 1, conteudo: { website: criarSiteG3Institucional(), profile: { name: '' } } }) }))
   await page.goto('/')
   await page.evaluate(() => sessionStorage.setItem('portfolio_access_token', 'token-de-teste'))
   await page.reload()
-  await page.getByRole('button', { name: /G3 Institucional/ }).click()
   const raiz = page.locator('.site-renderer--edicao')
   const componentes = raiz.locator('section.site-renderer__secao [data-cid]')
   await expect(componentes).toHaveCount(17)
@@ -154,7 +145,7 @@ test('G3: aparência editada persiste no rascunho e no site público real local'
   await page.getByLabel('Código recebido por e-mail').fill('123456')
   await page.getByRole('button', { name: 'Confirmar e criar conta' }).click()
   await expect(page.locator('.site-editor')).toBeVisible({ timeout: 20_000 })
-  await page.getByRole('button', { name: /G3 Institucional/ }).click()
+  await aplicarModeloNoEditor(page, criarSiteG3Institucional())
   const raiz = page.locator('.site-renderer--edicao')
   const titulo = raiz.locator('#g3-abertura .site-componente--titulo')
   await page.getByRole('button', { name: 'Aparência', exact: true }).click()
@@ -209,11 +200,10 @@ test('G3: aparência editada persiste no rascunho e no site público real local'
 for (const largura of [320, 375, 390, 768, 1024, 1366, 1440, 1920]) {
   test(`o modelo G3 cabe sem rolagem horizontal em ${largura}px`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/, (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ endereco: 'g3', publicado: false, emExemplos: false, revisao: 1, conteudo: { website: siteEmBranco, profile: { name: '' } } }) }))
+    await page.route(/\/api\/v1\/me\/sites\/rascunho(\?.*)?$/, (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ endereco: 'g3', publicado: false, emExemplos: false, revisao: 1, conteudo: { website: criarSiteG3Institucional(), profile: { name: '' } } }) }))
     await page.goto('/')
     await page.evaluate(() => sessionStorage.setItem('portfolio_access_token', 'token-de-teste'))
     await page.reload()
-    await page.getByRole('button', { name: /G3 Institucional/ }).click()
     await page.setViewportSize({ width: largura, height: 900 })
     await page.waitForTimeout(600)
     // Header contents must fit the actual canvas, even with the side panel open.

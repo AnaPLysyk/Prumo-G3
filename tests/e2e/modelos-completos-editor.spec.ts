@@ -1,11 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
+import { aplicarModeloNoEditor } from './modelo-no-editor'
+import { criarSiteMvpAcai } from '../../frontend/telas/editor/modelo-mvp-acai'
+import { criarSitePortfolioProfissional } from '../../frontend/telas/editor/modelo-portfolio-profissional'
 
 test.setTimeout(90_000)
 
 test('configured cascade uses the same renderer while editing and previewing', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await criarConta(page)
-  await page.getByRole('region', { name: 'Modelos completos' }).getByRole('button', { name: /A.a. da Tha.s/ }).click()
+  await aplicarModeloNoEditor(page, criarSiteMvpAcai('5511999990000'))
   const renderer = page.locator('.site-editor__moldura .site-renderer')
   const canvas = renderer.locator('canvas.site-fluxo-cascata')
   await expect(canvas).toBeVisible()
@@ -128,7 +131,7 @@ test('configured cascade uses the same renderer while editing and previewing', a
 test('produto individual: selecionar duplicar mover localizar e preservar na previa', async ({ page, browser }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await criarConta(page)
-  await page.getByRole('region', { name: 'Modelos completos' }).getByRole('button', { name: /A.a. da Tha.s/ }).click()
+  await aplicarModeloNoEditor(page, criarSiteMvpAcai('5511999990000'))
   const renderer = page.locator('.site-editor__moldura .site-renderer')
   const produtos = renderer.locator('article[data-produto]')
   // Os modelos completos agora são carregados sob demanda.
@@ -194,14 +197,10 @@ async function criarConta(page: Page) {
   await expect(page.locator('.site-editor')).toBeVisible({ timeout: 20_000 })
 }
 
-test('os três sites completos estão disponíveis no editor e o portfólio funciona em desktop e celular', async ({ page }) => {
+test('o portfólio profissional funciona em desktop e celular', async ({ page }) => {
   await criarConta(page)
-  const modelos = page.getByRole('region', { name: 'Modelos completos' })
-  await expect(modelos.getByRole('button', { name: /Portfólio profissional/ })).toBeVisible()
-  await expect(modelos.getByRole('button', { name: /G3 Institucional/ })).toBeVisible()
-  await expect(modelos.getByRole('button', { name: /Açaí da Thaís/ })).toBeVisible()
-
-  await modelos.getByRole('button', { name: /Portfólio profissional/ }).click()
+  await expect(page.getByRole('region', { name: 'Modelos completos' })).toHaveCount(0)
+  await aplicarModeloNoEditor(page, criarSitePortfolioProfissional())
   const previa = page.locator('.site-editor__moldura .site-renderer')
   await expect(previa).toHaveAttribute('data-estrutura', 'portfolio-profissional')
   for (const acabamento of ['abertura-de-portfolio', 'grade-de-competencias', 'lista-de-projetos', 'trajetoria-profissional', 'contato-de-portfolio']) {
@@ -229,35 +228,10 @@ test('os três sites completos estão disponíveis no editor e o portfólio func
 })
 
 
-test('modelos pesados são carregados sob demanda e falha de rede preserva o site', async ({page})=>{
-  const requisicoes:string[]=[]
-  page.on('request',r=>{if(/\/assets\/modelo-(mvp-acai|g3-institucional)-.*\.js$/.test(r.url()))requisicoes.push(r.url())})
-  await criarConta(page)
-  const modelos=page.getByRole('region',{name:'Modelos completos'})
-  await expect(modelos).toBeVisible()
-  expect(requisicoes).toEqual([])
-  const acai=modelos.getByRole('button',{name:/A.a. da Tha.s/})
-  await page.route(/\/assets\/modelo-mvp-acai-.*\.js$/,r=>r.abort())
-  await acai.click()
-  await expect(page.getByText('Não foi possível carregar o modelo. Seu conteúdo foi preservado. Tente novamente.',{exact:true})).toBeVisible()
-  await expect(modelos).toBeVisible()
-  await expect(page.locator('.site-editor__moldura .site-renderer')).toHaveAttribute('data-tipo-site','branco')
-  expect(requisicoes.some(url=>url.includes('modelo-g3-institucional-'))).toBe(false)
-  // Um reload remove o erro de importação que o navegador pode manter em cache.
-  await page.unroute(/\/assets\/modelo-mvp-acai-.*\.js$/)
-  await page.reload()
-  await modelos.getByRole('button',{name:/A.a. da Tha.s/}).click()
-  await expect(page.locator('.site-editor__moldura .site-renderer')).toHaveAttribute('data-tipo-site','cardapio')
-  await expect(page.locator('.site-editor__moldura [data-produto]').first()).toBeVisible()
-  expect(requisicoes.some(url=>url.includes('modelo-mvp-acai-'))).toBe(true)
-  expect(requisicoes.some(url=>url.includes('modelo-g3-institucional-'))).toBe(false)
-})
-
-
 test('galeria visual dos produtos seleciona, duplica e reordena a mesma categoria',async({page})=>{
  await page.setViewportSize({width:1440,height:900})
  await criarConta(page)
- await page.getByRole('region',{name:'Modelos completos'}).getByRole('button',{name:/A.a. da Tha.s/}).click()
+ await aplicarModeloNoEditor(page, criarSiteMvpAcai('5511999990000'))
  const renderer=page.locator('.site-editor__moldura .site-renderer')
  const produtos=renderer.locator('article[data-produto]')
  await expect.poll(()=>produtos.count()).toBeGreaterThan(1)
@@ -303,7 +277,7 @@ test('galeria visual dos produtos seleciona, duplica e reordena a mesma categori
 test('aparência individual do produto é isolada e persiste no site publicado',async({page,browser})=>{
  await page.setViewportSize({width:1440,height:900})
  await criarConta(page)
- await page.getByRole('region',{name:'Modelos completos'}).getByRole('button',{name:/A.a. da Tha.s/}).click()
+ await aplicarModeloNoEditor(page, criarSiteMvpAcai('5511999990000'))
  const renderer=page.locator('.site-editor__moldura .site-renderer')
  const produtos=renderer.locator('article[data-produto]')
  await expect.poll(()=>produtos.count()).toBeGreaterThan(1)
@@ -353,7 +327,7 @@ test('aparência individual do produto é isolada e persiste no site publicado',
 test('cardápio responde à largura do próprio componente sem quebrar preços e botões', async ({page}) => {
   await page.setViewportSize({width:1440,height:900})
   await criarConta(page)
-  await page.getByRole('region',{name:'Modelos completos'}).getByRole('button',{name:/A.a. da Tha.s/}).click()
+  await aplicarModeloNoEditor(page, criarSiteMvpAcai('5511999990000'))
   const cardapio=page.locator('.site-editor__moldura .site-componente--cardapio').first()
   await expect(cardapio.locator('article[data-produto]').first()).toBeVisible({timeout:20000})
   for(const largura of [1000,800,550,350,280]){

@@ -29,8 +29,8 @@ test('uma conta nova encontra, no editor, os recursos usados no G3: elementos, f
   const editor = page.locator('.site-editor')
   await expect(editor).toBeVisible()
 
-  // Conteúdo: o modelo G3 e todos os elementos que ele usa.
-  await expect(page.getByRole('button', { name: /G3 Institucional/ })).toBeVisible()
+  // Conteúdo: todos os elementos que o G3 usa; sites completos prontos de outras marcas não são oferecidos.
+  await expect(page.getByRole('button', { name: /G3 Institucional/ })).toHaveCount(0)
   await page.getByRole('button', {name:'Configurações do site e páginas',exact:true}).click()
   await page.getByRole('button', { name: '+ Seção' }).click()
   await page.getByRole('button', { name: '+ Elemento' }).click()

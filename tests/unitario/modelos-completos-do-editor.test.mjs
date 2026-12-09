@@ -36,14 +36,10 @@ test('os três sites completos usam somente estruturas disponíveis em Aparênci
   }
 })
 
-test('Conteúdo oferece os três modelos completos para qualquer conta com site vazio', () => {
+test('Conteúdo não oferece sites completos prontos: o design de outra pessoa não fica à mão de qualquer conta', () => {
   const painel = readFileSync(new URL('../../frontend/telas/editor/PainelDeConteudo.tsx', import.meta.url), 'utf8')
-  assert.match(painel, /Portfólio profissional/)
-  assert.match(painel, /G3 Institucional/)
-  assert.match(painel, /Açaí da Thaís/)
-  assert.match(painel, /criarSitePortfolioProfissional/)
-  assert.match(painel, /criarSiteG3Institucional/)
-  assert.match(painel, /criarSiteMvpAcai\('555194053059'\)/)
+  assert.doesNotMatch(painel, /Modelos completos/)
+  assert.doesNotMatch(painel, /criarSiteMvpAcai|criarSiteG3Institucional|criarSiteBarbeariaDemo|criarSitePortfolioProfissional/)
 })
 
 test('o portfólio completo não depende dos ids das seções para receber acabamento', () => {

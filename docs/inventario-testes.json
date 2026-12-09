@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-09T17:56:53.561Z",
+  "geradoEm": "2026-12-09T18:58:42.052Z",
   "medido": {
-    "arquivos": 187,
-    "casos": 860,
-    "assercoes": 6375,
-    "linhas": 26038,
+    "arquivos": 188,
+    "casos": 859,
+    "assercoes": 6359,
+    "linhas": 26026,
     "rotasCitadas": 91,
     "caminhosRegistrados": 93,
     "operacoesRegistradas": 106,
@@ -42,9 +42,9 @@
     },
     "playwright": {
       "arquivos": 62,
-      "casos": 311,
-      "assercoes": 2892,
-      "linhas": 11941
+      "casos": 310,
+      "assercoes": 2880,
+      "linhas": 11915
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -61,14 +61,14 @@
     "unit-http": {
       "arquivos": 27,
       "casos": 293,
-      "assercoes": 2127,
-      "linhas": 7911
+      "assercoes": 2123,
+      "linhas": 7907
     },
     "unit-unidade": {
-      "arquivos": 54,
+      "arquivos": 55,
       "casos": 256,
       "assercoes": 1247,
-      "linhas": 3793
+      "linhas": 3811
     }
   },
   "problemas": {
@@ -79,11 +79,11 @@
   "lacunas": {
     "operacoesSemTeste": 0,
     "escritasSemTeste": 0,
-    "escritaSemReconsulta": 0,
+    "escritaSemReconsulta": 1,
     "assercaoRala": 0,
     "skips": 19,
     "retries": 0,
-    "mocks": 28,
+    "mocks": 27,
     "rotasSoComMock": 0,
     "duplicidade": 31
   },
@@ -115,17 +115,17 @@
     "tests/e2e/desempenho-site.spec.ts": "61aadb433f2b6580",
     "tests/e2e/documentacao-prumo-qa.spec.ts": "7b49fb65d370bf69",
     "tests/e2e/editor-leve.spec.ts": "36da4d39665bb9d8",
-    "tests/e2e/emulador-responsivo.spec.ts": "8eb7504a5c1e2e27",
+    "tests/e2e/emulador-responsivo.spec.ts": "37777888684ebd04",
     "tests/e2e/encaixe-barbearia.spec.ts": "c07e5039f4ab7ab4",
     "tests/e2e/encaixe-piloto-local.mjs": "a8b5488c98e34cb9",
     "tests/e2e/encaixe-postgres-ci.mjs": "68c9bc368edc5da1",
     "tests/e2e/endereco-do-site.spec.ts": "01858397e883e624",
     "tests/e2e/estabilidade-do-editor.spec.ts": "eb84059e4c8407c0",
     "tests/e2e/exemplos-galeria.spec.ts": "62bca968af6f999e",
-    "tests/e2e/fidelidade-previa-publicacao.spec.ts": "e5f6ff81b9aa2bc2",
+    "tests/e2e/fidelidade-previa-publicacao.spec.ts": "ae2901fe8cd51cc7",
     "tests/e2e/fluxos-da-ia.spec.ts": "66bd128afe0950c2",
     "tests/e2e/fragmentos-metalicos.spec.ts": "ad84138e1645c1aa",
-    "tests/e2e/geometria-do-portfolio-publicado.spec.ts": "4bcf5ccde1659110",
+    "tests/e2e/geometria-do-portfolio-publicado.spec.ts": "ec2836c28c6af3f4",
     "tests/e2e/homologacao.spec.ts": "969b4ea8fd49fe58",
     "tests/e2e/importacao-de-imagens.spec.ts": "976c12255e7d14b2",
     "tests/e2e/itens-internos-editor.spec.ts": "4436cc4727d7e82c",
@@ -134,8 +134,9 @@
     "tests/e2e/layout-editor.spec.ts": "562aaf8a2b9ba428",
     "tests/e2e/mfa-administrativa.spec.ts": "dacf36904ec35ac8",
     "tests/e2e/migrations-postgres-ci.mjs": "307260770d6fd2e1",
-    "tests/e2e/modelo-g3-institucional.spec.ts": "fc4bb9f6ab21a499",
-    "tests/e2e/modelos-completos-editor.spec.ts": "c7d974570dda774f",
+    "tests/e2e/modelo-g3-institucional.spec.ts": "58e222f9e339dc0a",
+    "tests/e2e/modelo-no-editor.ts": "5ece76017a3f2724",
+    "tests/e2e/modelos-completos-editor.spec.ts": "4671086f9258fdcb",
     "tests/e2e/monitoramento-navegador.spec.ts": "99e85201e77affed",
     "tests/e2e/paginas-publicas.spec.ts": "a400bdff82ea0460",
     "tests/e2e/particula-importada.spec.ts": "416a53f548e4cef6",
@@ -144,11 +145,11 @@
     "tests/e2e/passarela-video.spec.ts": "4948d80b003a9bdc",
     "tests/e2e/performance-avatar.spec.ts": "65c40482c5909e0d",
     "tests/e2e/portfolio.spec.ts": "af0bbad43607baa7",
-    "tests/e2e/projeto-do-portfolio.spec.ts": "4519edce931627f5",
-    "tests/e2e/prototipos-aprovados.spec.ts": "2f84c346a32c2d41",
+    "tests/e2e/projeto-do-portfolio.spec.ts": "79021892f02e1572",
+    "tests/e2e/prototipos-aprovados.spec.ts": "bc35ea6e9605f542",
     "tests/e2e/qualidade-site-publicado.spec.ts": "da9ef910ed6e2eee",
     "tests/e2e/rascunho-e-publicacao.spec.ts": "ed667f98733a81f6",
-    "tests/e2e/recursos-do-editor-para-todas-as-contas.spec.ts": "70de07e0fb57b52f",
+    "tests/e2e/recursos-do-editor-para-todas-as-contas.spec.ts": "572991a9def8ddd3",
     "tests/e2e/selecao-em-lote.spec.ts": "6925636d55619a99",
     "tests/e2e/servidor-teste.ts": "eaceb01b829f2eab",
     "tests/e2e/sessao-de-2-horas.spec.ts": "70a876230d8926f7",
@@ -228,7 +229,7 @@
     "tests/unitario/desempenho-resumos.test.mjs": "dfc85e15a6e5621a",
     "tests/unitario/desempenho-site.test.mjs": "93fc83175923157e",
     "tests/unitario/editor-auth.test.mjs": "466d20a0eea4488d",
-    "tests/unitario/editor-sob-demanda.test.mjs": "8a45cf7fe8e4b98c",
+    "tests/unitario/editor-sob-demanda.test.mjs": "e37fcd19bcb87c7f",
     "tests/unitario/elementos-aninhados.test.mjs": "eeaa7fb1ff843ea3",
     "tests/unitario/encaixe-persistente.test.mjs": "8ee69340a9125e14",
     "tests/unitario/encaixe.test.mjs": "4a87f3943c9b25ad",
@@ -249,7 +250,7 @@
     "tests/unitario/migrations-postgres.test.mjs": "e5a7f2dde4e3341d",
     "tests/unitario/miniaturas-editor.test.mjs": "1082ad90688047f0",
     "tests/unitario/missoes.test.mjs": "4b5ee7acb45344b5",
-    "tests/unitario/modelos-completos-do-editor.test.mjs": "50cee184236bc79e",
+    "tests/unitario/modelos-completos-do-editor.test.mjs": "099484b910591c57",
     "tests/unitario/monitoramento-componentes.test.mjs": "430e4b59279955f7",
     "tests/unitario/monitoramento-integracao-catalogo.test.mjs": "93341648bb3cedd3",
     "tests/unitario/narracao-demonstracao.test.mjs": "8c2ce0400fffd7a2",
@@ -1168,7 +1169,7 @@
         "natureza": "playwright",
         "casos": 1,
         "assercoes": 12,
-        "linhas": 80,
+        "linhas": 82,
         "metodos": [],
         "status": [],
         "rotas": [
@@ -1365,7 +1366,7 @@
         "natureza": "playwright",
         "casos": 4,
         "assercoes": 23,
-        "linhas": 276,
+        "linhas": 278,
         "metodos": [
           "GET"
         ],
@@ -1455,7 +1456,7 @@
         "natureza": "playwright",
         "casos": 2,
         "assercoes": 35,
-        "linhas": 138,
+        "linhas": 140,
         "metodos": [],
         "status": [],
         "rotas": [
@@ -1691,7 +1692,7 @@
         "natureza": "playwright",
         "casos": 4,
         "assercoes": 61,
-        "linhas": 256,
+        "linhas": 246,
         "metodos": [],
         "status": [
           "200"
@@ -1714,11 +1715,38 @@
         "getImplicito": 0
       },
       {
+        "arquivo": "tests/e2e/modelo-no-editor.ts",
+        "natureza": "unit-unidade",
+        "casos": 0,
+        "assercoes": 1,
+        "linhas": 21,
+        "metodos": [
+          "PUT"
+        ],
+        "status": [],
+        "rotas": [
+          "/api/v1/me/sites/rascunho"
+        ],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": false,
+        "getImplicito": 0
+      },
+      {
         "arquivo": "tests/e2e/modelos-completos-editor.spec.ts",
         "natureza": "playwright",
-        "casos": 7,
-        "assercoes": 120,
-        "linhas": 369,
+        "casos": 6,
+        "assercoes": 108,
+        "linhas": 343,
         "metodos": [
           "GET"
         ],
@@ -1738,7 +1766,7 @@
         "skipsEmTexto": 0,
         "onlyEmTexto": 0,
         "retries": 0,
-        "mocks": 1,
+        "mocks": 0,
         "reconsulta": false,
         "getImplicito": 0
       },
@@ -2001,7 +2029,7 @@
         "natureza": "playwright",
         "casos": 1,
         "assercoes": 14,
-        "linhas": 66,
+        "linhas": 68,
         "metodos": [
           "GET",
           "POST"
@@ -2034,7 +2062,7 @@
         "natureza": "playwright",
         "casos": 7,
         "assercoes": 33,
-        "linhas": 173,
+        "linhas": 175,
         "metodos": [],
         "status": [
           "200"
@@ -4301,8 +4329,8 @@
         "arquivo": "tests/unitario/editor-sob-demanda.test.mjs",
         "natureza": "unit-unidade",
         "casos": 2,
-        "assercoes": 5,
-        "linhas": 39,
+        "assercoes": 4,
+        "linhas": 36,
         "metodos": [],
         "status": [],
         "rotas": [],
@@ -4884,8 +4912,8 @@
         "arquivo": "tests/unitario/modelos-completos-do-editor.test.mjs",
         "natureza": "unit-http",
         "casos": 5,
-        "assercoes": 20,
-        "linhas": 107,
+        "assercoes": 16,
+        "linhas": 103,
         "metodos": [
           "GET",
           "POST",
@@ -5680,7 +5708,9 @@
     "operacoesSemTeste": [],
     "rotasSoComMock": [],
     "escritasSemTeste": [],
-    "escritaSemReconsulta": [],
+    "escritaSemReconsulta": [
+      "tests/e2e/modelo-no-editor.ts"
+    ],
     "assercaoRala": [],
     "withSkip": [
       "tests/e2e/auditoria-componentes.spec.ts (1)",
@@ -5732,7 +5762,7 @@
       "/api/v1/me/sites em 19 arquivos",
       "/api/v1/me/sites/{endereco} em 7 arquivos",
       "/api/v1/me/sites/exemplo em 6 arquivos",
-      "/api/v1/me/sites/rascunho em 56 arquivos",
+      "/api/v1/me/sites/rascunho em 57 arquivos",
       "/api/v1/planos em 4 arquivos",
       "/api/v1/sites/{endereco} em 18 arquivos",
       "/api/v1/sites/{endereco}/assistant/messages em 5 arquivos",
