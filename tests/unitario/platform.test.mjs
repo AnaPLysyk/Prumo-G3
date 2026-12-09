@@ -347,6 +347,13 @@ test('assistente migra conhecimentos, executa fluxos e publica somente o snapsho
     testes: [{ id: 'teste-alfa', question: 'Pode explicar o assunto alfaa?', expectedContains: 'exclusiva' }],
   }
 
+  const conhecimentoDeExemplo = (n) => ({ id: `c${n}`, title: `Assunto ${n}`, category: 'geral', keywords: ['k'], content: 'x', enabled: true, questions: [], variations: [], synonyms: [], references: [] })
+  const excesso = await app.inject({
+    method: 'PUT', url: '/api/v1/me/assistant', headers: auth(tokenA),
+    payload: { ...configuracao, conhecimentos: Array.from({ length: 101 }, (_, n) => conhecimentoDeExemplo(n)) },
+  })
+  assert.equal(excesso.statusCode, 400, 'mais conhecimentos do que o site aceita é recusado já no assistente')
+
   const salvo = await app.inject({
     method: 'PUT', url: '/api/v1/me/assistant', headers: auth(tokenA), payload: configuracao,
   })

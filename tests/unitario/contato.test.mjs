@@ -220,6 +220,8 @@ test('a dona marca a mensagem como lida e de volta como não lida', async () => 
   assert.equal(lida.statusCode, 200, lida.body)
   assert.equal(lida.json().lida, true)
   assert.ok(lida.json().lidaEm)
+  const repetida = await app.inject({ method: 'PATCH', url: `/api/v1/me/contatos/${id}`, headers: auth(dona1.token), payload: { lida: true } })
+  assert.equal(repetida.json().lidaEm, lida.json().lidaEm, 'marcar como lida de novo não muda a data em que foi lida')
   assert.equal((await listar(dona1)).json().itens[0].lida, true)
 
   const naoLida = await app.inject({ method: 'PATCH', url: `/api/v1/me/contatos/${id}`, headers: auth(dona1.token), payload: { lida: false } })

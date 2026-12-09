@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-09T02:41:43.241Z",
+  "geradoEm": "2026-12-09T02:57:39.517Z",
   "medido": {
     "arquivos": 189,
-    "casos": 859,
-    "assercoes": 6378,
-    "linhas": 26050,
+    "casos": 860,
+    "assercoes": 6382,
+    "linhas": 26065,
     "rotasCitadas": 91,
     "caminhosRegistrados": 93,
     "operacoesRegistradas": 106,
@@ -60,9 +60,9 @@
     },
     "unit-http": {
       "arquivos": 27,
-      "casos": 291,
-      "assercoes": 2119,
-      "linhas": 7886
+      "casos": 292,
+      "assercoes": 2123,
+      "linhas": 7901
     },
     "unit-unidade": {
       "arquivos": 55,
@@ -221,7 +221,7 @@
     "tests/unitario/comercial-reflexo-nos-usuarios.test.mjs": "9ceedaf5b54a0c5a",
     "tests/unitario/compartilhar-site.test.mjs": "1765771b42779c70",
     "tests/unitario/componentes-vinculados.test.mjs": "1b8c06154d95f094",
-    "tests/unitario/contato.test.mjs": "c72f187fddbcd266",
+    "tests/unitario/contato.test.mjs": "b8a5d110e62b1bf5",
     "tests/unitario/contorno-do-liquido.test.mjs": "c163565f7cbd5b5f",
     "tests/unitario/contrato-particulas.test.mjs": "4d3ab14cb207b4e3",
     "tests/unitario/contratos-de-corpo.test.mjs": "3b0b498c75c32023",
@@ -235,7 +235,7 @@
     "tests/unitario/encaixe.test.mjs": "4a87f3943c9b25ad",
     "tests/unitario/enderecos.test.mjs": "8688713659ca4522",
     "tests/unitario/escala-do-quadro.test.mjs": "af852225c73cd0fa",
-    "tests/unitario/estabilidade-da-api.test.mjs": "d254c1615e1188c9",
+    "tests/unitario/estabilidade-da-api.test.mjs": "9b72dc884946ccd3",
     "tests/unitario/fila-agenda.test.mjs": "0a29bb11a8e8c5c4",
     "tests/unitario/fluxo-agendamento.test.mjs": "98fe3013922b8d17",
     "tests/unitario/fluxos-do-portfolio.test.mjs": "0d56b22d71c8531c",
@@ -262,7 +262,7 @@
     "tests/unitario/periodo-gratuito.test.mjs": "79dcb1c39662aca3",
     "tests/unitario/pix-semiautomatico.test.mjs": "881182e359988ec4",
     "tests/unitario/planos.test.mjs": "91138fc04b49e643",
-    "tests/unitario/platform.test.mjs": "d07dedd743ddcc9b",
+    "tests/unitario/platform.test.mjs": "d4b13c935a4ad3db",
     "tests/unitario/portfolio-profissional-publicado.test.mjs": "367d212055a38736",
     "tests/unitario/posicao-da-barra.test.mjs": "dafe0855480d8e73",
     "tests/unitario/processador-agenda.test.mjs": "f8041dba1123cc64",
@@ -4069,8 +4069,8 @@
         "arquivo": "tests/unitario/contato.test.mjs",
         "natureza": "unit-http",
         "casos": 14,
-        "assercoes": 64,
-        "linhas": 291,
+        "assercoes": 65,
+        "linhas": 293,
         "metodos": [
           "GET",
           "PATCH",
@@ -4493,9 +4493,9 @@
       {
         "arquivo": "tests/unitario/estabilidade-da-api.test.mjs",
         "natureza": "unit-http",
-        "casos": 9,
-        "assercoes": 60,
-        "linhas": 213,
+        "casos": 10,
+        "assercoes": 62,
+        "linhas": 219,
         "metodos": [
           "GET",
           "POST",
@@ -5292,8 +5292,8 @@
         "arquivo": "tests/unitario/platform.test.mjs",
         "natureza": "unit-http",
         "casos": 32,
-        "assercoes": 302,
-        "linhas": 1238,
+        "assercoes": 303,
+        "linhas": 1245,
         "metodos": [
           "DELETE",
           "GET",

@@ -239,9 +239,10 @@ export class AutenticacaoService {
     await this.registrarTentativa(chave)
     const emailNormalizado = normalizarEmail(email)
     if (!this.enviadorEmail.estaConfigurado()) throw new ErroAutenticacao('EMAIL_NAO_CONFIGURADO')
+    // O hash custa o mesmo para e-mail novo e já cadastrado: o tempo de resposta não revela quem tem conta.
+    const senhaHash = await criarHashSenha(senha)
     if (await this.repositorio.buscarUsuarioPorEmail(emailNormalizado)) return
 
-    const senhaHash = await criarHashSenha(senha)
     await this.solicitarCodigo(emailNormalizado, 'cadastro', 'confirmar-cadastro', {
       nome: nome.trim(),
       senhaHash,
