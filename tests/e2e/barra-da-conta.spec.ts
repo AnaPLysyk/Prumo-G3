@@ -92,3 +92,19 @@ test('no celular a barra continua cabendo na tela, sem rolagem horizontal', asyn
   // ao rasterizar a página inteira sob a carga da regressão, sem reduzir a validação de largura acima.
   await page.getByRole('navigation', { name: 'Seu portfólio' }).screenshot({ path: `${pasta}/barra-celular.png`, animations: 'disabled' })
 })
+
+test('Esc fecha os painéis flutuantes Minha conta e Meus sites', async ({ page }) => {
+  await abrirEditor(page)
+  const barra = page.getByRole('navigation', { name: 'Seu portfólio' })
+  const minhaConta = page.getByRole('region', { name: 'Minha conta' })
+  await barra.getByRole('button', { name: 'Minha conta' }).click()
+  await expect(minhaConta).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(minhaConta).toHaveCount(0)
+
+  const meusSites = page.getByRole('region', { name: 'Meus sites' })
+  await barra.getByRole('button', { name: 'Meus sites' }).click()
+  await expect(meusSites).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(meusSites).toHaveCount(0)
+})

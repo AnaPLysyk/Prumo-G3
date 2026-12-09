@@ -76,3 +76,16 @@ test('visitantes nao duplicam ao recarregar e tempo mede somente sessoes observa
  assert.equal(r.horas[0].visitantes,3)
  assert.equal(resumirEventos([base]).tempoMedioMs,null)
 })
+
+test('site aberto dentro da galeria /exemplos não conta como visita; visita real e janela sem topo contam',async()=>{
+  const {ehPreviaDaGaleria}=await import('../../frontend/telas/site-publico/desempenho-publico.ts')
+  const comTopo = (pathname) => ({ top: { location: { pathname } } })
+  assert.equal(ehPreviaDaGaleria(comTopo('/exemplos')), true)
+  assert.equal(ehPreviaDaGaleria(comTopo('/exemplos/')), true)
+  assert.equal(ehPreviaDaGaleria(comTopo('/p/barbearia-do-ze')), false)
+  assert.equal(ehPreviaDaGaleria(comTopo('/barbearia-do-ze')), false)
+  assert.equal(ehPreviaDaGaleria({ top: null }), false)
+  assert.equal(ehPreviaDaGaleria(undefined), false)
+  const topoDeOutraOrigem = { get top() { throw new Error('bloqueado') } }
+  assert.equal(ehPreviaDaGaleria(topoDeOutraOrigem), false)
+})

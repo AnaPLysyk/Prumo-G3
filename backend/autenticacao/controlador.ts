@@ -251,7 +251,7 @@ export const registerAuthRoutes = async (
           required: ['nome', 'email', 'password'],
           additionalProperties: false,
           properties: {
-            nome: { type: 'string', minLength: 2, maxLength: 120, examples: ['Maria da Silva'] },
+            nome: { type: 'string', minLength: 2, maxLength: 120, pattern: '\\S', examples: ['Maria da Silva'] },
             email: { ...schemaEmail, examples: ['maria@exemplo.com'] },
             password: schemaSenha,
           },
@@ -728,7 +728,7 @@ export const registerAuthRoutes = async (
           type: 'object',
           required: ['nome'],
           additionalProperties: false,
-          properties: { nome: { type: 'string', minLength: 2, maxLength: 80, examples: ['Ana Paula'] } },
+          properties: { nome: { type: 'string', minLength: 2, maxLength: 120, examples: ['Ana Paula'] } },
         },
         response: { 200: usuarioPublicoSchema, 400: err400, 401: err401 },
       },

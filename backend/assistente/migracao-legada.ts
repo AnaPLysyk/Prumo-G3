@@ -331,7 +331,10 @@ export const contextosDoPortfolio = (portfolio: PortfolioDocument): AssistantCon
       title: 'Contato público',
       category: 'contato',
       keywords: ['contato', 'email', 'linkedin', 'github', 'falar'],
-      content: `Contato: ${portfolio.profile.email}. LinkedIn: ${portfolio.profile.linkedin}. GitHub: ${portfolio.profile.github}.`,
+      content: [['Contato', portfolio.profile.email], ['LinkedIn', portfolio.profile.linkedin], ['GitHub', portfolio.profile.github]]
+        .filter(([, valor]) => valor?.trim())
+        .map(([rotulo, valor]) => `${rotulo}: ${valor}.`)
+        .join(' ') || 'Nenhum contato público cadastrado.',
       enabled: true,
     },
   ]

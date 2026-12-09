@@ -242,6 +242,18 @@ function AreaDoUsuario({ aoSair }: { aoSair: () => void }) {
     window.addEventListener('resize', alinharAoIcone)
     return () => window.removeEventListener('resize', alinharAoIcone)
   }, [painelSeguranca])
+  // Esc fecha o painel flutuante aberto (conta, meus sites ou administrador), como os diálogos do editor.
+  useEffect(() => {
+    if (!painelSites && !painelSeguranca && !painelComercial) return
+    const fecharComEsc = (evento: KeyboardEvent) => {
+      if (evento.key !== 'Escape' || evento.defaultPrevented) return
+      setPainelSites(false)
+      setPainelSeguranca(false)
+      setPainelComercial(false)
+    }
+    window.addEventListener('keydown', fecharComEsc)
+    return () => window.removeEventListener('keydown', fecharComEsc)
+  }, [painelSites, painelSeguranca, painelComercial])
   const editorComAlteracoes = useRef(false)
 
   useEffect(() => {

@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-09T01:03:57.998Z",
+  "geradoEm": "2026-12-09T10:49:47.017Z",
   "medido": {
     "arquivos": 189,
-    "casos": 856,
-    "assercoes": 6370,
-    "linhas": 26011,
+    "casos": 862,
+    "assercoes": 6391,
+    "linhas": 26089,
     "rotasCitadas": 91,
     "caminhosRegistrados": 93,
     "operacoesRegistradas": 106,
@@ -42,9 +42,9 @@
     },
     "playwright": {
       "arquivos": 63,
-      "casos": 311,
-      "assercoes": 2893,
-      "linhas": 11951
+      "casos": 312,
+      "assercoes": 2897,
+      "linhas": 11967
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -60,15 +60,15 @@
     },
     "unit-http": {
       "arquivos": 27,
-      "casos": 289,
-      "assercoes": 2115,
-      "linhas": 7863
+      "casos": 292,
+      "assercoes": 2123,
+      "linhas": 7901
     },
     "unit-unidade": {
       "arquivos": 55,
-      "casos": 256,
-      "assercoes": 1253,
-      "linhas": 3804
+      "casos": 258,
+      "assercoes": 1262,
+      "linhas": 3828
     }
   },
   "problemas": {
@@ -97,7 +97,7 @@
     "tests/e2e/auditoria-agenda-multicliente.spec.ts": "730714b6bf570045",
     "tests/e2e/auditoria-componentes.spec.ts": "247d64dd241f73d7",
     "tests/e2e/barbearia-demo-agenda.spec.ts": "1a620ef340753a65",
-    "tests/e2e/barra-da-conta.spec.ts": "afdb8ed61a21a589",
+    "tests/e2e/barra-da-conta.spec.ts": "39059c4360c114bc",
     "tests/e2e/biblioteca-entre-projetos.spec.ts": "d6df2e6c64c1df5a",
     "tests/e2e/busca-global.spec.ts": "0709dec521fe1f5d",
     "tests/e2e/canvas-integral.spec.ts": "2156d9204e783b27",
@@ -113,7 +113,7 @@
     "tests/e2e/demonstracao-prumo-qa-real.spec.ts": "23e4bdfe5f0c970c",
     "tests/e2e/desempenho-acesso.spec.ts": "dca951833ff87279",
     "tests/e2e/desempenho-site.spec.ts": "61aadb433f2b6580",
-    "tests/e2e/documentacao-prumo-qa.spec.ts": "f8d0fb3102bea89b",
+    "tests/e2e/documentacao-prumo-qa.spec.ts": "3af4b21891ce8e63",
     "tests/e2e/editor-leve.spec.ts": "36da4d39665bb9d8",
     "tests/e2e/emulador-responsivo.spec.ts": "8eb7504a5c1e2e27",
     "tests/e2e/encaixe-barbearia.spec.ts": "c07e5039f4ab7ab4",
@@ -221,13 +221,13 @@
     "tests/unitario/comercial-reflexo-nos-usuarios.test.mjs": "9ceedaf5b54a0c5a",
     "tests/unitario/compartilhar-site.test.mjs": "1765771b42779c70",
     "tests/unitario/componentes-vinculados.test.mjs": "1b8c06154d95f094",
-    "tests/unitario/contato.test.mjs": "c72f187fddbcd266",
+    "tests/unitario/contato.test.mjs": "b8a5d110e62b1bf5",
     "tests/unitario/contorno-do-liquido.test.mjs": "c163565f7cbd5b5f",
     "tests/unitario/contrato-particulas.test.mjs": "4d3ab14cb207b4e3",
     "tests/unitario/contratos-de-corpo.test.mjs": "3b0b498c75c32023",
     "tests/unitario/demonstracao-sem-dados-reais.test.mjs": "8208230bc46d7450",
     "tests/unitario/desempenho-resumos.test.mjs": "dfc85e15a6e5621a",
-    "tests/unitario/desempenho-site.test.mjs": "636b54e8ea188cfc",
+    "tests/unitario/desempenho-site.test.mjs": "93fc83175923157e",
     "tests/unitario/editor-auth.test.mjs": "466d20a0eea4488d",
     "tests/unitario/editor-sob-demanda.test.mjs": "8a45cf7fe8e4b98c",
     "tests/unitario/elementos-aninhados.test.mjs": "eeaa7fb1ff843ea3",
@@ -235,7 +235,7 @@
     "tests/unitario/encaixe.test.mjs": "4a87f3943c9b25ad",
     "tests/unitario/enderecos.test.mjs": "8688713659ca4522",
     "tests/unitario/escala-do-quadro.test.mjs": "af852225c73cd0fa",
-    "tests/unitario/estabilidade-da-api.test.mjs": "7c17f2dc8be12cbd",
+    "tests/unitario/estabilidade-da-api.test.mjs": "9b72dc884946ccd3",
     "tests/unitario/fila-agenda.test.mjs": "0a29bb11a8e8c5c4",
     "tests/unitario/fluxo-agendamento.test.mjs": "98fe3013922b8d17",
     "tests/unitario/fluxos-do-portfolio.test.mjs": "0d56b22d71c8531c",
@@ -262,7 +262,7 @@
     "tests/unitario/periodo-gratuito.test.mjs": "79dcb1c39662aca3",
     "tests/unitario/pix-semiautomatico.test.mjs": "881182e359988ec4",
     "tests/unitario/planos.test.mjs": "91138fc04b49e643",
-    "tests/unitario/platform.test.mjs": "254986c1f9f9b632",
+    "tests/unitario/platform.test.mjs": "d4b13c935a4ad3db",
     "tests/unitario/portfolio-profissional-publicado.test.mjs": "367d212055a38736",
     "tests/unitario/posicao-da-barra.test.mjs": "dafe0855480d8e73",
     "tests/unitario/processador-agenda.test.mjs": "f8041dba1123cc64",
@@ -274,7 +274,7 @@
     "tests/unitario/servicos.test.mjs": "a6d45dc308ce2593",
     "tests/unitario/site-document.test.mjs": "fe5dc20abba45e05",
     "tests/unitario/site-suspenso-pagina-neutra.test.mjs": "793ac96a3089fbe3",
-    "tests/unitario/studio-prumo.test.mjs": "08713127e846a70d",
+    "tests/unitario/studio-prumo.test.mjs": "1c584e9c3c24009e",
     "tests/unitario/webhook-agenda.test.mjs": "c2d20f3ca667688b",
     "tests/unitario/whatsapp-agendamento.test.mjs": "0d60627a351a3cd1"
   },
@@ -585,9 +585,9 @@
       {
         "arquivo": "tests/e2e/barra-da-conta.spec.ts",
         "natureza": "playwright",
-        "casos": 2,
-        "assercoes": 22,
-        "linhas": 95,
+        "casos": 3,
+        "assercoes": 26,
+        "linhas": 111,
         "metodos": [
           "GET",
           "POST"
@@ -4069,8 +4069,8 @@
         "arquivo": "tests/unitario/contato.test.mjs",
         "natureza": "unit-http",
         "casos": 14,
-        "assercoes": 64,
-        "linhas": 291,
+        "assercoes": 65,
+        "linhas": 293,
         "metodos": [
           "GET",
           "PATCH",
@@ -4271,14 +4271,17 @@
       {
         "arquivo": "tests/unitario/desempenho-site.test.mjs",
         "natureza": "unit-unidade",
-        "casos": 7,
-        "assercoes": 37,
-        "linhas": 79,
+        "casos": 8,
+        "assercoes": 44,
+        "linhas": 92,
         "metodos": [
           "GET"
         ],
         "status": [],
-        "rotas": [],
+        "rotas": [
+          "/api/v1/exemplos",
+          "/p/{endereco}"
+        ],
         "citacoesFora": [],
         "inconclusivas": [],
         "esperaAusencia": 0,
@@ -4493,9 +4496,9 @@
       {
         "arquivo": "tests/unitario/estabilidade-da-api.test.mjs",
         "natureza": "unit-http",
-        "casos": 8,
-        "assercoes": 58,
-        "linhas": 205,
+        "casos": 10,
+        "assercoes": 62,
+        "linhas": 219,
         "metodos": [
           "GET",
           "POST",
@@ -5291,9 +5294,9 @@
       {
         "arquivo": "tests/unitario/platform.test.mjs",
         "natureza": "unit-http",
-        "casos": 31,
-        "assercoes": 300,
-        "linhas": 1223,
+        "casos": 32,
+        "assercoes": 303,
+        "linhas": 1245,
         "metodos": [
           "DELETE",
           "GET",
@@ -5648,9 +5651,9 @@
       {
         "arquivo": "tests/unitario/studio-prumo.test.mjs",
         "natureza": "unit-unidade",
-        "casos": 2,
-        "assercoes": 9,
-        "linhas": 27,
+        "casos": 3,
+        "assercoes": 11,
+        "linhas": 38,
         "metodos": [],
         "status": [],
         "rotas": [],
@@ -5767,7 +5770,7 @@
       "/api/v1/auth/me em 14 arquivos",
       "/api/v1/auth/register em 54 arquivos",
       "/api/v1/auth/register/verify em 54 arquivos",
-      "/api/v1/exemplos em 9 arquivos",
+      "/api/v1/exemplos em 10 arquivos",
       "/api/v1/health em 5 arquivos",
       "/api/v1/me/assinatura em 10 arquivos",
       "/api/v1/me/assinatura/pagamentos em 12 arquivos",
@@ -5782,7 +5785,7 @@
       "/api/v1/sites/{endereco} em 18 arquivos",
       "/api/v1/sites/{endereco}/assistant/messages em 5 arquivos",
       "/api/v1/sites/{endereco}/contato em 4 arquivos",
-      "/p/{endereco} em 20 arquivos"
+      "/p/{endereco} em 21 arquivos"
     ]
   }
 }

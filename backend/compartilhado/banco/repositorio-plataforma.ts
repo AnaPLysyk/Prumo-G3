@@ -713,7 +713,7 @@ export class RepositorioPlataformaEmMemoria implements RepositorioPlataforma {
   async definirContatoLido(id: string, lida: boolean) {
     const contato = this.contatos.get(id)
     if (!contato) return undefined
-    contato.lidaEm = lida ? new Date().toISOString() : undefined
+    contato.lidaEm = lida ? (contato.lidaEm ?? new Date().toISOString()) : undefined
     return copiar(contato)
   }
 
@@ -1891,7 +1891,7 @@ export class RepositorioPlataformaPostgres implements RepositorioPlataforma {
 
   async definirContatoLido(id: string, lida: boolean) {
     const result = await this.pool.query(
-      'UPDATE mensagens_contato SET lida_em = CASE WHEN $2::boolean THEN NOW() ELSE NULL END WHERE id = $1 RETURNING *',
+      'UPDATE mensagens_contato SET lida_em = CASE WHEN $2::boolean THEN COALESCE(lida_em, NOW()) ELSE NULL END WHERE id = $1 RETURNING *',
       [id, lida],
     )
     return result.rows[0] ? mapearContato(result.rows[0]) : undefined

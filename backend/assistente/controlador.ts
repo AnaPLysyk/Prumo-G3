@@ -189,7 +189,7 @@ export const registerAssistantRoutes = async (
           properties: {
             revisaoEsperada: { type: 'integer', minimum: 1 },
             identidade: { $ref: 'AssistantIdentity#' },
-            conhecimentos: { type: 'array', items: { $ref: 'AssistantContext#' } },
+            conhecimentos: { type: 'array', maxItems: 100, items: { $ref: 'AssistantContext#' } },
             fluxos: { type: 'array', items: { $ref: 'AssistantFlow#' } },
             testes: { type: 'array', items: { $ref: 'AssistantTestCase#' } },
             enabled: { type: 'boolean', description: 'Liga ou desliga o assistente.' },

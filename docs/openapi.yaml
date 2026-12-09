@@ -4098,6 +4098,7 @@ paths:
                   type: string
                   minLength: 2
                   maxLength: 120
+                  pattern: \S
                   example: Maria da Silva
                 email:
                   type: string
@@ -6283,7 +6284,7 @@ paths:
                 nome:
                   type: string
                   minLength: 2
-                  maxLength: 80
+                  maxLength: 120
                   example: Ana Paula
       security: *a1
       responses:
@@ -11452,8 +11453,9 @@ paths:
         não recebe nome, e-mail ou IP: o identificador de sessão é um UUID
         gerado no navegador e o IP serve só para o limite de envios. Cada site
         tem teto de envios por minuto, por endereço e por IP; acima disso a
-        resposta é 429 com `Retry-After`. Evento de página ou componente que não
-        existe na versão publicada é descartado sem alterar as métricas.
+        resposta é 429 com `Retry-After`. Evento de página oculta ou componente
+        que não existe na versão publicada é recusado com 400 (por exemplo
+        `PAGINA_INVALIDA` ou `COMPONENTE_INVALIDO`) e não altera as métricas.
 
 
         ### Como usar esta operação
@@ -21875,6 +21877,7 @@ paths:
                   $ref: "#/components/schemas/def-14"
                 conhecimentos:
                   type: array
+                  maxItems: 100
                   items:
                     $ref: "#/components/schemas/def-13"
                 fluxos:

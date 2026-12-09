@@ -202,3 +202,17 @@ test('índice técnico exige administradora, não contém código ou segredos e 
   assert.ok(!resposta.body.includes(process.env.ADMIN_PASSWORD))
   assert.ok(!resposta.body.includes(process.env.JWT_SECRET))
 })
+
+test('corpo vazio ou JSON malformado é erro do cliente (400 REQUISICAO_INVALIDA), não falha do servidor', async () => {
+  for (const corpo of ['', '{x']) {
+    const resposta = await app.inject({ method: 'POST', url: '/api/v1/auth/login', headers: { 'content-type': 'application/json' }, payload: corpo })
+    assert.equal(resposta.statusCode, 400)
+    assert.equal(resposta.json().code, 'REQUISICAO_INVALIDA')
+  }
+})
+
+test('cadastro com nome só de espaços é recusado já no cadastro, não depois do código', async () => {
+  const resposta = await app.inject({ method: 'POST', url: '/api/v1/auth/register', payload: { nome: '    ', email: 'so-espacos@teste.local', password: 'senha-segura-123' } })
+  assert.equal(resposta.statusCode, 400)
+  assert.equal(resposta.json().code, 'VALIDATION_ERROR')
+})
