@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-10T13:11:32.604Z",
+  "geradoEm": "2026-12-10T13:21:13.924Z",
   "medido": {
-    "arquivos": 158,
-    "casos": 848,
-    "assercoes": 6443,
-    "linhas": 25173,
+    "arquivos": 159,
+    "casos": 850,
+    "assercoes": 6474,
+    "linhas": 25343,
     "rotasCitadas": 92,
     "caminhosRegistrados": 94,
     "operacoesRegistradas": 107,
@@ -41,10 +41,10 @@
       "linhas": 37
     },
     "playwright": {
-      "arquivos": 55,
-      "casos": 277,
-      "assercoes": 2718,
-      "linhas": 11169
+      "arquivos": 56,
+      "casos": 279,
+      "assercoes": 2749,
+      "linhas": 11339
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -75,7 +75,7 @@
     "escritasSemTeste": 0,
     "escritaSemReconsulta": 1,
     "assercaoRala": 0,
-    "skips": 19,
+    "skips": 20,
     "retries": 0,
     "mocks": 27,
     "rotasSoComMock": 0,
@@ -95,6 +95,7 @@
     "tests/steps/e2e/backend/sites-gerados/agendamento/encaixe-piloto-local.mjs": "5dd20c0758bca8f9",
     "tests/steps/e2e/backend/sites-gerados/agendamento/encaixe-postgres-ci.mjs": "187f9470b5ee526d",
     "tests/steps/e2e/frontend/compartilhado/homologacao/homologacao.spec.ts": "969b4ea8fd49fe58",
+    "tests/steps/e2e/frontend/compartilhado/homologacao/jornada-do-publico.spec.ts": "0959c0a832b05f71",
     "tests/steps/e2e/frontend/compartilhado/visual/sistema-de-design.spec.ts": "ba85fd21a2714dc4",
     "tests/steps/e2e/frontend/plataforma/administracao/administradores.spec.ts": "7cc874e7c42876b0",
     "tests/steps/e2e/frontend/plataforma/administracao/central-administrativa.spec.ts": "a4c213445a944215",
@@ -594,6 +595,38 @@
           "200"
         ],
         "rotas": [
+          "/api/v1/sites/{endereco}"
+        ],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 1,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": false,
+        "getImplicito": 0
+      },
+      {
+        "arquivo": "tests/steps/e2e/frontend/compartilhado/homologacao/jornada-do-publico.spec.ts",
+        "natureza": "playwright",
+        "casos": 2,
+        "assercoes": 31,
+        "linhas": 170,
+        "metodos": [
+          "GET"
+        ],
+        "status": [
+          "200",
+          "404"
+        ],
+        "rotas": [
+          "/api/v1/health",
+          "/api/v1/me/sites/rascunho",
           "/api/v1/sites/{endereco}"
         ],
         "citacoesFora": [],
@@ -4986,6 +5019,7 @@
     "assercaoRala": [],
     "withSkip": [
       "tests/steps/e2e/frontend/compartilhado/homologacao/homologacao.spec.ts (1)",
+      "tests/steps/e2e/frontend/compartilhado/homologacao/jornada-do-publico.spec.ts (1)",
       "tests/steps/e2e/frontend/plataforma/administracao/central-administrativa.spec.ts (3)",
       "tests/steps/e2e/frontend/plataforma/assinaturas/comercial-g3.spec.ts (10)",
       "tests/steps/e2e/frontend/plataforma/autenticacao/segundo-fator-administrativo.steps.ts (1)",
@@ -5025,7 +5059,7 @@
       "/api/v1/auth/register em 54 arquivos",
       "/api/v1/auth/register/verify em 54 arquivos",
       "/api/v1/exemplos em 10 arquivos",
-      "/api/v1/health em 5 arquivos",
+      "/api/v1/health em 6 arquivos",
       "/api/v1/me/assinatura em 10 arquivos",
       "/api/v1/me/assinatura/pagamentos em 12 arquivos",
       "/api/v1/me/assinatura/pagamentos/{id}/informar em 10 arquivos",
@@ -5034,9 +5068,9 @@
       "/api/v1/me/sites em 19 arquivos",
       "/api/v1/me/sites/{endereco} em 7 arquivos",
       "/api/v1/me/sites/exemplo em 6 arquivos",
-      "/api/v1/me/sites/rascunho em 56 arquivos",
+      "/api/v1/me/sites/rascunho em 57 arquivos",
       "/api/v1/planos em 4 arquivos",
-      "/api/v1/sites/{endereco} em 18 arquivos",
+      "/api/v1/sites/{endereco} em 19 arquivos",
       "/api/v1/sites/{endereco}/assistant/messages em 5 arquivos",
       "/api/v1/sites/{endereco}/contato em 4 arquivos",
       "/p/{endereco} em 21 arquivos"

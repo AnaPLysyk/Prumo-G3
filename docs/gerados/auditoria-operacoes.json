@@ -378,6 +378,7 @@
       "familiaDinamicaNoFront": [],
       "arquivosDeTeste": [
         "tests/steps/api/plataforma/autenticacao/carga-da-sessao-http.steps.ts",
+        "tests/steps/e2e/frontend/compartilhado/homologacao/jornada-do-publico.spec.ts",
         "tests/steps/integracao/compartilhado/api/platform.test.mjs",
         "tests/steps/integracao/compartilhado/validacao/contratos-de-corpo.test.mjs",
         "tests/steps/unitario/backend/compartilhado/api/estabilidade-da-api.test.mjs"
@@ -685,6 +686,7 @@
       "arquivosDeTeste": [
         "tests/steps/carga/sites-gerados/publicacao/leitura-publica.mjs",
         "tests/steps/e2e/frontend/compartilhado/homologacao/homologacao.spec.ts",
+        "tests/steps/e2e/frontend/compartilhado/homologacao/jornada-do-publico.spec.ts",
         "tests/steps/e2e/frontend/plataforma/paginas-publicas/exemplos-de-sites.steps.ts",
         "tests/steps/e2e/frontend/sites-gerados/componentes/cardapio-e-pedido/cardapio-pedido-whatsapp.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/performance-avatar.spec.ts",
@@ -829,6 +831,7 @@
       "arquivosDeTeste": [
         "tests/steps/carga/sites-gerados/publicacao/leitura-publica.mjs",
         "tests/steps/e2e/backend/compartilhado/api/swagger-ui.spec.ts",
+        "tests/steps/e2e/frontend/compartilhado/homologacao/jornada-do-publico.spec.ts",
         "tests/steps/e2e/frontend/plataforma/administracao/central-administrativa.spec.ts",
         "tests/steps/e2e/frontend/plataforma/assinaturas/comercial-g3.spec.ts",
         "tests/steps/e2e/frontend/plataforma/autenticacao/sessao-http.steps.ts",

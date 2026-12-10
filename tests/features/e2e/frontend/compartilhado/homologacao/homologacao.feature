@@ -5,7 +5,7 @@ Funcionalidade: Homologação no Render igual à produção
   # Módulo: compartilhado/homologacao
   # Tipo de teste: e2e · Camada: frontend
   # Objetivo: que a migração para o Web Service não mude nada que o público vê
-  # Cenários: 3 (identificados como CT-HOM-NNN; cada um lista em "# prova:" o teste que o executa)
+  # Cenários: 4 (identificados como CT-HOM-NNN; cada um lista em "# prova:" o teste que o executa)
   # Origem desta feature: dividida do documento homologacao.feature por tipo de teste e camada
   Como mantenedora do projeto
   Quero comparar o portfólio da Ana publicado na homologação com o que está no ar hoje
@@ -50,6 +50,15 @@ Funcionalidade: Homologação no Render igual à produção
     Dado a API da homologação
     Quando se lê "/api/v1/sites/ana"
     Então responde 200 com publicado verdadeiro
+
+  @e2e @frontend @CT-HOM-004
+  Cenário: A jornada completa de uma pessoa nova funciona na homologação, do cadastro à exclusão da conta
+    # prova: tests/steps/e2e/frontend/compartilhado/homologacao/jornada-do-publico.spec.ts :: a jornada inteira: cadastro, login, edição de um site novo, publicação, visitante e exclusão da conta
+    # por quê: os outros três cenários só leem o portfólio da Ana; este usa o produto como a cliente usa. Cadastra com código recebido por e-mail real (HML_EMAIL e HML_CODIGO_ARQUIVO), sai e entra de novo, monta um site que não existe no catálogo (modelo, textos, paleta e fonte), confere que o rascunho não é público, publica, abre como visitante no computador e no celular (sem rolagem lateral nem arquivo quebrado), edita e republica na mesma URL, recarrega o editor e apaga a conta de teste, conferindo que o site some e o login deixa de funcionar. Só roda com BASE_URL e HML_EMAIL.
+    # origem: rodada de homologação no Render depois da reorganização modular
+    Dado uma conta nova criada com um e-mail real de teste na homologação
+    Quando ela sai, entra de novo, monta um site novo, publica e abre como visitante
+    Então o visitante vê o site publicado, a edição republicada aparece na mesma URL e a conta de teste é removida
 
   # ===== REVISÃO DE QUALIDADE =====
   # a) REDUNDÂNCIAS

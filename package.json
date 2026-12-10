@@ -35,7 +35,7 @@
     "docs:codigo": "node backend/compartilhado/validacao/gerar-documentacao-tecnica.mjs",
     "prebuild:api": "npm run docs:codigo && npm run docs:testes",
     "predev:api": "npm run docs:codigo",
-    "pretest:unit": "npm run docs:codigo && npm run docs:testes",
+    "pretest:unit": "node -e \"require('node:fs').mkdirSync('test-results',{recursive:true})\" && npm run docs:codigo && npm run docs:testes",
     "docs:codigo:check": "node backend/compartilhado/validacao/gerar-documentacao-tecnica.mjs --check",
     "docs:testes": "tsx backend/compartilhado/validacao/gerar-documentacao-de-testes.ts",
     "docs:testes:check": "tsx backend/compartilhado/validacao/gerar-documentacao-de-testes.ts --check",
