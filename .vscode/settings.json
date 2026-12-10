@@ -1,0 +1,17 @@
+{
+  "files.exclude": {
+    ".features-gen": true,
+    "test-results": true,
+    "build": true
+  },
+  "cucumberautocomplete.steps": [
+    "tests/steps/**/*.steps.ts",
+    "tests/fixtures/index.ts"
+  ],
+  "cucumberautocomplete.syncfeatures": "tests/features/**/*.feature",
+  "files.associations": {
+    "*.feature": "feature"
+  },
+  "cucumberautocomplete.i18n": "pt",
+  "cucumberautocomplete.strictGherkinCompletion": false
+}
