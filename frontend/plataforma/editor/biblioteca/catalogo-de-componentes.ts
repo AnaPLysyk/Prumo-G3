@@ -41,7 +41,7 @@ export const CATEGORIAS_DE_COMPONENTES: ReadonlyArray<{ rotulo: string; tipos: T
 export interface CampoDoComponente {
   chave: 'titulo' | 'texto' | 'link' | 'midia' | 'preco' | 'itens' | 'subtitulo' | 'nota'
   rotulo: string
-  forma: 'linha' | 'texto' | 'url' | 'imagem' | 'imagens' | 'itens' | 'nota'
+  forma: 'linha' | 'texto' | 'url' | 'imagem' | 'imagens' | 'itens' | 'nota' | 'video'
   dica?: string
 }
 
@@ -58,7 +58,7 @@ export function camposDoComponente(tipo: TipoDeComponente, tipoDeSite: TipoDeSit
     case 'titulo': return [titulo('Texto do título')]
     case 'texto': return [texto('Texto')]
     case 'imagem': case 'gif': return [imagem(tipo === 'gif' ? 'GIF' : 'Imagem'), titulo('Legenda')]
-    case 'video': return [{ chave: 'midia', rotulo: 'Endereço do vídeo (.mp4 ou .webm)', forma: 'url', dica: 'https://...' }, titulo('Legenda')]
+    case 'video': return [{ chave: 'midia', rotulo: 'Vídeo (.mp4 ou .webm)', forma: 'video', dica: 'https://...' }, titulo('Legenda')]
     case 'botao': return [titulo('Texto do botão'), link('Para onde o botão leva')]
     case 'link': return [titulo('Texto do link'), link('Endereço')]
     case 'icone': case 'forma': return [titulo('Símbolo (ex.: ★ ● ✿)'), texto('Legenda')]

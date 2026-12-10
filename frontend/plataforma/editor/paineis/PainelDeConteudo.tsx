@@ -60,6 +60,9 @@ import { importarImagem, type PerfilDeImagem } from '../ferramentas/importar-ima
 import { FormularioNovoWhatsapp, PainelDeRecursos } from './PainelDeRecursos'
 import PainelAgenda from '../componentes-do-site/agendamento/PainelAgenda'
 import PainelDoPrototipo from './PainelDoPrototipo'
+import { enviarMidia } from '../midia/api-de-midia'
+import { comOrigemDaApi, ehMidiaDaBiblioteca, ehVideo, referenciaDaMidia } from '../../../sites-gerados/midia/endereco-de-midia'
+import { origemApi } from '../../../compartilhado/chamadas-ao-servidor/origem-da-api'
 import type { Edicao } from '../EditorDeSite'
 
 const PERSONALIZADO = '__personalizado'
@@ -99,6 +102,43 @@ function BotaoIcone({ rotulo, simbolo, aoClicar, desabilitado }: {
 
 // ---------- Propriedades do elemento: só os campos que pertencem ao tipo selecionado ----------
 
+// Foto ou vídeo escolhido no painel vai direto para o banco da conta (qualidade boa) e o site guarda só a referência curta.
+// Trocar é enviar outro arquivo no mesmo campo.
+async function guardarNoBanco(arquivo: File, aceita: 'foto' | 'video' | 'ambos' = 'foto') {
+  const ehFoto = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(arquivo.type)
+  const ehClipe = arquivo.type === 'video/mp4' || arquivo.type === 'video/webm'
+  if (aceita === 'foto' && !ehFoto) throw new Error('Use uma imagem PNG, JPG, WebP ou GIF.')
+  if (aceita === 'video' && !ehClipe) throw new Error('Use um vídeo MP4 ou WebM.')
+  const { midia } = await enviarMidia(arquivo)
+  return referenciaDaMidia(midia)
+}
+
+// Vídeo do site: enviado do computador (fica no banco e toca ao clique) ou por endereço .mp4/.webm. (fica no banco e toca ao clique) ou por endereço .mp4/.webm.
+export function CampoDeVideo({ valor, rotulo, dica, aoMudar, aoErrar }: { valor: string; rotulo: string; dica?: string; aoMudar: (valor: string) => void; aoErrar: (mensagem: string) => void }) {
+  const [enviando, definirEnviando] = useState(false)
+  const daBiblioteca = ehMidiaDaBiblioteca(valor)
+  async function aoEscolherArquivo(evento: ChangeEvent<HTMLInputElement>) {
+    const arquivo = evento.target.files?.[0]
+    evento.target.value = ''
+    if (!arquivo) return
+    definirEnviando(true)
+    try { aoMudar(await guardarNoBanco(arquivo, 'video')); aoErrar('') } catch (falha) { aoErrar(falha instanceof Error ? falha.message : 'Não foi possível enviar o vídeo.') } finally { definirEnviando(false) }
+  }
+  return (
+    <div className="campo">
+      <span>{rotulo}</span>
+      {valor && ehVideo(valor) && <video className="campo__previa-video" src={`${comOrigemDaApi(valor, origemApi)}#t=0.1`} controls muted playsInline preload="metadata" />}
+      <div className="campo__linha">
+        <label className="botao-arquivo" aria-busy={enviando}>{enviando ? 'Enviando…' : valor ? 'Trocar vídeo' : 'Enviar vídeo'}
+          <input type="file" accept="video/mp4,video/webm" onChange={aoEscolherArquivo} disabled={enviando} aria-label={`${rotulo} — enviar arquivo`} />
+        </label>
+        {valor && <button type="button" onClick={() => aoMudar('')}>Remover</button>}
+      </div>
+      {!daBiblioteca && <input type="url" aria-label={`${rotulo} — endereço`} value={valor} placeholder={dica ?? 'ou cole o endereço https://...'} onChange={(evento) => aoMudar(evento.target.value)} />}
+    </div>
+  )
+}
+
 export function CampoDeImagem({ valor, rotulo, aoMudar, aoErrar, perfil }: {
   valor: string
   rotulo: string
@@ -106,14 +146,16 @@ export function CampoDeImagem({ valor, rotulo, aoMudar, aoErrar, perfil }: {
   aoMudar: (valor: string) => void
   aoErrar: (mensagem: string) => void
 }) {
-  const importada = valor.startsWith('data:')
+  const daBiblioteca = ehMidiaDaBiblioteca(valor)
+  const importada = valor.startsWith('data:') || daBiblioteca
   const [arrastando, definirArrastando] = useState(false)
   const [importando, definirImportando] = useState(false)
   async function importar(arquivo: File | undefined) {
     if (!arquivo) return
     definirImportando(true)
     try {
-      aoMudar(await importarImagem(arquivo, perfil))
+      // Foto de conteúdo vai para o banco em qualidade boa; logotipo, ícone e fundo continuam reduzidos ao tamanho do uso.
+      aoMudar(!perfil || perfil === 'foto' ? await guardarNoBanco(arquivo) : await importarImagem(arquivo, perfil))
       aoErrar('')
     } catch (falha) {
       aoErrar(falha instanceof Error ? falha.message : 'Não foi possível importar a imagem.')
@@ -136,9 +178,9 @@ export function CampoDeImagem({ valor, rotulo, aoMudar, aoErrar, perfil }: {
         onDrop={(evento) => { evento.preventDefault(); definirArrastando(false); void importar(evento.dataTransfer.files?.[0]) }}
       >
         {importada
-          ? <><img className="campo__miniatura" src={valor} alt="" /><small>Imagem importada</small><button type="button" onClick={() => aoMudar('')}>Remover</button></>
+          ? <><img className="campo__miniatura" src={comOrigemDaApi(valor, origemApi)} alt="" /><small>{daBiblioteca ? 'Foto guardada' : 'Imagem importada'}</small><button type="button" onClick={() => aoMudar('')}>Remover</button></>
           : <span className="soltar__texto"><span aria-hidden="true">⇪</span>Arraste uma imagem aqui ou</span>}
-        <label className="botao-arquivo" aria-busy={importando}>{importando ? 'Reduzindo…' : 'Importar'}
+        <label className="botao-arquivo" aria-busy={importando}>{importando ? 'Enviando…' : importada ? 'Trocar' : 'Importar'}
           <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={aoEscolher} disabled={importando} />
         </label>
       </div>
@@ -164,7 +206,7 @@ function CampoDeImagens({ valor, aoMudar, aoErrar }: {
     let motivo = ''
     for (const arquivo of arquivos) {
       try {
-        novas.push(await importarImagem(arquivo, 'galeria'))
+        novas.push(await guardarNoBanco(arquivo, 'ambos'))
       } catch (falha) {
         falhas.push(arquivo.name)
         motivo = motivo || (falha instanceof Error ? falha.message : 'Não foi possível importar a imagem.')
@@ -190,7 +232,9 @@ function CampoDeImagens({ valor, aoMudar, aoErrar }: {
       <ul className="campo__miniaturas">
         {valor.map((imagem, indice) => (
           <li key={`${indice}-${imagem.slice(-24)}`}>
-            <img src={imagem} alt={`Imagem ${indice + 1}`} />
+            {ehVideo(imagem)
+              ? <video src={`${comOrigemDaApi(imagem, origemApi)}#t=0.1`} muted playsInline preload="metadata" aria-label={`Vídeo ${indice + 1}`} />
+              : <img src={comOrigemDaApi(imagem, origemApi)} alt={`Imagem ${indice + 1}`} />}
             <button type="button" aria-label={`Remover imagem ${indice + 1}`} onClick={() => aoMudar(valor.filter((_, posicao) => posicao !== indice))}>×</button>
           </li>
         ))}
@@ -199,7 +243,7 @@ function CampoDeImagens({ valor, aoMudar, aoErrar }: {
         <input type="url" aria-label="Adicionar imagem por endereço" value={endereco} placeholder="https://..." onChange={(evento) => setEndereco(evento.target.value)} />
         <button type="button" onClick={() => { if (endereco.trim()) { aoMudar([...valor, endereco.trim()]); setEndereco('') } }}>Adicionar</button>
         <label className="botao-arquivo" aria-busy={importando}>{importando ? 'Reduzindo…' : 'Importar'}
-          <input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif" onChange={aoEscolher} disabled={importando} />
+          <input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" onChange={aoEscolher} disabled={importando} />
         </label>
       </div>
     </div>
@@ -255,6 +299,9 @@ export function PropriedadesDoElemento({ edicao, componente, aoErrar, compacto=f
     const { chave, rotulo, forma, dica } = definicao
     if (forma === 'imagem') {
       return <CampoDeImagem key={chave} rotulo={rotulo} valor={componente.midia} aoMudar={(valor) => mudar({ midia: valor })} aoErrar={aoErrar} />
+    }
+    if (forma === 'video') {
+      return <CampoDeVideo key={chave} rotulo={rotulo} dica={dica} valor={componente.midia} aoMudar={(valor) => mudar({ midia: valor })} aoErrar={aoErrar} />
     }
     if (forma === 'imagens') {
       return <CampoDeImagens key={chave} valor={componente.itens} aoMudar={(itens) => mudar({ itens })} aoErrar={aoErrar} />

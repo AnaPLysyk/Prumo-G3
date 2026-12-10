@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { montarConfiguracaoDoPrototipo, type TemaDoPrototipo } from '../componentes/incorporar/configuracao-do-prototipo'
 
 interface Props {
@@ -9,8 +9,11 @@ interface Props {
 }
 
 // Página do próprio serviço dentro do site. Os ajustes do editor (Conteúdo, Aparência e Desempenho) chegam por mensagem.
+// O quadro só aparece depois que o protótipo aplica esses ajustes: até lá o fundo já é o do site, para a tela não
+// piscar do protótipo padrão para o site configurado (nem ao recarregar com F5).
 export function PrototipoIncorporado({ destino, titulo, itens, tema }: Props) {
   const quadro = useRef<HTMLIFrameElement>(null)
+  const [pronto, definirPronto] = useState(false)
   const configuracao = JSON.stringify(montarConfiguracaoDoPrototipo(itens, tema))
   // O protótipo roda isolado (origem opaca): a mensagem só leva dados públicos do site, por isso o destino é '*'.
   const enviar = () => {
@@ -20,11 +23,22 @@ export function PrototipoIncorporado({ destino, titulo, itens, tema }: Props) {
     const ouvir = (evento: MessageEvent) => {
       if (evento.source !== quadro.current?.contentWindow) return
       if (evento.data?.tipo === 'prumo-pronto') enviar()
+      if (evento.data?.tipo === 'prumo-aplicado') definirPronto(true)
     }
     window.addEventListener('message', ouvir)
     return () => window.removeEventListener('message', ouvir)
   })
   useEffect(enviar, [configuracao])
-  return <iframe ref={quadro} className="site-incorporado" src={destino} title={titulo} loading="lazy" onLoad={enviar}
-    allow="autoplay; fullscreen" allowFullScreen sandbox="allow-scripts allow-forms allow-popups allow-modals" />
+  // Se o protótipo não responder (script bloqueado, rede lenta), mostra assim mesmo depois de um tempo.
+  useEffect(() => {
+    const limite = window.setTimeout(() => definirPronto(true), 6000)
+    return () => window.clearTimeout(limite)
+  }, [destino])
+  return (
+    <div className="site-incorporado-moldura" style={{ background: tema.fundo || '#0b0a09' }} data-pronto={pronto ? '1' : '0'}>
+      <iframe ref={quadro} className="site-incorporado" src={destino} title={titulo} onLoad={enviar}
+        style={{ opacity: pronto ? 1 : 0, transition: 'opacity .25s ease' }}
+        allow="autoplay; fullscreen" allowFullScreen sandbox="allow-scripts allow-forms allow-popups allow-modals" />
+    </div>
+  )
 }

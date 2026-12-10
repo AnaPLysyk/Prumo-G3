@@ -130,3 +130,5 @@ body:has(.des-painel) .barra-conta{visibility:hidden}
 .des-gestao__vistas button{min-height:34px;padding:4px 12px;border:1px solid var(--des-linha,#27375f);border-radius:8px;background:transparent;color:inherit;font:600 12px inherit;cursor:pointer}
 .des-gestao__vistas button[aria-pressed='true']{background:#6ea8ff;border-color:#6ea8ff;color:#04101f}
 .des-gestao__relogio{font:700 13px ui-monospace,monospace;padding:0 6px}
+.desempenho .des-tabs--gestao{display:flex;flex-wrap:wrap;align-items:center;margin-top:2px}
+.desempenho .des-tabs__titulo{font:700 .7rem/1 inherit;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin-right:4px}

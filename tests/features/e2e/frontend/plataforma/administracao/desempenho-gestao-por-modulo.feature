@@ -1,0 +1,23 @@
+# language: pt
+@documentacao @e2e @frontend @ges @FEAT-GES-01
+Funcionalidade: Gestão do negócio em abas por módulo no Desempenho
+  # Identificador: FEAT-GES-01
+  # Módulo: plataforma/administracao/desempenho
+  # Tipo de teste: e2e · Camada: frontend
+  # Objetivo: a gestão da barbearia fica no Desempenho, uma aba por módulo ligado em Conteúdo, e o site público mostra só o site
+  # Cenários: 1 (identificado como CT-GES-001; lista em "# prova:" o teste que o executa)
+  Como dono do site
+  Quero ver agenda, mensagens, fidelidade e demais áreas cada uma no seu módulo
+  Para gerir o negócio de acordo com o que eu liguei no site
+
+  @e2e @frontend @CT-GES-001
+  Cenário: As abas de gestão seguem os módulos ligados
+    # prova: tests/steps/e2e/frontend/plataforma/administracao/desempenho-gestao-por-modulo.spec.ts :: abas de gestão seguem os módulos ligados e cada uma abre só a sua tela, sem barra do protótipo
+    # por quê: evita a aba única amontoada; garante que módulo desligado não gera aba, que cada aba abre só a sua tela sem menu nem barra do protótipo e que ligar o módulo faz a aba aparecer
+    # origem: pedido do cliente: cada componente escolhido em Conteúdo tem o seu módulo no Desempenho
+    Dado um site publicado com o protótipo incorporado e o módulo de fidelidade desligado
+    Quando o dono abre o Desempenho
+    Então existe uma navegação "Gestão do negócio" com Agenda, Mensagens, Profissionais, Clientes, Cupons, Campanhas, Comunicados e Configurações
+    E não existe a aba Fidelidade nem uma aba "Gestão" única
+    E a aba Agenda abre só a agenda, sem menu lateral nem barra do protótipo e sem filtros de visitantes
+    E ao ligar a fidelidade em Conteúdo a aba Fidelidade aparece

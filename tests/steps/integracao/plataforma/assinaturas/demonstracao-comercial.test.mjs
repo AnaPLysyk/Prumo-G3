@@ -46,9 +46,9 @@ test('semear sem senha ou com senha curta não cria a conta', async () => {
 
 test('semear cria a conta já verificada e em demonstração comercial, e é idempotente', async () => {
   const primeira = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', senha: SENHA, modelo: 'barbearia' })
-  assert.deepEqual(primeira, { email: EMAIL, contaCriada: true, demonstracaoIniciada: true, siteMontado: true, prototipoCriado: false, midiasImportadas: 0 })
+  assert.deepEqual(primeira, { email: EMAIL, contaCriada: true, demonstracaoIniciada: true, siteMontado: true, prototipoCriado: false, midiasImportadas: 0, midiasNoSite: false })
   const segunda = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', senha: 'outra-senha-qualquer', modelo: 'barbearia' })
-  assert.deepEqual(segunda, { email: EMAIL, contaCriada: false, demonstracaoIniciada: false, siteMontado: false, prototipoCriado: false, midiasImportadas: 0 })
+  assert.deepEqual(segunda, { email: EMAIL, contaCriada: false, demonstracaoIniciada: false, siteMontado: false, prototipoCriado: false, midiasImportadas: 0, midiasNoSite: false })
 
   // A senha da primeira criação continua valendo; o script nunca troca senha de conta existente.
   const login = await app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { email: EMAIL, password: SENHA } })
@@ -209,4 +209,63 @@ test('o Gunzel recebe no banco as 146 fotos e os 4 vídeos do protótipo, sem re
   // Modelo genérico da barbearia não importa mídia do Gunzel.
   const outro = await semearClienteEmDemonstracao(repositorio, { email: 'barbearia-generica@teste.local', nome: 'Outra', senha: SENHA, modelo: 'barbearia' })
   assert.equal(outro.midiasImportadas, 0)
+})
+
+const IDS_DA_BIBLIOTECA = /^\/api\/v1\/midias\/[0-9a-f-]{36}(\?c=video)?$/
+const secoesDoSite = (portfolio) => portfolio.conteudo.website.paginas.flatMap((pagina) => pagina.secoes)
+const galeriasDe = (secao) => secao.componentes.filter((item) => item.tipo === 'galeria')
+
+test('o site da Gunzel nasce com cortes, reels, destaques e dia a dia vindos da biblioteca, e a equipe com foto', async () => {
+  const email = 'gunzel-site-midias@teste.local'
+  const resultado = await semearClienteEmDemonstracao(repositorio, { email, nome: 'Gunzel Site', senha: SENHA, modelo: 'gunzel' })
+  assert.equal(resultado.siteMontado, true)
+  assert.equal(resultado.midiasNoSite, true)
+  const usuario = await repositorio.buscarUsuarioPorEmail(email)
+  const biblioteca = await repositorio.listarMidias(usuario.id)
+  const [principal] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber')
+  const secoes = secoesDoSite(principal)
+  assert.deepEqual(secoes.map((secao) => secao.id), ['gunzel-inicio', 'gunzel-servicos', 'gunzel-equipe', 'gunzel-cortes', 'gunzel-reels', 'gunzel-destaques', 'gunzel-dia-a-dia', 'gunzel-agenda', 'gunzel-local'])
+  const referencias = (id) => { const [galeria] = galeriasDe(secoes.find((secao) => secao.id === id)); return [galeria.midia, ...galeria.itens] }
+  for (const id of ['gunzel-cortes', 'gunzel-reels', 'gunzel-destaques', 'gunzel-dia-a-dia']) assert.ok(referencias(id).every((url) => IDS_DA_BIBLIOTECA.test(url)), id)
+  assert.equal(referencias('gunzel-reels').length, 4)
+  assert.ok(referencias('gunzel-reels').every((url) => url.endsWith('?c=video')), 'reels são vídeos')
+  assert.equal(referencias('gunzel-destaques').length, 9)
+  assert.ok(referencias('gunzel-cortes').length >= 90)
+  // toda referência do site existe na biblioteca da conta
+  const ids = new Set(biblioteca.map((midia) => midia.id))
+  for (const id of ['gunzel-cortes', 'gunzel-reels', 'gunzel-destaques', 'gunzel-dia-a-dia']) assert.ok(referencias(id).every((url) => ids.has(url.split('/')[4].split('?')[0])), id)
+  const equipe = secoes.find((secao) => secao.id === 'gunzel-equipe').componentes.find((item) => item.tipo === 'equipe')
+  assert.equal(equipe.itens.length, 3)
+  assert.ok(equipe.itens.every((linha) => IDS_DA_BIBLIOTECA.test(linha.split('|')[3].trim())), 'cada profissional tem a foto da biblioteca')
+  // nada de link de Instagram além do "Seguir" do local
+  const links = secoes.flatMap((secao) => secao.componentes).filter((item) => /instagram/i.test(item.link ?? ''))
+  assert.deepEqual(links.map((item) => item.titulo), ['Seguir'])
+})
+
+test('site da Gunzel que já existia sem fotos só ganha as seções de mídia; o que foi escrito fica como está', async () => {
+  const email = 'gunzel-antigo@teste.local'
+  await semearClienteEmDemonstracao(repositorio, { email, nome: 'Gunzel Antigo', senha: SENHA, modelo: 'gunzel' })
+  const usuario = await repositorio.buscarUsuarioPorEmail(email)
+  const [principal] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber')
+  // volta ao site antigo (sem mídia) e a dona muda um texto
+  const antigo = structuredClone(principal.conteudo.website)
+  const pagina = antigo.paginas[0]
+  pagina.secoes = pagina.secoes.filter((secao) => !['gunzel-cortes', 'gunzel-reels', 'gunzel-destaques', 'gunzel-dia-a-dia'].includes(secao.id))
+  pagina.secoes.find((secao) => secao.id === 'gunzel-equipe').componentes.find((item) => item.tipo === 'equipe').itens = ['Gustavo | Barbeiro', 'Jonathan | Barbeiro', 'Yuri | Barbeiro']
+  pagina.secoes.find((secao) => secao.id === 'gunzel-inicio').componentes[1].texto = 'Texto que a dona escreveu'
+  await repositorio.salvarPortfolio(usuario.id, principal.revisao, { ...principal.conteudo, website: antigo }, 'rascunho', principal.endereco)
+
+  const refeito = await semearClienteEmDemonstracao(repositorio, { email, nome: 'Gunzel Antigo', senha: SENHA, modelo: 'gunzel' })
+  assert.equal(refeito.siteMontado, false)
+  assert.equal(refeito.midiasNoSite, true)
+  const [depois] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber')
+  const secoes = secoesDoSite(depois)
+  assert.deepEqual(secoes.map((secao) => secao.id), ['gunzel-inicio', 'gunzel-servicos', 'gunzel-equipe', 'gunzel-cortes', 'gunzel-reels', 'gunzel-destaques', 'gunzel-dia-a-dia', 'gunzel-agenda', 'gunzel-local'])
+  assert.equal(secoes[0].componentes[1].texto, 'Texto que a dona escreveu', 'o texto da dona não é trocado')
+
+  // rodar de novo não repete as seções
+  const terceira = await semearClienteEmDemonstracao(repositorio, { email, nome: 'Gunzel Antigo', senha: SENHA, modelo: 'gunzel' })
+  assert.equal(terceira.midiasNoSite, false)
+  const [final] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber')
+  assert.equal(secoesDoSite(final).length, 9)
 })

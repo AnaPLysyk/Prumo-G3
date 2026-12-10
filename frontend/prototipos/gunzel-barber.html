@@ -5688,6 +5688,11 @@ html.prumo-gestao .side{top:0;height:100vh}
 html.prumo-gestao .insp{top:0}
 html.prumo-gestao #demo .tab[data-view="site"],html.prumo-gestao #demo .tab[data-view="editor"],html.prumo-gestao #demo .tab[data-view="share"],html.prumo-gestao #demo .tab[data-view="spec"],html.prumo-gestao #demo [data-act="intro"],html.prumo-gestao #demo b{display:none!important}
 html.prumo-gestao #intro{display:none!important}
+/* Uma página só da gestão (?pagina=fidelidade etc.): sem menu lateral nem moldura, cada módulo na sua aba do Desempenho. */
+html.prumo-pagina .side{display:none!important}
+html.prumo-pagina .shell{display:block;min-height:0}
+html.prumo-pagina .pg{max-width:none;margin:0;padding:18px clamp(12px,2vw,28px) 40px}
+html.prumo-pagina,html.prumo-pagina body{background:transparent}
 /* Entrada sem vão: o primeiro quadro aparece de uma vez (com o pôster), o botão de som é só um ícone e a saída é só um fade. */
 .intro.out{transform:none!important;transition:opacity .45s ease!important}
 .in-f.pri{clip-path:inset(0 0 0 0)!important;transition:none!important}
@@ -5704,7 +5709,9 @@ html.prumo-fonte .hx-h,html.prumo-fonte h2.big{font-family:var(--prumo-fonte-tit
 (function(){
   var q=new URLSearchParams(location.search),raiz=document.documentElement;
   if(q.get('vista')==='site')raiz.classList.add('prumo-so-site');
-  if(q.get('vista')==='gestao'){raiz.classList.add('prumo-gestao');try{if(typeof introEnd==='function')introEnd()}catch(e){}try{show('owner')}catch(e){console.error('prumo-gestao',e)}}
+  if(q.get('vista')==='gestao'){raiz.classList.add('prumo-gestao');try{if(typeof introEnd==='function')introEnd()}catch(e){}
+    var pg=q.get('pagina');if(pg){raiz.classList.add('prumo-pagina');try{OWN=pg}catch(e){}}
+    try{show('owner')}catch(e){console.error('prumo-gestao',e)}}
   function texto(v){return typeof v==='string'?v:null}
   function lista(v){return Array.isArray(v)?v.map(String).filter(Boolean):null}
   function aplicar(d){
@@ -5724,7 +5731,9 @@ html.prumo-fonte .hx-h,html.prumo-fonte h2.big{font-family:var(--prumo-fonte-tit
       if(t.texto)raiz.style.setProperty('--bone',t.texto);
       if(t.fonteTitulos){raiz.style.setProperty('--prumo-fonte-titulos',t.fonteTitulos);raiz.classList.add('prumo-fonte')}else raiz.classList.remove('prumo-fonte');
       renderPublic();
+      if(raiz.classList.contains('prumo-gestao'))renderAll();
     }catch(e){console.error('prumo-incorporado',e)}
+    try{if(parent!==window)parent.postMessage({tipo:'prumo-aplicado'},'*')}catch(e){}
   }
   window.addEventListener('message',function(e){
     if(e.source!==parent||!e.data||e.data.tipo!=='prumo-configuracao')return;
@@ -5735,7 +5744,8 @@ html.prumo-fonte .hx-h,html.prumo-fonte h2.big{font-family:var(--prumo-fonte-tit
   window.addEventListener('message',function(e){
     if(e.source!==parent||!e.data||e.data.tipo!=='prumo-gestao')return;
     try{
-      if(['owner','barber','wa'].indexOf(e.data.vista)>=0)show(e.data.vista);
+      if(e.data.pagina){OWN=String(e.data.pagina);raiz.classList.add('prumo-pagina');show('owner')}
+      else if(['owner','barber','wa'].indexOf(e.data.vista)>=0)show(e.data.vista);
       if(['adv5','adv30','reset'].indexOf(e.data.acao)>=0){var b=document.querySelector('#demo [data-act="'+e.data.acao+'"]');if(b)b.click()}
     }catch(x){console.error('prumo-gestao',x)}
     setTimeout(relogio,50);

@@ -62,7 +62,68 @@ function secao(titulo: string, ancora: string, componentes: ComponenteDoSite[]):
   return { id: ancora, titulo, visivel: true, estilo: { ...ESTILO_DA_SECAO }, componentes }
 }
 
-export function criarSiteGunzelBarber(): WebsiteDocument {
+// Fotos e vídeos da barbearia guardados na biblioteca da conta (no banco). O site só guarda a referência curta de cada um
+// (/api/v1/midias/<id>); trocar o arquivo na biblioteca troca no site inteiro.
+export interface MidiaDaGunzel {
+  grupo: string
+  id: string
+  nome: string
+  descricao: string
+  categoria: 'foto' | 'video'
+}
+const referenciaDaMidia = (midia: MidiaDaGunzel) => `/api/v1/midias/${midia.id}${midia.categoria === 'video' ? '?c=video' : ''}`
+const doGrupo = (midias: readonly MidiaDaGunzel[], grupo: string) => {
+  const vistas = new Set<string>()
+  return midias.filter((midia) => midia.grupo === grupo && !vistas.has(midia.id) && vistas.add(midia.id))
+}
+const galeriaDe = (titulo: string, lista: readonly MidiaDaGunzel[]) => {
+  const [primeira, ...resto] = lista.map(referenciaDaMidia)
+  return componente('galeria', { titulo, midia: primeira ?? '', itens: resto })
+}
+
+// Seções de fotos e vídeos, na ordem em que aparecem no site. Só entra o grupo que tem mídia.
+export function secoesDeMidiaDaGunzel(midias: readonly MidiaDaGunzel[]): SecaoDoSite[] {
+  const grupos: Array<[string, string, string, string, string]> = [
+    ['gunzel-cortes', 'Cortes', 'cortes', 'NOSSOS CORTES', 'Cortes da Gunzel'],
+    ['gunzel-reels', 'Reels', 'reels', 'REELS', 'Reels da Gunzel'],
+    ['gunzel-destaques', 'Destaques', 'destaques', 'DESTAQUES', 'Destaques da Gunzel'],
+    ['gunzel-dia-a-dia', 'No dia a dia', 'feed', 'NO DIA A DIA', 'Dia a dia na Gunzel'],
+  ]
+  return grupos.flatMap(([ancora, nome, grupo, titulo, rotulo]) => {
+    const lista = doGrupo(midias, grupo)
+    if (!lista.length) return []
+    return [secao(nome, ancora, [
+      componente('titulo', { titulo }),
+      componente('texto', { texto: lista.some((midia) => midia.categoria === 'video') ? 'Toque para assistir.' : 'Toque em uma foto para ampliar.' }),
+      galeriaDe(rotulo, lista),
+    ])]
+  })
+}
+
+const itensDaEquipe = (midias: readonly MidiaDaGunzel[]) => EQUIPE.map((nome) => {
+  const foto = doGrupo(midias, 'equipe').find((midia) => midia.nome.includes(nome))
+  return foto ? `${nome} | Barbeiro | | ${referenciaDaMidia(foto)}` : `${nome} | Barbeiro`
+})
+
+const temMidiaDaBiblioteca = (website: WebsiteDocument) => JSON.stringify(website.paginas).includes('/api/v1/midias/')
+
+// Site da Gunzel que ainda não usa a biblioteca: ganha as fotos da equipe e as seções de cortes, reels, destaques e dia a dia,
+// depois da equipe. Só acrescenta; nada do que a pessoa escreveu é trocado ou apagado. Devolve undefined quando não há o que fazer.
+export function incluirMidiasNoSiteGunzel(website: WebsiteDocument, midias: readonly MidiaDaGunzel[]): WebsiteDocument | undefined {
+  if (temMidiaDaBiblioteca(website) || !midias.length) return undefined
+  const pagina = website.paginas.find((item) => item.secoes.some((candidata) => candidata.id === 'gunzel-equipe'))
+  if (!pagina) return undefined
+  const novas = secoesDeMidiaDaGunzel(midias)
+  const fotos = itensDaEquipe(midias)
+  const secoes = pagina.secoes.flatMap((atual) => {
+    if (atual.id !== 'gunzel-equipe') return [atual]
+    const componentes = atual.componentes.map((item) => (item.tipo === 'equipe' && item.itens.every((linha) => linha.split('|').length < 4) ? { ...item, itens: fotos } : item))
+    return [{ ...atual, componentes }, ...novas]
+  })
+  return { ...website, paginas: website.paginas.map((item) => (item === pagina ? { ...item, secoes } : item)) }
+}
+
+export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): WebsiteDocument {
   const base = criarSite('servicos', 'barbearia', 'Gunzel Barber')
   const aparencia: AparenciaDoSite = {
     ...base.aparencia,
@@ -101,8 +162,9 @@ export function criarSiteGunzelBarber(): WebsiteDocument {
         componente('tabela', { titulo: nome, itens: SERVICOS.filter((servico) => servico[5] === chave).map(linhaDoServico) })),
     ]),
     secao('Profissionais', 'gunzel-equipe', [
-      componente('equipe', { titulo: 'Conheça a equipe', itens: EQUIPE.map((nome) => `${nome} | Barbeiro`) }),
+      componente('equipe', { titulo: 'Conheça a equipe', itens: itensDaEquipe(midias) }),
     ]),
+    ...secoesDeMidiaDaGunzel(midias),
     secao('Agendamento', 'gunzel-agenda', [
       componente('titulo', { titulo: 'NO SEU TEMPO.' }),
       componente('formulario', {

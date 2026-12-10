@@ -20,7 +20,7 @@ import { ServicoAssinaturas } from '../../plataforma/assinaturas/servico-assinat
 import { LIMITE_DE_SITES_POR_CONTA } from '../publicacao/servico-usuario.js'
 import { criarSiteDaIdeia, ideiasDeLayout } from '../../../frontend/sites-gerados/documento-do-site/ideias-de-layout.js'
 import { criarComponente, criarSite } from '../../../frontend/sites-gerados/documento-do-site/modelo-site.js'
-import { criarSiteGunzelBarber } from '../../../frontend/sites-gerados/modelos/modelo-gunzel-barber.js'
+import { criarSiteGunzelBarber, incluirMidiasNoSiteGunzel } from '../../../frontend/sites-gerados/modelos/modelo-gunzel-barber.js'
 import { importarMidiasDoPrototipo } from '../midia/importar-midias-do-prototipo.js'
 
 export interface ClienteEmDemonstracao {
@@ -33,6 +33,8 @@ export interface ClienteEmDemonstracao {
   prototipoCriado: boolean
   // Fotos e vídeos do protótipo guardados agora na biblioteca de mídia da conta (já existindo, não são repetidos).
   midiasImportadas: number
+  /** O site da Gunzel (rascunho) ganhou as seções de fotos e vídeos da biblioteca. */
+  midiasNoSite: boolean
 }
 
 // O protótipo é um arquivo estático do próprio serviço (frontend/prototipos/gunzel-barber.html, copiado no build).
@@ -132,23 +134,34 @@ export async function semearClienteEmDemonstracao(
   // Só texto de modelo (nada editado pela pessoa): pode ser trocado pelo site do cliente sem perder trabalho.
   const apenasModelo = componentes.length > 0 && componentes.every((item) => item.exemplo === true)
   const ideia = ideiasDeLayout('servicos', 'barbearia')[0]
+  // As fotos e os vídeos do protótipo ficam no banco, na biblioteca da conta, antes do site: ele guarda só a referência de cada um.
+  let midiasImportadas = 0
+  let referencias: Awaited<ReturnType<typeof importarMidiasDoPrototipo>>['referencias'] = []
+  if (modelo === 'gunzel') {
+    const importacao = await importarMidiasDoPrototipo(repositorio, usuario.id)
+    midiasImportadas = importacao.importadas
+    referencias = importacao.referencias
+    if (importacao.falhas.length) console.warn(`Mídias do protótipo que não entraram (${importacao.falhas.length}): ${importacao.falhas.slice(0, 3).join(' | ')}`)
+  }
   const site = modelo === 'gunzel'
-    ? (vazio || apenasModelo ? criarSiteGunzelBarber() : undefined)
+    ? (vazio || apenasModelo ? criarSiteGunzelBarber(referencias) : undefined)
     : (vazio && ideia ? criarSiteDaIdeia('servicos', 'barbearia', usuario.nome, ideia) : undefined)
   if (portfolio && site) {
     await repositorio.salvarPortfolio(usuario.id, portfolio.revisao, { ...portfolio.conteudo, website: site }, 'rascunho')
     siteMontado = true
   }
+  // Site da Gunzel que já existia e ainda não usa a biblioteca: só acrescenta fotos da equipe e as seções de mídia (rascunho).
+  let midiasNoSite = siteMontado && referencias.length > 0
+  if (modelo === 'gunzel' && portfolio && !siteMontado && portfolio.conteudo.website) {
+    const completo = incluirMidiasNoSiteGunzel(portfolio.conteudo.website, referencias)
+    if (completo) {
+      await repositorio.salvarPortfolio(usuario.id, portfolio.revisao, { ...portfolio.conteudo, website: completo }, 'rascunho')
+      midiasNoSite = true
+    }
+  }
   // Com o site do Gunzel, a conta também ganha um segundo site (rascunho) que leva ao protótipo v36 completo.
   const prototipoCriado = modelo === 'gunzel' ? await semearSiteDoPrototipo(repositorio, usuario.id, urlDoPrototipo) : false
-  // As fotos e os vídeos do protótipo ficam no banco, na biblioteca da conta, para a pessoa trocar e editar pelo painel.
-  let midiasImportadas = 0
-  if (modelo === 'gunzel') {
-    const importacao = await importarMidiasDoPrototipo(repositorio, usuario.id)
-    midiasImportadas = importacao.importadas
-    if (importacao.falhas.length) console.warn(`Mídias do protótipo que não entraram (${importacao.falhas.length}): ${importacao.falhas.slice(0, 3).join(' | ')}`)
-  }
-  return { email: enderecoDeEmail, contaCriada, demonstracaoIniciada, siteMontado, prototipoCriado, midiasImportadas }
+  return { email: enderecoDeEmail, contaCriada, demonstracaoIniciada, siteMontado, prototipoCriado, midiasImportadas, midiasNoSite }
 }
 
 // --email= e --nome= mandam; sem eles valem CLIENTE_EMAIL e CLIENTE_NOME.
@@ -177,7 +190,7 @@ async function executarPelaLinhaDeComando() {
   const repositorio = new RepositorioPlataformaPostgres(urlDoBanco)
   try {
     const resultado = await semearClienteEmDemonstracao(repositorio, { email, nome, modelo, senha: process.env.CLIENTE_SENHA })
-    console.log(`${resultado.email}: conta ${resultado.contaCriada ? 'criada' : 'já existia'}; demonstração comercial ${resultado.demonstracaoIniciada ? 'iniciada' : 'já estava definida'}; rascunho do site ${resultado.siteMontado ? 'montado' : 'mantido como estava'}${resultado.prototipoCriado ? '; site do protótipo criado' : ''}${resultado.midiasImportadas ? `; ${resultado.midiasImportadas} fotos e vídeos do protótipo guardados na biblioteca` : ''}.`)
+    console.log(`${resultado.email}: conta ${resultado.contaCriada ? 'criada' : 'já existia'}; demonstração comercial ${resultado.demonstracaoIniciada ? 'iniciada' : 'já estava definida'}; rascunho do site ${resultado.siteMontado ? 'montado' : 'mantido como estava'}${resultado.prototipoCriado ? '; site do protótipo criado' : ''}${resultado.midiasImportadas ? `; ${resultado.midiasImportadas} fotos e vídeos do protótipo guardados na biblioteca` : ''}${resultado.midiasNoSite ? '; fotos, reels e destaques incluídos no rascunho do site' : ''}.`)
   } catch (erro) {
     console.error(erro instanceof Error ? erro.message : erro)
     process.exitCode = 1

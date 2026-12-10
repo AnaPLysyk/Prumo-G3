@@ -89,6 +89,6 @@ test('na galeria, uma imagem inválida não derruba as boas e a pessoa vê o que
   const aviso = page.getByRole('alert').filter({ hasText: 'não foi adicionada' })
   await expect(aviso).toContainText('1 de 3')
   await expect(aviso).toContainText('ruim.txt')
-  await expect(aviso).toContainText('Use uma imagem PNG, JPG, WebP ou GIF.')
+  await expect(aviso).toContainText('Use foto (JPG, PNG, WebP ou GIF) ou vídeo (MP4 ou WebM).')
   await page.screenshot({ path: 'test-results/importacao-de-imagens/galeria-com-falha.png' })
 })

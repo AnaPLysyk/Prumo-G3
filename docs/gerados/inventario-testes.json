@@ -1,14 +1,14 @@
 {
-  "geradoEm": "2026-12-10T22:59:27.051Z",
+  "geradoEm": "2026-12-10T23:27:19.732Z",
   "medido": {
-    "arquivos": 168,
-    "casos": 892,
-    "assercoes": 6754,
-    "linhas": 26228,
+    "arquivos": 170,
+    "casos": 897,
+    "assercoes": 6820,
+    "linhas": 26520,
     "rotasCitadas": 98,
     "caminhosRegistrados": 99,
     "operacoesRegistradas": 114,
-    "citacoesInconclusivas": 24,
+    "citacoesInconclusivas": 27,
     "citacoesEsperandoAusencia": 3,
     "arquivosComRotasCondicionais": 8,
     "arquivosFixtureDoAuditor": 3,
@@ -41,10 +41,10 @@
       "linhas": 37
     },
     "playwright": {
-      "arquivos": 59,
-      "casos": 286,
-      "assercoes": 2827,
-      "linhas": 11663
+      "arquivos": 61,
+      "casos": 289,
+      "assercoes": 2875,
+      "linhas": 11896
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -54,9 +54,9 @@
     },
     "unit-http": {
       "arquivos": 29,
-      "casos": 316,
-      "assercoes": 2271,
-      "linhas": 8325
+      "casos": 318,
+      "assercoes": 2289,
+      "linhas": 8384
     },
     "unit-unidade": {
       "arquivos": 71,
@@ -99,6 +99,7 @@
     "tests/steps/e2e/frontend/compartilhado/visual/sistema-de-design.spec.ts": "ba85fd21a2714dc4",
     "tests/steps/e2e/frontend/plataforma/administracao/administradores.spec.ts": "7cc874e7c42876b0",
     "tests/steps/e2e/frontend/plataforma/administracao/central-administrativa.spec.ts": "a4c213445a944215",
+    "tests/steps/e2e/frontend/plataforma/administracao/desempenho-gestao-por-modulo.spec.ts": "577efdadc64bff2f",
     "tests/steps/e2e/frontend/plataforma/assinaturas/comercial-g3.spec.ts": "27f179499ecd2598",
     "tests/steps/e2e/frontend/plataforma/autenticacao/autenticacao.steps.ts": "af261b195f2ac539",
     "tests/steps/e2e/frontend/plataforma/autenticacao/barra-da-conta.steps.ts": "535a257231024738",
@@ -107,6 +108,7 @@
     "tests/steps/e2e/frontend/plataforma/autenticacao/segundo-fator-administrativo.steps.ts": "fedbc56830d4640f",
     "tests/steps/e2e/frontend/plataforma/autenticacao/sessao-http.steps.ts": "23bb1e9499b8fcc5",
     "tests/steps/e2e/frontend/plataforma/editor/auditoria-componentes.spec.ts": "bf5c70bde11f1b21",
+    "tests/steps/e2e/frontend/plataforma/editor/biblioteca-de-midia.spec.ts": "4aa5e2da5bfebe32",
     "tests/steps/e2e/frontend/plataforma/editor/biblioteca-entre-projetos.spec.ts": "7e70c373f4050eff",
     "tests/steps/e2e/frontend/plataforma/editor/busca-global.spec.ts": "0709dec521fe1f5d",
     "tests/steps/e2e/frontend/plataforma/editor/canvas-integral.spec.ts": "e80b11c61c5c035c",
@@ -118,7 +120,7 @@
     "tests/steps/e2e/frontend/plataforma/editor/estabilidade-do-editor.spec.ts": "eb84059e4c8407c0",
     "tests/steps/e2e/frontend/plataforma/editor/fidelidade-previa-publicacao.spec.ts": "211a24008594a282",
     "tests/steps/e2e/frontend/plataforma/editor/fluxos-da-ia.spec.ts": "296f6ad5dd8e5c75",
-    "tests/steps/e2e/frontend/plataforma/editor/importacao-de-imagens.spec.ts": "976c12255e7d14b2",
+    "tests/steps/e2e/frontend/plataforma/editor/importacao-de-imagens.spec.ts": "600e5afac8eb72b6",
     "tests/steps/e2e/frontend/plataforma/editor/itens-internos-editor.spec.ts": "83e3bb5d9bb2214c",
     "tests/steps/e2e/frontend/plataforma/editor/layout-editor.spec.ts": "267bd2ce12933f06",
     "tests/steps/e2e/frontend/plataforma/editor/modelo-no-editor.ts": "f92f5775433ed393",
@@ -163,7 +165,7 @@
     "tests/steps/e2e/frontend/sites-gerados/renderizador/qualidade-site-publicado.spec.ts": "983405fe99c57b64",
     "tests/steps/integracao/compartilhado/api/platform.test.mjs": "a8f86c547fb37bff",
     "tests/steps/integracao/compartilhado/validacao/contratos-de-corpo.test.mjs": "4d8e5558e150875c",
-    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "526f99afcf4902aa",
+    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "69f0086ebc3b1d3e",
     "tests/steps/integracao/plataforma/assinaturas/planos.test.mjs": "5eeb9292c2dc116c",
     "tests/steps/integracao/plataforma/editor/elementos-aninhados.test.mjs": "b09b465d8f688010",
     "tests/steps/integracao/plataforma/editor/geracao-ia.test.mjs": "b992062231737b00",
@@ -757,6 +759,40 @@
         "getImplicito": 0
       },
       {
+        "arquivo": "tests/steps/e2e/frontend/plataforma/administracao/desempenho-gestao-por-modulo.spec.ts",
+        "natureza": "playwright",
+        "casos": 1,
+        "assercoes": 17,
+        "linhas": 75,
+        "metodos": [
+          "GET",
+          "POST"
+        ],
+        "status": [
+          "200",
+          "202"
+        ],
+        "rotas": [
+          "/api/v1/auth/register",
+          "/api/v1/auth/register/verify",
+          "/api/v1/me/sites",
+          "/api/v1/me/sites/rascunho"
+        ],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": true,
+        "getImplicito": 0
+      },
+      {
         "arquivo": "tests/steps/e2e/frontend/plataforma/assinaturas/comercial-g3.spec.ts",
         "natureza": "playwright",
         "casos": 22,
@@ -1000,6 +1036,42 @@
         "onlyEmTexto": 0,
         "retries": 0,
         "mocks": 1,
+        "reconsulta": true,
+        "getImplicito": 0
+      },
+      {
+        "arquivo": "tests/steps/e2e/frontend/plataforma/editor/biblioteca-de-midia.spec.ts",
+        "natureza": "playwright",
+        "casos": 2,
+        "assercoes": 31,
+        "linhas": 158,
+        "metodos": [
+          "GET",
+          "POST",
+          "PUT"
+        ],
+        "status": [],
+        "rotas": [
+          "/api/v1/auth/register",
+          "/api/v1/auth/register/verify",
+          "/api/v1/me/midias",
+          "/api/v1/me/sites/rascunho",
+          "/api/v1/midias/{id}"
+        ],
+        "citacoesFora": [],
+        "inconclusivas": [
+          "/api/v1\\/midias\\/[0-9a-f-]{36}$",
+          "/api/v1${caminho}"
+        ],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
         "reconsulta": true,
         "getImplicito": 0
       },
@@ -2756,9 +2828,9 @@
       {
         "arquivo": "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs",
         "natureza": "unit-http",
-        "casos": 12,
-        "assercoes": 67,
-        "linhas": 213,
+        "casos": 14,
+        "assercoes": 85,
+        "linhas": 272,
         "metodos": [
           "GET",
           "POST",
@@ -2775,7 +2847,9 @@
           "/api/v1/me/sites/rascunho"
         ],
         "citacoesFora": [],
-        "inconclusivas": [],
+        "inconclusivas": [
+          "/api/v1\\/midias\\/[0-9a-f-]{36}(\\?c=video)?$"
+        ],
         "esperaAusencia": 0,
         "condicionais": [],
         "fixture": false,
@@ -5299,8 +5373,8 @@
       "/api/v1/auth/login em 28 arquivos",
       "/api/v1/auth/logout em 5 arquivos",
       "/api/v1/auth/me em 15 arquivos",
-      "/api/v1/auth/register em 56 arquivos",
-      "/api/v1/auth/register/verify em 56 arquivos",
+      "/api/v1/auth/register em 58 arquivos",
+      "/api/v1/auth/register/verify em 58 arquivos",
       "/api/v1/exemplos em 10 arquivos",
       "/api/v1/health em 6 arquivos",
       "/api/v1/me/assinatura em 10 arquivos",
@@ -5308,10 +5382,10 @@
       "/api/v1/me/assinatura/pagamentos/{id}/informar em 10 arquivos",
       "/api/v1/me/assistant em 5 arquivos",
       "/api/v1/me/desempenho em 5 arquivos",
-      "/api/v1/me/sites em 19 arquivos",
+      "/api/v1/me/sites em 20 arquivos",
       "/api/v1/me/sites/{endereco} em 7 arquivos",
       "/api/v1/me/sites/exemplo em 6 arquivos",
-      "/api/v1/me/sites/rascunho em 60 arquivos",
+      "/api/v1/me/sites/rascunho em 62 arquivos",
       "/api/v1/planos em 4 arquivos",
       "/api/v1/sites/{endereco} em 19 arquivos",
       "/api/v1/sites/{endereco}/assistant/messages em 5 arquivos",

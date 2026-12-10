@@ -1,6 +1,7 @@
 import AgendaReal from '../componentes/agendamento/AgendaReal'
 import GaleriaDeMidia from './GaleriaDeMidia'
 import FotoAmpliavel from './FotoAmpliavel'
+import { ehMidiaDaBiblioteca } from '../midia/endereco-de-midia'
 import type { CSSProperties, FormEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { marcaComPadraoDaG3 } from '../../compartilhado/visual/marca-fragmentavel'
 import JornadaDeMissoes from '../componentes/missoes/JornadaDeMissoes'
@@ -382,7 +383,7 @@ export function renderizarComponente({
         <ul className="site-equipe">
           {linhas.map((linha) => {
             const [nome = '', funcao = '', endereco = '', foto = ''] = linha.texto.split('|').map((parte) => parte.trim())
-            const fotoSegura = /^https:\/\//i.test(foto) ? urlSegura(foto) : ''
+            const fotoSegura = /^https:\/\//i.test(foto) || ehMidiaDaBiblioteca(foto) ? urlSegura(foto) : ''
             const perfil = urlSegura(endereco)
             return (
               <li key={linha.indice} data-item-edicao={modoEdicao ? linha.indice : undefined}>
