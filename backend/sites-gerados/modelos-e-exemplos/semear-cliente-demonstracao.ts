@@ -69,7 +69,10 @@ async function semearSiteDoPrototipo(repositorio: RepositorioPlataforma, usuario
   const existente = sites.find((site) => site.conteudo.website?.nome === NOME_DO_SITE_DO_PROTOTIPO)
   if (existente) {
     if (!ehSiteDoPrototipoAntigo(existente.conteudo.website)) return false
-    await repositorio.salvarPortfolio(usuarioId, existente.revisao, { ...existente.conteudo, website: montarSiteDoPrototipo(url) }, 'rascunho', existente.endereco)
+    // Site que já estava no ar mas ficou sem nenhuma seção (página em branco para o público): a correção também volta ao ar,
+    // porque o visitante não pode continuar vendo uma página vazia. Site que não estava publicado fica só em rascunho.
+    const publicadoVazio = existente.publicado && !(existente.conteudoPublicado?.website?.paginas ?? []).some((pagina) => (pagina.secoes?.length ?? 0) > 0)
+    await repositorio.salvarPortfolio(usuarioId, existente.revisao, { ...existente.conteudo, website: montarSiteDoPrototipo(url) }, publicadoVazio ? 'publicar' : 'rascunho', existente.endereco)
     return true
   }
   if (sites.length >= LIMITE_DE_SITES_POR_CONTA) throw new Error(`A conta já tem ${LIMITE_DE_SITES_POR_CONTA} sites (o limite): não deu para criar o site do protótipo.`)

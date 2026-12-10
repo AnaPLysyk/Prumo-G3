@@ -172,6 +172,19 @@ test('o site do protótipo que ficou sem nenhuma seção volta a incorporar o pr
   assert.deepEqual(depois.conteudo.website.paginas[0].secoes[0].componentes.map((item) => item.tipo), ['incorporar'])
 })
 
+test('site do protótipo que estava no ar e vazio volta ao ar com o protótipo; o que não estava publicado fica em rascunho', async () => {
+  const usuario = await repositorio.buscarUsuarioPorEmail(EMAIL)
+  const [proto] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber · Protótipo v36')
+  const vazio = structuredClone(proto.conteudo.website)
+  vazio.paginas[0].secoes = []
+  const publicadoVazio = await repositorio.salvarPortfolio(usuario.id, proto.revisao, { ...proto.conteudo, website: vazio }, 'publicar', proto.endereco)
+  assert.equal(publicadoVazio.publicado, true)
+  await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', modelo: 'gunzel' })
+  const [no_ar] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber · Protótipo v36')
+  assert.equal(no_ar.publicado, true)
+  assert.deepEqual(no_ar.conteudoPublicado.website.paginas[0].secoes[0].componentes.map((item) => item.tipo), ['incorporar'], 'o visitante volta a ver o protótipo')
+})
+
 test('o Gunzel recebe no banco as 146 fotos e os 4 vídeos do protótipo, sem repetir ao semear de novo', async () => {
   const email = 'gunzel-midias@teste.local'
   const primeira = await semearClienteEmDemonstracao(repositorio, { email, nome: 'Gunzel Midias', senha: SENHA, modelo: 'gunzel' })
