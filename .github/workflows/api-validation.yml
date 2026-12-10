@@ -75,9 +75,9 @@ jobs:
           DATABASE_URL: ''
           JWT_SECRET: fixture-ci-agenda-local-nao-utilizar-em-producao
         run: |
-          node --import tsx tests/e2e/agenda-piloto-local.mjs
-          node --import tsx tests/e2e/encaixe-piloto-local.mjs
-          node --import tsx tests/e2e/chamada-piloto-local.mjs
+          node --import tsx tests/steps/e2e/backend/sites-gerados/agendamento/agenda-piloto-local.mjs
+          node --import tsx tests/steps/e2e/backend/sites-gerados/agendamento/encaixe-piloto-local.mjs
+          node --import tsx tests/steps/e2e/backend/sites-gerados/agendamento/chamada-piloto-local.mjs
 
   # Regressão E2E completa dividida em fatias do Playwright. Cada fatia sobe o próprio servidor
   # (o webServer do playwright.config.ts faz o build) e roda um quarto dos testes: nenhum teste sai da suíte.
@@ -106,7 +106,7 @@ jobs:
         run: ./node_modules/.bin/playwright install --with-deps chromium
 
       - name: Run local end-to-end tests (slice ${{ matrix.fatia }} of 4)
-        run: ./node_modules/.bin/playwright test --shard=${{ matrix.fatia }}/4
+        run: ./node_modules/.bin/bddgen && ./node_modules/.bin/playwright test --shard=${{ matrix.fatia }}/4
       - name: Guardar traces da falha (fatia)
         if: failure()
         uses: actions/upload-artifact@v4
@@ -138,10 +138,10 @@ jobs:
         run: ./node_modules/.bin/playwright install --with-deps chromium
 
       - name: Run commercial end-to-end tests (real publishing rule)
-        run: E2E_COM_ASSINATURA=1 ./node_modules/.bin/playwright test tests/e2e/comercial-g3.spec.ts
+        run: E2E_COM_ASSINATURA=1 ./node_modules/.bin/playwright test tests/steps/e2e/frontend/plataforma/assinaturas/comercial-g3.spec.ts
 
       - name: Validate HttpOnly and administrative MFA pilots
-        run: VITE_PRUMO_SESSAO_HTTP=true E2E_MFA_ADMIN=1 ./node_modules/.bin/playwright test tests/e2e/sessao-http.spec.ts tests/e2e/mfa-administrativa.spec.ts --workers=1
+        run: VITE_PRUMO_SESSAO_HTTP=true E2E_MFA_ADMIN=1 ./node_modules/.bin/bddgen && VITE_PRUMO_SESSAO_HTTP=true E2E_MFA_ADMIN=1 ./node_modules/.bin/playwright test --project=features --workers=1 --grep "Sessão em cookie HttpOnly|Segundo fator da administradora"
       - name: Guardar traces da falha
         if: failure()
         uses: actions/upload-artifact@v4
@@ -193,7 +193,7 @@ jobs:
       - name: Validate transactional walk-in queue on PostgreSQL
         env:
           QA_AGENDA_DATABASE_URL: postgresql://agenda_ci:fixture_ci_only@127.0.0.1:5432/agenda_ci
-        run: node --import tsx tests/e2e/encaixe-postgres-ci.mjs
+        run: node --import tsx tests/steps/e2e/backend/sites-gerados/agendamento/encaixe-postgres-ci.mjs
 
   # As 36 migrations aplicadas num PostgreSQL real: o inventário estático precisa bater com o
   # catálogo do servidor e as constraints precisam recusar de verdade (SQLSTATE), não só no parser.
@@ -225,4 +225,4 @@ jobs:
       - name: Apply, replay and audit every migration on PostgreSQL 16
         env:
           QA_MIGRATIONS_DATABASE_URL: postgresql://migrations_ci@127.0.0.1:5432/migrations_ci
-        run: node --import tsx tests/e2e/migrations-postgres-ci.mjs
+        run: node --import tsx tests/steps/e2e/backend/compartilhado/banco/migrations-postgres-ci.mjs

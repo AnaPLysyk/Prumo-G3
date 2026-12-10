@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import modeloStudio from '../../site-publico/banco/modelo-studio.json' with { type: 'json' }
+import modeloStudio from '../../sites-gerados/modelos-e-exemplos/modelo-studio.json' with { type: 'json' }
 
 // Fumaça da API real: percorre o ciclo de vida multi-site pelo HTTP interno
 // (controller, service, repository) conferindo status, códigos de erro, isolamento entre

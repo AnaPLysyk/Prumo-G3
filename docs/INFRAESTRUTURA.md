@@ -19,13 +19,13 @@ Navegador → React/TypeScript → API REST Fastify no Render → serviço de ne
 
 | Etapa | Arquivo responsável |
 | --- | --- |
-| Carregar o site autorizado antes de montar o editor | `frontend/compartilhado/App.tsx` e `frontend/telas/login/sessao.ts` |
-| Autenticação JWT e sessão ativa | `backend/compartilhado/aplicacao.ts` e `backend/autenticacao/controlador.ts` |
-| Leitura e gravação autenticadas | `backend/site-publico/controlador-usuario.ts` |
-| Propriedade, rascunho, regras de publicação | `backend/site-publico/servico-usuario.ts` e `backend/assinaturas/servico-assinaturas.ts` |
+| Carregar o site autorizado antes de montar o editor | `frontend/compartilhado/App.tsx` e `frontend/plataforma/autenticacao/sessao.ts` |
+| Autenticação JWT e sessão ativa | `backend/compartilhado/aplicacao.ts` e `backend/plataforma/autenticacao/controlador.ts` |
+| Leitura e gravação autenticadas | `backend/sites-gerados/publicacao/controlador-usuario.ts` |
+| Propriedade, rascunho, regras de publicação | `backend/sites-gerados/publicacao/servico-usuario.ts` e `backend/plataforma/assinaturas/servico-assinaturas.ts` |
 | Persistência e revisão | `backend/compartilhado/banco/repositorio-plataforma.ts` |
 | Build, inicialização e migrations | `package.json`, `render.yaml`, `backend/compartilhado/servidor.ts`, `backend/compartilhado/banco/migracoes/executar.ts` |
-| Estado atual, métricas e guia interno | `frontend/telas/comercial/AbaInfraestrutura.tsx`, `frontend/telas/comercial/DocumentacaoTecnica.tsx`, `backend/compartilhado/controlador-saude.ts` |
+| Estado atual, métricas e guia interno | `frontend/plataforma/administracao/abas/AbaInfraestrutura.tsx`, `frontend/plataforma/administracao/DocumentacaoTecnica.tsx`, `backend/compartilhado/controlador-saude.ts` |
 
 O GET `/api/v1/me/sites/rascunho` verifica a sessão e consulta o site do usuário antes de o frontend montar o editor. O PUT revalida sessão, contrato e escopo da gravação; publicar também exige autorização comercial e controle de revisão. Centralizar autenticação adicional em hooks de rotas protegidas é uma proposta de melhoria, não uma alteração implementada aqui.
 
@@ -56,7 +56,7 @@ Um processo parado não se enxerga sozinho. Proposta: um monitor gratuito de ter
 - Migrations são só para frente e **aditivas** (colunas e tabelas novas, constraint ampliada). Rodam no `startCommand` (`npm run db:migrate && npm start`); se falharem, o deploy não sobe e o Render mantém a instância anterior.
 - Compatibilidade na troca de versão: as migrations 018 e 019 só atualizam textos comerciais originais e criam o inventário de infraestrutura. O código anterior ignora a nova tabela e continua funcionando com o esquema novo.
 - Antes de rodar migration em homologação ou produção, `npm run db:migrate:check` com a URL do alvo: ele responde em qual banco se está (`AMBIENTE | banco=...`) e o que falta, sem escrever — inclusive sem criar `migracoes_aplicadas`.
-- A estrutura esperada é um arquivo commitado: `docs/inventario-banco.json`, gerado por `npm run db:inventario:json`. O CI roda `npm run db:inventario:check` e `tests/e2e/migrations-postgres-ci.mjs` (PostgreSQL 16 descartável), então editar uma migration já aplicada ou divergir do banco real falha antes do deploy.
+- A estrutura esperada é um arquivo commitado: `docs/gerados/inventario-banco.json`, gerado por `npm run db:inventario:json`. O CI roda `npm run db:inventario:check` e `tests/steps/e2e/backend/compartilhado/banco/migrations-postgres-ci.mjs` (PostgreSQL 16 descartável), então editar uma migration já aplicada ou divergir do banco real falha antes do deploy.
 - Nunca rodar migration destrutiva em produção. Reversão manual de cada migration está nos comentários do próprio arquivo.
 - **Rollback da aplicação:** Render → serviço → *Deploys* → escolher o deploy anterior → *Rollback*. O banco não volta junto; por serem aditivas, as migrations não impedem o código antigo.
 
@@ -71,7 +71,7 @@ Um processo parado não se enxerga sozinho. Proposta: um monitor gratuito de ter
 
 **Dependências da entrega pública hoje:** navegador → Render (Fastify, também serve o HTML e os arquivos) → Neon. A página `/p/:endereco` e a API `/api/v1/sites/:endereco` leem o banco, e a portaria (conta, site, assinatura, período gratuito) é calculada a cada visita. Se o Render **ou** o Neon cair, todos os sites caem juntos.
 
-**Já garantido (testado):** a publicação é uma transação única (rascunho e versão publicada mudam juntos, com checagem de revisão); se a gravação falhar, conflitar ou for recusada, a última versão válida continua no ar (`tests/unitario/publicacao-atomica.test.mjs`).
+**Já garantido (testado):** a publicação é uma transação única (rascunho e versão publicada mudam juntos, com checagem de revisão); se a gravação falhar, conflitar ou for recusada, a última versão válida continua no ar (`tests/steps/unitario/backend/sites-gerados/publicacao/publicacao-atomica.test.mjs`).
 
 **Evolução incremental proposta (não implementada, sem contratação):**
 1. Ao publicar, gerar um **snapshot** imutável (JSON/HTML da versão) com `validoAte` calculado a partir do vencimento da assinatura ou do período gratuito.
@@ -109,7 +109,7 @@ Segredos necessários no ambiente futuro: chave de API do provedor e token de au
 
 ## Documentação do código na central administrativa
 
-A aba Documentação técnica foi substituída por um manual de 11 capítulos e uma referência navegável dos arquivos de frontend, backend, migrations, configurações e testes. A referência é gerada pelo script `gerar-documentacao-tecnica.mjs` antes do build da API, com metadados do compilador TypeScript (declarações, parâmetros, linhas, importações e chamadas identificadas) e referências HTTP/SQL. Não inclui o conteúdo literal dos arquivos, credenciais ou dados de contas. O arquivo gerado não entra no bundle público.
+A aba Documentação técnica foi substituída por um manual de 11 capítulos e uma referência navegável dos arquivos de frontend, backend, migrations, configurações e testes. A referência é gerada pelo script `backend/compartilhado/validacao/gerar-documentacao-tecnica.mjs` antes do build da API, com metadados do compilador TypeScript (declarações, parâmetros, linhas, importações e chamadas identificadas) e referências HTTP/SQL. Não inclui o conteúdo literal dos arquivos, credenciais ou dados de contas. O arquivo gerado não entra no bundle público.
 
 - `npm run docs:codigo`: gera o índice no backend de origem e compilado.
 - `npm run docs:codigo:check`: detecta índice de origem desatualizado.

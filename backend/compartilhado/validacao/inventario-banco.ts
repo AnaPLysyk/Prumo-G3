@@ -1,6 +1,6 @@
 // Inventário do PostgreSQL a partir das migrations reais, aplicado em ordem (não de lista manual).
 // Uso: npm run db:inventario        -> resumo na saída
-//      npm run db:inventario:json  -> grava o resumo em docs/inventario-banco.json (baseline commitado)
+//      npm run db:inventario:json  -> grava o resumo em docs/gerados/inventario-banco.json (baseline commitado)
 //      npm run db:inventario:check -> exige que o estado medido seja o estado registrado no baseline
 // Falha com código de saída quando o schema é internamente inconsistente ou quando o SQL da
 // aplicação menciona tabela/coluna que as migrations não criam — é o único jeito de ver esse
@@ -11,10 +11,11 @@ import { fileURLToPath } from 'node:url'
 
 const RAIZ = new URL('../../../', import.meta.url)
 const PASTA_MIGRACOES = new URL('backend/compartilhado/banco/migracoes/', RAIZ)
+const PASTA_REPOSITORIO_POSTGRES = 'backend/compartilhado/banco/postgres/'
 const ARQUIVOS_COM_SQL = [
-  'backend/compartilhado/banco/repositorio-plataforma.ts',
-  'backend/agendamentos/repositorio.ts',
-  'backend/site-publico/banco/semear-exemplos.ts',
+  ...readdirSync(new URL(PASTA_REPOSITORIO_POSTGRES, RAIZ)).filter((nome) => nome.endsWith('.ts')).map((nome) => PASTA_REPOSITORIO_POSTGRES + nome),
+  'backend/sites-gerados/agendamento/repositorio.ts',
+  'backend/sites-gerados/modelos-e-exemplos/semear-exemplos.ts',
 ]
 
 type Coluna = { nome: string; tipo: string; nula: boolean; padrao: boolean; primaria: boolean; unica: boolean }
@@ -411,7 +412,7 @@ const tabelasSemPoda = [...insercoes].filter((t) => tabelas.has(t) && !podas.has
 // O runner registra só o nome (migracoes_aplicadas): mudar o texto de uma migration aplicada não
 // tem efeito nenhum no banco existente e o divergence fica invisível. Comparar com o baseline
 // commitado torna isso uma falha explícita.
-const baseline = fileURLToPath(new URL('docs/inventario-banco.json', RAIZ))
+const baseline = fileURLToPath(new URL('docs/gerados/inventario-banco.json', RAIZ))
 if (existsSync(baseline)) {
   const anterior = JSON.parse(readFileSync(baseline, 'utf8')) as { hashes?: Record<string, string> }
   for (const [arquivo, hash] of hashes) {
@@ -485,7 +486,7 @@ if (process.argv.includes('--check')) {
   // depois de alguém editar uma migration: o inventário "confere" com os arquivos porque lê os mesmos
   // arquivos. --check exige que o estado medido seja o estado registrado.
   if (!existsSync(baseline)) {
-    console.error('INVENTARIO_BANCO_FALHOU: docs/inventario-banco.json não existe — rode npm run db:inventario:json.')
+    console.error('INVENTARIO_BANCO_FALHOU: docs/gerados/inventario-banco.json não existe — rode npm run db:inventario:json.')
     process.exitCode = 1
   } else {
     const semData = (objeto: Record<string, any>) => {
@@ -521,7 +522,7 @@ if (process.argv.includes('--check')) {
     process.exitCode = 1
   } else {
     writeFileSync(baseline, JSON.stringify(saida, null, 2) + '\n')
-    console.log(`docs/inventario-banco.json atualizado (${medido.tabelas} tabelas, ${medido.colunas} colunas).`)
+    console.log(`docs/gerados/inventario-banco.json atualizado (${medido.tabelas} tabelas, ${medido.colunas} colunas).`)
   }
 } else {
   const resumir = (lista: string[]) => (lista.length > 12 ? `${lista.slice(0, 12).join(' | ')} (+${lista.length - 12})` : lista.join(' | '))

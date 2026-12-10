@@ -16,7 +16,7 @@ A arquitetura nativa do Prumo é preservada: um documento de site, editor e rend
 ## Entrega Studio
 Administradora: Meus sites > Prumo G3 Studio (demonstração). Cria um novo rascunho independente com sete seções e quinze fluxos editáveis. A publicação usa o mesmo fluxo de qualquer site; nenhum site anterior é sobrescrito. O assistente usa o motor de respostas e decisões existente, sem afirmar preços ou aprovar pagamentos.
 
-O modelo canônico fica em frontend/telas/editor/modelo-prumo-g3.ts. Para regenerar o documento da API: npx tsx backend/site-publico/banco/gerar-modelo-studio.ts. O JSON gerado não contém dados de clientes.
+O modelo canônico fica em frontend/sites-gerados/modelos/modelo-prumo-g3.ts. Para regenerar o documento da API: npx tsx backend/sites-gerados/modelos-e-exemplos/gerar-modelo-studio.ts. O JSON gerado não contém dados de clientes.
 
 A biblioteca passa a contar com 26 modelos de seção, incluindo seis avançados: demonstração de produto, comparativo, estudo de caso, galeria editorial, formulário de contato e painel de dados.
 
@@ -110,7 +110,7 @@ Seleção retangular ativada pelo botão da barra flutuante: interseção com as
 
 ## Biblioteca ampliada — inventário e inserção múltipla
 
-Mapeamento reproduzível em `gerar-inventario-editor.mts` (executar com `node --import tsx gerar-inventario-editor.mts`): 66 modelos/segmentos, 314 seções, 641 ocorrências de elementos, 38 tipos nativos catalogados, nenhuma referência de receita ausente. O relatório `docs/inventario-modelos-editor.json` relaciona as ocorrências por fonte, página, seção, ordem, tipo e receita, incluindo elementos aninhados. As receitas genéricas eliminam mídias e conteúdo de marca, preservando a estrutura e estilos reutilizáveis. O cardápio mantém os IDs internos necessários à configuração.
+Mapeamento reproduzível em `frontend/plataforma/editor/biblioteca/gerar-inventario-editor.mts` (executar com `node --import tsx frontend/plataforma/editor/biblioteca/gerar-inventario-editor.mts`): 66 modelos/segmentos, 314 seções, 641 ocorrências de elementos, 38 tipos nativos catalogados, nenhuma referência de receita ausente. O relatório `docs/gerados/inventario-modelos-editor.json` relaciona as ocorrências por fonte, página, seção, ordem, tipo e receita, incluindo elementos aninhados. As receitas genéricas eliminam mídias e conteúdo de marca, preservando a estrutura e estilos reutilizáveis. O cardápio mantém os IDs internos necessários à configuração.
 
 A biblioteca ampliada oferece 47 receitas de elementos + 42 variantes adicionais, 49 receitas de seção + 12 composições adicionais e 51 estilos + 16 opções adicionais. Permanecem as 38 inserções nativas e as 27 seções prontas do catálogo original. A busca por origem, categoria e texto mantém a seleção e aceita quantidades diferentes do mesmo modelo, com inserção em uma operação de histórico. Limites existentes: 300 elementos por página (incluindo aninhados), 100 raízes por seção e 100 seções por página; o lote que excede esses limites é recusado integralmente. A biblioteca de aparência permite reaproveitar estilos no site, na seção ou no componente compatível, preservando conteúdo e coordenadas livres. As opções de uma mesma propriedade de estilo se substituem; propriedades independentes podem ser combinadas.
 
@@ -171,7 +171,7 @@ Biblioteca Wikimedia Commons em Conteúdo e na importação de partículas: pesq
 
 
 ### Validação em GPU física e estabilidade do Assistente
-- Hardware verificado em Chromium com ANGLE Direct3D 11, sem rasterização por software: Intel(R) Iris(R) Xe Graphics (0x00009A49). Teste WebGL estrito 1/1 PASS: sete miniaturas distintas, cena real, rotação por teclado com mudança de imagem, fallback após perda simulada do contexto. Executar no Windows com `E2E_GPU_3D=1` e `npx playwright test tests/e2e/colecoes-e-recursos.spec.ts --grep "WebGL renderiza"`. O CI padrão continua usando SwiftShader para portabilidade.
+- Hardware verificado em Chromium com ANGLE Direct3D 11, sem rasterização por software: Intel(R) Iris(R) Xe Graphics (0x00009A49). Teste WebGL estrito 1/1 PASS: sete miniaturas distintas, cena real, rotação por teclado com mudança de imagem, fallback após perda simulada do contexto. Executar no Windows com `E2E_GPU_3D=1` e `npx playwright test tests/steps/e2e/frontend/plataforma/editor/colecoes-e-recursos.spec.ts --grep "WebGL renderiza"`. O CI padrão continua usando SwiftShader para portabilidade.
 - Commit be686f5 impede que o pré-aquecimento tardio remonte o Assistente durante edição. O teste de 12 fluxos exige resposta de salvamento HTTP 200 contendo o nome de cada fluxo e ausência de recarga do quadro original.
 - Reteste consolidado local (be686f5): 3/3 PASS — promoção administrativa com cobrança, suspensão/reativação e paginação/pesquisa dos 12 fluxos. A regressão comercial anterior teve 8 PASS e 1 FAIL na abertura após reativação durante compilações concorrentes; a falha não se reproduziu na execução isolada. Não constitui certificação integral do CI nem de todos os modelos de GPU.
 

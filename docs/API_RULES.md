@@ -1,6 +1,6 @@
 # Regras do backend — Prumo G3
 
-Estas regras descrevem a API registrada hoje (106 operações em `docs/openapi.yaml`). Uma regra que citasse rota retirada foi reescrita contra a rota real; `npm run validate:api` e `npm run docs:inventario` são os instrumentos que medem a superfície.
+Estas regras descrevem a API registrada hoje (106 operações em `docs/gerados/openapi.yaml`). Uma regra que citasse rota retirada foi reescrita contra a rota real; `npm run validate:api` e `npm run docs:inventario` são os instrumentos que medem a superfície.
 
 ## Guia rápido de API para a plataforma
 
@@ -14,13 +14,13 @@ A interface do Swagger está em `/docs`; o servidor padrão é o ambiente que se
 
 | Ação | Requisição | Corpo ou entrada | Arquivo |
 | --- | --- | --- | --- |
-| Entrar | POST /api/v1/auth/login | JSON com email e password; concluir MFA quando solicitado | backend/autenticacao/controlador.ts |
-| Listar sites | GET /api/v1/me/sites | Sem body; sessão autenticada | backend/site-publico/controlador-usuario.ts |
-| Criar site | POST /api/v1/me/sites | Sem body; devolve o novo endereço | backend/site-publico/controlador-usuario.ts |
-| Abrir o editor | GET /api/v1/me/sites/rascunho?endereco=meu-site | Sem body; o backend confere sessão e propriedade | backend/site-publico/controlador-usuario.ts |
-| Salvar | PUT /api/v1/me/sites/rascunho?endereco=meu-site | revisaoEsperada, conteudo completo devolvido pelo GET (com a alteração), publicado=false | backend/site-publico/controlador-usuario.ts |
-| Publicar | PUT /api/v1/me/sites/rascunho?endereco=meu-site | Mesma estrutura com publicado=true e a revisão atualizada; passa pela regra comercial | backend/site-publico/servico-usuario.ts |
-| Visitar | GET /api/v1/sites/{endereco} | Sem body nem JWT; troque {endereco} por meu-site | backend/site-publico/controlador-usuario.ts |
+| Entrar | POST /api/v1/auth/login | JSON com email e password; concluir MFA quando solicitado | backend/plataforma/autenticacao/controlador.ts |
+| Listar sites | GET /api/v1/me/sites | Sem body; sessão autenticada | backend/sites-gerados/publicacao/controlador-usuario.ts |
+| Criar site | POST /api/v1/me/sites | Sem body; devolve o novo endereço | backend/sites-gerados/publicacao/controlador-usuario.ts |
+| Abrir o editor | GET /api/v1/me/sites/rascunho?endereco=meu-site | Sem body; o backend confere sessão e propriedade | backend/sites-gerados/publicacao/controlador-usuario.ts |
+| Salvar | PUT /api/v1/me/sites/rascunho?endereco=meu-site | revisaoEsperada, conteudo completo devolvido pelo GET (com a alteração), publicado=false | backend/sites-gerados/publicacao/controlador-usuario.ts |
+| Publicar | PUT /api/v1/me/sites/rascunho?endereco=meu-site | Mesma estrutura com publicado=true e a revisão atualizada; passa pela regra comercial | backend/sites-gerados/publicacao/servico-usuario.ts |
+| Visitar | GET /api/v1/sites/{endereco} | Sem body nem JWT; troque {endereco} por meu-site | backend/sites-gerados/publicacao/controlador-usuario.ts |
 
 A versão atual do rascunho é `revisao`; no PUT envie `revisaoEsperada`. Não envie conteúdo parcial ou vazio na gravação.
 
@@ -182,7 +182,7 @@ Cartões, itens de lista, galerias, carrosséis e produtos vivem dentro do docum
 
 - `id` único dentro da coleção — repetição é `400`;
 - `cartao`, `container`, `colunas` e `grade` são os únicos tipos que aceitam `filhos`: até `LIMITE_DE_NIVEIS_DE_ELEMENTOS` = 3 níveis, `LIMITE_DE_FILHOS_POR_ELEMENTO` = 50 filhos por elemento e `LIMITE_DE_ELEMENTOS_POR_PAGINA` = 300 por página, senão `400 ELEMENTOS_INVALIDOS`;
-- os mesmos números existem no editor (`frontend/compartilhado/modelo-site.ts`); mudar um exige mudar o outro;
+- os mesmos números existem no editor (`frontend/sites-gerados/documento-do-site/modelo-site.ts`); mudar um exige mudar o outro;
 - estrutura fora desses limites é recusada antes de gravar, nunca "limpa" o excesso.
 
 ## 8. Endereço público
@@ -224,7 +224,7 @@ Vencimento bloqueia novas publicações, mas não apaga rascunho nem despublica 
 
 ### Administração de contas e sites
 
-Uma regra por assunto, em `backend/administracao/servico-administracao.ts`: bloquear, desbloquear, revogar sessões, remover (lógico) e suspender site. O estado da conta (`ativo`/`bloqueado`/`removido`), a assinatura (situação financeira) e a publicação (site no ar) são independentes. A portaria pública é uma só, `ServicoAssinaturas.motivoDaSuspensao`: conta removida ou bloqueada vale acima de tudo, depois a suspensão do site, a suspensão da conta e, por fim, o acesso por data (cortesia, assinatura, período gratuito). Por isso desbloquear nunca libera assinatura vencida.
+Uma regra por assunto, em `backend/plataforma/administracao/servico-administracao.ts`: bloquear, desbloquear, revogar sessões, remover (lógico) e suspender site. O estado da conta (`ativo`/`bloqueado`/`removido`), a assinatura (situação financeira) e a publicação (site no ar) são independentes. A portaria pública é uma só, `ServicoAssinaturas.motivoDaSuspensao`: conta removida ou bloqueada vale acima de tudo, depois a suspensão do site, a suspensão da conta e, por fim, o acesso por data (cortesia, assinatura, período gratuito). Por isso desbloquear nunca libera assinatura vencida.
 
 Remoção lógica exige justificativa de 5 a 300 caracteres e o e-mail da conta digitado. Retenção: a conta e os registros ficam guardados por 90 dias (`exclusaoDefinitivaApos`); a exclusão definitiva depois disso é manual, o sistema não apaga sozinho. A conta removida mantém o e-mail reservado (não dá para recadastrar com ele). Troca de plano pela administração só vale para quem já contratou, muda plano e valor daqui para frente, mantém o vencimento e nunca cria nem altera pagamento. Toda ação vai para `auditoria_comercial`, com a administradora, o alvo e a justificativa.
 
@@ -275,40 +275,20 @@ Já implementado: modelo relacional, 36 arquivos de migration numerados de `001`
 
 Regras de estrutura, verificadas por ferramenta e não por memória:
 
-- `npm run db:inventario` reproduz as migrations na ordem do runner e mede o schema (33 tabelas, 232 colunas, 33 PKs, 38 FKs, 6 UNIQUE, 34 CHECK, 27 índices). `npm run db:inventario:json` grava esse estado em `docs/inventario-banco.json` e **recusa** regravação enquanto houver problema estrutural aberto.
+- `npm run db:inventario` reproduz as migrations na ordem do runner e mede o schema (33 tabelas, 232 colunas, 33 PKs, 38 FKs, 6 UNIQUE, 34 CHECK, 27 índices). `npm run db:inventario:json` grava esse estado em `docs/gerados/inventario-banco.json` e **recusa** regravação enquanto houver problema estrutural aberto.
 - Migration aplicada não se edita: `migracoes_aplicadas` guarda só o nome, sem checksum, então quem fecha essa porta é `npm run db:inventario:check` — o CI falha se o hash de qualquer arquivo mudar em relação ao baseline commitado. Precisa de mudança estrutural? Crie uma migration nova, versionada, testada isoladamente.
 - Antes de gravar em qualquer ambiente, `npm run db:migrate:check` responde em que banco se está e o que falta aplicar, sem escrever (o cenário de CI exige que `migracoes_aplicadas` continue inexistente depois de rodá-lo).
-- A dívida encontrada na medição — FK de largura divergente em `pagamentos.plano_id`, `pagamentos.cupom_codigo` sem FK, 18 FKs sem índice, um índice redundante, 5 enums sem CHECK, `midias` sem uso e `eventos_desempenho_site` sem poda — está registrada em `docs/inventario-banco.json` e descrita em `docs/BACKEND_ARCHITECTURE.md`. Não virou migration automática: mexer em coluna com dados exige medir homologação.
+- A dívida encontrada na medição — FK de largura divergente em `pagamentos.plano_id`, `pagamentos.cupom_codigo` sem FK, 18 FKs sem índice, um índice redundante, 5 enums sem CHECK, `midias` sem uso e `eventos_desempenho_site` sem poda — está registrada em `docs/gerados/inventario-banco.json` e descrita em `docs/BACKEND_ARCHITECTURE.md`. Não virou migration automática: mexer em coluna com dados exige medir homologação.
 
-Pendente e medido: ainda não há teste que atravesse `RepositorioPlataformaPostgres` pelo HTTP — a suíte unitária roda sobre `RepositorioPlataformaEmMemoria`. Com banco real existem dois cenários no CI: `tests/e2e/encaixe-postgres-ci.mjs` (concorrência da agenda) e `tests/e2e/migrations-postgres-ci.mjs`, que aplica as 36 migrations num PostgreSQL 16 descartável, confere que rodar de novo não reexecuta nada, compara o catálogo do servidor com o inventário estático e prova cada constraint pelo SQLSTATE da recusa (23505, 23514, 23503). O que continua em aberto é a jornada HTTP com PostgreSQL, não a estrutura.
+Pendente e medido: ainda não há teste que atravesse `RepositorioPlataformaPostgres` pelo HTTP — a suíte unitária roda sobre `RepositorioPlataformaEmMemoria`. Com banco real existem dois cenários no CI: `tests/steps/e2e/backend/sites-gerados/agendamento/encaixe-postgres-ci.mjs` (concorrência da agenda) e `tests/steps/e2e/backend/compartilhado/banco/migrations-postgres-ci.mjs`, que aplica as 36 migrations num PostgreSQL 16 descartável, confere que rodar de novo não reexecuta nada, compara o catálogo do servidor com o inventário estático e prova cada constraint pelo SQLSTATE da recusa (23505, 23514, 23503). O que continua em aberto é a jornada HTTP com PostgreSQL, não a estrutura.
 
 ## 17. Playwright
 
-Os testes E2E já rodam em `tests/e2e/` (`npm run test:e2e`, executado no CI). A interface de documentação tem cobertura própria: `tests/e2e/swagger-ui.spec.ts` compara o `/docs/json` servido com `docs/openapi.yaml` e confere no navegador os grupos, a busca, o deep link, os códigos de resposta, o schema e o exemplo pré-preenchido, além de exigir zero requisição para fora da origem; a CSP bloqueante do `/docs` é provada em `tests/e2e/desempenho-acesso.spec.ts`.
+Os testes E2E já rodam em `tests/steps/e2e/` e nas features de `tests/features/` (`npm run test:e2e`, executado no CI). A interface de documentação tem cobertura própria: `tests/steps/e2e/backend/compartilhado/api/swagger-ui.spec.ts` compara o `/docs/json` servido com `docs/gerados/openapi.yaml` e confere no navegador os grupos, a busca, o deep link, os códigos de resposta, o schema e o exemplo pré-preenchido, além de exigir zero requisição para fora da origem; a CSP bloqueante do `/docs` é provada em `tests/steps/e2e/frontend/sites-gerados/monitoramento/desempenho-acesso.spec.ts`.
 
-A suíte é medida, não contada de memória: `npm run test:inventario` classifica os 185 arquivos por natureza (25 unit-http, 54 unit-unidade, 62 playwright, 3 piloto-local, 1 piloto-neon, 2 postgres-ci, 1 carga, 35 sonda, 2 apoio), cruza cada citação de rota com o Swagger construído por `buildApp()` e grava o estado em `docs/inventario-testes.json`. `npm run test:inventario:check` é passo do CI e falha campo a campo quando o número se move; `test:inventario:json` recusa regravar o baseline com problema aberto. As falhas duras medidas hoje são zero (caso sem asserção, rota fora do Swagger, `.only`) e as lacunas ficam registradas: 2 escritas sem teste (`PUT /api/v1/me/sites/endereco`, `POST /api/v1/me/assinatura/cancelar`), 2 leituras sem teste (`GET /api/v1/auth/google`, `GET /api/v1/me/assinatura/campanha`), 18 arquivos que escrevem e não releem, 19 arquivos com skip e 25 rotas citadas por mais de três arquivos. A tabela completa está em `docs/BACKEND_ARCHITECTURE.md`.
+A suíte é medida, não contada de memória: `npm run test:inventario` classifica os 185 arquivos por natureza (25 unit-http, 54 unit-unidade, 62 playwright, 3 piloto-local, 1 piloto-neon, 2 postgres-ci, 1 carga, 35 sonda, 2 apoio), cruza cada citação de rota com o Swagger construído por `buildApp()` e grava o estado em `docs/gerados/inventario-testes.json`. `npm run test:inventario:check` é passo do CI e falha campo a campo quando o número se move; `test:inventario:json` recusa regravar o baseline com problema aberto. As falhas duras medidas hoje são zero (caso sem asserção, rota fora do Swagger, `.only`) e as lacunas ficam registradas: 2 escritas sem teste (`PUT /api/v1/me/sites/endereco`, `POST /api/v1/me/assinatura/cancelar`), 2 leituras sem teste (`GET /api/v1/auth/google`, `GET /api/v1/me/assinatura/campanha`), 18 arquivos que escrevem e não releem, 19 arquivos com skip e 25 rotas citadas por mais de três arquivos. A tabela completa está em `docs/BACKEND_ARCHITECTURE.md`.
 
-A estrutura abaixo, separando API e UI, continua sendo o destino planejado e ainda não foi criada.
-
-Estrutura planejada:
-
-```text
-playwright/
-├─ features/
-│  ├─ api/
-│  └─ ui/
-├─ steps/
-│  ├─ api/
-│  └─ ui/
-├─ pom/
-│  └─ ui/
-├─ utils/
-│  ├─ api/
-│  ├─ auth/
-│  ├─ data/
-│  └─ evidence/
-└─ fixtures/
-```
+A estrutura vigente separa features (Gherkin), passos, Page Objects (só UI), úteis e fixtures, com os mesmos módulos do código; ela está descrita em `AGENTS.md` (seção Testes) e no `README.md`.
 
 POM é apenas para UI.
 

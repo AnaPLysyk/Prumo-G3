@@ -444,7 +444,40 @@ export const infraestruturaSchema = {
 
 export const configuracaoInfraestruturaSchema = { ...infraestruturaSchema.properties.configuracao } as const
 
-// Índice técnico estático gerado no build por `gerar-documentacao-tecnica.mjs` (metadados, nunca conteúdo).
+// Índice técnico estático gerado no build por `backend/compartilhado/validacao/gerar-documentacao-tecnica.mjs` (metadados, nunca conteúdo).
+// Documentação dos testes gerada por `npm run docs:testes` (features, código de teste, cobertura e último resultado).
+// Os itens internos são abertos de propósito: o formato completo é definido por documentacao-de-testes.ts.
+const listaDeObjetos = (descricao: string) => ({ type: 'array', description: descricao, items: { type: 'object', additionalProperties: true } }) as const
+export const documentacaoDeTestesSchema = {
+  type: 'object', additionalProperties: false,
+  required: ['geradoEm', 'resumo', 'execucao', 'arvore', 'features', 'arquivos', 'regras', 'cobertura', 'comparacao', 'duplicidades', 'desativados', 'rastreabilidade'],
+  properties: {
+    geradoEm: { type: 'string', format: 'date-time', description: 'Momento em que o JSON foi gerado.' },
+    resumo: {
+      type: 'object', additionalProperties: false,
+      required: ['features', 'cenarios', 'arquivosDeTeste', 'casos', 'assercoes', 'rotasCitadas', 'aprovados', 'falhas', 'pulados', 'naoExecutados'],
+      properties: {
+        features: { type: 'integer' }, cenarios: { type: 'integer' }, arquivosDeTeste: { type: 'integer' }, casos: { type: 'integer' },
+        assercoes: { type: 'integer' }, rotasCitadas: { type: 'integer' }, aprovados: { type: 'integer' }, falhas: { type: 'integer' },
+        pulados: { type: 'integer' }, naoExecutados: { type: 'integer', description: 'Cenários sem resultado em test-results/. Nunca é tratado como aprovado.' },
+      },
+    },
+    execucao: {
+      type: 'object', additionalProperties: true,
+      description: 'Último resultado lido de test-results/ (unitarios e playwright são null quando o arquivo não existe) e as falhas com mensagem e anexos.',
+    },
+    arvore: listaDeObjetos('Tipo > camada > módulo > funcionalidade > cenário.'),
+    features: listaDeObjetos('Funcionalidades (.feature): história, tags, cenários, passos, provas e revisão de qualidade.'),
+    arquivos: listaDeObjetos('Arquivos de tests/ com código-fonte, casos, asserções, rotas, imports e arquivos relacionados.'),
+    regras: listaDeObjetos('Regras de negócio (campo "por quê" de cada cenário).'),
+    cobertura: listaDeObjetos('Cobertura por módulo: features, cenários, arquivos, casos, asserções e rotas.'),
+    comparacao: { type: 'object', additionalProperties: true, description: 'Testes sem feature, provas que apontam para arquivo ou caso inexistente.' },
+    duplicidades: { type: 'object', additionalProperties: true },
+    desativados: listaDeObjetos('skip, fixme, only e tags de cenário desativado.'),
+    rastreabilidade: listaDeObjetos('Requisito (@FEAT) > cenário (@CT) > arquivo e caso > resultado.'),
+  },
+} as const
+
 export const indiceDeCodigoSchema = {
   type: 'array',
   items: {

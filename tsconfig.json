@@ -12,7 +12,8 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
+    "tsBuildInfoFile": "build/tsconfig.tsbuildinfo",
     "jsx": "react-jsx"
   },
-  "include": ["frontend/telas", "frontend/compartilhado", "frontend/main.tsx", "vite.config.ts"]
+  "include": ["frontend/plataforma", "frontend/sites-gerados", "frontend/compartilhado", "frontend/main.tsx", "vite.config.ts"]
 }

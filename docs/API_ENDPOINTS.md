@@ -1,6 +1,6 @@
 # Endpoints — Prumo G3 API
 
-Esta lista é gerada do Swagger realmente registrado (`npm run docs:inventario` mede 106 operações em 93 caminhos, 12 tags). Ela não descreve rotas previstas: uma linha que não exista em `docs/openapi.yaml` é defeito de documentação. A fumaça (`npm run validate:api`) falha se uma rota obrigatória sumir ou se uma rota legada de portfólio único voltar.
+Esta lista é gerada do Swagger realmente registrado (`npm run docs:inventario` mede 106 operações em 93 caminhos, 12 tags). Ela não descreve rotas previstas: uma linha que não exista em `docs/gerados/openapi.yaml` é defeito de documentação. A fumaça (`npm run validate:api`) falha se uma rota obrigatória sumir ou se uma rota legada de portfólio único voltar.
 
 Base local:
 
@@ -224,7 +224,7 @@ Não há `details.expectedRevision`: o corpo de erro é `{ code, message }` em t
 
 ```text
 npm run docs:inventario      # operações, tags, descrições, contratos 2xx e citações de rota da documentação
-npm run docs:openapi         # regrava docs/openapi.yaml a partir do Swagger registrado
+npm run docs:openapi         # regrava docs/gerados/openapi.yaml a partir do Swagger registrado
 npm run docs:openapi:check   # falha se o YAML estiver diferente do código
 npm run validate:api         # fumaça HTTP real: rotas, isolamento, revisão, telemetria, administração
 npx playwright test swagger-ui   # interface /docs: grupos, busca, deep link, schema, exemplo e CSP

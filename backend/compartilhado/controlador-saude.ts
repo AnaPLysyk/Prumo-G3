@@ -2,10 +2,10 @@ import type { FastifyInstance } from 'fastify'
 import { readFile } from 'node:fs/promises'
 import type { DadosSessao } from './contratos.js'
 import type { RepositorioPlataforma } from './banco/repositorio-plataforma.js'
-import type { EnviadorEmail } from '../autenticacao/servico-email.js'
+import type { EnviadorEmail } from '../plataforma/autenticacao/servico-email.js'
 import type { Monitoramento } from './monitoramento.js'
 import { err401, privateDoc, publicDoc, secured } from './documentos/documentos-openapi.js'
-import { configuracaoInfraestruturaSchema, indiceDeCodigoSchema, infraestruturaSchema } from './documentos/contratos-comerciais.js'
+import { configuracaoInfraestruturaSchema, documentacaoDeTestesSchema, indiceDeCodigoSchema, infraestruturaSchema } from './documentos/contratos-comerciais.js'
 import { ErroInfraestrutura, ServicoInfraestrutura } from './servico-infraestrutura.js'
 
 // Tudo que não puder ser consultado de verdade volta como 'nao_verificado': a tela mostra "Não verificado"
@@ -163,6 +163,27 @@ export const registerHealthRoutes = async (
       return reply.header('Cache-Control', 'no-store').send(dados)
     } catch {
       return reply.code(503).send({ code: 'DOCUMENTACAO_INDISPONIVEL', message: 'O índice de código ainda não foi gerado neste ambiente.' })
+    }
+  })
+
+  // Qualidade dos testes: features, código de teste, cobertura e último resultado, gerados por `npm run docs:testes`.
+  // Diferente do índice acima, entrega o código-fonte dos testes (não há segredos neles); por isso só a administradora lê.
+  app.get('/api/v1/admin/documentacao-testes', {
+    schema: {
+      tags: ['Health'],
+      summary: 'Documentação dos testes: features, código, cobertura e último resultado',
+      description: privateDoc('Somente administradora. Documentação gerada a partir de tests/ (features, cenários, código-fonte dos testes, asserções, rotas citadas, cobertura por módulo, rastreabilidade requisito > cenário > código > resultado) e dos resultados em test-results/. Status "nao-executado" significa que não há resultado; nunca é aprovado por omissão. Não inclui dados de contas.'),
+      security: secured,
+      response: { 200: documentacaoDeTestesSchema, 401: err401, 403: { $ref: 'ErrorResponse#' }, 503: { $ref: 'ErrorResponse#' } },
+    },
+  }, async (request, reply) => {
+    const sessao = await request.jwtVerify<DadosSessao>()
+    if (sessao.papel !== 'administradora') return reply.code(403).send({ code: 'FORBIDDEN', message: 'Acesso exclusivo da administradora.' })
+    try {
+      const dados = JSON.parse(await readFile(new URL('./documentos/documentacao-testes.json', import.meta.url), 'utf8'))
+      return reply.header('Cache-Control', 'no-store').send(dados)
+    } catch {
+      return reply.code(503).send({ code: 'DOCUMENTACAO_INDISPONIVEL', message: 'A documentação dos testes ainda não foi gerada neste ambiente. Rode npm run docs:testes.' })
     }
   })
 
