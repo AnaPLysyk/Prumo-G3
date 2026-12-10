@@ -76,9 +76,10 @@ test('o portfólio da Ana abre pelo link público com o mesmo renderizador dos d
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(page.locator('.exemplo-cartao').first().locator('.exemplo-previa iframe.pronta')).toHaveCount(1, { timeout: 20_000 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
-  // O site da Ana é o primeiro exemplo e abre pelo link público.
+  // O cartão da Ana abre pelo link público. Procura pelo endereço, não pela posição: a galeria põe primeiro
+  // os sites da administradora mais recentes, e outro site dela pode ter sido publicado antes.
   const navegacao = page.waitForURL(/\/ana$/)
-  await page.locator('.exemplo-cartao').first().click()
+  await page.locator('a.exemplo-cartao[href$="/ana"]').click()
   await navegacao
   await expect(quadro(page).locator('.site-renderer')).toBeVisible({ timeout: 20_000 })
   await expect(quadro(page).locator('body')).toContainText('Ana Paula')

@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-10T13:21:13.924Z",
+  "geradoEm": "2026-12-10T13:23:52.959Z",
   "medido": {
     "arquivos": 159,
     "casos": 850,
     "assercoes": 6474,
-    "linhas": 25343,
+    "linhas": 25344,
     "rotasCitadas": 92,
     "caminhosRegistrados": 94,
     "operacoesRegistradas": 107,
@@ -44,7 +44,7 @@
       "arquivos": 56,
       "casos": 279,
       "assercoes": 2749,
-      "linhas": 11339
+      "linhas": 11340
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -155,7 +155,7 @@
     "tests/steps/e2e/frontend/sites-gerados/monitoramento/monitoramento-navegador.spec.ts": "9391308ba82e0fd0",
     "tests/steps/e2e/frontend/sites-gerados/renderizador/geometria-do-portfolio-publicado.spec.ts": "5bb7d96e75a951df",
     "tests/steps/e2e/frontend/sites-gerados/renderizador/largura-e-rolagem-do-site.spec.ts": "9cbe602af5f1e0dc",
-    "tests/steps/e2e/frontend/sites-gerados/renderizador/portfolio.spec.ts": "af0bbad43607baa7",
+    "tests/steps/e2e/frontend/sites-gerados/renderizador/portfolio.spec.ts": "97c8cb7329d5f4ad",
     "tests/steps/e2e/frontend/sites-gerados/renderizador/projeto-do-portfolio.spec.ts": "e414938d9657a265",
     "tests/steps/e2e/frontend/sites-gerados/renderizador/qualidade-site-publicado.spec.ts": "983405fe99c57b64",
     "tests/steps/integracao/compartilhado/api/platform.test.mjs": "a8f86c547fb37bff",
@@ -2454,7 +2454,7 @@
         "natureza": "playwright",
         "casos": 21,
         "assercoes": 121,
-        "linhas": 441,
+        "linhas": 442,
         "metodos": [
           "GET",
           "POST"
