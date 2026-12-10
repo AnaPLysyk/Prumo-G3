@@ -1540,7 +1540,7 @@ body.nm-on{overflow:hidden}
 </main>
 
 <!-- gaveta -->
-<div class="intro" id="intro" hidden aria-label="Entrada"><div class="in-v" id="inV"></div><div class="in-logo" id="inLogo"></div><div class="in-tag" id="inTag"></div><div class="in-bar"><i></i></div><button class="in-snd" id="inSnd" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg><span>Ativar som</span></button><button class="in-skip" id="inSkip" type="button">Pular ›</button></div>
+<div class="intro" id="intro" hidden aria-label="Entrada"><div class="in-v" id="inV"></div><div class="in-logo" id="inLogo"></div><div class="in-tag" id="inTag"></div><div class="in-bar"><i></i></div><button class="in-snd" id="inSnd" type="button" aria-pressed="false" aria-label="Som da entrada" title="Ligar ou desligar o som"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on-w" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="off-x" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button><button class="in-skip" id="inSkip" type="button">Pular ›</button></div>
 
 <div id="drawer" role="dialog" aria-modal="true" aria-label="Agendamento"><div class="scrim" data-act="closeDrawer"></div><div class="sheet">
  <button class="sh-close" data-act="closeDrawer" aria-label="Fechar">✕</button>
@@ -4716,7 +4716,7 @@ function qrSvg(text){try{const q=qrcode(0,'M');q.addData(text);q.make();const n=
 function renderConnect(){const st=S.site,sec=$('#conecte');if(!sec)return;
  const wa='https://wa.me/55'+String(st.phone||'').replace(/\D/g,'').replace(/^55/,'');
  const soc=st.showSoc?[['INSTAGRAM',socUrl('insta',st.insta),st.insta],['FACEBOOK',socUrl('face',st.face),st.face],['TIKTOK',socUrl('tiktok',st.tiktok),st.tiktok]].filter(x=>x[1]):[];
- const links=[...soc.map(([n,u,v])=>`<a href="${esc(u)}" target="_blank" rel="noopener"><span>${n}</span><b>${esc(String(v).replace(/^https?:\/\/(www\.)?/,'').replace(/^@/,'@'))}</b><i>↗</i></a>`),`<a href="${esc(wa)}" target="_blank" rel="noopener"><span>WHATSAPP</span><b>${esc(st.phone)}</b><i>↗</i></a>`];
+ const links=[...soc.map(([n,u,v])=>`<a href="${esc(u)}" target="_blank" rel="noopener"><span>${n==='INSTAGRAM'?'SEGUIR NO INSTAGRAM':n}</span><b>${esc(String(v).replace(/^https?:\/\/(www\.)?/,'').replace(/^@/,'@'))}</b><i>↗</i></a>`),`<a href="${esc(wa)}" target="_blank" rel="noopener"><span>WHATSAPP</span><b>${esc(st.phone)}</b><i>↗</i></a>`];
  const qrs=[st.qrSite?['Site',st.siteUrl,'Agende pelo celular']:null,st.qrWa?['WhatsApp',wa,'Chame direto']:null].filter(Boolean);
  $('#socList').innerHTML=links.join('');
  $('#qrList').innerHTML=qrs.map(([t,u,h])=>`<figure class="qrc"><div class="qrf"><i></i><i></i><i></i><i></i>${qrSvg(u)}<span class="scan"></span></div><figcaption><small>ESCANEIE · ${t.toUpperCase()}</small>${h}</figcaption></figure>`).join('');
@@ -5382,7 +5382,7 @@ var HD={"w":["GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQRChYECGFOAZwEAAAAAC7ZhEU
 var HDC=['A fachada','O corte','A tesoura','A navalha','O estilo','O acabamento'];
 var UV=[];
 function hdUrl(id){if(id>=100)return UV[id-100];HD._u=HD._u||{};if(!HD._u[id]){const b=atob(HD.w[id]),u=new Uint8Array(b.length);for(let n=0;n<b.length;n++)u[n]=b.charCodeAt(n);HD._u[id]=URL.createObjectURL(new Blob([u],{type:'video/webm'}))}return HD._u[id]}
-function mkHD(id,once){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=!once;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.dataset.hd=1;if(id<100)v.poster=HD.p[id];v.src=hdUrl(id);v.addEventListener('loadeddata',()=>{v.dataset.ok=1});return v}
+function mkHD(id,once){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=!once;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.dataset.hd=1;if(id<100)v.poster=HD.p[id];v.src=hdUrl(id);if(id<100&&HD.p[id])v.style.background='#0b0a09 url('+HD.p[id]+') center/cover no-repeat';v.addEventListener('loadeddata',()=>{v.dataset.ok=1});return v}
 function introCfg(){const c=(S.site&&S.site.intro)||{};const all=HDC.map((_,i)=>i).concat(UV.map((_,j)=>100+j));let cl=(c.clips&&c.clips.length?c.clips:[0,2,4,5,3,1]).filter(x=>all.includes(x));if(!cl.length)cl=[0];return{on:c.on!==false,secs:Math.max(5,Math.min(60,+c.secs||15)),clips:cl}}
 function allClips(){return HDC.map((c,i)=>({id:i,cap:c,poster:HD.p[i]})).concat(UV.map((u,j)=>({id:100+j,cap:'Seu vídeo '+(j+1),poster:''})))}
 var INTRO={t:[],on:false};
@@ -5398,12 +5398,12 @@ function introPlay(force){
  const tg=String((S.site&&S.site.tagline)||'Experiência que vai além do horário marcado').replace(/\.$/,'');$('#inTag').textContent=tg;
  const wide=innerWidth>=900,P=wide?3:1,step=4000,steps=Math.max(1,Math.round(cfg.secs*1000/step)),L=cfg.clips;
  const V=$('#inV');V.innerHTML=Array.from({length:P},()=>'<div class="in-col"></div>').join('');const cols=[...V.children];
- const mk=(s,p)=>{const f=document.createElement('figure');f.className='in-f';const v=mkHD(L[(s+p)%L.length]);f.appendChild(v);cols[p].appendChild(f);return f};
+ const mk=(s,p)=>{const f=document.createElement('figure');f.className='in-f'+(s===0?' pri':'');const v=mkHD(L[(s+p)%L.length]);f.appendChild(v);cols[p].appendChild(f);return f};
  const pre={};const prep=s=>{if(pre[s])return;pre[s]=cols.map((_,p)=>mk(s,p))};
  prep(0);void el.offsetWidth;el.classList.add('go');el.style.setProperty('--secs',cfg.secs+'s');
- const run=s=>{prep(s);pre[s].forEach((f,p)=>{INTRO.t.push(setTimeout(()=>{f.classList.add('on');const v=f.querySelector('video');vidPlay(v);const old=pre[s-2];if(old&&p===0)old.forEach(o=>{o.remove()})},p*160))});
+ const run=s=>{prep(s);pre[s].forEach((f,p)=>{INTRO.t.push(setTimeout(()=>{f.classList.add('on');const v=f.querySelector('video');vidPlay(v);const old=pre[s-2];if(old&&p===0)old.forEach(o=>{o.remove()})},s===0?0:p*160))});
   INTRO.t.push(setTimeout(()=>{if(pre[s+1]===undefined&&s+1<steps)prep(s+1)},step-1400))};
- for(let s=0;s<steps;s++)INTRO.t.push(setTimeout(()=>run(s),s===0?300:s*step));
+ for(let s=0;s<steps;s++)INTRO.t.push(setTimeout(()=>run(s),s*step));
  INTRO.t.push(setTimeout(()=>el.classList.add('sm'),2000));
  INTRO.t.push(setTimeout(()=>el.classList.add('tg'),Math.max(2600,cfg.secs*1000-3200)));
  INTRO.t.push(setTimeout(introEnd,cfg.secs*1000+400))}
@@ -5594,12 +5594,12 @@ renderPublic=function(){ensureDemo();_rp10();try{demoPanels();renderFooter()}cat
 
 /* som na entrada */
 INTRO.snd=false;
-function introSnd(on){INTRO.snd=on;const b=$('#inSnd');if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Som ligado':'Ativar som'}
+function introSnd(on){INTRO.snd=on;const b=$('#inSnd');if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.title=on?'Desligar o som':'Ligar o som'}
  const cols=[...document.querySelectorAll('#inV .in-col')],mid=cols[cols.length>1?1:0];cols.forEach(c=>c.querySelectorAll('video').forEach(v=>{v.muted=!(on&&c===mid)}));
  if(on)try{const v=mid&&mid.querySelector('.in-f.on video');if(v&&v.paused)v.play()}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#inSnd');if(b){introSnd(!INTRO.snd);e.stopPropagation()}},true);
 new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1&&INTRO.snd){const c=n.closest&&n.closest('.in-col');const cols=[...document.querySelectorAll('#inV .in-col')];if(c){const mid=cols[cols.length>1?1:0];n.querySelectorAll&&n.querySelectorAll('video').forEach(v=>{v.muted=c!==mid})}}}))}).observe(document.body,{childList:true,subtree:true});
-(function(){const _ip=introPlay;introPlay=function(force){if(force&&navigator.userActivation&&navigator.userActivation.hasBeenActive)INTRO.snd=true;else if(!force)INTRO.snd=false;_ip(force);setTimeout(()=>{const b=$('#inSnd');if(b){b.classList.toggle('on',INTRO.snd);b.setAttribute('aria-pressed',INTRO.snd);b.querySelector('span').textContent=INTRO.snd?'Som ligado':'Ativar som'}if(INTRO.snd)introSnd(true)},450)}})();
+(function(){const _ip=introPlay;introPlay=function(force){if(force&&navigator.userActivation&&navigator.userActivation.hasBeenActive)INTRO.snd=true;else if(!force)INTRO.snd=false;_ip(force);setTimeout(()=>{const b=$('#inSnd');if(b){b.classList.toggle('on',INTRO.snd);b.setAttribute('aria-pressed',INTRO.snd);b.title=INTRO.snd?'Desligar o som':'Ligar o som'}if(INTRO.snd)introSnd(true)},450)}})();
 
 /* rodapé */
 var LEG={
@@ -5681,8 +5681,21 @@ html.prumo-so-site .view:not(#v-site){display:none!important}
 html.prumo-so-site .nav,html.prumo-so-site body.has-nbar .nav{top:0!important}
 html.prumo-so-site .notices,html.prumo-so-site #navMenu{top:0!important}
 /* Modo "só a gestão" (?vista=gestao): usado na tela Desempenho do Prumo. Só Proprietário, Profissional e WhatsApp; o site público, o editor, o link e a revisão da spec ficam de fora. */
+html.prumo-gestao #demo{display:none!important}
+html.prumo-gestao main.view,html.prumo-gestao #v-wa{padding-top:0!important}
+html.prumo-gestao .shell{min-height:100vh}
+html.prumo-gestao .side{top:0;height:100vh}
+html.prumo-gestao .insp{top:0}
 html.prumo-gestao #demo .tab[data-view="site"],html.prumo-gestao #demo .tab[data-view="editor"],html.prumo-gestao #demo .tab[data-view="share"],html.prumo-gestao #demo .tab[data-view="spec"],html.prumo-gestao #demo [data-act="intro"],html.prumo-gestao #demo b{display:none!important}
 html.prumo-gestao #intro{display:none!important}
+/* Entrada sem vão: o primeiro quadro aparece de uma vez (com o pôster), o botão de som é só um ícone e a saída é só um fade. */
+.intro.out{transform:none!important;transition:opacity .45s ease!important}
+.in-f.pri{clip-path:inset(0 0 0 0)!important;transition:none!important}
+.in-f{background:#0b0a09 center/cover no-repeat}
+.in-snd{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:50%!important;bottom:22px!important;left:max(16px,3vw);right:auto!important}
+.in-snd svg{width:22px;height:22px}
+.in-snd .off-x{display:inline}.in-snd.on .off-x{display:none}
+.in-snd .on-w{display:none}.in-snd.on .on-w{display:inline}
 html.prumo-fonte .hx-h,html.prumo-fonte h2.big{font-family:var(--prumo-fonte-titulos)!important}
 </style>
 <script id="prumo-incorporado">
@@ -5717,7 +5730,17 @@ html.prumo-fonte .hx-h,html.prumo-fonte h2.big{font-family:var(--prumo-fonte-tit
     if(e.source!==parent||!e.data||e.data.tipo!=='prumo-configuracao')return;
     aplicar(e.data);
   });
-  if(parent!==window)try{parent.postMessage({tipo:'prumo-pronto'},'*')}catch(e){}
+  /* Gestão dentro do Desempenho: o Prumo troca de tela e simula o relógio por mensagem, sem a barra do protótipo. */
+  function relogio(){try{var c=document.getElementById('clock');if(parent!==window)parent.postMessage({tipo:'prumo-relogio',texto:c?c.textContent:''},'*')}catch(e){}}
+  window.addEventListener('message',function(e){
+    if(e.source!==parent||!e.data||e.data.tipo!=='prumo-gestao')return;
+    try{
+      if(['owner','barber','wa'].indexOf(e.data.vista)>=0)show(e.data.vista);
+      if(['adv5','adv30','reset'].indexOf(e.data.acao)>=0){var b=document.querySelector('#demo [data-act="'+e.data.acao+'"]');if(b)b.click()}
+    }catch(x){console.error('prumo-gestao',x)}
+    setTimeout(relogio,50);
+  });
+  if(parent!==window)try{parent.postMessage({tipo:'prumo-pronto'},'*');setTimeout(relogio,300)}catch(e){}
 })();
 </script>
 </body></html>

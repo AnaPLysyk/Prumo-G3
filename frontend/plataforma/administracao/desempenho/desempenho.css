@@ -125,3 +125,8 @@ body:has(.des-painel) .barra-conta{visibility:hidden}
 
 .des-gestao{display:flex;flex-direction:column;gap:8px}
 .des-gestao__quadro{display:block;width:100%;height:max(720px,calc(100svh - 230px));border:1px solid var(--des-linha,#1b2745);border-radius:10px;background:#05070f}
+.des-gestao__barra{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.des-gestao__vistas{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.des-gestao__vistas button{min-height:34px;padding:4px 12px;border:1px solid var(--des-linha,#27375f);border-radius:8px;background:transparent;color:inherit;font:600 12px inherit;cursor:pointer}
+.des-gestao__vistas button[aria-pressed='true']{background:#6ea8ff;border-color:#6ea8ff;color:#04101f}
+.des-gestao__relogio{font:700 13px ui-monospace,monospace;padding:0 6px}

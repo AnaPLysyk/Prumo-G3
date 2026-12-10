@@ -75,11 +75,19 @@ test('protótipo: modo só o site começa no topo e modo gestão abre o painel d
     await expect(pagina.locator('#v-owner')).toBeVisible({ timeout: 30_000 })
     await expect(pagina.locator('#v-site')).toBeHidden()
     await expect(pagina.locator('#intro')).toBeHidden()
-    const abas = pagina.locator('#demo .tab:visible')
-    await expect(abas).toHaveText(['2 · Proprietário', '3 · Profissional', '4 · WhatsApp'])
+    // Sem a barra do protótipo: quem troca de tela é o Prumo (por mensagem), e o horário simulado volta como resposta.
+    await expect(pagina.locator('#demo')).toBeHidden()
+    expect((await pagina.locator('#ownSide').boundingBox())!.y).toBeLessThanOrEqual(1)
     await expect(pagina.locator('#ownSide button, #ownSide a, #ownSide [data-p]').first()).toBeVisible()
-    await abas.nth(1).click()
+    await pagina.evaluate(() => window.postMessage({ tipo: 'prumo-gestao', vista: 'barber' }, '*'))
     await expect(pagina.locator('#v-barber')).toBeVisible()
+    await pagina.evaluate(() => window.postMessage({ tipo: 'prumo-gestao', vista: 'wa' }, '*'))
+    await expect(pagina.locator('#v-wa')).toBeVisible()
+    const antes = await pagina.locator('#clock').textContent()
+    await pagina.evaluate(() => window.postMessage({ tipo: 'prumo-gestao', acao: 'adv30' }, '*'))
+    await expect.poll(() => pagina.locator('#clock').textContent()).not.toBe(antes)
+    await pagina.evaluate(() => window.postMessage({ tipo: 'prumo-gestao', vista: 'owner' }, '*'))
+    await expect(pagina.locator('#v-owner')).toBeVisible()
   } finally {
     await contexto.close()
   }

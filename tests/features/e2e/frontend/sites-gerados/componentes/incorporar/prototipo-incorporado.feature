@@ -31,4 +31,4 @@ Funcionalidade: Protótipo incorporado no site
     Dado o protótipo aberto em "só o site" e depois em "gestão"
     Quando a página carrega
     Então o cabeçalho do site começa no topo, sem o vão da barra de simulação
-    E a gestão abre no Proprietário, sem o site público, a entrada nem o editor, com Proprietário, Profissional e WhatsApp
+    E a gestão abre no Proprietário, sem a barra do protótipo, o site público, a entrada nem o editor, e troca para Profissional, WhatsApp e o horário simulado por mensagem do Prumo

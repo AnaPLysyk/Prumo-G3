@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-10T22:50:58.345Z",
+  "geradoEm": "2026-12-10T22:59:27.051Z",
   "medido": {
     "arquivos": 168,
     "casos": 892,
-    "assercoes": 6750,
-    "linhas": 26220,
+    "assercoes": 6754,
+    "linhas": 26228,
     "rotasCitadas": 98,
     "caminhosRegistrados": 99,
     "operacoesRegistradas": 114,
@@ -43,8 +43,8 @@
     "playwright": {
       "arquivos": 59,
       "casos": 286,
-      "assercoes": 2823,
-      "linhas": 11655
+      "assercoes": 2827,
+      "linhas": 11663
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -146,7 +146,7 @@
     "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/passarela-humana.spec.ts": "57055f6ed7954c35",
     "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/passarela-video.spec.ts": "eceecf392cc84691",
     "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/performance-avatar.spec.ts": "705f9004ca77dbf9",
-    "tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts": "892eff168e5947af",
+    "tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts": "db125a396f762fc8",
     "tests/steps/e2e/frontend/sites-gerados/demonstracoes/prumo-qa/demonstracao-prumo-qa-direta.spec.ts": "b7e6c293c688c788",
     "tests/steps/e2e/frontend/sites-gerados/demonstracoes/prumo-qa/demonstracao-prumo-qa-real.spec.ts": "7674dcac9ae9a779",
     "tests/steps/e2e/frontend/sites-gerados/demonstracoes/prumo-qa/documentacao-prumo-qa.spec.ts": "2de77ad94ff472af",
@@ -2169,8 +2169,8 @@
         "arquivo": "tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts",
         "natureza": "playwright",
         "casos": 2,
-        "assercoes": 28,
-        "linhas": 87,
+        "assercoes": 32,
+        "linhas": 95,
         "metodos": [
           "GET",
           "POST",
