@@ -1366,6 +1366,17 @@ html.modo-previa-publicacao .barra-conta { display: none; }
 .barra-conta-seguranca.barra-leve .barra-sair { color: #9aa8c2; }
 .barra-leve details { padding-top: 8px; }
 
+/* Entrada do painel do site (desempenho hoje; agenda e configurações depois): botão cheio, não link. */
+.barra-conta-seguranca.barra-leve .barra-site-acoes .barra-site-painel {
+  padding: 6px 16px;
+  border-radius: var(--ds-raio-pilula, 999px);
+  background: var(--ds-acento, #6ea8ff);
+  color: var(--ds-acento-texto, #0b1424);
+  font-weight: 700;
+  text-align: center;
+}
+.barra-conta-seguranca.barra-leve .barra-site-acoes .barra-site-painel:hover:not(:disabled) { background: var(--ds-acento, #6ea8ff); text-decoration: none; filter: brightness(1.1); }
+
 .barra-sites .barra-site-excluir { color: #b88a8a; }
 .barra-sites .barra-site-novo { justify-self: start; margin-top: 4px; }
 

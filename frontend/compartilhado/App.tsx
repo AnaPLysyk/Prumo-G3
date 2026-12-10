@@ -579,7 +579,7 @@ function AreaDoUsuario({ aoSair }: { aoSair: () => void }) {
       {sessaoRevogada && !ocultarAvisoSessao && <div className="barra-sessao-revogada" role="alert"><span>Sua sessão expirou ou suas permissões mudaram. Entre novamente para continuar.</span><button type="button" onClick={entrarNovamente}>Entrar novamente</button><button type="button" aria-label="Fechar aviso de sessão" onClick={()=>setOcultarAvisoSessao(true)}>×</button></div>}
       {painelProfissional&&<Suspense fallback={<div role="status">Carregando agenda profissional...</div>}><AgendaProfissional aoFechar={()=>setPainelProfissional(false)}/></Suspense>}
       {painelAgenda&&agendaIntegrada&&<Suspense fallback={<div role="status">Carregando agenda...</div>}><GestaoAgenda key={meu.endereco} endereco={meu.endereco} agenda={agendaIntegrada} aoFechar={()=>setPainelAgenda(false)}/></Suspense>}
-      {siteDesempenho&&<Suspense fallback={<div role="status">Carregando desempenho?</div>}><Desempenho sites={sites} enderecoInicial={siteDesempenho} aoFechar={()=>setSiteDesempenho(null)}/></Suspense>}
+      {siteDesempenho&&<Suspense fallback={<div role="status">Carregando desempenho…</div>}><Desempenho sites={sites} enderecoInicial={siteDesempenho} aoFechar={()=>setSiteDesempenho(null)}/></Suspense>}
       {painelComercial && ehAdministradora && <Suspense fallback={<div className="comercial" role="status">Carregando Administrador…</div>}><Comercial aoFechar={() => setPainelComercial(false)} /></Suspense>}
       {painelSites && (
         <section className="barra-conta-seguranca barra-leve barra-sites" aria-label="Meus sites">
@@ -599,7 +599,7 @@ function AreaDoUsuario({ aoSair }: { aoSair: () => void }) {
                     {(atual || site.suspenso) && <small>{[atual && 'Editando', site.suspenso && situacao.texto].filter(Boolean).join(' · ')}</small>}
                   </div>
                   <div className="barra-site-acoes">
-                    <button type="button" onClick={()=>{setPainelSites(false);setPainelComercial(false);setSiteDesempenho(site.endereco)}}>Desempenho</button>
+                    <button type="button" className="barra-site-painel" onClick={()=>{setPainelSites(false);setPainelComercial(false);setSiteDesempenho(site.endereco)}}>Desempenho</button>
                     {!atual && <button type="button" onClick={() => abrirSite(site.endereco)}>Editar</button>}
                     {site.publicado && !site.suspenso && <a className="link-visitar-site" href={caminhoPublico(site.endereco)} target="_blank" rel="noopener noreferrer" title="Abrir como visitante" aria-label={`Visitar site público: ${nome}`}><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> Visitar</a>}
                     {sites.length > 1 && <button type="button" className="barra-site-excluir" onClick={() => excluirSite(site, nome)}>Excluir</button>}

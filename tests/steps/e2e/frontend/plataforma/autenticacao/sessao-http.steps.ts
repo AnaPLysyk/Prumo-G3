@@ -27,7 +27,7 @@ Quando('uma conta nova é criada e verificada pedindo sessão em cookie', async 
     const post = (path: string, data: unknown, extra = {}) => fetch('/api/v1/auth/' + path, {
       method: 'POST', headers: { 'Content-Type': 'application/json', ...extra }, body: JSON.stringify(data),
     })
-    const cadastro = await post('register', { nome: 'QA HTTP', email, password: 'senha-segura-123' })
+    const cadastro = await post('register', { nome: 'QA HTTP', email, password: SENHA_PADRAO })
     const resposta = await post('register/verify', { email, codigo: '123456' }, { 'x-prumo-session': 'cookie' })
     const sessao = await resposta.json()
     const headers = { 'x-prumo-session': 'cookie', 'x-prumo-session-id': sessao.sessionId }
