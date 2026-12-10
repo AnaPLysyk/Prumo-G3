@@ -1,13 +1,13 @@
 {
-  "geradoEm": "2026-12-10T18:29:03.011Z",
+  "geradoEm": "2026-12-10T18:50:05.397Z",
   "medido": {
-    "arquivos": 161,
-    "casos": 857,
-    "assercoes": 6513,
-    "linhas": 25558,
-    "rotasCitadas": 94,
-    "caminhosRegistrados": 95,
-    "operacoesRegistradas": 108,
+    "arquivos": 162,
+    "casos": 862,
+    "assercoes": 6536,
+    "linhas": 25627,
+    "rotasCitadas": 95,
+    "caminhosRegistrados": 96,
+    "operacoesRegistradas": 109,
     "citacoesInconclusivas": 23,
     "citacoesEsperandoAusencia": 3,
     "arquivosComRotasCondicionais": 8,
@@ -42,9 +42,9 @@
     },
     "playwright": {
       "arquivos": 57,
-      "casos": 281,
-      "assercoes": 2762,
-      "linhas": 11456
+      "casos": 282,
+      "assercoes": 2769,
+      "linhas": 11474
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -59,10 +59,10 @@
       "linhas": 8022
     },
     "unit-unidade": {
-      "arquivos": 67,
-      "casos": 277,
-      "assercoes": 1484,
-      "linhas": 5145
+      "arquivos": 68,
+      "casos": 281,
+      "assercoes": 1500,
+      "linhas": 5196
     }
   },
   "problemas": {
@@ -79,7 +79,7 @@
     "retries": 0,
     "mocks": 27,
     "rotasSoComMock": 0,
-    "duplicidade": 30
+    "duplicidade": 31
   },
   "hashes": {
     "tests/config/servidor-teste.ts": "eaceb01b829f2eab",
@@ -126,7 +126,7 @@
     "tests/steps/e2e/frontend/plataforma/editor/rascunho-e-publicacao.spec.ts": "ed667f98733a81f6",
     "tests/steps/e2e/frontend/plataforma/editor/recursos-do-editor-para-todas-as-contas.spec.ts": "180f78471b831f37",
     "tests/steps/e2e/frontend/plataforma/editor/selecao-em-lote.spec.ts": "6925636d55619a99",
-    "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts": "fc85b4fae6fcd21a",
+    "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts": "ed371dd27ee8ef2a",
     "tests/steps/e2e/frontend/plataforma/editor/textos-do-cabecalho-e-rodape.spec.ts": "2e0e2f4682166ee8",
     "tests/steps/e2e/frontend/plataforma/editor/troca-de-sites.spec.ts": "9c25328b8e642d81",
     "tests/steps/e2e/frontend/plataforma/paginas-publicas/exemplos-de-sites.steps.ts": "0a58dcb56120d3c9",
@@ -239,6 +239,7 @@
     "tests/steps/unitario/frontend/sites-gerados/componentes/missoes/missoes.test.mjs": "733a391a49e04db8",
     "tests/steps/unitario/frontend/sites-gerados/demonstracoes/prumo-qa/demonstracao-sem-dados-reais.test.mjs": "8ccc1843b3465424",
     "tests/steps/unitario/frontend/sites-gerados/demonstracoes/prumo-qa/narracao-demonstracao.test.mjs": "a6ed33245e4e4a02",
+    "tests/steps/unitario/frontend/sites-gerados/documento-do-site/ideias-de-layout.test.mjs": "ffee290c04a7d393",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/site-document.test.mjs": "7fac98612c42e9cd",
     "tests/steps/unitario/frontend/sites-gerados/renderizador/carga-publica-sem-repeticao.test.mjs": "62f29571c5c9fa34",
     "tests/steps/unitario/frontend/sites-gerados/renderizador/portfolio-profissional-publicado.test.mjs": "c2931d833557b770",
@@ -352,7 +353,8 @@
           "/api/v1/health",
           "/api/v1/me/sites",
           "/api/v1/me/sites/rascunho",
-          "/api/v1/sites/{endereco}"
+          "/api/v1/sites/{endereco}",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -782,7 +784,8 @@
           "/api/v1/me/servicos",
           "/api/v1/me/sites/rascunho",
           "/api/v1/planos",
-          "/api/v1/planos/campanha"
+          "/api/v1/planos/campanha",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [
@@ -1274,7 +1277,8 @@
           "200"
         ],
         "rotas": [
-          "/api/v1/me/sites/rascunho"
+          "/api/v1/me/sites/rascunho",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -1306,7 +1310,8 @@
           "/api/v1/auth/register",
           "/api/v1/auth/register/verify",
           "/api/v1/me/assistant",
-          "/api/v1/me/sites/rascunho"
+          "/api/v1/me/sites/rascunho",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [
@@ -1449,7 +1454,8 @@
           "200"
         ],
         "rotas": [
-          "/api/v1/exemplos"
+          "/api/v1/exemplos",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -1545,16 +1551,18 @@
       {
         "arquivo": "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts",
         "natureza": "playwright",
-        "casos": 24,
-        "assercoes": 251,
-        "linhas": 1253,
+        "casos": 25,
+        "assercoes": 258,
+        "linhas": 1271,
         "metodos": [
           "GET"
         ],
         "status": [
           "200"
         ],
-        "rotas": [],
+        "rotas": [
+          "/p/{endereco}"
+        ],
         "citacoesFora": [],
         "inconclusivas": [],
         "esperaAusencia": 0,
@@ -1588,7 +1596,8 @@
           "/api/v1/auth/register/verify",
           "/api/v1/me/sites",
           "/api/v1/me/sites/exemplo",
-          "/api/v1/me/sites/rascunho"
+          "/api/v1/me/sites/rascunho",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -1648,7 +1657,8 @@
         "status": [],
         "rotas": [
           "/api/v1/exemplos",
-          "/api/v1/sites/{endereco}"
+          "/api/v1/sites/{endereco}",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -1826,7 +1836,8 @@
           "/api/v1/auth/register/verify",
           "/api/v1/me/assistant",
           "/api/v1/me/assistant/publish",
-          "/api/v1/me/sites/rascunho"
+          "/api/v1/me/sites/rascunho",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [
@@ -1862,7 +1873,8 @@
           "/api/v1/me/assistant",
           "/api/v1/me/assistant/publish",
           "/api/v1/me/sites/rascunho",
-          "/api/v1/sites/{endereco}/assistant/messages"
+          "/api/v1/sites/{endereco}/assistant/messages",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [
@@ -1903,7 +1915,8 @@
           "/api/v1/me/sites",
           "/api/v1/me/sites/exemplo",
           "/api/v1/me/sites/rascunho",
-          "/api/v1/sites/{endereco}"
+          "/api/v1/sites/{endereco}",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -2314,7 +2327,8 @@
           "/api/v1/auth/register",
           "/api/v1/auth/register/verify",
           "/api/v1/me/sites/rascunho",
-          "/api/v1/planos"
+          "/api/v1/planos",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -2419,7 +2433,8 @@
         "metodos": [],
         "status": [],
         "rotas": [
-          "/api/v1/me/sites/rascunho"
+          "/api/v1/me/sites/rascunho",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -2476,7 +2491,8 @@
           "/api/v1/auth/logout",
           "/api/v1/exemplos",
           "/api/v1/me/sites/rascunho",
-          "/api/v1/sites/{endereco}"
+          "/api/v1/sites/{endereco}",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -2535,7 +2551,9 @@
           "GET"
         ],
         "status": [],
-        "rotas": [],
+        "rotas": [
+          "/p/{endereco}"
+        ],
         "citacoesFora": [],
         "inconclusivas": [],
         "esperaAusencia": 0,
@@ -2587,7 +2605,8 @@
           "/api/v1/me/sites/exemplo",
           "/api/v1/me/sites/rascunho",
           "/api/v1/sites/{endereco}",
-          "/api/v1/sites/{endereco}/assistant/messages"
+          "/api/v1/sites/{endereco}/assistant/messages",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [
@@ -2938,7 +2957,8 @@
         ],
         "status": [],
         "rotas": [
-          "/api/v1/exemplos"
+          "/api/v1/exemplos",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -3459,7 +3479,8 @@
           "/api/v1/me/sites/rascunho",
           "/api/v1/sites/{endereco}",
           "/api/v1/sites/{endereco}/assistant/messages",
-          "/api/v1/sites/{endereco}/contato"
+          "/api/v1/sites/{endereco}/contato",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -3501,7 +3522,8 @@
           "/api/v1/me/assinatura/pagamentos",
           "/api/v1/me/assinatura/pagamentos/{id}/informar",
           "/api/v1/me/sites/rascunho",
-          "/api/v1/sites/{endereco}"
+          "/api/v1/sites/{endereco}",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -4176,7 +4198,8 @@
           "/api/v1/me/sites/rascunho",
           "/api/v1/sites/{endereco}",
           "/api/v1/sites/{endereco}/assistant/messages",
-          "/api/v1/sites/{endereco}/contato"
+          "/api/v1/sites/{endereco}/contato",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -4327,7 +4350,8 @@
         "metodos": [],
         "status": [],
         "rotas": [
-          "/api/v1/sites/{endereco}"
+          "/api/v1/sites/{endereco}",
+          "/p/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -4944,6 +4968,29 @@
         "getImplicito": 0
       },
       {
+        "arquivo": "tests/steps/unitario/frontend/sites-gerados/documento-do-site/ideias-de-layout.test.mjs",
+        "natureza": "unit-unidade",
+        "casos": 4,
+        "assercoes": 16,
+        "linhas": 51,
+        "metodos": [],
+        "status": [],
+        "rotas": [],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": false,
+        "getImplicito": 0
+      },
+      {
         "arquivo": "tests/steps/unitario/frontend/sites-gerados/documento-do-site/site-document.test.mjs",
         "natureza": "unit-unidade",
         "casos": 12,
@@ -5108,7 +5155,8 @@
       "/api/v1/planos em 4 arquivos",
       "/api/v1/sites/{endereco} em 19 arquivos",
       "/api/v1/sites/{endereco}/assistant/messages em 5 arquivos",
-      "/api/v1/sites/{endereco}/contato em 4 arquivos"
+      "/api/v1/sites/{endereco}/contato em 4 arquivos",
+      "/p/{endereco} em 21 arquivos"
     ]
   }
 }

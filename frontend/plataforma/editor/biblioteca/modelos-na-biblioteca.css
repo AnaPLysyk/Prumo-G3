@@ -9,3 +9,11 @@
 .site-editor .modelos-trilho>li>button{font-size:.7rem;padding:4px;min-width:0;width:100%}
 .site-editor .modelos-trilho .modelo__estilos{display:flex;flex-wrap:wrap;gap:3px}
 .site-editor .modelos-trilho .modelo__estilos button{font-size:.64rem;padding:3px}
+
+/* Ideias de layout: opções de organização do site e seções marcáveis (cada uma com a área do Desempenho). */
+.site-editor .ideias-de-layout__opcoes{display:flex;flex-wrap:wrap;gap:4px}
+.site-editor .ideias-de-layout__opcoes button{font-size:.7rem;padding:4px 8px}
+.site-editor .ideias-de-layout__opcoes button[aria-checked=true]{font-weight:700}
+.site-editor .ideias-de-layout__nota{font-size:.7rem;margin:6px 0}
+.site-editor .ideias-de-layout__secoes{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px;font-size:.74rem}
+.site-editor .ideias-de-layout__secoes small{opacity:.7}

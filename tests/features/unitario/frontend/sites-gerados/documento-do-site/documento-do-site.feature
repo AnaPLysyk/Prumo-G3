@@ -5,7 +5,7 @@ Funcionalidade: Documento do site (o modelo de dados de qualquer site criado no 
   # Módulo: sites-gerados/documento-do-site
   # Tipo de teste: unitario · Camada: frontend
   # Objetivo: que o mesmo JSON sirva ao editor, à API e ao site publicado sem surpresas
-  # Cenários: 10 (identificados como CT-DOC-NNN; cada um lista em "# prova:" o teste que o executa)
+  # Cenários: 11 (identificados como CT-DOC-NNN; cada um lista em "# prova:" o teste que o executa)
   # Origem desta feature: dividida do documento documento-do-site.feature por tipo de teste e camada
   Como dona de um site (e como o editor e o renderizador que leem o documento)
   Quero que o documento do site nasça coerente, aceite edição sem inventar conteúdo e abra sites antigos sem mudá-los
@@ -103,6 +103,19 @@ Funcionalidade: Documento do site (o modelo de dados de qualquer site criado no 
     Dado uma seção "g3-produtos" sem acabamento e outra com campos vazios
     Então a primeira recebe "vitrine-de-paineis" e rótulo "02 / PRODUTOS"
     E a segunda mantém os valores vazios que a pessoa escolheu
+
+  @unitario @frontend @CT-DOC-011
+  Cenário: Barbearia oferece ideias de layout em vez de um site pronto
+    # prova: tests/steps/unitario/frontend/sites-gerados/documento-do-site/ideias-de-layout.test.mjs :: barbearia oferece ideias de layout diferentes entre si, e tipos sem ideias não oferecem nenhuma
+    # prova: tests/steps/unitario/frontend/sites-gerados/documento-do-site/ideias-de-layout.test.mjs :: toda seção de toda ideia existe no modelo da barbearia e tem área do Desempenho
+    # prova: tests/steps/unitario/frontend/sites-gerados/documento-do-site/ideias-de-layout.test.mjs :: a ideia respeita a ordem e só traz as seções marcadas, mantendo sempre a apresentação
+    # prova: tests/steps/unitario/frontend/sites-gerados/documento-do-site/ideias-de-layout.test.mjs :: a ideia mantém as cores da barbearia e muda só as variações de bloco
+    # por quê: escolher o tipo de negócio mostra formas de organizar o site, não o site de ninguém; cada seção diz que área do Desempenho alimenta, a apresentação é obrigatória e as cores do segmento são mantidas.
+    # origem: pedido do primeiro cliente comercial (Gunzel Barber): ideias de layout por tipo de negócio
+    Dado as ideias de layout da barbearia
+    Quando a pessoa escolhe uma ideia e desmarca seções
+    Então o site traz só as seções marcadas, na ordem da ideia, com a apresentação sempre presente
+    E as cores continuam as da barbearia
 
   Cenário: Os modelos G3 e Açaí carregam o acabamento nos próprios campos
     # prova: tests/steps/unitario/frontend/sites-gerados/documento-do-site/site-document.test.mjs :: os modelos G3 e Açaí preenchem os campos de acabamento sem depender dos identificadores antigos

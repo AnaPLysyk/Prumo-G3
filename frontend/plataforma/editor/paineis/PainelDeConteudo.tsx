@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import TrilhoVisual from './TrilhoVisual'
+import IdeiasDeLayout from './IdeiasDeLayout'
 import MiniaturaDeComponente from '../biblioteca/MiniaturaDeComponente'
 import '../biblioteca/modelos-na-biblioteca.css'
 import type {
@@ -12,6 +13,7 @@ import type {
   TipoDeSite,
   WebsiteDocument,
 } from '../../../sites-gerados/documento-do-site/modelo-site'
+import { criarSiteDaIdeia, type IdeiaDeLayout } from '../../../sites-gerados/documento-do-site/ideias-de-layout'
 import {
   MODELOS_DE_SITE,
   TIPOS_DE_SITE,
@@ -557,9 +559,16 @@ export default function PainelDeConteudo({ edicao, aoErrar, somenteModelos=false
   const [recipienteDoNovo, definirRecipienteDoNovo] = useState<string | null>(null)
   const arrastando = useRef<{ lista: 'secoes' | 'componentes' | 'paginas'; indice: number } | null>(null)
   const secoes = pagina?.secoes ?? []
+  // Tipo de negócio que abriu as ideias de layout (hoje: barbearia); vazio = lista de tipos.
+  const [ideiasDe, definirIdeiasDe] = useState('')
 
-  function aplicarModelo(tipo: TipoDeSite, estilo = '', segmento = '') {
-    const modelo = criarSite(tipo, segmento, site.nome, estilo)
+  function usarIdeia(ideia: IdeiaDeLayout, escolhidas: string[]) {
+    aplicarModelo('servicos', '', 'barbearia', criarSiteDaIdeia('servicos', 'barbearia', site.nome, ideia, escolhidas))
+    definirIdeiasDe('')
+  }
+
+  function aplicarModelo(tipo: TipoDeSite, estilo = '', segmento = '', pronto?: WebsiteDocument) {
+    const modelo = pronto ?? criarSite(tipo, segmento, site.nome, estilo)
     edicao.atualizarSite((atual) => ({
       ...atual,
       tipo,
@@ -928,9 +937,12 @@ export default function PainelDeConteudo({ edicao, aoErrar, somenteModelos=false
         <section className="bloco modelos" aria-label="Modelos prontos">
           <h2>Comece por um modelo pronto</h2>
           <p className="dica">Escolha um tipo: o site já nasce com seções, textos e cores de exemplo. Depois é só trocar pelos seus dados.</p>
+          {ideiasDe === 'barbearia' ? (
+            <IdeiasDeLayout tipo="servicos" segmento="barbearia" rotulo="Barbearia" aoUsar={usarIdeia} aoVoltar={() => definirIdeiasDe('')} />
+          ) : (
           <TrilhoVisual lista rotulo="Modelos prontos" classe="modelos-trilho">
             <li>
-              <button type="button" onClick={() => aplicarModelo('servicos', '', 'barbearia')}>
+              <button type="button" onClick={() => definirIdeiasDe('barbearia')}>
                 <span className="modelo__miniatura modelo__miniatura--servicos" aria-hidden="true" style={{ ['--m1' as string]: '#f5e8d3', ['--m2' as string]: '#c9a467', ['--m3' as string]: '#151412' }}><i /><i /><i /><i /></span>
                 Barbearia
               </button>
@@ -961,6 +973,7 @@ export default function PainelDeConteudo({ edicao, aoErrar, somenteModelos=false
               )
             })}
           </TrilhoVisual>
+          )}
         </section>
       )}
 

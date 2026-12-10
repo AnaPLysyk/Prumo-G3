@@ -7,7 +7,7 @@ Funcionalidade: O criador de sites monta qualquer tipo de negócio sem herdar da
   # Módulo: plataforma/editor
   # Tipo de teste: e2e · Camada: frontend
   # Objetivo: ter um site meu, diferente do de outras pessoas, sem sobras do portfólio profissional da Ana
-  # Cenários: 11 (identificados como CT-EDT-NNN; cada um lista em "# prova:" o teste que o executa)
+  # Cenários: 12 (identificados como CT-EDT-NNN; cada um lista em "# prova:" o teste que o executa)
   # Origem desta feature: dividida do documento editor-no-navegador-site-builder.feature por tipo de teste e camada
   Como dona de um negócio (açaí, loja, serviço, produto, instituição)
   Quero escolher tipo e segmento, editar o texto direto na prévia e mudar o visual pelo painel
@@ -130,6 +130,18 @@ Funcionalidade: O criador de sites monta qualquer tipo de negócio sem herdar da
     Então as 5 assinaturas visuais são todas diferentes e há pelo menos 4 composições
     Quando escolhe 6 combinações de paleta, fonte, hero, cards, botões e fundo na mesma landing
     Então as 6 assinaturas são distintas e as seções e componentes continuam os mesmos, na mesma ordem
+
+  # prova: tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts :: barbearia mostra ideias de layout, deixa escolher as seções e só então monta o site
+  # por quê: escolher "Barbearia" não monta o site na hora: abre as ideias de layout, cada seção mostra a área do
+  #   Desempenho que alimenta, a apresentação é obrigatória e só "Usar este layout" monta as seções marcadas.
+  # origem: pedido do primeiro cliente comercial (Gunzel Barber): ideias de layout por tipo de negócio
+
+  @e2e @frontend @CT-EDT-134
+  Cenário: Barbearia abre ideias de layout e monta só as seções escolhidas
+    Quando a pessoa escolhe "Barbearia" em "Modelos prontos"
+    Então nenhuma seção é montada e aparecem 4 ideias de layout com a área do Desempenho de cada seção
+    Quando escolhe "Direto ao ponto", desmarca "Localização e contato" e usa o layout
+    Então o site tem 3 seções e a região "Modelos prontos" desaparece
 
   # prova: tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts :: modelo pronto, logotipo e WhatsApp: o site já nasce preenchido e o botão leva ao WhatsApp
   # por quê: ao escolher "Cardápio" em "Modelos prontos" o site nasce preenchido e o bloco de

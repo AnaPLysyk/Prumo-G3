@@ -575,6 +575,24 @@ test('CT08: tipos e segmentos diferentes produzem composições realmente difere
   expect(composicoes.size).toBeGreaterThanOrEqual(4)
 })
 
+test('barbearia mostra ideias de layout, deixa escolher as seções e só então monta o site', async ({ page }) => {
+  await abrirEditor(page)
+  const modelos = page.getByRole('region', { name: 'Modelos prontos' })
+  await modelos.getByRole('button', { name: 'Barbearia' }).click()
+  // Escolher o tipo não monta nada: abre as ideias, e cada seção diz que área do Desempenho alimenta.
+  await expect(page.locator('.site-renderer__secao')).toHaveCount(0)
+  const ideias = page.getByRole('region', { name: 'Ideias de layout para Barbearia' })
+  await expect(ideias.getByRole('radio')).toHaveCount(4)
+  await expect(ideias.getByText('Agenda e WhatsApp')).toBeVisible()
+  await ideias.getByRole('radio', { name: 'Direto ao ponto' }).click()
+  await expect(ideias.getByRole('checkbox')).toHaveCount(4)
+  await expect(ideias.getByRole('checkbox').first()).toBeDisabled()
+  await ideias.getByRole('checkbox', { name: /Localização e contato/ }).uncheck()
+  await ideias.getByRole('button', { name: 'Usar este layout' }).click()
+  await expect(page.locator('.site-renderer__secao')).toHaveCount(3)
+  await expect(page.getByRole('region', { name: 'Modelos prontos' })).toHaveCount(0)
+})
+
 test('modelo pronto, logotipo e WhatsApp: o site já nasce preenchido e o botão leva ao WhatsApp', async ({ page }) => {
   await abrirEditor(page)
   await page.getByRole('region', { name: 'Modelos prontos' }).getByRole('button', { name: 'Cardápio' }).click()
