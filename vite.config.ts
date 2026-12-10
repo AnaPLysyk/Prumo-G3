@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react'
 
 // Tudo do front mora em frontend/. O protótipo e seus módulos não são importados pelo React,
 // então são copiados como estão para build/frontend (em desenvolvimento o Vite já os serve de frontend/).
-const arquivosDoPrototipo = ['prototipo.html', 'portfolio-social.png', 'plataforma', 'sites-gerados', 'compartilhado']
+const arquivosDoPrototipo = ['prototipo.html', 'portfolio-social.png', 'plataforma', 'sites-gerados', 'compartilhado', 'prototipos']
 const diretorioFrontend = fileURLToPath(new URL('./frontend/', import.meta.url))
 const pastaSaida = process.env.NODE_ENV === 'test' && process.env.G3_DIST_TESTE ? resolve(process.env.G3_DIST_TESTE) : resolve(diretorioFrontend, '../build/frontend')
 

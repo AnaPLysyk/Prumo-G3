@@ -46,9 +46,9 @@ test('semear sem senha ou com senha curta não cria a conta', async () => {
 
 test('semear cria a conta já verificada e em demonstração comercial, e é idempotente', async () => {
   const primeira = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', senha: SENHA })
-  assert.deepEqual(primeira, { email: EMAIL, contaCriada: true, demonstracaoIniciada: true, siteMontado: true })
+  assert.deepEqual(primeira, { email: EMAIL, contaCriada: true, demonstracaoIniciada: true, siteMontado: true, prototipoCriado: false })
   const segunda = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', senha: 'outra-senha-qualquer' })
-  assert.deepEqual(segunda, { email: EMAIL, contaCriada: false, demonstracaoIniciada: false, siteMontado: false })
+  assert.deepEqual(segunda, { email: EMAIL, contaCriada: false, demonstracaoIniciada: false, siteMontado: false, prototipoCriado: false })
 
   // A senha da primeira criação continua valendo; o script nunca troca senha de conta existente.
   const login = await app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { email: EMAIL, password: SENHA } })
@@ -112,6 +112,7 @@ test('com CLIENTE_SITE=gunzel o rascunho só de modelo vira o site do Gunzel, e 
   const lerSite = async () => (await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: auth(cliente.accessToken) })).json()
   const troca = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', modelo: 'gunzel' })
   assert.equal(troca.siteMontado, true)
+  assert.equal(troca.prototipoCriado, true, 'a primeira semeadura do Gunzel também cria o site do protótipo')
   let rascunho = await lerSite()
   assert.equal(rascunho.conteudo.website.nome, 'Gunzel Barber')
   assert.equal(rascunho.conteudo.website.paginas[0].secoes[0].id, 'gunzel-inicio')
@@ -124,4 +125,16 @@ test('com CLIENTE_SITE=gunzel o rascunho só de modelo vira o site do Gunzel, e 
   assert.equal(salvo.statusCode, 200, salvo.body)
   const mista = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', modelo: 'gunzel' })
   assert.equal(mista.siteMontado, false, 'rascunho com trabalho da pessoa não é trocado')
+})
+
+test('o segundo site da conta abre o protótipo, fica em rascunho e não é recriado nas semeaduras seguintes', async () => {
+  const usuario = await repositorio.buscarUsuarioPorEmail(EMAIL)
+  const sites = await repositorio.listarPortfoliosDoUsuario(usuario.id)
+  const proto = sites.filter((site) => site.conteudo.website?.nome === 'Gunzel Barber · Protótipo v36')
+  assert.equal(proto.length, 1, 'um único site do protótipo, criado na primeira semeadura')
+  const botao = proto[0].conteudo.website.paginas[0].secoes[0].componentes.find((item) => item.tipo === 'botao')
+  assert.equal(botao.link, 'https://prumog3.onrender.com/prototipos/gunzel-barber.html')
+  const repetido = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', modelo: 'gunzel' })
+  assert.equal(repetido.prototipoCriado, false)
+  assert.equal((await repositorio.listarPortfoliosDoUsuario(usuario.id)).length, sites.length)
 })

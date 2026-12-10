@@ -17,7 +17,9 @@ import { criarHashSenha } from '../../plataforma/autenticacao/servico-autenticac
 import { criarPortfolioInicial, RepositorioPlataformaPostgres, type RepositorioPlataforma } from '../../compartilhado/banco/repositorio-plataforma.js'
 import { criarPortfolioInicialEmBranco } from './semente-portfolio.js'
 import { ServicoAssinaturas } from '../../plataforma/assinaturas/servico-assinaturas.js'
+import { LIMITE_DE_SITES_POR_CONTA } from '../publicacao/servico-usuario.js'
 import { criarSiteDaIdeia, ideiasDeLayout } from '../../../frontend/sites-gerados/documento-do-site/ideias-de-layout.js'
+import { criarComponente, criarSite } from '../../../frontend/sites-gerados/documento-do-site/modelo-site.js'
 import { criarSiteGunzelBarber } from '../../../frontend/sites-gerados/modelos/modelo-gunzel-barber.js'
 
 export interface ClienteEmDemonstracao {
@@ -26,6 +28,28 @@ export interface ClienteEmDemonstracao {
   demonstracaoIniciada: boolean
   // O rascunho do site foi montado com a ideia de layout da barbearia (só quando estava vazio; nunca publica).
   siteMontado: boolean
+  // O segundo site, que abre o protótipo v36, foi criado agora (já existindo, não é recriado).
+  prototipoCriado: boolean
+}
+
+// O protótipo é um arquivo estático do próprio serviço (frontend/prototipos/gunzel-barber.html, copiado no build).
+const URL_DO_PROTOTIPO = 'https://prumog3.onrender.com/prototipos/gunzel-barber.html'
+const NOME_DO_SITE_DO_PROTOTIPO = 'Gunzel Barber · Protótipo v36'
+
+// Cria, uma única vez, o segundo site da conta: uma página com o botão que abre o protótipo. Rascunho, para publicar depois.
+async function semearSiteDoPrototipo(repositorio: RepositorioPlataforma, usuarioId: string, url: string) {
+  const sites = await repositorio.listarPortfoliosDoUsuario(usuarioId)
+  if (sites.some((site) => site.conteudo.website?.nome === NOME_DO_SITE_DO_PROTOTIPO)) return false
+  if (sites.length >= LIMITE_DE_SITES_POR_CONTA) throw new Error(`A conta já tem ${LIMITE_DE_SITES_POR_CONTA} sites (o limite): não deu para criar o site do protótipo.`)
+  const base = criarSite('servicos', 'barbearia', NOME_DO_SITE_DO_PROTOTIPO)
+  const botao = { ...criarComponente('botao'), exemplo: false, titulo: 'Abrir o protótipo', link: url }
+  const titulo = { ...criarComponente('titulo'), exemplo: false, titulo: 'GUNZEL BARBER · PROTÓTIPO' }
+  const texto = { ...criarComponente('texto'), exemplo: false, texto: 'Site completo montado com a Gunzel: agenda, carteira de fidelidade, avaliações e painel de Desempenho, com dados simulados. Abra para avaliar.' }
+  const website = { ...base, paginas: [{ ...base.paginas[0], secoes: [{ id: 'gunzel-prototipo', titulo: 'Protótipo', visivel: true, componentes: [titulo, texto, botao] }] }] }
+  const novo = criarPortfolioInicial(usuarioId, `gunzel-prototipo-${randomUUID().slice(0, 8)}`, criarPortfolioInicialEmBranco())
+  await repositorio.criarPortfolio(novo)
+  await repositorio.salvarPortfolio(usuarioId, novo.revisao, { ...novo.conteudo, website }, 'rascunho', novo.endereco)
+  return true
 }
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -33,7 +57,7 @@ const SENHA_MINIMA = 8
 
 export async function semearClienteEmDemonstracao(
   repositorio: RepositorioPlataforma,
-  { email, nome, senha, modelo = 'barbearia', justificativa = 'Primeiro cliente comercial: demonstração antes da compra' }: { email: string; nome: string; senha?: string; modelo?: string; justificativa?: string },
+  { email, nome, senha, modelo = 'barbearia', urlDoPrototipo = URL_DO_PROTOTIPO, justificativa = 'Primeiro cliente comercial: demonstração antes da compra' }: { email: string; nome: string; senha?: string; modelo?: string; urlDoPrototipo?: string; justificativa?: string },
 ): Promise<ClienteEmDemonstracao> {
   const enderecoDeEmail = email.trim().toLowerCase()
   if (!EMAIL_VALIDO.test(enderecoDeEmail)) throw new Error('Informe um e-mail válido em --email=.')
@@ -85,7 +109,9 @@ export async function semearClienteEmDemonstracao(
     await repositorio.salvarPortfolio(usuario.id, portfolio.revisao, { ...portfolio.conteudo, website: site }, 'rascunho')
     siteMontado = true
   }
-  return { email: enderecoDeEmail, contaCriada, demonstracaoIniciada, siteMontado }
+  // Com o site do Gunzel, a conta também ganha um segundo site (rascunho) que leva ao protótipo v36 completo.
+  const prototipoCriado = modelo === 'gunzel' ? await semearSiteDoPrototipo(repositorio, usuario.id, urlDoPrototipo) : false
+  return { email: enderecoDeEmail, contaCriada, demonstracaoIniciada, siteMontado, prototipoCriado }
 }
 
 // --email= e --nome= mandam; sem eles valem CLIENTE_EMAIL e CLIENTE_NOME.
@@ -113,7 +139,7 @@ async function executarPelaLinhaDeComando() {
   const repositorio = new RepositorioPlataformaPostgres(urlDoBanco)
   try {
     const resultado = await semearClienteEmDemonstracao(repositorio, { email, nome, modelo, senha: process.env.CLIENTE_SENHA })
-    console.log(`${resultado.email}: conta ${resultado.contaCriada ? 'criada' : 'já existia'}; demonstração comercial ${resultado.demonstracaoIniciada ? 'iniciada' : 'já estava definida'}; rascunho do site ${resultado.siteMontado ? 'montado' : 'mantido como estava'}.`)
+    console.log(`${resultado.email}: conta ${resultado.contaCriada ? 'criada' : 'já existia'}; demonstração comercial ${resultado.demonstracaoIniciada ? 'iniciada' : 'já estava definida'}; rascunho do site ${resultado.siteMontado ? 'montado' : 'mantido como estava'}${resultado.prototipoCriado ? '; site do protótipo criado' : ''}.`)
   } catch (erro) {
     console.error(erro instanceof Error ? erro.message : erro)
     process.exitCode = 1
