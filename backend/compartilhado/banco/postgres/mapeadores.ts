@@ -86,6 +86,7 @@ export const mapearPagamento = (linha: any): Pagamento => ({
 
 export const mapearCortesia = (linha: any): Cortesia => ({
   id: linha.id,
+  tipo: linha.tipo === 'demonstracao_comercial' ? 'demonstracao_comercial' : 'cortesia',
   usuarioId: linha.usuario_id,
   limiteSitesPublicados: linha.limite_sites_publicados,
   justificativa: linha.justificativa,

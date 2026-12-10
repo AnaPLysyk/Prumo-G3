@@ -7833,6 +7833,7 @@ paths:
                         - cortesias
                         - periodoGratuito
                         - suspenso
+                        - demonstracaoComercial
                       properties:
                         id:
                           type: string
@@ -8040,6 +8041,13 @@ paths:
                                 type: string
                                 format: uuid
                                 description: Identificador interno, não credencial.
+                              tipo:
+                                type: string
+                                enum:
+                                  - cortesia
+                                  - demonstracao_comercial
+                                description: demonstracao_comercial = conta testando tudo antes de confirmar a
+                                  compra.
                               limiteSitesPublicados:
                                 type: integer
                                 minimum: 1
@@ -8085,6 +8093,10 @@ paths:
                           nullable: true
                         suspenso:
                           type: boolean
+                        demonstracaoComercial:
+                          type: boolean
+                          description: "Conta em demonstração comercial: usa tudo e aguarda a confirmação
+                            da compra."
                   total:
                     type: integer
                     minimum: 0
@@ -8237,6 +8249,7 @@ paths:
                   - cortesias
                   - periodoGratuito
                   - suspenso
+                  - demonstracaoComercial
                   - sessoesAtivas
                   - sites
                   - acoes
@@ -8447,6 +8460,13 @@ paths:
                           type: string
                           format: uuid
                           description: Identificador interno, não credencial.
+                        tipo:
+                          type: string
+                          enum:
+                            - cortesia
+                            - demonstracao_comercial
+                          description: demonstracao_comercial = conta testando tudo antes de confirmar a
+                            compra.
                         limiteSitesPublicados:
                           type: integer
                           minimum: 1
@@ -8492,6 +8512,10 @@ paths:
                     nullable: true
                   suspenso:
                     type: boolean
+                  demonstracaoComercial:
+                    type: boolean
+                    description: "Conta em demonstração comercial: usa tudo e aguarda a confirmação
+                      da compra."
                   sessoesAtivas:
                     type: integer
                     minimum: 0
@@ -8598,6 +8622,8 @@ paths:
                           enum:
                             - cortesia_concedida
                             - cortesia_revogada
+                            - demonstracao_concedida
+                            - compra_confirmada
                             - plano_alterado
                             - pix_alterado
                             - pagamento_confirmado
@@ -16239,6 +16265,7 @@ paths:
                     - cortesias
                     - periodoGratuito
                     - suspenso
+                    - demonstracaoComercial
                   properties:
                     id:
                       type: string
@@ -16446,6 +16473,13 @@ paths:
                             type: string
                             format: uuid
                             description: Identificador interno, não credencial.
+                          tipo:
+                            type: string
+                            enum:
+                              - cortesia
+                              - demonstracao_comercial
+                            description: demonstracao_comercial = conta testando tudo antes de confirmar a
+                              compra.
                           limiteSitesPublicados:
                             type: integer
                             minimum: 1
@@ -16491,6 +16525,10 @@ paths:
                       nullable: true
                     suspenso:
                       type: boolean
+                    demonstracaoComercial:
+                      type: boolean
+                      description: "Conta em demonstração comercial: usa tudo e aguarda a confirmação
+                        da compra."
         "401":
           description: Precisa fazer login ou o token não é mais válido.
           content:
@@ -16823,6 +16861,13 @@ paths:
                     type: string
                     format: uuid
                     description: Identificador interno, não credencial.
+                  tipo:
+                    type: string
+                    enum:
+                      - cortesia
+                      - demonstracao_comercial
+                    description: demonstracao_comercial = conta testando tudo antes de confirmar a
+                      compra.
                   limiteSitesPublicados:
                     type: integer
                     minimum: 1
@@ -16918,6 +16963,352 @@ paths:
       externalDocs:
         description: Abrir o arquivo responsável no GitHub (dev)
         url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+  /api/v1/admin/comercial/clientes/{id}/demonstracao:
+    post:
+      summary: Inicia a demonstração comercial da conta
+      tags:
+        - Comercial
+      description: >-
+        🔒 **Precisa de login.**
+
+
+        Somente administradora. A conta passa a usar tudo (até 5 sites
+        publicados) sem pagamento, até a compra ser confirmada. É uma cortesia
+        com tipo `demonstracao_comercial`: uma ativa por conta (409 se já
+        existir) e fica registrado quem iniciou.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `POST
+        /api/v1/admin/comercial/clientes/{id}/demonstracao`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `justificativa` (obrigatório, string)
+
+
+        **Respostas possíveis:** 201, 400, 401, 403, 404, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - justificativa
+              additionalProperties: false
+              properties:
+                justificativa:
+                  type: string
+                  minLength: 5
+                  maxLength: 300
+                  example: "Primeiro cliente: site pronto para demonstração"
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          in: path
+          name: id
+          required: true
+      security: *a1
+      responses:
+        "201":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - id
+                  - usuarioId
+                  - limiteSitesPublicados
+                  - justificativa
+                  - concedidaEm
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    description: Identificador interno, não credencial.
+                  usuarioId:
+                    type: string
+                    format: uuid
+                    description: Identificador interno, não credencial.
+                  tipo:
+                    type: string
+                    enum:
+                      - cortesia
+                      - demonstracao_comercial
+                    description: demonstracao_comercial = conta testando tudo antes de confirmar a
+                      compra.
+                  limiteSitesPublicados:
+                    type: integer
+                    minimum: 1
+                    maximum: 5
+                  justificativa:
+                    type: string
+                  concedidaPor:
+                    type: string
+                    format: uuid
+                    description: Administradora que concedeu; ausente na cortesia de transição.
+                  concedidaEm:
+                    type: string
+                    format: date-time
+                  revogadaEm:
+                    type: string
+                    format: date-time
+                  revogadaPor:
+                    type: string
+                    format: uuid
+                    description: Identificador interno, não credencial.
+                  justificativaRevogacao:
+                    type: string
+        "400":
+          description: Algum dado enviado está incorreto ou faltando.
+          content:
+            application/json:
+              schema:
+                description: Algum dado enviado está incorreto ou faltando.
+                type: object
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Código do erro.
+                    example: VALIDATION_ERROR
+                  message:
+                    type: string
+                    description: Explicação do erro.
+                    example: A requisição não atende ao contrato da API.
+                  details:
+                    type: object
+                    additionalProperties: true
+                    description: Informações extras (opcional).
+              example:
+                code: VALIDATION_ERROR
+                message: A requisição não atende ao contrato da API.
+        "401":
+          description: Precisa fazer login ou o token não é mais válido.
+          content:
+            application/json:
+              schema:
+                description: Precisa fazer login ou o token não é mais válido.
+                type: object
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Código do erro.
+                    example: UNAUTHORIZED
+                  message:
+                    type: string
+                    description: Explicação do erro.
+                    example: Autenticação obrigatória ou token inválido.
+                  details:
+                    type: object
+                    additionalProperties: true
+                    description: Informações extras (opcional).
+              example:
+                code: UNAUTHORIZED
+                message: Autenticação obrigatória ou token inválido.
+        "403":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "404":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "409":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+  /api/v1/admin/comercial/clientes/{id}/confirmar-compra:
+    post:
+      summary: Confirma a compra de uma conta em demonstração comercial
+      tags:
+        - Comercial
+      description: >-
+        🔒 **Precisa de login.**
+
+
+        Somente administradora. Abre a cobrança do plano escolhido, confirma o
+        Pix com a referência bancária conferida (3 a 120 caracteres), encerra a
+        demonstração e deixa a assinatura ativa com o próximo vencimento. Exige
+        Pix configurado e plano disponível.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Administração: exige sessão e papel de
+        administradora.
+
+
+        **Requisição:** `POST
+        /api/v1/admin/comercial/clientes/{id}/confirmar-compra`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `planoId` (obrigatório, string)
+
+        - `referenciaBancaria` (obrigatório, string)
+
+
+        **Respostas possíveis:** 200, 400, 401, 403, 404, 409, 503.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - planoId
+                - referenciaBancaria
+              additionalProperties: false
+              properties:
+                planoId:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                  example: essencial
+                referenciaBancaria:
+                  type: string
+                  minLength: 3
+                  maxLength: 120
+                  example: E12345678202612101530
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          in: path
+          name: id
+          required: true
+      security: *a1
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "400":
+          description: Algum dado enviado está incorreto ou faltando.
+          content:
+            application/json:
+              schema:
+                description: Algum dado enviado está incorreto ou faltando.
+                type: object
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Código do erro.
+                    example: VALIDATION_ERROR
+                  message:
+                    type: string
+                    description: Explicação do erro.
+                    example: A requisição não atende ao contrato da API.
+                  details:
+                    type: object
+                    additionalProperties: true
+                    description: Informações extras (opcional).
+              example:
+                code: VALIDATION_ERROR
+                message: A requisição não atende ao contrato da API.
+        "401":
+          description: Precisa fazer login ou o token não é mais válido.
+          content:
+            application/json:
+              schema:
+                description: Precisa fazer login ou o token não é mais válido.
+                type: object
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Código do erro.
+                    example: UNAUTHORIZED
+                  message:
+                    type: string
+                    description: Explicação do erro.
+                    example: Autenticação obrigatória ou token inválido.
+                  details:
+                    type: object
+                    additionalProperties: true
+                    description: Informações extras (opcional).
+              example:
+                code: UNAUTHORIZED
+                message: Autenticação obrigatória ou token inválido.
+        "403":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "404":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "409":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "503":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/admin/comercial/clientes/{id}/cortesia/revogar:
     post:
       summary: Revoga o acesso cortesia
@@ -17002,6 +17393,13 @@ paths:
                     type: string
                     format: uuid
                     description: Identificador interno, não credencial.
+                  tipo:
+                    type: string
+                    enum:
+                      - cortesia
+                      - demonstracao_comercial
+                    description: demonstracao_comercial = conta testando tudo antes de confirmar a
+                      compra.
                   limiteSitesPublicados:
                     type: integer
                     minimum: 1
@@ -18356,6 +18754,8 @@ paths:
                       enum:
                         - cortesia_concedida
                         - cortesia_revogada
+                        - demonstracao_concedida
+                        - compra_confirmada
                         - plano_alterado
                         - pix_alterado
                         - pagamento_confirmado
@@ -23242,64 +23642,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
-      externalDocs:
-        description: Abrir o arquivo responsável no GitHub (dev)
-        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
-  /p/{endereco}:
-    get:
-      summary: Página HTML de um site publicado
-      tags:
-        - Sites
-      description: >-
-        🔓 Não exige login. Devolve a página do site com título, descrição, Open
-        Graph e URL canônica do próprio site, para buscadores e prévias de
-        compartilhamento. Endereço antigo (alias de uma troca de endereço)
-        redireciona com 301 para o endereço atual. Endereço inexistente ou não
-        publicado recebe metadados neutros com `noindex`. O conteúdo do site é
-        carregado depois por `GET /api/v1/sites/{endereco}`.
-
-
-        ### Como usar esta operação
-
-
-        **Quem pode chamar:** Pública: não exige login.
-
-
-        **Requisição:** `GET /p/{endereco}`
-
-
-        **Parâmetros:**
-
-        - `endereco` (parte da URL, obrigatório): Endereço público do site, por
-        exemplo `ana`.
-
-
-        Não envia corpo.
-
-
-        **Respostas possíveis:** 200, 301.
-
-
-        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
-      parameters:
-        - schema:
-            type: string
-            minLength: 1
-            maxLength: 80
-          in: path
-          name: endereco
-          required: true
-          description: Endereço público do site, por exemplo `ana`.
-      responses:
-        "200":
-          description: Página HTML.
-          content:
-            application/json:
-              schema:
-                description: Página HTML.
-                type: string
-        "301":
-          description: "Alias: redireciona para o endereço atual do site."
       externalDocs:
         description: Abrir o arquivo responsável no GitHub (dev)
         url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts

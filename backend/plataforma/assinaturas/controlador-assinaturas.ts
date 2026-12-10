@@ -29,6 +29,7 @@ const mensagens: Record<string, [number, string]> = {
   LIMITE_INVALIDO: [400, 'O limite de sites publicados deve ir de 1 a 5.'],
   CORTESIA_JA_ATIVA: [409, 'Esta conta já tem uma cortesia ativa.'],
   CORTESIA_NAO_ENCONTRADA: [404, 'Esta conta não tem cortesia ativa.'],
+  DEMONSTRACAO_NAO_ENCONTRADA: [404, 'Esta conta não está em demonstração comercial.'],
   CONTA_JA_SUSPENSA: [409, 'Esta conta já está suspensa.'],
   CONTA_NAO_SUSPENSA: [409, 'Esta conta não está suspensa.'],
   PLANO_NAO_ENCONTRADO: [404, 'Plano não encontrado.'],
@@ -306,6 +307,46 @@ export const registerAssinaturasRoutes = async (
     try {
       const cortesia = await assinaturas.concederCortesia({ id: sessao.usuarioId }, request.params.id, request.body.justificativa, request.body.limiteSitesPublicados)
       return reply.code(201).send(cortesia)
+    } catch (erro) {
+      return responderErro(erro, reply)
+    }
+  })
+
+  app.post<{ Params: { id: string }; Body: { justificativa: string } }>('/api/v1/admin/comercial/clientes/:id/demonstracao', {
+    schema: {
+      tags: ['Comercial'],
+      summary: 'Inicia a demonstração comercial da conta',
+      description: privateDoc('Somente administradora. A conta passa a usar tudo (até 5 sites publicados) sem pagamento, até a compra ser confirmada. É uma cortesia com tipo `demonstracao_comercial`: uma ativa por conta (409 se já existir) e fica registrado quem iniciou.'),
+      security: secured,
+      params: paramConta,
+      body: { type: 'object', required: ['justificativa'], additionalProperties: false, properties: { justificativa: { type: 'string', minLength: 5, maxLength: 300, examples: ['Primeiro cliente: site pronto para demonstração'] } } },
+      response: { 201: cortesiaSchema, 400: err400, 401: err401, 403: err403, 404: { $ref: 'ErrorResponse#' }, 409: { $ref: 'ErrorResponse#' } },
+    },
+  }, async (request, reply) => {
+    const sessao = await exigirAdministradora(request, reply)
+    if (!sessao) return
+    try {
+      return reply.code(201).send(await assinaturas.concederDemonstracaoComercial({ id: sessao.usuarioId }, request.params.id, request.body.justificativa))
+    } catch (erro) {
+      return responderErro(erro, reply)
+    }
+  })
+
+  app.post<{ Params: { id: string }; Body: { planoId: string; referenciaBancaria: string } }>('/api/v1/admin/comercial/clientes/:id/confirmar-compra', {
+    schema: {
+      tags: ['Comercial'],
+      summary: 'Confirma a compra de uma conta em demonstração comercial',
+      description: privateDoc('Somente administradora. Abre a cobrança do plano escolhido, confirma o Pix com a referência bancária conferida (3 a 120 caracteres), encerra a demonstração e deixa a assinatura ativa com o próximo vencimento. Exige Pix configurado e plano disponível.'),
+      security: secured,
+      params: paramConta,
+      body: { type: 'object', required: ['planoId', 'referenciaBancaria'], additionalProperties: false, properties: { planoId: { type: 'string', minLength: 1, maxLength: 80, examples: ['essencial'] }, referenciaBancaria: { type: 'string', minLength: 3, maxLength: 120, examples: ['E12345678202612101530'] } } },
+      response: { 200: { type: 'object', additionalProperties: true }, 400: err400, 401: err401, 403: err403, 404: { $ref: 'ErrorResponse#' }, 409: { $ref: 'ErrorResponse#' }, 503: { $ref: 'ErrorResponse#' } },
+    },
+  }, async (request, reply) => {
+    const sessao = await exigirAdministradora(request, reply)
+    if (!sessao) return
+    try {
+      return await assinaturas.confirmarCompraDaDemonstracao({ id: sessao.usuarioId }, request.params.id, request.body.planoId, request.body.referenciaBancaria)
     } catch (erro) {
       return responderErro(erro, reply)
     }

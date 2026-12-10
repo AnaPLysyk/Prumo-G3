@@ -12,7 +12,7 @@ export const STATUS_DA_CONTA: Record<StatusDaConta, string> = { ativo: 'Conta at
 export const ACOES: Record<string, string> = {
   conta_bloqueada: 'Conta bloqueada', conta_desbloqueada: 'Conta desbloqueada', conta_removida: 'Conta removida', sessoes_revogadas: 'Sessões revogadas',
   plano_da_conta_alterado: 'Plano da conta alterado', site_suspenso: 'Site suspenso', site_reativado: 'Site reativado', site_transferido: 'Site transferido', conta_suspensa: 'Assinatura suspensa',
-  conta_reativada: 'Assinatura reativada', cortesia_concedida: 'Cortesia concedida', cortesia_revogada: 'Cortesia revogada',
+  conta_reativada: 'Assinatura reativada', cortesia_concedida: 'Cortesia concedida', cortesia_revogada: 'Cortesia revogada', demonstracao_concedida: 'Demonstração comercial iniciada', compra_confirmada: 'Compra confirmada',
   pagamento_confirmado: 'Pagamento confirmado', pagamento_recusado: 'Pagamento recusado', infraestrutura_alterada: 'Infraestrutura atualizada',
   campanha_alterada: 'Campanha configurada', cupom_alterado: 'Cupom configurado', comunicacao_alterada:'Comunicações configuradas', plano_alterado: 'Plano configurado', plano_criado:'Plano ou combo criado', pix_alterado: 'Pix configurado', servico_atualizado: 'Solicitação de serviço atualizada',
   edicao_autorizada: 'Edição autorizada', edicao_revogada: 'Edição revogada', edicao_administrativa: 'Edição administrativa',

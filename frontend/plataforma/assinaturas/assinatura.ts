@@ -92,6 +92,8 @@ export interface VisaoGeral {
 
 export interface CortesiaDoCliente {
   id: string
+  // Ausente nas cortesias antigas: vale 'cortesia'.
+  tipo?: 'cortesia' | 'demonstracao_comercial'
   limiteSitesPublicados: number
   justificativa: string
   concedidaPor?: string
@@ -115,6 +117,8 @@ export interface ClienteComercial {
   cortesias: CortesiaDoCliente[]
   periodoGratuito: PeriodoGratuitoResumo | null
   suspenso: boolean
+  // Conta usando tudo antes de comprar; a administração confirma a compra quando o cliente fechar.
+  demonstracaoComercial?: boolean
   statusDaConta: StatusDaConta
   criadoEm: string
   ultimoAcessoEm: string | null
@@ -298,6 +302,10 @@ export const definirPapelDaConta = (id: string, papel: 'administradora' | 'usuar
   chamar<void>(`/admin/usuarios/${id}/papel`, 'PUT', { papel, justificativa })
 export const concederCortesia = (usuarioId: string, justificativa: string, limiteSitesPublicados: number) =>
   chamar<CortesiaDoCliente>(`/admin/comercial/clientes/${usuarioId}/cortesia`, 'POST', { justificativa, limiteSitesPublicados })
+export const iniciarDemonstracao = (usuarioId: string, justificativa: string) =>
+  chamar<CortesiaDoCliente>(`/admin/comercial/clientes/${usuarioId}/demonstracao`, 'POST', { justificativa })
+export const confirmarCompraDaDemonstracao = (usuarioId: string, planoId: string, referenciaBancaria: string) =>
+  chamar<unknown>(`/admin/comercial/clientes/${usuarioId}/confirmar-compra`, 'POST', { planoId, referenciaBancaria })
 export const revogarCortesia = (usuarioId: string, justificativa: string) =>
   chamar<CortesiaDoCliente>(`/admin/comercial/clientes/${usuarioId}/cortesia/revogar`, 'POST', { justificativa })
 export const suspenderConta = (usuarioId: string, justificativa: string) =>

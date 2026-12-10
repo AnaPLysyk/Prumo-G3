@@ -274,8 +274,12 @@ export interface ConfiguracaoInfraestrutura {
   atualizadoEm: string
 }
 
+// Cortesia comum é autorização de acesso; demonstração comercial é o período em que a conta usa tudo antes de comprar.
+export type TipoDeCortesia = 'cortesia' | 'demonstracao_comercial'
 export interface Cortesia {
   id: string
+  // Ausente nas cortesias antigas: vale 'cortesia'.
+  tipo?: TipoDeCortesia
   usuarioId: string
   limiteSitesPublicados: number
   justificativa: string
@@ -322,7 +326,7 @@ export interface CampanhaComercial {
 export interface EventoDeAuditoriaComercial {
   id: string
   administradoraId: string
-  acao: 'cortesia_concedida' | 'cortesia_revogada' | 'plano_alterado' | 'pix_alterado' | 'pagamento_confirmado' | 'pagamento_recusado' | 'conta_suspensa' | 'conta_reativada' | 'servico_atualizado' | 'edicao_autorizada' | 'edicao_revogada' | 'edicao_administrativa'
+  acao: 'cortesia_concedida' | 'cortesia_revogada' | 'demonstracao_concedida' | 'compra_confirmada' | 'plano_alterado' | 'pix_alterado' | 'pagamento_confirmado' | 'pagamento_recusado' | 'conta_suspensa' | 'conta_reativada' | 'servico_atualizado' | 'edicao_autorizada' | 'edicao_revogada' | 'edicao_administrativa'
     | 'conta_bloqueada' | 'conta_desbloqueada' | 'conta_removida' | 'sessoes_revogadas' | 'plano_da_conta_alterado' | 'site_suspenso' | 'site_reativado' | 'site_transferido' | 'administrador_promovido' | 'administrador_removido' | 'infraestrutura_alterada' | 'campanha_alterada' | 'cupom_alterado' | 'plano_criado' | 'comunicacao_alterada'
   alvo: string
   detalhes: Record<string, unknown>

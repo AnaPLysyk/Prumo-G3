@@ -1,21 +1,21 @@
 {
-  "geradoEm": "2026-12-10T00:16:37.165Z",
-  "migrations": 37,
-  "intervalo": "001-plataforma.sql .. 042-dicionario-de-dados.sql",
+  "geradoEm": "2026-12-10T18:29:00.269Z",
+  "migrations": 38,
+  "intervalo": "001-plataforma.sql .. 043-demonstracao-comercial.sql",
   "lacunasDeNumeracao": [
     "35 a 39"
   ],
   "medido": {
-    "arquivos": 37,
-    "sentencas": 189,
-    "statementsDeDados": 82,
+    "arquivos": 38,
+    "sentencas": 193,
+    "statementsDeDados": 83,
     "tabelas": 33,
-    "colunas": 232,
+    "colunas": 233,
     "fks": 38,
-    "checks": 34,
+    "checks": 35,
     "unicos": 6,
     "indices": 27,
-    "checagens": 34,
+    "checagens": 35,
     "fksSemIndice": 18,
     "tabelasSemSql": 1,
     "tabelasSemPoda": 24
@@ -72,7 +72,8 @@
     "034-contrato-cobranca.sql": "f02474f31c03663f",
     "040-monitoramento-componentes.sql": "eb6875f37de2dbfa",
     "041-agenda-persistente.sql": "28188ccdffbf65b3",
-    "042-dicionario-de-dados.sql": "be3c507789690fea"
+    "042-dicionario-de-dados.sql": "be3c507789690fea",
+    "043-demonstracao-comercial.sql": "eb4290b86823c043"
   },
   "detalhes": {
     "fkSemTabelaDestino": [],
@@ -891,6 +892,7 @@
           "limite_sites_publicados",
           "revogada_em",
           "revogada_por",
+          "tipo",
           "usuario_id"
         ],
         "obrigatorias": [
@@ -907,7 +909,7 @@
           "revogada_por->usuarios.id SET NULL"
         ],
         "unicas": [],
-        "checks": 1,
+        "checks": 2,
         "indices": [
           "cortesias_ativa_idx (único) (parcial)"
         ]

@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict'
+import { after, before, test } from 'node:test'
+
+process.env.API_HOST = '127.0.0.1'
+process.env.ADMIN_EMAIL = 'admin@teste.local'
+process.env.ADMIN_PASSWORD = 'senha-forte-da-admin-local'
+process.env.JWT_SECRET = 'segredo-de-teste-com-mais-de-trinta-e-dois-caracteres'
+process.env.AUTH_LIMITE_TENTATIVAS = '50'
+
+const { buildApp } = await import('../../../../../backend/compartilhado/aplicacao.ts')
+const { RepositorioPlataformaEmMemoria } = await import('../../../../../backend/compartilhado/banco/repositorio-plataforma.ts')
+const { semearClienteEmDemonstracao } = await import('../../../../../backend/plataforma/assinaturas/semear-cliente-demonstracao.ts')
+
+const repositorio = new RepositorioPlataformaEmMemoria()
+const EMAIL = 'cliente-demo@teste.local'
+const SENHA = 'senha-de-teste-123'
+const auth = (token) => ({ authorization: `Bearer ${token}` })
+let app
+let tokenAdmin
+let cliente
+
+const listarClientes = async () => (await app.inject({ method: 'GET', url: '/api/v1/admin/comercial/clientes', headers: auth(tokenAdmin) })).json()
+const doCliente = async (email = EMAIL) => (await listarClientes()).find((item) => item.email === email)
+const confirmarCompra = (id, corpo, token = tokenAdmin) => app.inject({ method: 'POST', url: `/api/v1/admin/comercial/clientes/${id}/confirmar-compra`, headers: auth(token), payload: corpo })
+
+before(async () => {
+  app = await buildApp({
+    repositorioPlataforma: repositorio,
+    autenticacao: { enviadorEmail: { estaConfigurado: () => true, enviar: async () => ({}) }, gerarCodigo: () => '123456' },
+  })
+  await app.ready()
+  const entrada = await app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { email: 'admin@teste.local', password: 'senha-forte-da-admin-local' } })
+  tokenAdmin = entrada.json().accessToken
+  const pix = await app.inject({ method: 'PUT', url: '/api/v1/admin/comercial/pix', headers: auth(tokenAdmin), payload: { chave: 'pix@teste.local', nomeRecebedor: 'Prumo G3 Teste', cidade: 'Sao Paulo' } })
+  assert.equal(pix.statusCode, 200, pix.body)
+})
+
+after(async () => { await app.close() })
+
+test('semear sem senha ou com senha curta não cria a conta', async () => {
+  await assert.rejects(() => semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo' }), /CLIENTE_SENHA/)
+  await assert.rejects(() => semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', senha: 'curta' }), /CLIENTE_SENHA/)
+  await assert.rejects(() => semearClienteEmDemonstracao(repositorio, { email: 'sem-arroba', nome: 'x', senha: SENHA }), /e-mail válido/)
+  assert.equal(await repositorio.buscarUsuarioPorEmail(EMAIL), undefined)
+})
+
+test('semear cria a conta já verificada e em demonstração comercial, e é idempotente', async () => {
+  const primeira = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', senha: SENHA })
+  assert.deepEqual(primeira, { email: EMAIL, contaCriada: true, demonstracaoIniciada: true })
+  const segunda = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', senha: 'outra-senha-qualquer' })
+  assert.deepEqual(segunda, { email: EMAIL, contaCriada: false, demonstracaoIniciada: false })
+
+  // A senha da primeira criação continua valendo; o script nunca troca senha de conta existente.
+  const login = await app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { email: EMAIL, password: SENHA } })
+  assert.equal(login.statusCode, 200, login.body)
+  cliente = login.json()
+
+  const linha = await doCliente()
+  assert.equal(linha.demonstracaoComercial, true)
+  assert.equal(linha.acesso.origem, 'cortesia')
+  assert.equal(linha.acesso.limiteDeSitesPublicados, 5)
+  assert.equal(linha.cortesias[0].tipo, 'demonstracao_comercial')
+})
+
+test('confirmar a compra converte a demonstração em assinatura ativa com próximo vencimento', async () => {
+  const id = (await doCliente()).id
+  const resposta = await confirmarCompra(id, { planoId: 'essencial', referenciaBancaria: 'E2026121015300001' })
+  assert.equal(resposta.statusCode, 200, resposta.body)
+  const linha = await doCliente()
+  assert.equal(linha.demonstracaoComercial, false)
+  assert.equal(linha.situacao, 'ativa')
+  assert.equal(linha.acesso.origem, 'assinatura')
+  assert.ok(Date.parse(linha.proximoVencimento) > Date.now(), 'o próximo pagamento fica no futuro')
+  assert.equal(linha.plano.id, 'essencial')
+  assert.ok(linha.cortesias[0].revogadaEm, 'a demonstração é encerrada')
+  const historico = (await app.inject({ method: 'GET', url: '/api/v1/admin/comercial/auditoria', headers: auth(tokenAdmin) })).json()
+  const acoes = historico.map((evento) => evento.acao)
+  assert.ok(acoes.includes('demonstracao_concedida'))
+  assert.ok(acoes.includes('compra_confirmada'))
+})
+
+test('confirmar compra de conta que não está em demonstração responde 404 e exige administradora', async () => {
+  const id = (await doCliente()).id
+  const sem = await confirmarCompra(id, { planoId: 'essencial', referenciaBancaria: 'E2026121015300002' })
+  assert.equal(sem.statusCode, 404)
+  assert.equal(sem.json().code, 'DEMONSTRACAO_NAO_ENCONTRADA')
+  const comum = await confirmarCompra(id, { planoId: 'essencial', referenciaBancaria: 'E2026121015300003' }, cliente.accessToken)
+  assert.equal(comum.statusCode, 403)
+})
+
+test('iniciar demonstração por rota exige administradora e justificativa', async () => {
+  const id = (await doCliente()).id
+  const negada = await app.inject({ method: 'POST', url: `/api/v1/admin/comercial/clientes/${id}/demonstracao`, headers: auth(cliente.accessToken), payload: { justificativa: 'tentativa sem permissão' } })
+  assert.equal(negada.statusCode, 403)
+  const curta = await app.inject({ method: 'POST', url: `/api/v1/admin/comercial/clientes/${id}/demonstracao`, headers: auth(tokenAdmin), payload: { justificativa: 'x' } })
+  assert.equal(curta.statusCode, 400)
+})

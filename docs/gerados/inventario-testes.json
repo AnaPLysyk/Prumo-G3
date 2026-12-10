@@ -1,13 +1,13 @@
 {
-  "geradoEm": "2026-12-10T15:42:45.600Z",
+  "geradoEm": "2026-12-10T18:29:03.011Z",
   "medido": {
-    "arquivos": 160,
-    "casos": 852,
-    "assercoes": 6487,
-    "linhas": 25460,
-    "rotasCitadas": 92,
-    "caminhosRegistrados": 94,
-    "operacoesRegistradas": 107,
+    "arquivos": 161,
+    "casos": 857,
+    "assercoes": 6513,
+    "linhas": 25558,
+    "rotasCitadas": 94,
+    "caminhosRegistrados": 95,
+    "operacoesRegistradas": 108,
     "citacoesInconclusivas": 23,
     "citacoesEsperandoAusencia": 3,
     "arquivosComRotasCondicionais": 8,
@@ -53,10 +53,10 @@
       "linhas": 268
     },
     "unit-http": {
-      "arquivos": 27,
-      "casos": 294,
-      "assercoes": 2132,
-      "linhas": 7924
+      "arquivos": 28,
+      "casos": 299,
+      "assercoes": 2158,
+      "linhas": 8022
     },
     "unit-unidade": {
       "arquivos": 67,
@@ -79,7 +79,7 @@
     "retries": 0,
     "mocks": 27,
     "rotasSoComMock": 0,
-    "duplicidade": 31
+    "duplicidade": 30
   },
   "hashes": {
     "tests/config/servidor-teste.ts": "eaceb01b829f2eab",
@@ -161,6 +161,7 @@
     "tests/steps/e2e/frontend/sites-gerados/renderizador/qualidade-site-publicado.spec.ts": "983405fe99c57b64",
     "tests/steps/integracao/compartilhado/api/platform.test.mjs": "a8f86c547fb37bff",
     "tests/steps/integracao/compartilhado/validacao/contratos-de-corpo.test.mjs": "4d8e5558e150875c",
+    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "901f5123c4375cb2",
     "tests/steps/integracao/plataforma/assinaturas/planos.test.mjs": "5eeb9292c2dc116c",
     "tests/steps/integracao/plataforma/editor/elementos-aninhados.test.mjs": "b09b465d8f688010",
     "tests/steps/integracao/plataforma/editor/geracao-ia.test.mjs": "b992062231737b00",
@@ -351,8 +352,7 @@
           "/api/v1/health",
           "/api/v1/me/sites",
           "/api/v1/me/sites/rascunho",
-          "/api/v1/sites/{endereco}",
-          "/p/{endereco}"
+          "/api/v1/sites/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -782,8 +782,7 @@
           "/api/v1/me/servicos",
           "/api/v1/me/sites/rascunho",
           "/api/v1/planos",
-          "/api/v1/planos/campanha",
-          "/p/{endereco}"
+          "/api/v1/planos/campanha"
         ],
         "citacoesFora": [],
         "inconclusivas": [
@@ -1275,8 +1274,7 @@
           "200"
         ],
         "rotas": [
-          "/api/v1/me/sites/rascunho",
-          "/p/{endereco}"
+          "/api/v1/me/sites/rascunho"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -1308,8 +1306,7 @@
           "/api/v1/auth/register",
           "/api/v1/auth/register/verify",
           "/api/v1/me/assistant",
-          "/api/v1/me/sites/rascunho",
-          "/p/{endereco}"
+          "/api/v1/me/sites/rascunho"
         ],
         "citacoesFora": [],
         "inconclusivas": [
@@ -1452,8 +1449,7 @@
           "200"
         ],
         "rotas": [
-          "/api/v1/exemplos",
-          "/p/{endereco}"
+          "/api/v1/exemplos"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -1558,9 +1554,7 @@
         "status": [
           "200"
         ],
-        "rotas": [
-          "/p/{endereco}"
-        ],
+        "rotas": [],
         "citacoesFora": [],
         "inconclusivas": [],
         "esperaAusencia": 0,
@@ -1594,8 +1588,7 @@
           "/api/v1/auth/register/verify",
           "/api/v1/me/sites",
           "/api/v1/me/sites/exemplo",
-          "/api/v1/me/sites/rascunho",
-          "/p/{endereco}"
+          "/api/v1/me/sites/rascunho"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -1655,8 +1648,7 @@
         "status": [],
         "rotas": [
           "/api/v1/exemplos",
-          "/api/v1/sites/{endereco}",
-          "/p/{endereco}"
+          "/api/v1/sites/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -1834,8 +1826,7 @@
           "/api/v1/auth/register/verify",
           "/api/v1/me/assistant",
           "/api/v1/me/assistant/publish",
-          "/api/v1/me/sites/rascunho",
-          "/p/{endereco}"
+          "/api/v1/me/sites/rascunho"
         ],
         "citacoesFora": [],
         "inconclusivas": [
@@ -1871,8 +1862,7 @@
           "/api/v1/me/assistant",
           "/api/v1/me/assistant/publish",
           "/api/v1/me/sites/rascunho",
-          "/api/v1/sites/{endereco}/assistant/messages",
-          "/p/{endereco}"
+          "/api/v1/sites/{endereco}/assistant/messages"
         ],
         "citacoesFora": [],
         "inconclusivas": [
@@ -1913,8 +1903,7 @@
           "/api/v1/me/sites",
           "/api/v1/me/sites/exemplo",
           "/api/v1/me/sites/rascunho",
-          "/api/v1/sites/{endereco}",
-          "/p/{endereco}"
+          "/api/v1/sites/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -2325,8 +2314,7 @@
           "/api/v1/auth/register",
           "/api/v1/auth/register/verify",
           "/api/v1/me/sites/rascunho",
-          "/api/v1/planos",
-          "/p/{endereco}"
+          "/api/v1/planos"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -2431,8 +2419,7 @@
         "metodos": [],
         "status": [],
         "rotas": [
-          "/api/v1/me/sites/rascunho",
-          "/p/{endereco}"
+          "/api/v1/me/sites/rascunho"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -2489,8 +2476,7 @@
           "/api/v1/auth/logout",
           "/api/v1/exemplos",
           "/api/v1/me/sites/rascunho",
-          "/api/v1/sites/{endereco}",
-          "/p/{endereco}"
+          "/api/v1/sites/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -2549,9 +2535,7 @@
           "GET"
         ],
         "status": [],
-        "rotas": [
-          "/p/{endereco}"
-        ],
+        "rotas": [],
         "citacoesFora": [],
         "inconclusivas": [],
         "esperaAusencia": 0,
@@ -2603,8 +2587,7 @@
           "/api/v1/me/sites/exemplo",
           "/api/v1/me/sites/rascunho",
           "/api/v1/sites/{endereco}",
-          "/api/v1/sites/{endereco}/assistant/messages",
-          "/p/{endereco}"
+          "/api/v1/sites/{endereco}/assistant/messages"
         ],
         "citacoesFora": [],
         "inconclusivas": [
@@ -2680,6 +2663,40 @@
           "/api/v1/planos/campanha",
           "/api/v1/sites/{endereco}/contato",
           "/api/v1/sites/{endereco}/eventos"
+        ],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": true,
+        "getImplicito": 0
+      },
+      {
+        "arquivo": "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs",
+        "natureza": "unit-http",
+        "casos": 5,
+        "assercoes": 26,
+        "linhas": 98,
+        "metodos": [
+          "GET",
+          "POST",
+          "PUT"
+        ],
+        "status": [],
+        "rotas": [
+          "/api/v1/admin/comercial/auditoria",
+          "/api/v1/admin/comercial/clientes",
+          "/api/v1/admin/comercial/clientes/{id}/confirmar-compra",
+          "/api/v1/admin/comercial/clientes/{id}/demonstracao",
+          "/api/v1/admin/comercial/pix",
+          "/api/v1/auth/login"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -2921,8 +2938,7 @@
         ],
         "status": [],
         "rotas": [
-          "/api/v1/exemplos",
-          "/p/{endereco}"
+          "/api/v1/exemplos"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -3443,8 +3459,7 @@
           "/api/v1/me/sites/rascunho",
           "/api/v1/sites/{endereco}",
           "/api/v1/sites/{endereco}/assistant/messages",
-          "/api/v1/sites/{endereco}/contato",
-          "/p/{endereco}"
+          "/api/v1/sites/{endereco}/contato"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -3486,8 +3501,7 @@
           "/api/v1/me/assinatura/pagamentos",
           "/api/v1/me/assinatura/pagamentos/{id}/informar",
           "/api/v1/me/sites/rascunho",
-          "/api/v1/sites/{endereco}",
-          "/p/{endereco}"
+          "/api/v1/sites/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -4162,8 +4176,7 @@
           "/api/v1/me/sites/rascunho",
           "/api/v1/sites/{endereco}",
           "/api/v1/sites/{endereco}/assistant/messages",
-          "/api/v1/sites/{endereco}/contato",
-          "/p/{endereco}"
+          "/api/v1/sites/{endereco}/contato"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -4314,8 +4327,7 @@
         "metodos": [],
         "status": [],
         "rotas": [
-          "/api/v1/sites/{endereco}",
-          "/p/{endereco}"
+          "/api/v1/sites/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -5067,9 +5079,9 @@
     "semAssercao": [],
     "citacoesQuebradas": [],
     "duplicidade": [
-      "/api/v1/admin/comercial/auditoria em 8 arquivos",
+      "/api/v1/admin/comercial/auditoria em 9 arquivos",
       "/api/v1/admin/comercial/pagamentos/{id}/confirmar em 9 arquivos",
-      "/api/v1/admin/comercial/pix em 14 arquivos",
+      "/api/v1/admin/comercial/pix em 15 arquivos",
       "/api/v1/admin/comercial/planos em 5 arquivos",
       "/api/v1/admin/comercial/planos/{id} em 6 arquivos",
       "/api/v1/admin/usuarios em 6 arquivos",
@@ -5077,7 +5089,7 @@
       "/api/v1/auth/google/callback em 5 arquivos",
       "/api/v1/auth/google/session em 5 arquivos",
       "/api/v1/auth/google/start em 4 arquivos",
-      "/api/v1/auth/login em 26 arquivos",
+      "/api/v1/auth/login em 27 arquivos",
       "/api/v1/auth/logout em 5 arquivos",
       "/api/v1/auth/me em 15 arquivos",
       "/api/v1/auth/register em 54 arquivos",
@@ -5096,8 +5108,7 @@
       "/api/v1/planos em 4 arquivos",
       "/api/v1/sites/{endereco} em 19 arquivos",
       "/api/v1/sites/{endereco}/assistant/messages em 5 arquivos",
-      "/api/v1/sites/{endereco}/contato em 4 arquivos",
-      "/p/{endereco} em 21 arquivos"
+      "/api/v1/sites/{endereco}/contato em 4 arquivos"
     ]
   }
 }

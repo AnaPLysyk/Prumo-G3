@@ -1,0 +1,86 @@
+// Cadastra a conta de um cliente comercial e a deixa em demonstração: ele usa tudo até a compra ser confirmada.
+// É idempotente e nunca grava senha no código: a senha vem de uma variável de ambiente só na primeira criação,
+// e uma conta que já existe nunca tem a senha trocada por este script.
+//
+//   DATABASE_URL_UNPOOLED=<url> CLIENTE_SENHA=<senha> npm run seed:cliente -- --email=gunzelbarber@exemplo.com --nome="Gunzel Barber"
+//
+// Variáveis: DATABASE_URL_UNPOOLED (ou DATABASE_URL), CLIENTE_SENHA (obrigatória só se a conta ainda não existir).
+import { randomUUID } from 'node:crypto'
+import { pathToFileURL } from 'node:url'
+import { criarHashSenha } from '../autenticacao/servico-autenticacao.js'
+import { criarPortfolioInicial, RepositorioPlataformaPostgres, type RepositorioPlataforma } from '../../compartilhado/banco/repositorio-plataforma.js'
+import { criarPortfolioInicialEmBranco } from '../../sites-gerados/modelos-e-exemplos/semente-portfolio.js'
+import { ServicoAssinaturas } from './servico-assinaturas.js'
+
+export interface ClienteEmDemonstracao {
+  email: string
+  contaCriada: boolean
+  demonstracaoIniciada: boolean
+}
+
+const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const SENHA_MINIMA = 8
+
+export async function semearClienteEmDemonstracao(
+  repositorio: RepositorioPlataforma,
+  { email, nome, senha, justificativa = 'Primeiro cliente comercial: demonstração antes da compra' }: { email: string; nome: string; senha?: string; justificativa?: string },
+): Promise<ClienteEmDemonstracao> {
+  const enderecoDeEmail = email.trim().toLowerCase()
+  if (!EMAIL_VALIDO.test(enderecoDeEmail)) throw new Error('Informe um e-mail válido em --email=.')
+  const administradora = (await repositorio.listarUsuarios()).find((usuario) => usuario.papel === 'administradora')
+  if (!administradora) throw new Error('Não existe conta administradora neste banco; crie a administradora antes de cadastrar o cliente.')
+
+  let usuario = await repositorio.buscarUsuarioPorEmail(enderecoDeEmail)
+  let contaCriada = false
+  if (!usuario) {
+    if (!senha || senha.length < SENHA_MINIMA) throw new Error(`A conta ainda não existe: defina CLIENTE_SENHA com pelo menos ${SENHA_MINIMA} caracteres.`)
+    usuario = {
+      id: randomUUID(),
+      nome: nome.trim() || enderecoDeEmail,
+      email: enderecoDeEmail,
+      senhaHash: await criarHashSenha(senha),
+      emailVerificado: true,
+      papel: 'usuario' as const,
+      status: 'ativo' as const,
+      criadoEm: new Date().toISOString(),
+    }
+    const base = usuario.nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    await repositorio.criarUsuarioComPortfolio(usuario, criarPortfolioInicial(usuario.id, `${base.slice(0, 60)}-${usuario.id.slice(0, 8)}`, criarPortfolioInicialEmBranco()))
+    contaCriada = true
+  }
+
+  // Só inicia a demonstração se a conta ainda não tem acesso por outro caminho (cortesia ou assinatura vigente).
+  const servico = new ServicoAssinaturas(repositorio)
+  const acesso = await servico.autorizacaoDePublicacao(usuario.id)
+  let demonstracaoIniciada = false
+  if (acesso.origem === 'nenhuma' || acesso.origem === 'trial') {
+    if (!(await repositorio.buscarCortesiaAtiva(usuario.id))) {
+      await servico.concederDemonstracaoComercial({ id: administradora.id }, usuario.id, justificativa)
+      demonstracaoIniciada = true
+    }
+  }
+  return { email: enderecoDeEmail, contaCriada, demonstracaoIniciada }
+}
+
+async function executarPelaLinhaDeComando() {
+  const argumentos = process.argv.slice(2)
+  const valor = (nome: string) => argumentos.find((item) => item.startsWith(`--${nome}=`))?.slice(nome.length + 3) ?? ''
+  const urlDoBanco = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL
+  if (!urlDoBanco) {
+    console.error('Defina DATABASE_URL_UNPOOLED (ou DATABASE_URL).')
+    process.exit(1)
+  }
+  console.log(`Gravando no banco ${new URL(urlDoBanco).host} ...`)
+  const repositorio = new RepositorioPlataformaPostgres(urlDoBanco)
+  try {
+    const resultado = await semearClienteEmDemonstracao(repositorio, { email: valor('email'), nome: valor('nome'), senha: process.env.CLIENTE_SENHA })
+    console.log(`${resultado.email}: conta ${resultado.contaCriada ? 'criada' : 'já existia'}; demonstração comercial ${resultado.demonstracaoIniciada ? 'iniciada' : 'já estava definida'}.`)
+  } catch (erro) {
+    console.error(erro instanceof Error ? erro.message : erro)
+    process.exitCode = 1
+  } finally {
+    await repositorio.fechar()
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) void executarPelaLinhaDeComando()

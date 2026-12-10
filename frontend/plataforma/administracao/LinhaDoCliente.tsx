@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import {
-  concederCortesia, confirmarPagamento, formatarData, formatarReais, reativarConta, recusarPagamento, revogarCortesia, suspenderConta,
-  type ClienteComercial,
+  concederCortesia, confirmarCompraDaDemonstracao, confirmarPagamento, formatarData, formatarReais, iniciarDemonstracao, listarPlanosComerciais, reativarConta, recusarPagamento, revogarCortesia, suspenderConta,
+  type ClienteComercial, type Plano,
 } from '../assinaturas/assinatura'
 import GestaoDaConta from './GestaoDaConta'
 import { mensagemDe, ORIGEM, SITUACAO, STATUS_DA_CONTA, STATUS_DO_PAGAMENTO } from './rotulos'
@@ -11,6 +11,7 @@ import { mensagemDe, ORIGEM, SITUACAO, STATUS_DA_CONTA, STATUS_DO_PAGAMENTO } fr
 // A linha mostra só o que pede atenção primeiro; o resto (assinatura, pagamentos, publicação) fica no detalhe.
 function situacaoEmDestaque(cliente: ClienteComercial) {
   if (cliente.suspenso) return 'Assinatura suspensa'
+  if (cliente.demonstracaoComercial) return 'Demonstração comercial · aguardando a compra'
   if (cliente.pagamentosPendentes > 0) return `${cliente.pagamentosPendentes} pagamento${cliente.pagamentosPendentes > 1 ? 's' : ''} pendente${cliente.pagamentosPendentes > 1 ? 's' : ''}`
   if (cliente.situacao === 'vencida') return `Assinatura vencida em ${formatarData(cliente.proximoVencimento)}`
   if (cliente.proximoVencimento) return `${SITUACAO[cliente.situacao]} · vence ${formatarData(cliente.proximoVencimento)}`
@@ -27,6 +28,44 @@ export default function LinhaDoCliente({ cliente, aoMudar }: { cliente: ClienteC
   const [mensagemSuspensao, setMensagemSuspensao] = useState('')
   const [aberto, setAberto] = useState(false)
   const cortesiaAtiva = cliente.cortesias.find((item) => !item.revogadaEm)
+  const emDemonstracao = cortesiaAtiva?.tipo === 'demonstracao_comercial'
+  const [planos, setPlanos] = useState<Plano[]>([])
+  const [planoDaCompra, setPlanoDaCompra] = useState('')
+  const [referencia, setReferencia] = useState('')
+  const [mensagemCompra, setMensagemCompra] = useState('')
+  useEffect(() => {
+    if (!aberto || !emDemonstracao) return
+    listarPlanosComerciais().then((lista) => { const vendaveis = lista.filter((plano) => plano.disponivel && plano.valorCentavos > 0); setPlanos(vendaveis); setPlanoDaCompra((atual) => atual || vendaveis[0]?.id || '') }).catch(() => setPlanos([]))
+  }, [aberto, emDemonstracao])
+
+  async function iniciar() {
+    setOcupado(true)
+    setMensagem('')
+    try {
+      await iniciarDemonstracao(cliente.id, justificativa)
+      setJustificativa('')
+      aoMudar()
+    } catch (falha) {
+      setMensagem(mensagemDe(falha, 'Não foi possível iniciar a demonstração.'))
+    } finally {
+      setOcupado(false)
+    }
+  }
+
+  async function confirmarCompra(evento: FormEvent) {
+    evento.preventDefault()
+    setOcupado(true)
+    setMensagemCompra('')
+    try {
+      await confirmarCompraDaDemonstracao(cliente.id, planoDaCompra, referencia)
+      setReferencia('')
+      aoMudar()
+    } catch (falha) {
+      setMensagemCompra(mensagemDe(falha, 'Não foi possível confirmar a compra.'))
+    } finally {
+      setOcupado(false)
+    }
+  }
 
   async function enviar(evento: FormEvent) {
     evento.preventDefault()
@@ -108,6 +147,24 @@ export default function LinhaDoCliente({ cliente, aoMudar }: { cliente: ClienteC
               ))}
             </ul>
           )}
+          {emDemonstracao && (
+            <>
+              <h3>Demonstração comercial</h3>
+              <form onSubmit={confirmarCompra}>
+                <p>Em demonstração desde {formatarData(cortesiaAtiva.concedidaEm)}: a conta usa tudo sem pagar. Ao confirmar a compra, a assinatura fica ativa e o próximo pagamento passa a valer.</p>
+                <label>Plano contratado
+                  <select value={planoDaCompra} onChange={(evento) => setPlanoDaCompra(evento.target.value)} required>
+                    {planos.map((plano) => <option key={plano.id} value={plano.id}>{plano.nome} · {formatarReais(plano.valorCentavos)}</option>)}
+                  </select>
+                </label>
+                <label>Referência bancária do Pix
+                  <input type="text" minLength={3} maxLength={120} value={referencia} onChange={(evento) => setReferencia(evento.target.value)} required />
+                </label>
+                <button type="submit" disabled={ocupado || !planoDaCompra || referencia.trim().length < 3}>Confirmar compra</button>
+                {mensagemCompra && <p className="comercial__erro" role="alert">{mensagemCompra}</p>}
+              </form>
+            </>
+          )}
           <h3>Acesso cortesia</h3>
           <form onSubmit={enviar}>
             {cortesiaAtiva ? (
@@ -122,6 +179,7 @@ export default function LinhaDoCliente({ cliente, aoMudar }: { cliente: ClienteC
               <input type="text" minLength={5} maxLength={300} value={justificativa} onChange={(evento) => setJustificativa(evento.target.value)} required />
             </label>
             <button type="submit" disabled={ocupado || justificativa.trim().length < 5}>{cortesiaAtiva ? 'Revogar cortesia' : 'Conceder cortesia'}</button>
+            {!cortesiaAtiva && <button type="button" disabled={ocupado || justificativa.trim().length < 5} onClick={iniciar}>Iniciar demonstração comercial</button>}
             {cortesiaAtiva && <small>Revogar não tira o site do ar: só impede nova publicação sem outra autorização.</small>}
             {mensagem && <p className="comercial__erro" role="alert">{mensagem}</p>}
           </form>

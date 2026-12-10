@@ -327,12 +327,12 @@ export function comercialPostgres(pool: Pool, repo: RepositorioPlataforma) {
       try {
         await pool.query(
           `INSERT INTO cortesias (id, usuario_id, limite_sites_publicados, justificativa, concedida_por, concedida_em,
-                                  revogada_em, revogada_por, justificativa_revogacao)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                                  revogada_em, revogada_por, justificativa_revogacao, tipo)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
            ON CONFLICT (id) DO UPDATE SET revogada_em = EXCLUDED.revogada_em, revogada_por = EXCLUDED.revogada_por,
                                           justificativa_revogacao = EXCLUDED.justificativa_revogacao`,
           [cortesia.id, cortesia.usuarioId, cortesia.limiteSitesPublicados, cortesia.justificativa, cortesia.concedidaPor ?? null,
-            cortesia.concedidaEm, cortesia.revogadaEm ?? null, cortesia.revogadaPor ?? null, cortesia.justificativaRevogacao ?? null],
+            cortesia.concedidaEm, cortesia.revogadaEm ?? null, cortesia.revogadaPor ?? null, cortesia.justificativaRevogacao ?? null, cortesia.tipo ?? 'cortesia'],
         )
       } catch (error: any) {
         // Índice único parcial: só uma cortesia ativa por conta.

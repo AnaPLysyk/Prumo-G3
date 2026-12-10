@@ -133,6 +133,7 @@ export const cortesiaSchema = {
   properties: {
     id: uuid,
     usuarioId: uuid,
+    tipo: { type: 'string', enum: ['cortesia', 'demonstracao_comercial'], description: 'demonstracao_comercial = conta testando tudo antes de confirmar a compra.' },
     limiteSitesPublicados: { type: 'integer', minimum: 1, maximum: 5 },
     justificativa: { type: 'string' },
     // Vazio na cortesia de transição criada pela migração para sites que já estavam publicados.
@@ -228,7 +229,7 @@ export const visaoGeralSchema = {
 
 export const clienteComercialSchema = {
   type: 'object', additionalProperties: false,
-  required: ['id', 'nome', 'email', 'statusDaConta', 'criadoEm', 'ultimoAcessoEm', 'cortesiasConcedidas', 'pagamentosPendentes', 'plano', 'situacao', 'valorCentavos', 'acesso', 'sitesTotal', 'sitesPublicados', 'pagamentos', 'cortesias', 'periodoGratuito', 'suspenso'],
+  required: ['id', 'nome', 'email', 'statusDaConta', 'criadoEm', 'ultimoAcessoEm', 'cortesiasConcedidas', 'pagamentosPendentes', 'plano', 'situacao', 'valorCentavos', 'acesso', 'sitesTotal', 'sitesPublicados', 'pagamentos', 'cortesias', 'periodoGratuito', 'suspenso', 'demonstracaoComercial'],
   properties: {
     id: uuid,
     nome: { type: 'string' },
@@ -249,6 +250,7 @@ export const clienteComercialSchema = {
     cortesias: { type: 'array', items: cortesiaSchema, description: 'Histórico de cortesias: quem concedeu/revogou e por quê.' },
     periodoGratuito: periodoGratuitoSchema,
     suspenso: { type: 'boolean' },
+    demonstracaoComercial: { type: 'boolean', description: 'Conta em demonstração comercial: usa tudo e aguarda a confirmação da compra.' },
   },
 } as const
 
@@ -271,7 +273,7 @@ export const pagamentoComercialSchema = {
 } as const
 
 const acoesDeAuditoria = [
-  'cortesia_concedida', 'cortesia_revogada', 'plano_alterado', 'pix_alterado', 'pagamento_confirmado', 'pagamento_recusado',
+  'cortesia_concedida', 'cortesia_revogada', 'demonstracao_concedida', 'compra_confirmada', 'plano_alterado', 'pix_alterado', 'pagamento_confirmado', 'pagamento_recusado',
   'conta_suspensa', 'conta_reativada', 'servico_atualizado', 'edicao_autorizada', 'edicao_revogada', 'edicao_administrativa',
   'conta_bloqueada', 'conta_desbloqueada', 'conta_removida', 'sessoes_revogadas', 'plano_da_conta_alterado', 'site_suspenso',
   'site_reativado', 'site_transferido', 'administrador_promovido', 'administrador_removido', 'infraestrutura_alterada',

@@ -7,6 +7,7 @@ import type {
   RegraComunicacaoComercial,
   ContagemDeSites,
   Cortesia,
+  TipoDeCortesia,
   EventoDeAuditoriaComercial,
   Pagamento,
   PapelUsuario,
@@ -638,11 +639,12 @@ export class ServicoAssinaturas {
         cortesias: historico,
         periodoGratuito: resumoDoPeriodo(periodo, agora),
         suspenso: Boolean(suspensao && !suspensao.reativadaEm),
+        demonstracaoComercial: cortesiaAtiva?.tipo === 'demonstracao_comercial',
       }
     })
   }
 
-  async concederCortesia(administradora: { id: string }, usuarioId: string, justificativa: string, limiteSitesPublicados = 1) {
+  async concederCortesia(administradora: { id: string }, usuarioId: string, justificativa: string, limiteSitesPublicados = 1, tipo: TipoDeCortesia = 'cortesia') {
     const motivo = justificativa.trim()
     if (motivo.length < 5 || motivo.length > 300) throw new ErroAssinatura('JUSTIFICATIVA_INVALIDA')
     if (!Number.isInteger(limiteSitesPublicados) || limiteSitesPublicados < 1 || limiteSitesPublicados > LIMITE_MAXIMO_DE_SITES_PUBLICADOS) {
@@ -650,7 +652,7 @@ export class ServicoAssinaturas {
     }
     const alvo = await this.contaComum(usuarioId)
     const cortesia: Cortesia = {
-      id: randomUUID(), usuarioId: alvo.id, limiteSitesPublicados, justificativa: motivo,
+      id: randomUUID(), tipo, usuarioId: alvo.id, limiteSitesPublicados, justificativa: motivo,
       concedidaPor: administradora.id, concedidaEm: this.agora().toISOString(),
     }
     try {
@@ -659,8 +661,30 @@ export class ServicoAssinaturas {
       if (erro.message === 'CORTESIA_JA_ATIVA') throw new ErroAssinatura('CORTESIA_JA_ATIVA')
       throw erro
     }
-    await this.auditar(administradora.id, 'cortesia_concedida', alvo.id, { limiteSitesPublicados, justificativa: motivo })
+    await this.auditar(administradora.id, tipo === 'demonstracao_comercial' ? 'demonstracao_concedida' : 'cortesia_concedida', alvo.id, { limiteSitesPublicados, justificativa: motivo })
     return cortesia
+  }
+
+  // Demonstração comercial: a conta usa tudo (até o limite máximo de sites) sem pagar, até a compra ser confirmada.
+  // É uma cortesia com tipo próprio, então herda as regras de acesso, revogação e auditoria que já existem.
+  concederDemonstracaoComercial(administradora: { id: string }, usuarioId: string, justificativa: string) {
+    return this.concederCortesia(administradora, usuarioId, justificativa, LIMITE_MAXIMO_DE_SITES_PUBLICADOS, 'demonstracao_comercial')
+  }
+
+  // Confirma a compra de quem estava em demonstração: abre a cobrança do plano, registra o Pix conferido pela
+  // administração (a mesma confirmação manual de sempre) e encerra a demonstração. O próximo pagamento fica
+  // no próximoVencimento da assinatura, calculado pelo período do plano.
+  async confirmarCompraDaDemonstracao(administradora: { id: string }, usuarioId: string, planoId: string, referenciaBancaria: string, agora = this.agora()) {
+    const alvo = await this.contaComum(usuarioId)
+    const ativa = await this.repositorio.buscarCortesiaAtiva(alvo.id)
+    if (!ativa || ativa.tipo !== 'demonstracao_comercial') throw new ErroAssinatura('DEMONSTRACAO_NAO_ENCONTRADA')
+    const { pagamento } = await this.solicitarPagamento(alvo.id, planoId, true, agora)
+    await this.informarPagamento(alvo.id, pagamento.id, alvo.nome, agora)
+    const confirmado = await this.confirmarPagamento(administradora, pagamento.id, referenciaBancaria, agora)
+    const encerrada: Cortesia = { ...ativa, revogadaEm: agora.toISOString(), revogadaPor: administradora.id, justificativaRevogacao: 'Compra confirmada: a conta passou de demonstração comercial para assinatura.' }
+    await this.repositorio.salvarCortesia(encerrada)
+    await this.auditar(administradora.id, 'compra_confirmada', alvo.id, { planoId, pagamentoId: pagamento.id })
+    return { pagamento: confirmado, assinatura: await this.minhaAssinatura(alvo.id, agora) }
   }
 
   // Revogar não despublica: o site continua no ar, mas a conta não republica sem outra autorização.
