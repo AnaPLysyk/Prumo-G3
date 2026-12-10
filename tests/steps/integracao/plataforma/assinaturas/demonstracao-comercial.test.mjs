@@ -159,6 +159,19 @@ test('o site do protótipo que ainda é só o botão antigo passa a incorporar o
   assert.equal(intacto.prototipoCriado, false)
 })
 
+test('o site do protótipo que ficou sem nenhuma seção volta a incorporar o protótipo', async () => {
+  const usuario = await repositorio.buscarUsuarioPorEmail(EMAIL)
+  const [proto] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber · Protótipo v36')
+  const vazio = structuredClone(proto.conteudo.website)
+  vazio.paginas[0].secoes = []
+  await repositorio.salvarPortfolio(usuario.id, proto.revisao, { ...proto.conteudo, website: vazio }, 'rascunho', proto.endereco)
+  const refeito = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', modelo: 'gunzel' })
+  assert.equal(refeito.prototipoCriado, true)
+  const [depois] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber · Protótipo v36')
+  assert.equal(depois.endereco, proto.endereco)
+  assert.deepEqual(depois.conteudo.website.paginas[0].secoes[0].componentes.map((item) => item.tipo), ['incorporar'])
+})
+
 test('o Gunzel recebe no banco as 146 fotos e os 4 vídeos do protótipo, sem repetir ao semear de novo', async () => {
   const email = 'gunzel-midias@teste.local'
   const primeira = await semearClienteEmDemonstracao(repositorio, { email, nome: 'Gunzel Midias', senha: SENHA, modelo: 'gunzel' })

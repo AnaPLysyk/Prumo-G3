@@ -55,6 +55,8 @@ function montarSiteDoPrototipo(url: string) {
 // Versões anteriores do site do protótipo que ainda não foram mexidas: só um botão, ou o protótipo incorporado inteiro (com a barra de simulação).
 function ehSiteDoPrototipoAntigo(website: { paginas?: Array<{ secoes?: Array<{ id?: string; componentes?: Array<{ tipo: string; link?: string; itens?: string[] }> }> }> } | undefined) {
   const secoes = website?.paginas?.flatMap((pagina) => pagina.secoes ?? []) ?? []
+  // Site sem nenhuma seção (apagada por engano ao editar): não há o que perder, volta a incorporar o protótipo.
+  if (secoes.length === 0) return true
   if (secoes.length !== 1 || secoes[0].id !== 'gunzel-prototipo') return false
   const componentes = secoes[0].componentes ?? []
   const soBotao = componentes.every((c) => ['titulo', 'texto', 'botao'].includes(c.tipo))
