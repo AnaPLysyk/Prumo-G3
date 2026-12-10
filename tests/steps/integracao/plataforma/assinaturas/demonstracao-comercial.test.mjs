@@ -99,3 +99,10 @@ test('iniciar demonstração por rota exige administradora e justificativa', asy
   const curta = await app.inject({ method: 'POST', url: `/api/v1/admin/comercial/clientes/${id}/demonstracao`, headers: auth(tokenAdmin), payload: { justificativa: 'x' } })
   assert.equal(curta.statusCode, 400)
 })
+
+test('a configuração do seed vem dos argumentos e, sem eles, das variáveis CLIENTE_*', async () => {
+  const { lerConfiguracao } = await import('../../../../../backend/sites-gerados/modelos-e-exemplos/semear-cliente-demonstracao.ts')
+  assert.deepEqual(lerConfiguracao(['--email=a@b.co', '--nome=Fulano'], { CLIENTE_EMAIL: 'x@y.co', CLIENTE_NOME: 'Outro' }), { email: 'a@b.co', nome: 'Fulano' })
+  assert.deepEqual(lerConfiguracao([], { CLIENTE_EMAIL: ' x@y.co ', CLIENTE_NOME: 'Outro' }), { email: 'x@y.co', nome: 'Outro' })
+  assert.deepEqual(lerConfiguracao([], {}), { email: '', nome: '' })
+})

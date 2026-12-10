@@ -17,7 +17,9 @@ services:
     branch: dev
     autoDeployTrigger: checksPass
     buildCommand: npm ci --include=dev && npm run build
-    startCommand: npm run db:migrate && npm start
+    # O seed:cliente cadastra o primeiro cliente (CLIENTE_EMAIL/CLIENTE_NOME/CLIENTE_SENHA) e é inofensivo sem essas variáveis;
+    # uma falha dele não impede o serviço de subir.
+    startCommand: npm run db:migrate && (npm run seed:cliente || true) && npm start
     healthCheckPath: /api/v1/health
     envVars:
       - key: NODE_VERSION
@@ -33,6 +35,14 @@ services:
         sync: false
       # Só para recuperar o acesso da administradora: com valor true, o boot aplica ADMIN_PASSWORD (mín. 12 caracteres).
       - key: ADMIN_SINCRONIZAR_SENHA
+        sync: false
+      # Primeiro cliente comercial (conta em demonstração, e-mail já verificado). A senha só é usada ao criar a conta;
+      # depois da primeira criação pode ser removida.
+      - key: CLIENTE_EMAIL
+        sync: false
+      - key: CLIENTE_NOME
+        sync: false
+      - key: CLIENTE_SENHA
         sync: false
       - key: JWT_SECRET
         sync: false

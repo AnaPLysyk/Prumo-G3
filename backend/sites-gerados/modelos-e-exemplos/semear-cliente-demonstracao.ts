@@ -8,6 +8,8 @@
 //   DATABASE_URL_UNPOOLED=<url> CLIENTE_SENHA=<senha> npm run seed:cliente -- --email=gunzelbarber@exemplo.com --nome="Gunzel Barber"
 //
 // Variáveis: DATABASE_URL_UNPOOLED (ou DATABASE_URL), CLIENTE_SENHA (obrigatória só se a conta ainda não existir).
+// No deploy da homologação o e-mail e o nome também podem vir de CLIENTE_EMAIL e CLIENTE_NOME (sem CLIENTE_EMAIL
+// e sem --email, o script não faz nada e termina com sucesso). Depois da primeira criação, CLIENTE_SENHA pode sair.
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { criarHashSenha } from '../../plataforma/autenticacao/servico-autenticacao.js'
@@ -77,9 +79,21 @@ export async function semearClienteEmDemonstracao(
   return { email: enderecoDeEmail, contaCriada, demonstracaoIniciada, siteMontado }
 }
 
-async function executarPelaLinhaDeComando() {
-  const argumentos = process.argv.slice(2)
+// --email= e --nome= mandam; sem eles valem CLIENTE_EMAIL e CLIENTE_NOME.
+export function lerConfiguracao(argumentos: string[], ambiente: Record<string, string | undefined>) {
   const valor = (nome: string) => argumentos.find((item) => item.startsWith(`--${nome}=`))?.slice(nome.length + 3) ?? ''
+  return {
+    email: (valor('email') || ambiente.CLIENTE_EMAIL || '').trim(),
+    nome: (valor('nome') || ambiente.CLIENTE_NOME || '').trim(),
+  }
+}
+
+async function executarPelaLinhaDeComando() {
+  const { email, nome } = lerConfiguracao(process.argv.slice(2), process.env)
+  if (!email) {
+    console.log('Nenhum cliente a semear: defina CLIENTE_EMAIL (ou use --email=).')
+    return
+  }
   const urlDoBanco = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL
   if (!urlDoBanco) {
     console.error('Defina DATABASE_URL_UNPOOLED (ou DATABASE_URL).')
@@ -88,7 +102,7 @@ async function executarPelaLinhaDeComando() {
   console.log(`Gravando no banco ${new URL(urlDoBanco).host} ...`)
   const repositorio = new RepositorioPlataformaPostgres(urlDoBanco)
   try {
-    const resultado = await semearClienteEmDemonstracao(repositorio, { email: valor('email'), nome: valor('nome'), senha: process.env.CLIENTE_SENHA })
+    const resultado = await semearClienteEmDemonstracao(repositorio, { email, nome, senha: process.env.CLIENTE_SENHA })
     console.log(`${resultado.email}: conta ${resultado.contaCriada ? 'criada' : 'já existia'}; demonstração comercial ${resultado.demonstracaoIniciada ? 'iniciada' : 'já estava definida'}; rascunho do site ${resultado.siteMontado ? 'montado' : 'mantido como estava'}.`)
   } catch (erro) {
     console.error(erro instanceof Error ? erro.message : erro)
