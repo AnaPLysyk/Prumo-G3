@@ -122,3 +122,6 @@ body:has(.des-painel) .barra-conta{visibility:hidden}
  .desempenho .des-metricas>*{min-width:0;overflow-wrap:anywhere}
  .des-modal>div{max-height:calc(100dvh - 24px);box-sizing:border-box;min-width:0}
 }
+
+.des-gestao{display:flex;flex-direction:column;gap:8px}
+.des-gestao__quadro{display:block;width:100%;height:max(720px,calc(100svh - 230px));border:1px solid var(--des-linha,#1b2745);border-radius:10px;background:#05070f}

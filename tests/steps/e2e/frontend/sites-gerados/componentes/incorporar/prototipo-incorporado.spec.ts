@@ -59,3 +59,28 @@ test('site com o protótipo incorporado: publica, abre como visitante e o protó
     await contexto.close()
   }
 })
+
+// O site mostra só o site (cabeçalho colado no topo); a gestão (proprietário, profissional, mensagens) abre só na tela Desempenho.
+test('protótipo: modo só o site começa no topo e modo gestão abre o painel do proprietário sem o site público', async ({ browser }) => {
+  test.setTimeout(90_000)
+  const contexto = await browser.newContext({ baseURL: test.info().project.use.baseURL, viewport: { width: 1280, height: 800 } })
+  const pagina = await contexto.newPage()
+  try {
+    await pagina.goto('/prototipos/gunzel-barber.html?vista=site')
+    await expect(pagina.locator('#sec-hero')).toBeVisible({ timeout: 30_000 })
+    await expect(pagina.locator('#demo')).toBeHidden()
+    expect((await pagina.locator('.nav').boundingBox())!.y).toBeLessThanOrEqual(1) // sem o vão da barra de simulação
+
+    await pagina.goto('/prototipos/gunzel-barber.html?vista=gestao')
+    await expect(pagina.locator('#v-owner')).toBeVisible({ timeout: 30_000 })
+    await expect(pagina.locator('#v-site')).toBeHidden()
+    await expect(pagina.locator('#intro')).toBeHidden()
+    const abas = pagina.locator('#demo .tab:visible')
+    await expect(abas).toHaveText(['2 · Proprietário', '3 · Profissional', '4 · WhatsApp'])
+    await expect(pagina.locator('#ownSide button, #ownSide a, #ownSide [data-p]').first()).toBeVisible()
+    await abas.nth(1).click()
+    await expect(pagina.locator('#v-barber')).toBeVisible()
+  } finally {
+    await contexto.close()
+  }
+})

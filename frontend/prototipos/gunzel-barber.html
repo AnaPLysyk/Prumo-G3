@@ -5677,6 +5677,12 @@ html.prumo-so-site #demo{display:none!important}
 html.prumo-so-site .view{padding-top:0!important}
 html.prumo-so-site #v-site{display:block!important}
 html.prumo-so-site .view:not(#v-site){display:none!important}
+/* Cabeçalho do site no topo da tela: o espaço de 42px era da barra de simulação, que aqui não existe. */
+html.prumo-so-site .nav,html.prumo-so-site body.has-nbar .nav{top:0!important}
+html.prumo-so-site .notices,html.prumo-so-site #navMenu{top:0!important}
+/* Modo "só a gestão" (?vista=gestao): usado na tela Desempenho do Prumo. Só Proprietário, Profissional e WhatsApp; o site público, o editor, o link e a revisão da spec ficam de fora. */
+html.prumo-gestao #demo .tab[data-view="site"],html.prumo-gestao #demo .tab[data-view="editor"],html.prumo-gestao #demo .tab[data-view="share"],html.prumo-gestao #demo .tab[data-view="spec"],html.prumo-gestao #demo [data-act="intro"],html.prumo-gestao #demo b{display:none!important}
+html.prumo-gestao #intro{display:none!important}
 html.prumo-fonte .hx-h,html.prumo-fonte h2.big{font-family:var(--prumo-fonte-titulos)!important}
 </style>
 <script id="prumo-incorporado">
@@ -5685,6 +5691,7 @@ html.prumo-fonte .hx-h,html.prumo-fonte h2.big{font-family:var(--prumo-fonte-tit
 (function(){
   var q=new URLSearchParams(location.search),raiz=document.documentElement;
   if(q.get('vista')==='site')raiz.classList.add('prumo-so-site');
+  if(q.get('vista')==='gestao'){raiz.classList.add('prumo-gestao');try{if(typeof introEnd==='function')introEnd()}catch(e){}try{show('owner')}catch(e){console.error('prumo-gestao',e)}}
   function texto(v){return typeof v==='string'?v:null}
   function lista(v){return Array.isArray(v)?v.map(String).filter(Boolean):null}
   function aplicar(d){

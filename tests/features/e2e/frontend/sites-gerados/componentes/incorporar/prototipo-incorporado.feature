@@ -5,7 +5,7 @@ Funcionalidade: Protótipo incorporado no site
   # Módulo: sites-gerados/componentes/incorporar
   # Tipo de teste: e2e · Camada: frontend
   # Objetivo: abrir, dentro de um site da conta, uma página entregue pelo próprio serviço (o protótipo do primeiro cliente)
-  # Cenários: 1 (identificados como CT-INC-NNN; cada um lista em "# prova:" o teste que o executa)
+  # Cenários: 2 (identificados como CT-INC-NNN; cada um lista em "# prova:" o teste que o executa)
   Como cliente comercial em demonstração
   Quero abrir o protótipo dentro do meu site
   Para avaliar, publicar e testar antes de levar cada parte para os componentes do sistema
@@ -22,3 +22,13 @@ Funcionalidade: Protótipo incorporado no site
     E o protótipo abre só o site público, sem a barra de simulação
     E o telefone digitado aparece em Local, a carteira de fidelidade some e a cor de destaque é a escolhida
     E nenhum erro de script nem violação de segurança é registrado
+
+  @e2e @frontend @CT-INC-005
+  Cenário: O site começa no topo e a gestão do proprietário abre só no modo de gestão
+    # prova: tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts :: protótipo: modo só o site começa no topo e modo gestão abre o painel do proprietário sem o site público
+    # por quê: o site público mostra só o site, com o cabeçalho colado no topo; agenda, equipe, mensagens e demais telas do gestor ficam no modo de gestão, usado na tela Desempenho
+    # origem: pedido do cliente: o site fica só com o site e toda a informação do gestor fica no Desempenho
+    Dado o protótipo aberto em "só o site" e depois em "gestão"
+    Quando a página carrega
+    Então o cabeçalho do site começa no topo, sem o vão da barra de simulação
+    E a gestão abre no Proprietário, sem o site público, a entrada nem o editor, com Proprietário, Profissional e WhatsApp
