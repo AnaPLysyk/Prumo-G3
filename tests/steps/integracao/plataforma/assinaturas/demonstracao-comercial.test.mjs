@@ -127,14 +127,33 @@ test('com CLIENTE_SITE=gunzel o rascunho só de modelo vira o site do Gunzel, e 
   assert.equal(mista.siteMontado, false, 'rascunho com trabalho da pessoa não é trocado')
 })
 
-test('o segundo site da conta abre o protótipo, fica em rascunho e não é recriado nas semeaduras seguintes', async () => {
+test('o segundo site da conta traz o protótipo incorporado, fica em rascunho e não é recriado nas semeaduras seguintes', async () => {
   const usuario = await repositorio.buscarUsuarioPorEmail(EMAIL)
   const sites = await repositorio.listarPortfoliosDoUsuario(usuario.id)
   const proto = sites.filter((site) => site.conteudo.website?.nome === 'Gunzel Barber · Protótipo v36')
   assert.equal(proto.length, 1, 'um único site do protótipo, criado na primeira semeadura')
-  const botao = proto[0].conteudo.website.paginas[0].secoes[0].componentes.find((item) => item.tipo === 'botao')
-  assert.equal(botao.link, 'https://prumog3.onrender.com/prototipos/gunzel-barber.html')
+  const incorporado = proto[0].conteudo.website.paginas[0].secoes[0].componentes.find((item) => item.tipo === 'incorporar')
+  assert.equal(incorporado.link, '/prototipos/gunzel-barber.html')
+  assert.equal(incorporado.exemplo, false)
   const repetido = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', modelo: 'gunzel' })
   assert.equal(repetido.prototipoCriado, false)
   assert.equal((await repositorio.listarPortfoliosDoUsuario(usuario.id)).length, sites.length)
+})
+
+test('o site do protótipo que ainda é só o botão antigo passa a incorporar o protótipo; o que foi mexido não é tocado', async () => {
+  const usuario = await repositorio.buscarUsuarioPorEmail(EMAIL)
+  const [proto] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber · Protótipo v36')
+  const antigo = structuredClone(proto.conteudo.website)
+  antigo.paginas[0].secoes[0].componentes = [{ ...antigo.paginas[0].secoes[0].componentes[0], tipo: 'botao', titulo: 'Abrir o protótipo', link: 'https://prumog3.onrender.com/prototipos/gunzel-barber.html' }]
+  await repositorio.salvarPortfolio(usuario.id, proto.revisao, { ...proto.conteudo, website: antigo }, 'rascunho', proto.endereco)
+  const trocado = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', modelo: 'gunzel' })
+  assert.equal(trocado.prototipoCriado, true, 'a versão antiga (só botão) é trocada pela que incorpora o protótipo')
+  const [depois] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber · Protótipo v36')
+  assert.ok(depois.conteudo.website.paginas[0].secoes[0].componentes.some((item) => item.tipo === 'incorporar'))
+  assert.equal(depois.endereco, proto.endereco, 'continua o mesmo site, no mesmo endereço')
+  const mexido = structuredClone(depois.conteudo.website)
+  mexido.paginas[0].secoes[0].componentes.push({ ...mexido.paginas[0].secoes[0].componentes[0], id: 'extra', tipo: 'texto', texto: 'Anotação da dona' })
+  await repositorio.salvarPortfolio(usuario.id, depois.revisao, { ...depois.conteudo, website: mexido }, 'rascunho', depois.endereco)
+  const intacto = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', modelo: 'gunzel' })
+  assert.equal(intacto.prototipoCriado, false)
 })

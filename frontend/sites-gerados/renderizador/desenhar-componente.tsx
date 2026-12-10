@@ -465,6 +465,14 @@ export function renderizarComponente({
       <div className="site-vitrine-camadas__texto">{(titulo||modoEdicao)&&<figcaption><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Titulo da vitrine"/></figcaption>}{(texto||modoEdicao)&&<p><Editavel valor={componente.texto} aoConfirmar={editar('texto')} placeholder="Legenda da vitrine"/></p>}</div>
     </figure>
   }
+  if(componente.tipo==='incorporar'){
+    // Só páginas que o próprio serviço entrega em /prototipos/: nunca um endereço de terceiros.
+    const destino=/^\/prototipos\/[A-Za-z0-9._-]+\.html$/.test((componente.link??'').trim())?(componente.link??'').trim():''
+    if(!destino&&!modoEdicao)return null
+    return <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
+      {destino?<iframe className="site-incorporado" src={destino} title={componente.titulo||'Protótipo incorporado'} loading="lazy" allow="autoplay; fullscreen" allowFullScreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"/>:<p className="site-midia-vazia">{modoEdicao?'Informe o endereço do protótipo em Conteúdo (ex.: /prototipos/gunzel-barber.html)':''}</p>}
+    </div>
+  }
   if(componente.tipo==='cena-3d')return <figure className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
     <Cena3D config={componente.cena3d} modoEdicao={modoEdicao} semMovimento={aparencia.movimento==='nenhum'} aoSelecionarObjeto={aoSelecionarObjeto3D}/>
     {(titulo||modoEdicao)&&<figcaption><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Título da cena"/></figcaption>}

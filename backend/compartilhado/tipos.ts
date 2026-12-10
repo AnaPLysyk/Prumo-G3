@@ -188,6 +188,7 @@ export type TipoDeComponente =
   | 'fluxo'
   | 'missoes'
   | 'cena-3d'
+  | 'incorporar'
 
 export interface EstiloDoSite {
   corDeFundo?: string

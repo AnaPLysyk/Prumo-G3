@@ -120,19 +120,19 @@ Funcionalidade: Medir o que acontece no site publicado (Desempenho)
     # prova: tests/steps/integracao/sites-gerados/monitoramento/monitoramento-integracao-catalogo.test.mjs :: matriz cobre exatamente todos os tipos cadastrados
     # por quê: guarda de completude; novo componente obriga a atualizar a matriz.
     # origem: f278631 test(desempenho): amplia cobertura integrada e isola limites de telemetria
-    Então as chaves da matriz são iguais aos 40 tipos de componente
+    Então as chaves da matriz são iguais aos 41 tipos de componente
 
   @unitario @integracao @backend @CT-MON-024
   Esquema do Cenário: Cada tipo de componente: capacidades, persistência, rejeição e deduplicação
     # prova: tests/steps/integracao/sites-gerados/monitoramento/monitoramento-integracao-catalogo.test.mjs :: API integrada - <tipo>: capacidades, persistencia, rejeicao e deduplicacao
-    # por quê: percorre os 40 tipos publicados num site real: o painel lista as ações esperadas, cada evento é aceito (204), enviado duas vezes conta uma vez, ação de outro tipo é 400 e a medição guarda duração só para video_tempo.
+    # por quê: percorre os 41 tipos publicados num site real: o painel lista as ações esperadas, cada evento é aceito (204), enviado duas vezes conta uma vez, ação de outro tipo é 400 e a medição guarda duração só para video_tempo.
     # origem: f278631 test(desempenho): amplia cobertura integrada e isola limites de telemetria (revisado em bea8cc5)
     Dado um site com todos os componentes publicados
     Quando a API envia cada ação esperada duas vezes com o mesmo id de evento
     Então o painel lista as ações do tipo, cada medição tem quantidade 1 e uma ação inválida devolve 400
     Exemplos:
       | tipo |
-      | os 40 tipos de TIPOS_DE_COMPONENTE (titulo, imagem, video, botao, galeria, formulario, cardapio, whatsapp, faq, missoes, cena-3d...) |
+      | os 41 tipos de TIPOS_DE_COMPONENTE (titulo, imagem, video, botao, galeria, formulario, cardapio, whatsapp, faq, missoes, cena-3d, incorporar...) |
 
   @unitario @integracao @backend @CT-MON-025
   Cenário: Página oculta e componente de outro site não recebem eventos
@@ -177,7 +177,7 @@ Funcionalidade: Medir o que acontece no site publicado (Desempenho)
 
 # ===== REVISÃO DE QUALIDADE =====
 # a) REDUNDÂNCIAS
-#   - Rejeição de ação inválida / componente oculto e vídeo 31000 ms (400) aparece na matriz de integração (monitoramento-integracao-catalogo.test.mjs) e de novo em desempenho-site.spec.ts (monitoramento universal). Manter a matriz (mais rápida e cobre os 40 tipos) e deixar no e2e só a parte de navegador.
+#   - Rejeição de ação inválida / componente oculto e vídeo 31000 ms (400) aparece na matriz de integração (monitoramento-integracao-catalogo.test.mjs) e de novo em desempenho-site.spec.ts (monitoramento universal). Manter a matriz (mais rápida e cobre os 41 tipos) e deixar no e2e só a parte de navegador.
 #   - Isolamento (outra conta 404, admin 403, sem login 401) é repetido em integracao-catalogo, desempenho-site.spec.ts (3 vezes) e desempenho-acesso.spec.ts. Manter na integração e no e2e só uma vez.
 #   - O cálculo do pedido (subtotal 4000/2000) é conferido na unidade, na matriz e no e2e; manter a unidade e um e2e.
 #   - A telemetria por medição em desempenho-site.spec.ts (monitoramento universal) e em monitoramento-navegador.spec.ts (vídeo/FAQ) se sobrepõem em FAQ; manter navegador.spec para FAQ.

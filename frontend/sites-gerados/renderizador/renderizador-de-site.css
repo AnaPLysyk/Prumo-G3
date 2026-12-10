@@ -4325,3 +4325,6 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
  .site-renderer--edicao:not([data-estrutura='loja-de-cardapio']):not([data-estrutura='institucional-em-colunas']):not([data-estrutura='portfolio-profissional']) .site-renderer__marca>.site-renderer__legenda{flex-basis:100%;margin:0;overflow-wrap:anywhere}
  .site-renderer--edicao .site-renderer__logo-vazio{white-space:nowrap;flex:none;min-width:56px;padding:0 6px}
 }
+
+.site-incorporado { display: block; width: 100%; height: min(100svh, 980px); min-height: 560px; border: 0; background: #05070f; }
+.site-componente--incorporar { grid-column: 1 / -1; width: 100%; max-width: none; }

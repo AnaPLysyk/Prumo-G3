@@ -36,19 +36,36 @@ export interface ClienteEmDemonstracao {
 const URL_DO_PROTOTIPO = 'https://prumog3.onrender.com/prototipos/gunzel-barber.html'
 const NOME_DO_SITE_DO_PROTOTIPO = 'Gunzel Barber · Protótipo v36'
 
-// Cria, uma única vez, o segundo site da conta: uma página com o botão que abre o protótipo. Rascunho, para publicar depois.
+// Segundo site da conta: o próprio protótipo v36 incorporado na página (componente "Protótipo incorporado"), em rascunho,
+// para abrir, publicar e testar. Cria uma única vez; se o site ainda é a versão antiga (só um botão que abria o protótipo),
+// troca por esta. Site que a pessoa já mexeu além disso nunca é tocado.
+function montarSiteDoPrototipo(url: string) {
+  const base = criarSite('servicos', 'barbearia', NOME_DO_SITE_DO_PROTOTIPO)
+  let caminho = url
+  try { caminho = new URL(url).pathname } catch { /* já é um caminho */ }
+  const protótipo = { ...criarComponente('incorporar'), exemplo: false, titulo: 'Protótipo Gunzel Barber v36', link: caminho }
+  const secao = { id: 'gunzel-prototipo', titulo: 'Protótipo', visivel: true, componentes: [protótipo] }
+  return { ...base, paginas: [{ ...base.paginas[0], secoes: [secao] }] }
+}
+
+function ehSiteDoPrototipoAntigo(website: { paginas?: Array<{ secoes?: Array<{ id?: string; componentes?: Array<{ tipo: string }> }> }> } | undefined) {
+  const secoes = website?.paginas?.flatMap((pagina) => pagina.secoes ?? []) ?? []
+  return secoes.length === 1 && secoes[0].id === 'gunzel-prototipo' && !secoes[0].componentes?.some((c) => c.tipo === 'incorporar')
+    && (secoes[0].componentes ?? []).every((c) => ['titulo', 'texto', 'botao'].includes(c.tipo))
+}
+
 async function semearSiteDoPrototipo(repositorio: RepositorioPlataforma, usuarioId: string, url: string) {
   const sites = await repositorio.listarPortfoliosDoUsuario(usuarioId)
-  if (sites.some((site) => site.conteudo.website?.nome === NOME_DO_SITE_DO_PROTOTIPO)) return false
+  const existente = sites.find((site) => site.conteudo.website?.nome === NOME_DO_SITE_DO_PROTOTIPO)
+  if (existente) {
+    if (!ehSiteDoPrototipoAntigo(existente.conteudo.website)) return false
+    await repositorio.salvarPortfolio(usuarioId, existente.revisao, { ...existente.conteudo, website: montarSiteDoPrototipo(url) }, 'rascunho', existente.endereco)
+    return true
+  }
   if (sites.length >= LIMITE_DE_SITES_POR_CONTA) throw new Error(`A conta já tem ${LIMITE_DE_SITES_POR_CONTA} sites (o limite): não deu para criar o site do protótipo.`)
-  const base = criarSite('servicos', 'barbearia', NOME_DO_SITE_DO_PROTOTIPO)
-  const botao = { ...criarComponente('botao'), exemplo: false, titulo: 'Abrir o protótipo', link: url }
-  const titulo = { ...criarComponente('titulo'), exemplo: false, titulo: 'GUNZEL BARBER · PROTÓTIPO' }
-  const texto = { ...criarComponente('texto'), exemplo: false, texto: 'Site completo montado com a Gunzel: agenda, carteira de fidelidade, avaliações e painel de Desempenho, com dados simulados. Abra para avaliar.' }
-  const website = { ...base, paginas: [{ ...base.paginas[0], secoes: [{ id: 'gunzel-prototipo', titulo: 'Protótipo', visivel: true, componentes: [titulo, texto, botao] }] }] }
   const novo = criarPortfolioInicial(usuarioId, `gunzel-prototipo-${randomUUID().slice(0, 8)}`, criarPortfolioInicialEmBranco())
   await repositorio.criarPortfolio(novo)
-  await repositorio.salvarPortfolio(usuarioId, novo.revisao, { ...novo.conteudo, website }, 'rascunho', novo.endereco)
+  await repositorio.salvarPortfolio(usuarioId, novo.revisao, { ...novo.conteudo, website: montarSiteDoPrototipo(url) }, 'rascunho', novo.endereco)
   return true
 }
 

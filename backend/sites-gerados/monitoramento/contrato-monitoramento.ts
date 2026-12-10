@@ -19,7 +19,7 @@ export const catalogoMonitoramento={
  projeto:['exibicao','clique','whatsapp_link'],experiencia:['exibicao','clique','whatsapp_link'],'linha-do-tempo':exibir,contato:clique,
  depoimento:exibir,equipe:['exibicao','clique'],mapa:['exibicao','clique'],'cta-fixo':clique,planos:exibir,
  faq:['faq_abertura'],indicadores:exibir,'marca-animada':['marca_controle'],cardapio:['exibicao','clique'],
- whatsapp:[],fluxo:[],missoes:['missao_concluida'],'cena-3d':['exibicao','cena_interacao']
+ whatsapp:[],fluxo:[],missoes:['missao_concluida'],'cena-3d':['exibicao','cena_interacao'],incorporar:exibir
 } as const satisfies Record<TipoDeComponente,readonly AcaoMonitorada[]>
 type ComponenteObservavel=Pick<ComponenteDoSite,"tipo"|"exemplo"|"decorativa"|"link"|"midia"|"itens"|"titulo"|"texto"|"preco"|"marca"|"cena3d"> & {whatsapp?:{ativo:boolean};cardapio?:{produtos:{visivel:boolean}[]}}
 export function linkWhatsappDoSite(numero?:string){

@@ -30,7 +30,7 @@ const matriz={
  indicadores:[[e],{}],'marca-animada':[['marca_controle'],{midia:imagem,marca:{controlesFora:true}}],
  cardapio:[[e,c],{cardapio:{categorias:[{id:'cat',nome:'Categoria'}],produtos:[{id:'qa-prod',categoriaId:'cat',nome:'Produto QA',descricao:'',tamanho:'',precoCentavos:1000,imagem:'',disponivel:true,visivel:true,quantidadeMaxima:5}],complementos:[]}}],
  whatsapp:[[],{whatsapp:{...configDoWhatsappPadrao('5551999999999'),ativo:true,incluirPedido:true}}],
- fluxo:[[],{}],missoes:[['missao_concluida'],{itens:['Missao QA | 10']}],'cena-3d':[[e,'cena_interacao'],{cena3d:{interativo:true}}]
+ fluxo:[[],{}],missoes:[['missao_concluida'],{itens:['Missao QA | 10']}],'cena-3d':[[e,'cena_interacao'],{cena3d:{interativo:true}}],incorporar:[[e],{link:'/prototipos/gunzel-barber.html'}]
 }
 const call=(method,url,payload,auth=headers,ip='203.0.113.10')=>app.inject({method,url,headers:auth??{},payload,remoteAddress:ip})
 async function conta(n){
@@ -56,7 +56,7 @@ before(async()=>{
  documento=criarSite('branco','','Matriz QA')
  const elementos=Object.entries(matriz).map(([tipo,[_,dados]])=>({...criarComponente(tipo),id:'qa-'+tipo,exemplo:false,decorativa:false,titulo:'QA '+tipo,texto:'Conteudo QA',itens:['Item | 10 | Detalhe'],...dados}))
  // Separar em secoes limita o volume de cada bloco e valida varias secoes da mesma pagina.
- documento.paginas[0].secoes=Array.from({length:8},(_,i)=>({id:'sec-'+i,titulo:'Secao '+i,visivel:true,componentes:elementos.slice(i*5,i*5+5)}))
+ documento.paginas[0].secoes=Array.from({length:9},(_,i)=>({id:'sec-'+i,titulo:'Secao '+i,visivel:true,componentes:elementos.slice(i*5,i*5+5)}))
  documento.paginas.push({id:'p-oculta',titulo:'Oculta',slug:'/oculta',visivel:false,secoes:[{id:'s-oculta',titulo:'Oculta',visivel:true,componentes:[{...criarComponente('botao'),id:'oculto',link,exemplo:false}]}]})
  await publicar(documento)
 })

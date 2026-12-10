@@ -1854,6 +1854,7 @@ components:
             - fluxo
             - missoes
             - cena-3d
+            - incorporar
         titulo:
           type: string
           maxLength: 160

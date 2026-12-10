@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-10T20:10:42.071Z",
+  "geradoEm": "2026-12-10T20:30:50.893Z",
   "medido": {
-    "arquivos": 164,
-    "casos": 870,
-    "assercoes": 6597,
-    "linhas": 25804,
+    "arquivos": 165,
+    "casos": 872,
+    "assercoes": 6609,
+    "linhas": 25861,
     "rotasCitadas": 94,
     "caminhosRegistrados": 95,
     "operacoesRegistradas": 108,
@@ -41,10 +41,10 @@
       "linhas": 37
     },
     "playwright": {
-      "arquivos": 58,
-      "casos": 284,
-      "assercoes": 2795,
-      "linhas": 11568
+      "arquivos": 59,
+      "casos": 285,
+      "assercoes": 2802,
+      "linhas": 11606
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -54,9 +54,9 @@
     },
     "unit-http": {
       "arquivos": 28,
-      "casos": 302,
-      "assercoes": 2176,
-      "linhas": 8065
+      "casos": 303,
+      "assercoes": 2181,
+      "linhas": 8084
     },
     "unit-unidade": {
       "arquivos": 69,
@@ -146,6 +146,7 @@
     "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/passarela-humana.spec.ts": "57055f6ed7954c35",
     "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/passarela-video.spec.ts": "eceecf392cc84691",
     "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/performance-avatar.spec.ts": "705f9004ca77dbf9",
+    "tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts": "b6cb1976aa1a47e3",
     "tests/steps/e2e/frontend/sites-gerados/demonstracoes/prumo-qa/demonstracao-prumo-qa-direta.spec.ts": "b7e6c293c688c788",
     "tests/steps/e2e/frontend/sites-gerados/demonstracoes/prumo-qa/demonstracao-prumo-qa-real.spec.ts": "7674dcac9ae9a779",
     "tests/steps/e2e/frontend/sites-gerados/demonstracoes/prumo-qa/documentacao-prumo-qa.spec.ts": "2de77ad94ff472af",
@@ -162,7 +163,7 @@
     "tests/steps/e2e/frontend/sites-gerados/renderizador/qualidade-site-publicado.spec.ts": "983405fe99c57b64",
     "tests/steps/integracao/compartilhado/api/platform.test.mjs": "a8f86c547fb37bff",
     "tests/steps/integracao/compartilhado/validacao/contratos-de-corpo.test.mjs": "4d8e5558e150875c",
-    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "08e37a5505ddd1fc",
+    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "d1b2a57df37f003a",
     "tests/steps/integracao/plataforma/assinaturas/planos.test.mjs": "5eeb9292c2dc116c",
     "tests/steps/integracao/plataforma/editor/elementos-aninhados.test.mjs": "b09b465d8f688010",
     "tests/steps/integracao/plataforma/editor/geracao-ia.test.mjs": "b992062231737b00",
@@ -172,7 +173,7 @@
     "tests/steps/integracao/sites-gerados/modelos/modelos-completos-do-editor.test.mjs": "b12893d1895b6377",
     "tests/steps/integracao/sites-gerados/monitoramento/desempenho-site.test.mjs": "9c81c537afbcf93b",
     "tests/steps/integracao/sites-gerados/monitoramento/monitoramento-componentes.test.mjs": "56fa80b199302952",
-    "tests/steps/integracao/sites-gerados/monitoramento/monitoramento-integracao-catalogo.test.mjs": "574a430f4a32bd75",
+    "tests/steps/integracao/sites-gerados/monitoramento/monitoramento-integracao-catalogo.test.mjs": "5ff5f64628a558f5",
     "tests/steps/seguranca/plataforma/autenticacao/seguranca-adversarial.test.mjs": "e676b1d76192c26f",
     "tests/steps/unitario/backend/compartilhado/api/estabilidade-da-api.test.mjs": "d0244433638ee9dd",
     "tests/steps/unitario/backend/compartilhado/banco/migrations-postgres.test.mjs": "cba1c95b5768eae4",
@@ -2162,6 +2163,40 @@
         "getImplicito": 0
       },
       {
+        "arquivo": "tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts",
+        "natureza": "playwright",
+        "casos": 1,
+        "assercoes": 7,
+        "linhas": 38,
+        "metodos": [
+          "GET",
+          "POST",
+          "PUT"
+        ],
+        "status": [
+          "200",
+          "202"
+        ],
+        "rotas": [
+          "/api/v1/auth/register",
+          "/api/v1/auth/register/verify",
+          "/api/v1/me/sites/rascunho"
+        ],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": true,
+        "getImplicito": 0
+      },
+      {
         "arquivo": "tests/steps/e2e/frontend/sites-gerados/demonstracoes/prumo-qa/demonstracao-prumo-qa-direta.spec.ts",
         "natureza": "playwright",
         "casos": 1,
@@ -2718,9 +2753,9 @@
       {
         "arquivo": "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs",
         "natureza": "unit-http",
-        "casos": 8,
-        "assercoes": 44,
-        "linhas": 141,
+        "casos": 9,
+        "assercoes": 49,
+        "linhas": 160,
         "metodos": [
           "GET",
           "POST",
@@ -5176,8 +5211,8 @@
       "/api/v1/auth/login em 27 arquivos",
       "/api/v1/auth/logout em 5 arquivos",
       "/api/v1/auth/me em 15 arquivos",
-      "/api/v1/auth/register em 55 arquivos",
-      "/api/v1/auth/register/verify em 55 arquivos",
+      "/api/v1/auth/register em 56 arquivos",
+      "/api/v1/auth/register/verify em 56 arquivos",
       "/api/v1/exemplos em 10 arquivos",
       "/api/v1/health em 6 arquivos",
       "/api/v1/me/assinatura em 10 arquivos",
@@ -5188,7 +5223,7 @@
       "/api/v1/me/sites em 19 arquivos",
       "/api/v1/me/sites/{endereco} em 7 arquivos",
       "/api/v1/me/sites/exemplo em 6 arquivos",
-      "/api/v1/me/sites/rascunho em 59 arquivos",
+      "/api/v1/me/sites/rascunho em 60 arquivos",
       "/api/v1/planos em 4 arquivos",
       "/api/v1/sites/{endereco} em 19 arquivos",
       "/api/v1/sites/{endereco}/assistant/messages em 5 arquivos",
