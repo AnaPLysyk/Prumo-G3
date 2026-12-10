@@ -28,7 +28,7 @@
     "test:unit": "node --import tsx --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=test-results/resultado-unitarios.xml \"tests/steps/unitario/**/*.test.mjs\" \"tests/steps/integracao/**/*.test.mjs\" \"tests/steps/seguranca/**/*.test.mjs\"",
     "test:e2e:server": "tsx tests/config/servidor-teste.ts",
     "seed:exemplos": "tsx backend/sites-gerados/modelos-e-exemplos/semear-exemplos.ts",
-    "seed:cliente": "tsx backend/plataforma/assinaturas/semear-cliente-demonstracao.ts",
+    "seed:cliente": "tsx backend/sites-gerados/modelos-e-exemplos/semear-cliente-demonstracao.ts",
     "test:carga": "node --import tsx tests/steps/carga/sites-gerados/publicacao/leitura-publica.mjs",
     "test:e2e": "bddgen && playwright test",
     "test:e2e:features": "bddgen && playwright test --project=features",

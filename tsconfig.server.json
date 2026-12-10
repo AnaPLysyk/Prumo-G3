@@ -14,5 +14,5 @@
   },
   "include": ["backend/**/*.ts"],
   // A semeadura dos exemplos importa o catálogo do front e roda só com tsx (npm run seed:exemplos).
-  "exclude": ["backend/sites-gerados/modelos-e-exemplos/gerar-modelo-studio.ts", "backend/sites-gerados/modelos-e-exemplos/semear-exemplos.ts", "backend/sites-gerados/modelos-e-exemplos/assistente-do-acai.ts", "backend/sites-gerados/modelos-e-exemplos/exemplos-de-sites.ts", "backend/sites-gerados/modelos-e-exemplos/imagens-de-exemplo.ts"]
+  "exclude": ["backend/sites-gerados/modelos-e-exemplos/gerar-modelo-studio.ts", "backend/sites-gerados/modelos-e-exemplos/semear-exemplos.ts", "backend/sites-gerados/modelos-e-exemplos/semear-cliente-demonstracao.ts", "backend/sites-gerados/modelos-e-exemplos/assistente-do-acai.ts", "backend/sites-gerados/modelos-e-exemplos/exemplos-de-sites.ts", "backend/sites-gerados/modelos-e-exemplos/imagens-de-exemplo.ts"]
 }

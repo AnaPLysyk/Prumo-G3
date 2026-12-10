@@ -9,7 +9,7 @@ process.env.AUTH_LIMITE_TENTATIVAS = '50'
 
 const { buildApp } = await import('../../../../../backend/compartilhado/aplicacao.ts')
 const { RepositorioPlataformaEmMemoria } = await import('../../../../../backend/compartilhado/banco/repositorio-plataforma.ts')
-const { semearClienteEmDemonstracao } = await import('../../../../../backend/plataforma/assinaturas/semear-cliente-demonstracao.ts')
+const { semearClienteEmDemonstracao } = await import('../../../../../backend/sites-gerados/modelos-e-exemplos/semear-cliente-demonstracao.ts')
 
 const repositorio = new RepositorioPlataformaEmMemoria()
 const EMAIL = 'cliente-demo@teste.local'
@@ -46,14 +46,18 @@ test('semear sem senha ou com senha curta não cria a conta', async () => {
 
 test('semear cria a conta já verificada e em demonstração comercial, e é idempotente', async () => {
   const primeira = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', senha: SENHA })
-  assert.deepEqual(primeira, { email: EMAIL, contaCriada: true, demonstracaoIniciada: true })
+  assert.deepEqual(primeira, { email: EMAIL, contaCriada: true, demonstracaoIniciada: true, siteMontado: true })
   const segunda = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', senha: 'outra-senha-qualquer' })
-  assert.deepEqual(segunda, { email: EMAIL, contaCriada: false, demonstracaoIniciada: false })
+  assert.deepEqual(segunda, { email: EMAIL, contaCriada: false, demonstracaoIniciada: false, siteMontado: false })
 
   // A senha da primeira criação continua valendo; o script nunca troca senha de conta existente.
   const login = await app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { email: EMAIL, password: SENHA } })
   assert.equal(login.statusCode, 200, login.body)
   cliente = login.json()
+  const rascunho = await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: auth(cliente.accessToken) })
+  assert.equal(rascunho.statusCode, 200, rascunho.body)
+  assert.equal(rascunho.json().conteudo.website.segmento, 'barbearia')
+  assert.ok(rascunho.json().conteudo.website.paginas[0].secoes.length >= 6, 'o rascunho nasce com as seções da ideia')
 
   const linha = await doCliente()
   assert.equal(linha.demonstracaoComercial, true)

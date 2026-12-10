@@ -2,20 +2,26 @@
 // É idempotente e nunca grava senha no código: a senha vem de uma variável de ambiente só na primeira criação,
 // e uma conta que já existe nunca tem a senha trocada por este script.
 //
+// Se o rascunho do site da conta está vazio, monta nele a ideia "Clássico completo" da barbearia (sem publicar),
+// para a pessoa entrar e avaliar. Site que já tem conteúdo nunca é tocado.
+//
 //   DATABASE_URL_UNPOOLED=<url> CLIENTE_SENHA=<senha> npm run seed:cliente -- --email=gunzelbarber@exemplo.com --nome="Gunzel Barber"
 //
 // Variáveis: DATABASE_URL_UNPOOLED (ou DATABASE_URL), CLIENTE_SENHA (obrigatória só se a conta ainda não existir).
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
-import { criarHashSenha } from '../autenticacao/servico-autenticacao.js'
+import { criarHashSenha } from '../../plataforma/autenticacao/servico-autenticacao.js'
 import { criarPortfolioInicial, RepositorioPlataformaPostgres, type RepositorioPlataforma } from '../../compartilhado/banco/repositorio-plataforma.js'
-import { criarPortfolioInicialEmBranco } from '../../sites-gerados/modelos-e-exemplos/semente-portfolio.js'
-import { ServicoAssinaturas } from './servico-assinaturas.js'
+import { criarPortfolioInicialEmBranco } from './semente-portfolio.js'
+import { ServicoAssinaturas } from '../../plataforma/assinaturas/servico-assinaturas.js'
+import { criarSiteDaIdeia, ideiasDeLayout } from '../../../frontend/sites-gerados/documento-do-site/ideias-de-layout.js'
 
 export interface ClienteEmDemonstracao {
   email: string
   contaCriada: boolean
   demonstracaoIniciada: boolean
+  // O rascunho do site foi montado com a ideia de layout da barbearia (só quando estava vazio; nunca publica).
+  siteMontado: boolean
 }
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -59,7 +65,16 @@ export async function semearClienteEmDemonstracao(
       demonstracaoIniciada = true
     }
   }
-  return { email: enderecoDeEmail, contaCriada, demonstracaoIniciada }
+
+  let siteMontado = false
+  const portfolio = await repositorio.buscarPortfolioPorUsuario(usuario.id)
+  const vazio = !portfolio?.conteudo.website || (portfolio.conteudo.website.paginas ?? []).every((pagina) => !pagina.secoes?.length)
+  const ideia = ideiasDeLayout('servicos', 'barbearia')[0]
+  if (portfolio && vazio && ideia) {
+    await repositorio.salvarPortfolio(usuario.id, portfolio.revisao, { ...portfolio.conteudo, website: criarSiteDaIdeia('servicos', 'barbearia', usuario.nome, ideia) }, 'rascunho')
+    siteMontado = true
+  }
+  return { email: enderecoDeEmail, contaCriada, demonstracaoIniciada, siteMontado }
 }
 
 async function executarPelaLinhaDeComando() {
@@ -74,7 +89,7 @@ async function executarPelaLinhaDeComando() {
   const repositorio = new RepositorioPlataformaPostgres(urlDoBanco)
   try {
     const resultado = await semearClienteEmDemonstracao(repositorio, { email: valor('email'), nome: valor('nome'), senha: process.env.CLIENTE_SENHA })
-    console.log(`${resultado.email}: conta ${resultado.contaCriada ? 'criada' : 'já existia'}; demonstração comercial ${resultado.demonstracaoIniciada ? 'iniciada' : 'já estava definida'}.`)
+    console.log(`${resultado.email}: conta ${resultado.contaCriada ? 'criada' : 'já existia'}; demonstração comercial ${resultado.demonstracaoIniciada ? 'iniciada' : 'já estava definida'}; rascunho do site ${resultado.siteMontado ? 'montado' : 'mantido como estava'}.`)
   } catch (erro) {
     console.error(erro instanceof Error ? erro.message : erro)
     process.exitCode = 1
