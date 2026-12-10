@@ -107,6 +107,8 @@ export default function RenderizadorDeSite({
     && (modoEdicao || secao.componentes.length === 0 || (componentesDaSecao(secao).length > 0 && !soTemMidiaVazia({ ...secao, componentes: componentesDaSecao(secao) })))) ?? []
   // Página que é só o protótipo incorporado: tela cheia, sem cabeçalho, título nem rodapé da plataforma (no editor tudo continua à vista).
   const soIncorporado = !modoEdicao && secoes.length > 0 && secoes.every((secao) => secao.componentes.length > 0 && secao.componentes.every((componente) => componente.tipo === 'incorporar'))
+  // Mesma regra no editor: cabeçalho (logo, nome, menu) e rodapé da plataforma não aparecem em volta do protótipo.
+  const paginaSoDoPrototipo = secoes.length > 0 && secoes.every((secao) => secao.componentes.length > 0 && secao.componentes.every((componente) => componente.tipo === 'incorporar'))
   const estrutura = estruturaDoSite(aparencia, secoes)
   const lojaDeCardapio = estrutura === 'loja-de-cardapio'
   // O primeiro título de componente da página é o h1; sem ele, a página fica sem h1 em vez de ter vários.
@@ -496,7 +498,7 @@ export default function RenderizadorDeSite({
           : <CamadaDeMidia key={componente.id} idEdicao={idEdicao} midia={urlSegura(componente.midia)} config={config} pausado={movimentoPausado} semMovimento={semMovimento}/>
       })}
       <div className="site-renderer__conteudo">
-        {!soIncorporado && (modoEdicao || site.nome || urlSegura(site.logo) || secoes.length > 1 || menuDePaginas.length > 1) && (
+        {!soIncorporado && !paginaSoDoPrototipo && (modoEdicao || site.nome || urlSegura(site.logo) || secoes.length > 1 || menuDePaginas.length > 1) && (
           <header className="site-renderer__topo" data-regiao-editavel={modoEdicao?"cabecalho":undefined}>
             {(modoEdicao || site.nome || urlSegura(site.logo)) && (
               <a href="#site-inicio" className="site-renderer__marca" onClick={(evento) => { if (modoEdicao) evento.preventDefault() }}>
@@ -717,7 +719,7 @@ export default function RenderizadorDeSite({
             ))}
           </nav>
         )}
-        {!soIncorporado && (site.nome||modoEdicao) && (
+        {!soIncorporado && !paginaSoDoPrototipo && (site.nome||modoEdicao) && (
           <footer className="site-renderer__rodape" data-regiao-editavel={modoEdicao?"rodape":undefined}>
             {lojaDeCardapio&&!modoEdicao
               ? <strong className="acai-thais__marca-rodape">{marcaLinha1}<small>{marcaLinha2}</small></strong>
