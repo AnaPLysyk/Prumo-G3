@@ -798,10 +798,29 @@ h2.big em{font-family:'Permanent Marker','Bevan',cursive;font-style:normal;font-
 .qrow button{border:1px solid #e9c58a;background:rgba(233,197,138,.08);color:#efe6d6;border-radius:10px;padding:12px;text-align:left;cursor:pointer;font:500 14px 'Poppins',sans-serif;display:flex;flex-direction:column;gap:2px}.qrow button small{font-size:12px;opacity:.7}.qrow button:hover{background:rgba(233,197,138,.2)}
 .after{display:grid;gap:8px;margin-top:14px}.after .btn-line{text-align:center;text-decoration:none;display:block}
 /* avaliar */
-.rv-who{display:flex;gap:12px;align-items:center;margin-bottom:18px}.rv-who small{display:block;opacity:.65;font-size:12px}
-.rv-stars{display:flex;gap:6px;margin:10px 0 4px}.rv-stars button,.rv-stars.ro span{font-size:42px;line-height:1;background:none;border:0;color:#3d352b;cursor:pointer;padding:2px;transition:transform .15s,color .15s}.rv-stars button:hover{transform:scale(1.12)}.rv-stars button.on,.rv-stars.ro span.on{color:#e9c58a}
-.rv-lbl{font:500 14px 'Poppins',sans-serif;color:#e9c58a;min-height:22px}
-.rv-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.rv-tags button{border:1px solid rgba(239,230,214,.28);background:none;color:#efe6d6;border-radius:999px;padding:8px 14px;font:500 13px 'Poppins',sans-serif;cursor:pointer}.rv-tags button.on{background:#e9c58a;color:#0b0a09;border-color:#e9c58a}
+.rv-who{display:flex;gap:16px;align-items:center;margin:0 0 26px;padding:16px;border:1px solid rgba(233,197,138,.28);border-radius:18px;background:linear-gradient(135deg,rgba(233,197,138,.10),rgba(233,197,138,.02))}
+.rv-who .av{flex:none;position:relative;width:64px;height:64px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#2a2219;color:#e9c58a;font:700 24px 'Poppins',sans-serif;box-shadow:0 0 0 2px #e9c58a,0 0 0 6px rgba(233,197,138,.14)}
+.rv-who .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rv-w{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rv-k{font:600 10.5px 'Poppins',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#e9c58a}
+.rv-w b{font:600 17px/1.25 'Poppins',sans-serif;color:#efe6d6;overflow-wrap:anywhere}
+.rv-w small{font:400 12.5px 'Poppins',sans-serif;color:rgba(239,230,214,.65)}
+.rv-q{font:600 20px/1.25 'Poppins',sans-serif;color:#efe6d6;text-align:center;margin:4px 0 4px}
+.rv-sub{margin:0 0 6px;text-align:center;font:400 13px 'Poppins',sans-serif;color:rgba(239,230,214,.6)}
+.rv-h2{font:600 11px 'Poppins',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#e9c58a;margin:26px 0 10px}
+.rv-cnt{display:block;text-align:right;margin-top:4px;font:400 11px 'Poppins',sans-serif;color:rgba(239,230,214,.5)}
+.rv-done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:14px 0 4px}
+.rv-ok{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:36px;color:#0b0a09;background:#e9c58a;box-shadow:0 0 0 8px rgba(233,197,138,.16);animation:rvPop .5s cubic-bezier(.2,.9,.3,1.3)}
+.rv-ok.priv{background:#1d1812;color:#e9c58a;border:2px solid #e9c58a}
+.rv-done h4{margin:8px 0 0;font:600 22px 'Poppins',sans-serif;color:#efe6d6}
+.rv-done p{margin:0;max-width:34ch;font:400 14px/1.5 'Poppins',sans-serif;color:rgba(239,230,214,.7)}
+@keyframes rvPop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.rv-ok{animation:none}}
+@media(max-width:480px){#drawer .sh-head{padding:52px 20px 14px}#drawer .sh-head h3{font-size:30px;padding-right:52px}#drawer .sh-body{padding:20px}#drawer .sh-foot{padding:14px 20px 18px}}
+@media(max-width:420px){.rv-who{padding:12px;gap:12px}.rv-who .av{width:52px;height:52px;font-size:20px}.rv-stars button,.rv-stars.ro span{font-size:38px}}
+.rv-stars{display:flex;justify-content:center;gap:8px;margin:14px 0 6px}.rv-stars.ro{margin:6px 0}@media(hover:hover){.rv-stars:not(.ro):hover button{color:#e9c58a}.rv-stars:not(.ro) button:hover~button{color:#3d352b}}.rv-stars button.on,.rv-stars.ro span.on{filter:drop-shadow(0 0 10px rgba(233,197,138,.45))}.rv-stars button,.rv-stars.ro span{font-size:46px;line-height:1;background:none;border:0;color:#3d352b;cursor:pointer;padding:2px;transition:transform .15s,color .15s}.rv-stars button:hover{transform:scale(1.12)}.rv-stars button.on,.rv-stars.ro span.on{color:#e9c58a}
+.rv-lbl{font:500 16px 'Poppins',sans-serif;color:#e9c58a;min-height:26px;text-align:center}
+.rv-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.rv-tags button:hover:not(.on){border-color:#e9c58a}.rv-tags button:focus-visible,.rv-stars button:focus-visible{outline:2px solid #e9c58a;outline-offset:2px}.rv-tags button{border:1px solid rgba(239,230,214,.28);background:none;color:#efe6d6;border-radius:999px;padding:8px 14px;font:500 13px 'Poppins',sans-serif;cursor:pointer}.rv-tags button.on{background:#e9c58a;color:#0b0a09;border-color:#e9c58a}
 #shBody textarea{width:100%;box-sizing:border-box;background:transparent;border:1px solid rgba(239,230,214,.25);border-radius:8px;color:#efe6d6;padding:10px;font:400 14px 'Poppins',sans-serif;resize:vertical}
 /* aviso em barra */
 .notices{left:0;right:0;top:42px;transform:none;width:auto;display:block;pointer-events:none;z-index:95}
@@ -5015,21 +5034,22 @@ function revRender(){
  if(D.step===1){
   const POS=['Atendimento','Qualidade do corte','Pontualidade','Ambiente','Preço justo','Limpeza'],NEG=['Atraso','Qualidade do corte','Atendimento','Ambiente','Preço','Limpeza'];
   const tags=D.stars&&D.stars<=3?NEG:POS;
-  body=`<div class="rv-who">${p?avatar(p):''}<div><b>${b?esc(summaryOf(b)):'Seu atendimento'}</b><small>${b?fmtD(b.date)+' · com '+esc(p.pro):''}</small></div></div>
-  <div class="eyebrow">Como foi?</div>
+  body=`<div class="rv-who">${p?avatar(p):''}<div class="rv-w"><span class="rv-k">Atendimento concluído</span><b>${b?esc(summaryOf(b)):'Seu atendimento'}</b><small>${b?fmtD(b.date)+' às '+esc(b.time)+(p?' · com '+esc(p.pro):''):''}</small></div></div>
+  <div class="rv-q">Como foi seu atendimento?</div><p class="rv-sub">Leva 20 segundos e ajuda a barbearia a melhorar.</p>
   <div class="rv-stars" role="radiogroup" aria-label="Nota de 1 a 5">${[1,2,3,4,5].map(i=>`<button type="button" data-rstar="${i}" class="${i<=D.stars?'on':''}" aria-label="${i} de 5">${STAR}</button>`).join('')}</div>
-  <div class="rv-lbl">${['Toque nas estrelas','Muito ruim','Poderia ser melhor','Bom','Muito bom','Excelente!'][D.stars]}</div>
-  ${D.stars?`<div class="eyebrow" style="margin-top:22px">O que mais pesou? (opcional)</div><div class="rv-tags">${tags.map(t=>`<button type="button" data-rtag="${esc(t)}" class="${D.tags.includes(t)?'on':''}">${t}</button>`).join('')}</div>
-  <label class="fld" style="margin-top:18px">Quer contar mais? (opcional)<textarea id="rvText" maxlength="280" rows="3" placeholder="Seu comentário">${esc(D.text)}</textarea></label>
+  <div class="rv-lbl" aria-live="polite">${['Toque nas estrelas','Muito ruim','Poderia ser melhor','Bom','Muito bom','Excelente!'][D.stars]}</div>
+  ${D.stars?`<div class="rv-h2">O que mais pesou? <span style="opacity:.6;text-transform:none;letter-spacing:0">(opcional)</span></div><div class="rv-tags">${tags.map(t=>`<button type="button" data-rtag="${esc(t)}" class="${D.tags.includes(t)?'on':''}">${t}</button>`).join('')}</div>
+  <label class="fld" style="margin-top:18px">Quer contar mais? (opcional)<textarea id="rvText" maxlength="280" rows="3" placeholder="Conte como foi, se quiser" aria-describedby="rvCnt">${esc(D.text)}</textarea><small class="rv-cnt" id="rvCnt">${D.text.length}/280</small></label>
   <label class="cons"><input type="checkbox" id="rvShow" ${D.showName?'checked':''}><span>Pode mostrar meu primeiro nome junto da avaliação no site (só vale para 4 ou 5 estrelas).</span></label>`:''}
   <p class="hint">Protótipo: a avaliação fica salva só neste navegador.</p>`;
   foot=`<span></span><button class="btn-big" data-rsubmit ${D.stars?'':'disabled'}>Enviar avaliação</button>`}
  else{const r=D.done,good=r.stars>=4;
-  body=`<div class="okmsg">${good?'✓ Obrigado! Sua avaliação foi registrada.':'✓ Recebemos seu retorno em privado.'}</div><div class="rv-stars ro">${[1,2,3,4,5].map(i=>`<span class="${i<=r.stars?'on':''}">${STAR}</span>`).join('')}</div>
+  body=`<div class="rv-done"><div class="rv-ok${good?'':' priv'}" aria-hidden="true">${good?'✓':'♥'}</div><h4>${good?'Obrigado pela avaliação!':'Recebemos seu retorno'}</h4><p>${good?'Sua nota foi registrada e ajuda a Gunzel a manter o padrão.':'Ele fica em privado: só o proprietário vê e pode falar com você para resolver.'}</p><div class="rv-stars ro" role="img" aria-label="Sua nota: ${r.stars} de 5">${[1,2,3,4,5].map(i=>`<span class="${i<=r.stars?'on':''}">${STAR}</span>`).join('')}</div></div>
   <p class="hint">${good?(r.pub?'Ela já aparece na seção "O que dizem" do site.':'Ela fica visível só para a barbearia.'):'Só o proprietário vê. Ele pode responder pelo WhatsApp para resolver.'}</p>
   ${good?`<a class="btn-line" style="display:block;text-align:center;margin-top:14px" href="https://www.instagram.com/gunzelbarber/" target="_blank" rel="noopener">Seguir @gunzelbarber</a>`:''}`;
   foot=`<span></span><button class="btn-big" data-act="closeDrawer">Fechar</button>`}
- $('#shBody').innerHTML=body;$('#shFoot').innerHTML=foot}
+ $('#shBody').innerHTML=body;$('#shFoot').innerHTML=foot;
+ const tx=$('#rvText'),cn=$('#rvCnt');if(tx&&cn)tx.addEventListener('input',()=>{cn.textContent=tx.value.length+'/280'})}
 
 /* ---------- painel do proprietário ---------- */
 let RVF='all';
