@@ -24,6 +24,7 @@ import { registerHealthRoutes } from './controlador-saude.js'
 import { Monitoramento } from './monitoramento.js'
 import { registerPortfolioUsuarioRoutes } from '../sites-gerados/publicacao/controlador-usuario.js'
 import { registerDesempenhoRoutes } from '../sites-gerados/monitoramento/controlador-desempenho.js'
+import { registerMidiaRoutes } from '../sites-gerados/midia/controlador-midia.js'
 import { registrarAgenda } from '../sites-gerados/agendamento/controlador.js'
 import { ServicoAgenda } from '../sites-gerados/agendamento/servico.js'
 import { AgendaMemoria } from '../sites-gerados/agendamento/repositorio.js'
@@ -380,6 +381,7 @@ export const buildApp = async (options: {
   )
   await registerAutorizacaoRoutes(app, autorizacao)
   await registerContatoRoutes(app, repositorioPlataforma, enviadorEmail, controleDePublicacao)
+  await registerMidiaRoutes(app, repositorioPlataforma)
   if(options.agendaPiloto) {
    const agendaRepo=new AgendaMemoria()
    const sitePublicado=async(endereco:string)=>{

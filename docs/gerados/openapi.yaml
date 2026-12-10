@@ -22026,6 +22026,743 @@ paths:
       externalDocs:
         description: Abrir o arquivo responsável no GitHub (dev)
         url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+  /api/v1/midias/{id}:
+    get:
+      summary: Exibe uma foto ou vídeo da biblioteca
+      tags:
+        - Mídia
+      description: >-
+        🔓 **Não precisa de login.**
+
+
+        É o endereço que os sites usam para mostrar fotos e vídeos guardados no
+        banco. Aceita o cabeçalho `Range`, necessário para tocar vídeo no iPhone
+        e para avançar o vídeo. O `id` é um UUID aleatório: quem não o conhece
+        não encontra a mídia. Responde com `ETag`; a troca do arquivo na
+        biblioteca mantém o mesmo endereço.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `GET /api/v1/midias/{id}`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 404, 416.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          in: path
+          name: id
+          required: true
+      responses:
+        "404":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "416":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+  /api/v1/me/midias:
+    get:
+      summary: Lista a biblioteca de mídia da conta
+      tags:
+        - Mídia
+      description: >-
+        🔒 **Precisa de login.**
+
+
+        Fotos e vídeos guardados no banco, da mais recente para a mais antiga,
+        sem o conteúdo dos arquivos. `usadoBytes` e `limiteBytes` mostram quanto
+        da biblioteca já foi ocupado.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/me/midias`
+
+
+        Não há parâmetros de URL.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      security: *a1
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - itens
+                  - usadoBytes
+                  - limiteBytes
+                properties:
+                  itens:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - id
+                        - nome
+                        - formato
+                        - categoria
+                        - bytes
+                        - url
+                        - descricao
+                        - procedencia
+                        - criadaEm
+                        - atualizadaEm
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        nome:
+                          type: string
+                          description: Nome mostrado no painel de edição.
+                        formato:
+                          type: string
+                          description: Tipo MIME verificado pelo conteúdo do arquivo.
+                        categoria:
+                          type: string
+                          enum:
+                            - foto
+                            - video
+                        bytes:
+                          type: integer
+                        largura:
+                          type: integer
+                        altura:
+                          type: integer
+                        duracaoMs:
+                          type: integer
+                        url:
+                          type: string
+                          description: Endereço público que o site usa para exibir a mídia (começa com
+                            /api/v1/midias/).
+                        descricao:
+                          type: string
+                        procedencia:
+                          type: string
+                          enum:
+                            - enviada
+                            - prototipo
+                        criadaEm:
+                          type: string
+                          format: date-time
+                        atualizadaEm:
+                          type: string
+                          format: date-time
+                  usadoBytes:
+                    type: integer
+                  limiteBytes:
+                    type: integer
+        "401":
+          description: Precisa fazer login ou o token não é mais válido.
+          content:
+            application/json:
+              schema:
+                description: Precisa fazer login ou o token não é mais válido.
+                type: object
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Código do erro.
+                    example: UNAUTHORIZED
+                  message:
+                    type: string
+                    description: Explicação do erro.
+                    example: Autenticação obrigatória ou token inválido.
+                  details:
+                    type: object
+                    additionalProperties: true
+                    description: Informações extras (opcional).
+              example:
+                code: UNAUTHORIZED
+                message: Autenticação obrigatória ou token inválido.
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+    post:
+      summary: Envia uma foto ou vídeo para a biblioteca
+      tags:
+        - Mídia
+      description: >-
+        🔒 **Precisa de login.**
+
+
+        O corpo é o arquivo (JPG, PNG, WebP ou GIF até 15 MB; MP4 ou WebM até 60
+        MB), com o `Content-Type` do arquivo. O servidor confere o conteúdo e
+        ignora o tipo declarado. Se a conta já tem o mesmo arquivo, devolve a
+        mídia existente com `repetida: true` (status 200) em vez de duplicar; um
+        arquivo novo devolve 201.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/me/midias`
+
+
+        **Parâmetros:**
+
+        - `nome` (depois do ?): Nome mostrado no painel; sem ele vale "Foto" ou
+        "Vídeo".
+
+        - `descricao` (depois do ?)
+
+        - `largura` (depois do ?): Medida informada pelo navegador, usada só
+        quando o arquivo não permite medir.
+
+        - `altura` (depois do ?)
+
+        - `duracaoMs` (depois do ?)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 201, 400, 401, 409, 413.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      parameters:
+        - schema:
+            type: string
+            maxLength: 160
+          in: query
+          name: nome
+          required: false
+          description: Nome mostrado no painel; sem ele vale "Foto" ou "Vídeo".
+        - schema:
+            type: string
+            maxLength: 300
+          in: query
+          name: descricao
+          required: false
+        - schema:
+            type: string
+            pattern: ^\d{1,5}$
+          in: query
+          name: largura
+          required: false
+          description: Medida informada pelo navegador, usada só quando o arquivo não
+            permite medir.
+        - schema:
+            type: string
+            pattern: ^\d{1,5}$
+          in: query
+          name: altura
+          required: false
+        - schema:
+            type: string
+            pattern: ^\d{1,8}$
+          in: query
+          name: duracaoMs
+          required: false
+      security: *a1
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - midia
+                  - repetida
+                properties:
+                  midia:
+                    type: object
+                    required:
+                      - id
+                      - nome
+                      - formato
+                      - categoria
+                      - bytes
+                      - url
+                      - descricao
+                      - procedencia
+                      - criadaEm
+                      - atualizadaEm
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      nome:
+                        type: string
+                        description: Nome mostrado no painel de edição.
+                      formato:
+                        type: string
+                        description: Tipo MIME verificado pelo conteúdo do arquivo.
+                      categoria:
+                        type: string
+                        enum:
+                          - foto
+                          - video
+                      bytes:
+                        type: integer
+                      largura:
+                        type: integer
+                      altura:
+                        type: integer
+                      duracaoMs:
+                        type: integer
+                      url:
+                        type: string
+                        description: Endereço público que o site usa para exibir a mídia (começa com
+                          /api/v1/midias/).
+                      descricao:
+                        type: string
+                      procedencia:
+                        type: string
+                        enum:
+                          - enviada
+                          - prototipo
+                      criadaEm:
+                        type: string
+                        format: date-time
+                      atualizadaEm:
+                        type: string
+                        format: date-time
+                  repetida:
+                    type: boolean
+        "201":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - midia
+                  - repetida
+                properties:
+                  midia:
+                    type: object
+                    required:
+                      - id
+                      - nome
+                      - formato
+                      - categoria
+                      - bytes
+                      - url
+                      - descricao
+                      - procedencia
+                      - criadaEm
+                      - atualizadaEm
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      nome:
+                        type: string
+                        description: Nome mostrado no painel de edição.
+                      formato:
+                        type: string
+                        description: Tipo MIME verificado pelo conteúdo do arquivo.
+                      categoria:
+                        type: string
+                        enum:
+                          - foto
+                          - video
+                      bytes:
+                        type: integer
+                      largura:
+                        type: integer
+                      altura:
+                        type: integer
+                      duracaoMs:
+                        type: integer
+                      url:
+                        type: string
+                        description: Endereço público que o site usa para exibir a mídia (começa com
+                          /api/v1/midias/).
+                      descricao:
+                        type: string
+                      procedencia:
+                        type: string
+                        enum:
+                          - enviada
+                          - prototipo
+                      criadaEm:
+                        type: string
+                        format: date-time
+                      atualizadaEm:
+                        type: string
+                        format: date-time
+                  repetida:
+                    type: boolean
+        "400":
+          description: Algum dado enviado está incorreto ou faltando.
+          content:
+            application/json:
+              schema:
+                description: Algum dado enviado está incorreto ou faltando.
+                type: object
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Código do erro.
+                    example: VALIDATION_ERROR
+                  message:
+                    type: string
+                    description: Explicação do erro.
+                    example: A requisição não atende ao contrato da API.
+                  details:
+                    type: object
+                    additionalProperties: true
+                    description: Informações extras (opcional).
+              example:
+                code: VALIDATION_ERROR
+                message: A requisição não atende ao contrato da API.
+        "401":
+          description: Precisa fazer login ou o token não é mais válido.
+          content:
+            application/json:
+              schema:
+                description: Precisa fazer login ou o token não é mais válido.
+                type: object
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Código do erro.
+                    example: UNAUTHORIZED
+                  message:
+                    type: string
+                    description: Explicação do erro.
+                    example: Autenticação obrigatória ou token inválido.
+                  details:
+                    type: object
+                    additionalProperties: true
+                    description: Informações extras (opcional).
+              example:
+                code: UNAUTHORIZED
+                message: Autenticação obrigatória ou token inválido.
+        "409":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "413":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+  /api/v1/me/midias/{id}:
+    patch:
+      summary: Edita o nome e a descrição de uma mídia
+      tags:
+        - Mídia
+      description: >-
+        🔒 **Precisa de login.**
+
+
+        A descrição serve de texto alternativo (leitores de tela) e de legenda
+        quando o site a mostra.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `PATCH /api/v1/me/midias/{id}`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `nome` (opcional, string)
+
+        - `descricao` (opcional, string)
+
+
+        **Respostas possíveis:** 200, 400, 401, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              minProperties: 1
+              properties:
+                nome:
+                  type: string
+                  maxLength: 160
+                descricao:
+                  type: string
+                  maxLength: 300
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          in: path
+          name: id
+          required: true
+      security: *a1
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - nome
+                  - formato
+                  - categoria
+                  - bytes
+                  - url
+                  - descricao
+                  - procedencia
+                  - criadaEm
+                  - atualizadaEm
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  nome:
+                    type: string
+                    description: Nome mostrado no painel de edição.
+                  formato:
+                    type: string
+                    description: Tipo MIME verificado pelo conteúdo do arquivo.
+                  categoria:
+                    type: string
+                    enum:
+                      - foto
+                      - video
+                  bytes:
+                    type: integer
+                  largura:
+                    type: integer
+                  altura:
+                    type: integer
+                  duracaoMs:
+                    type: integer
+                  url:
+                    type: string
+                    description: Endereço público que o site usa para exibir a mídia (começa com
+                      /api/v1/midias/).
+                  descricao:
+                    type: string
+                  procedencia:
+                    type: string
+                    enum:
+                      - enviada
+                      - prototipo
+                  criadaEm:
+                    type: string
+                    format: date-time
+                  atualizadaEm:
+                    type: string
+                    format: date-time
+        "400":
+          description: Algum dado enviado está incorreto ou faltando.
+          content:
+            application/json:
+              schema:
+                description: Algum dado enviado está incorreto ou faltando.
+                type: object
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Código do erro.
+                    example: VALIDATION_ERROR
+                  message:
+                    type: string
+                    description: Explicação do erro.
+                    example: A requisição não atende ao contrato da API.
+                  details:
+                    type: object
+                    additionalProperties: true
+                    description: Informações extras (opcional).
+              example:
+                code: VALIDATION_ERROR
+                message: A requisição não atende ao contrato da API.
+        "401":
+          description: Precisa fazer login ou o token não é mais válido.
+          content:
+            application/json:
+              schema:
+                description: Precisa fazer login ou o token não é mais válido.
+                type: object
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Código do erro.
+                    example: UNAUTHORIZED
+                  message:
+                    type: string
+                    description: Explicação do erro.
+                    example: Autenticação obrigatória ou token inválido.
+                  details:
+                    type: object
+                    additionalProperties: true
+                    description: Informações extras (opcional).
+              example:
+                code: UNAUTHORIZED
+                message: Autenticação obrigatória ou token inválido.
+        "404":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+    delete:
+      summary: Exclui uma mídia da biblioteca
+      tags:
+        - Mídia
+      description: >-
+        🔒 **Precisa de login.**
+
+
+        Apaga o arquivo do banco. Sites que ainda usam esta mídia passam a
+        mostrar o espaço vazio; troque o arquivo em vez de excluir quando a
+        mídia estiver em uso.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `DELETE /api/v1/me/midias/{id}`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 204, 401, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          in: path
+          name: id
+          required: true
+      security: *a1
+      responses:
+        "204":
+          description: Mídia excluída.
+        "401":
+          description: Precisa fazer login ou o token não é mais válido.
+          content:
+            application/json:
+              schema:
+                description: Precisa fazer login ou o token não é mais válido.
+                type: object
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Código do erro.
+                    example: UNAUTHORIZED
+                  message:
+                    type: string
+                    description: Explicação do erro.
+                    example: Autenticação obrigatória ou token inválido.
+                  details:
+                    type: object
+                    additionalProperties: true
+                    description: Informações extras (opcional).
+              example:
+                code: UNAUTHORIZED
+                message: Autenticação obrigatória ou token inválido.
+        "404":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/editor/geracao-ia:
     get:
       summary: Consulta disponibilidade e cota mensal UTC de geração por IA
@@ -23638,6 +24375,182 @@ paths:
               schema:
                 $ref: "#/components/schemas/def-0"
         "429":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+  /api/v1/me/midias/{id}/arquivo:
+    put:
+      summary: Troca o arquivo de uma mídia mantendo o endereço
+      tags:
+        - Mídia
+      description: >-
+        🔒 **Precisa de login.**
+
+
+        Substitui a foto ou o vídeo por outro arquivo da mesma categoria. O `id`
+        e o endereço continuam os mesmos, então todo lugar do site que usa esta
+        mídia passa a mostrar o novo arquivo. Se o site já está publicado, a
+        troca aparece no ar na hora, sem republicar.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `PUT /api/v1/me/midias/{id}/arquivo`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 400, 401, 404, 409, 413.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          in: path
+          name: id
+          required: true
+      security: *a1
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - nome
+                  - formato
+                  - categoria
+                  - bytes
+                  - url
+                  - descricao
+                  - procedencia
+                  - criadaEm
+                  - atualizadaEm
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  nome:
+                    type: string
+                    description: Nome mostrado no painel de edição.
+                  formato:
+                    type: string
+                    description: Tipo MIME verificado pelo conteúdo do arquivo.
+                  categoria:
+                    type: string
+                    enum:
+                      - foto
+                      - video
+                  bytes:
+                    type: integer
+                  largura:
+                    type: integer
+                  altura:
+                    type: integer
+                  duracaoMs:
+                    type: integer
+                  url:
+                    type: string
+                    description: Endereço público que o site usa para exibir a mídia (começa com
+                      /api/v1/midias/).
+                  descricao:
+                    type: string
+                  procedencia:
+                    type: string
+                    enum:
+                      - enviada
+                      - prototipo
+                  criadaEm:
+                    type: string
+                    format: date-time
+                  atualizadaEm:
+                    type: string
+                    format: date-time
+        "400":
+          description: Algum dado enviado está incorreto ou faltando.
+          content:
+            application/json:
+              schema:
+                description: Algum dado enviado está incorreto ou faltando.
+                type: object
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Código do erro.
+                    example: VALIDATION_ERROR
+                  message:
+                    type: string
+                    description: Explicação do erro.
+                    example: A requisição não atende ao contrato da API.
+                  details:
+                    type: object
+                    additionalProperties: true
+                    description: Informações extras (opcional).
+              example:
+                code: VALIDATION_ERROR
+                message: A requisição não atende ao contrato da API.
+        "401":
+          description: Precisa fazer login ou o token não é mais válido.
+          content:
+            application/json:
+              schema:
+                description: Precisa fazer login ou o token não é mais válido.
+                type: object
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Código do erro.
+                    example: UNAUTHORIZED
+                  message:
+                    type: string
+                    description: Explicação do erro.
+                    example: Autenticação obrigatória ou token inválido.
+                  details:
+                    type: object
+                    additionalProperties: true
+                    description: Informações extras (opcional).
+              example:
+                code: UNAUTHORIZED
+                message: Autenticação obrigatória ou token inválido.
+        "404":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "409":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "413":
           description: Formato padrão de erro da API.
           content:
             application/json:

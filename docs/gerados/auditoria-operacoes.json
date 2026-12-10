@@ -1,11 +1,11 @@
 {
-  "total": 107,
+  "total": 114,
   "porClasse": {
-    "frontend": 56,
-    "sem-consumidor-comprovado": 5,
+    "frontend": 55,
+    "sem-consumidor-comprovado": 11,
     "integracao-externa": 1,
     "infraestrutura": 2,
-    "administracao": 43
+    "administracao": 45
   },
   "operacoes": [
     {
@@ -848,12 +848,14 @@
         "tests/steps/e2e/frontend/plataforma/editor/textos-do-cabecalho-e-rodape.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/componentes/agendamento/auditoria-agenda-multicliente.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/componentes/agendamento/barbearia-demo-agenda.spec.ts",
+        "tests/steps/e2e/frontend/sites-gerados/componentes/agendamento/jornada-gunzel.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/componentes/assistente-do-site/assistente-do-acai.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/componentes/assistente-do-site/assistente-funcional.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/componentes/cardapio-e-pedido/cardapio-pedido-whatsapp.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/passarela-3d.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/passarela-humana.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/passarela-video.spec.ts",
+        "tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/modelos/modelo-g3-institucional.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/modelos/modelos-completos-editor.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/modelos/studio-prumo.spec.ts",
@@ -1357,6 +1359,34 @@
       ]
     },
     {
+      "operacao": "POST /api/v1/admin/comercial/clientes/{id}/demonstracao",
+      "classe": "administracao",
+      "motivo": "Operação administrativa consumida pela tela de administração.",
+      "controlador": "backend/plataforma/assinaturas/controlador-assinaturas.ts",
+      "consumidoresFront": [
+        "frontend/plataforma/assinaturas/assinatura.ts"
+      ],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [],
+      "documentos": []
+    },
+    {
+      "operacao": "POST /api/v1/admin/comercial/clientes/{id}/confirmar-compra",
+      "classe": "administracao",
+      "motivo": "Operação administrativa consumida pela tela de administração.",
+      "controlador": "backend/plataforma/assinaturas/controlador-assinaturas.ts",
+      "consumidoresFront": [
+        "frontend/plataforma/assinaturas/assinatura.ts"
+      ],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [],
+      "documentos": []
+    },
+    {
       "operacao": "POST /api/v1/admin/comercial/clientes/{id}/cortesia/revogar",
       "classe": "administracao",
       "motivo": "Operação administrativa consumida pela tela de administração.",
@@ -1802,6 +1832,82 @@
       ]
     },
     {
+      "operacao": "GET /api/v1/midias/{id}",
+      "classe": "sem-consumidor-comprovado",
+      "motivo": "Só testes e/ou documentação a citam; isso não é consumo funcional. Não remover sem confirmar com a dona do produto.",
+      "controlador": "backend/sites-gerados/midia/controlador-midia.ts",
+      "consumidoresFront": [],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [
+        "tests/steps/integracao/sites-gerados/midia/biblioteca-de-midia.test.mjs"
+      ],
+      "documentos": []
+    },
+    {
+      "operacao": "GET /api/v1/me/midias",
+      "classe": "sem-consumidor-comprovado",
+      "motivo": "Só testes e/ou documentação a citam; isso não é consumo funcional. Não remover sem confirmar com a dona do produto.",
+      "controlador": "backend/sites-gerados/midia/controlador-midia.ts",
+      "consumidoresFront": [],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [
+        "tests/steps/integracao/sites-gerados/midia/biblioteca-de-midia.test.mjs"
+      ],
+      "documentos": []
+    },
+    {
+      "operacao": "POST /api/v1/me/midias",
+      "classe": "sem-consumidor-comprovado",
+      "motivo": "Nenhuma citação em front, automação, teste ou documentação.",
+      "controlador": null,
+      "consumidoresFront": [],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [],
+      "documentos": []
+    },
+    {
+      "operacao": "PUT /api/v1/me/midias/{id}/arquivo",
+      "classe": "sem-consumidor-comprovado",
+      "motivo": "Nenhuma citação em front, automação, teste ou documentação.",
+      "controlador": null,
+      "consumidoresFront": [],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [],
+      "documentos": []
+    },
+    {
+      "operacao": "DELETE /api/v1/me/midias/{id}",
+      "classe": "sem-consumidor-comprovado",
+      "motivo": "Nenhuma citação em front, automação, teste ou documentação.",
+      "controlador": "backend/sites-gerados/midia/controlador-midia.ts",
+      "consumidoresFront": [],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [],
+      "documentos": []
+    },
+    {
+      "operacao": "PATCH /api/v1/me/midias/{id}",
+      "classe": "sem-consumidor-comprovado",
+      "motivo": "Nenhuma citação em front, automação, teste ou documentação.",
+      "controlador": "backend/sites-gerados/midia/controlador-midia.ts",
+      "consumidoresFront": [],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [],
+      "documentos": []
+    },
+    {
       "operacao": "GET /api/v1/editor/geracao-ia",
       "classe": "frontend",
       "motivo": "Chamada pelo código do front-end.",
@@ -1962,43 +2068,6 @@
         "docs/API_ENDPOINTS.md",
         "docs/API_RULES.md",
         "docs/BACKEND_ARCHITECTURE.md"
-      ]
-    },
-    {
-      "operacao": "GET /p/{endereco}",
-      "classe": "frontend",
-      "motivo": "Endereço público do site publicado: é o link que a dona compartilha e que os visitantes abrem no navegador.",
-      "controlador": null,
-      "consumidoresFront": [],
-      "consumidoresAutomacao": [],
-      "citadaPeloFrontSemMetodo": [],
-      "familiaDinamicaNoFront": [],
-      "arquivosDeTeste": [
-        "tests/steps/carga/sites-gerados/publicacao/leitura-publica.mjs",
-        "tests/steps/e2e/frontend/plataforma/assinaturas/comercial-g3.spec.ts",
-        "tests/steps/e2e/frontend/plataforma/editor/fidelidade-previa-publicacao.spec.ts",
-        "tests/steps/e2e/frontend/plataforma/editor/fluxos-da-ia.spec.ts",
-        "tests/steps/e2e/frontend/plataforma/editor/prototipos-aprovados.spec.ts",
-        "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts",
-        "tests/steps/e2e/frontend/plataforma/editor/textos-do-cabecalho-e-rodape.spec.ts",
-        "tests/steps/e2e/frontend/plataforma/paginas-publicas/exemplos-de-sites.steps.ts",
-        "tests/steps/e2e/frontend/sites-gerados/componentes/assistente-do-site/assistente-do-acai.spec.ts",
-        "tests/steps/e2e/frontend/sites-gerados/componentes/assistente-do-site/assistente-funcional.spec.ts",
-        "tests/steps/e2e/frontend/sites-gerados/componentes/cardapio-e-pedido/cardapio-pedido-whatsapp.spec.ts",
-        "tests/steps/e2e/frontend/sites-gerados/renderizador/geometria-do-portfolio-publicado.spec.ts",
-        "tests/steps/e2e/frontend/sites-gerados/renderizador/portfolio.spec.ts",
-        "tests/steps/e2e/frontend/sites-gerados/renderizador/qualidade-site-publicado.spec.ts",
-        "tests/steps/integracao/compartilhado/api/platform.test.mjs",
-        "tests/steps/integracao/sites-gerados/monitoramento/desempenho-site.test.mjs",
-        "tests/steps/unitario/backend/plataforma/assinaturas/periodo-gratuito.test.mjs",
-        "tests/steps/unitario/backend/plataforma/assinaturas/pix-semiautomatico.test.mjs",
-        "tests/steps/unitario/backend/sites-gerados/publicacao/enderecos.test.mjs",
-        "tests/steps/unitario/frontend/plataforma/autenticacao/editor-auth.test.mjs"
-      ],
-      "documentos": [
-        "docs/API_ENDPOINTS.md",
-        "docs/gerados/openapi.yaml",
-        "docs/INFRAESTRUTURA.md"
       ]
     }
   ]

@@ -1,7 +1,7 @@
 import type { ResumoDeSitePersistido } from '../../sites-gerados/publicacao/resumo-de-site.js'
 import type { IntervaloSite } from '../../sites-gerados/monitoramento/desempenho-periodo.js'
 import type { EventoSite, ResumoEventoSite } from '../../sites-gerados/monitoramento/desempenho-tipos.js'
-import type { Assinatura, ConfiguracaoPix, CampanhaComercial, CupomComercial, RegraComunicacaoComercial, ConfiguracaoInfraestrutura, ContagemDeSites, Cortesia, DestinoDoSalvamento, EventoDeAuditoriaComercial, PapelUsuario, Pagamento, Plano, StatusDoPagamento, LinhaDeExemplo, LinhaDeSiteAdministrativo, SuspensaoDeSite, PortfolioUsuario, DesafioCodigoAutenticacao, EstadoOAuthGoogle, EventoEnvioEmail, FiltroContatos, FiltroEventosEnvioEmail, MensagemContato, PeriodoGratuito, ResultadoCodigoAutenticacao, SessaoUsuario, SolicitacaoServico, AutorizacaoEdicao, StatusUsuario, SuspensaoAdministrativa, TicketLoginGoogle, TipoCodigoAutenticacao, Usuario } from '../contratos.js'
+import type { Assinatura, ConfiguracaoPix, CampanhaComercial, CupomComercial, RegraComunicacaoComercial, ConfiguracaoInfraestrutura, ContagemDeSites, Cortesia, DestinoDoSalvamento, EventoDeAuditoriaComercial, PapelUsuario, Pagamento, Plano, StatusDoPagamento, LinhaDeExemplo, LinhaDeSiteAdministrativo, SuspensaoDeSite, PortfolioUsuario, DesafioCodigoAutenticacao, EstadoOAuthGoogle, EventoEnvioEmail, FiltroContatos, FiltroEventosEnvioEmail, MensagemContato, MidiaDoSite, ResumoDeMidia, PeriodoGratuito, ResultadoCodigoAutenticacao, SessaoUsuario, SolicitacaoServico, AutorizacaoEdicao, StatusUsuario, SuspensaoAdministrativa, TicketLoginGoogle, TipoCodigoAutenticacao, Usuario } from '../contratos.js'
 import type { PortfolioDocument } from '../tipos.js'
 
 export interface SaudeDoBanco {
@@ -89,6 +89,18 @@ export interface RepositorioPlataforma {
   contarContatos(filtro: FiltroContatos): Promise<number>
   definirContatoLido(id: string, lida: boolean): Promise<MensagemContato | undefined>
   marcarAvisoDeContatoEnviado(id: string): Promise<void>
+  /** Biblioteca de mídia da conta (fotos e vídeos guardados no banco). Apagar a conta apaga as mídias. */
+  criarMidia(midia: MidiaDoSite): Promise<ResumoDeMidia>
+  /** Devolve o arquivo inteiro; é o que serve o endereço público /api/v1/midias/{id}. */
+  buscarMidia(id: string): Promise<MidiaDoSite | undefined>
+  buscarMidiaPorHash(usuarioId: string, sha256: string): Promise<ResumoDeMidia | undefined>
+  /** Mais recentes primeiro, sem o conteúdo dos arquivos. */
+  listarMidias(usuarioId: string): Promise<ResumoDeMidia[]>
+  somarBytesDeMidias(usuarioId: string): Promise<number>
+  /** Troca o arquivo mantendo o mesmo id: todo lugar do site que usa esta mídia passa a mostrar a nova. */
+  substituirMidia(id: string, usuarioId: string, novo: MidiaDoSite): Promise<ResumoDeMidia | undefined>
+  atualizarDadosDaMidia(id: string, usuarioId: string, dados: { nome?: string; descricao?: string }): Promise<ResumoDeMidia | undefined>
+  excluirMidia(id: string, usuarioId: string): Promise<boolean>
   /** Planos, assinaturas, pagamentos e cortesias (módulo comercial). Valores em centavos. */
   listarPlanos(): Promise<Plano[]>
   buscarPlano(id: string): Promise<Plano | undefined>

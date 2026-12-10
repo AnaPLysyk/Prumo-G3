@@ -1,21 +1,21 @@
 {
-  "geradoEm": "2026-12-10T19:09:07.331Z",
-  "migrations": 38,
-  "intervalo": "001-plataforma.sql .. 043-demonstracao-comercial.sql",
+  "geradoEm": "2026-12-10T22:07:16.472Z",
+  "migrations": 39,
+  "intervalo": "001-plataforma.sql .. 044-midias-do-site.sql",
   "lacunasDeNumeracao": [
     "35 a 39"
   ],
   "medido": {
-    "arquivos": 38,
-    "sentencas": 193,
-    "statementsDeDados": 83,
-    "tabelas": 33,
-    "colunas": 233,
-    "fks": 38,
-    "checks": 35,
+    "arquivos": 39,
+    "sentencas": 212,
+    "statementsDeDados": 99,
+    "tabelas": 34,
+    "colunas": 248,
+    "fks": 39,
+    "checks": 38,
     "unicos": 6,
-    "indices": 27,
-    "checagens": 35,
+    "indices": 29,
+    "checagens": 38,
     "fksSemIndice": 18,
     "tabelasSemSql": 1,
     "tabelasSemPoda": 24
@@ -73,7 +73,8 @@
     "040-monitoramento-componentes.sql": "eb6875f37de2dbfa",
     "041-agenda-persistente.sql": "28188ccdffbf65b3",
     "042-dicionario-de-dados.sql": "be3c507789690fea",
-    "043-demonstracao-comercial.sql": "eb4290b86823c043"
+    "043-demonstracao-comercial.sql": "eb4290b86823c043",
+    "044-midias-do-site.sql": "a22f3d146a8d16a8"
   },
   "detalhes": {
     "fkSemTabelaDestino": [],
@@ -405,6 +406,26 @@
         ],
         "unico": false,
         "parcial": true
+      },
+      {
+        "nome": "midias_do_site_usuario_idx",
+        "tabela": "midias_do_site",
+        "colunas": [
+          "usuario_id",
+          "criada_em"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "midias_do_site_hash_idx",
+        "tabela": "midias_do_site",
+        "colunas": [
+          "usuario_id",
+          "sha256"
+        ],
+        "unico": false,
+        "parcial": false
       }
     ],
     "lacunasDeNumeracao": [
@@ -1340,6 +1361,48 @@
         "unicas": [],
         "checks": 1,
         "indices": []
+      },
+      {
+        "nome": "midias_do_site",
+        "criadaEm": "044-midias-do-site.sql",
+        "colunas": [
+          "altura",
+          "atualizada_em",
+          "bytes",
+          "categoria",
+          "conteudo",
+          "criada_em",
+          "descricao",
+          "duracao_ms",
+          "formato",
+          "id",
+          "largura",
+          "nome",
+          "procedencia",
+          "sha256",
+          "usuario_id"
+        ],
+        "obrigatorias": [
+          "bytes",
+          "categoria",
+          "conteudo",
+          "formato",
+          "nome",
+          "sha256",
+          "usuario_id"
+        ],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [
+          "usuario_id->usuarios.id CASCADE"
+        ],
+        "unicas": [],
+        "checks": 3,
+        "indices": [
+          "midias_do_site_usuario_idx",
+          "midias_do_site_hash_idx"
+        ]
       }
     ]
   }

@@ -138,6 +138,33 @@ export interface TicketLoginGoogle {
 }
 
 /** Mensagem enviada por um visitante pelo formulário de contato de um site publicado. */
+/** Biblioteca de mídia da conta: foto ou vídeo guardado no banco e servido pelo endereço /api/v1/midias/{id}. */
+export type CategoriaDeMidia = 'foto' | 'video'
+
+export interface ResumoDeMidia {
+  id: string
+  usuarioId: string
+  nome: string
+  /** Tipo MIME verificado pelo conteúdo do arquivo (nunca só pelo cabeçalho enviado). */
+  formato: string
+  categoria: CategoriaDeMidia
+  bytes: number
+  largura?: number
+  altura?: number
+  duracaoMs?: number
+  /** SHA-256 do conteúdo: evita guardar o mesmo arquivo duas vezes na mesma conta. */
+  sha256: string
+  /** De onde veio: 'enviada' pela pessoa ou 'prototipo' (importada do protótipo do site). */
+  procedencia: string
+  descricao: string
+  criadaEm: string
+  atualizadaEm: string
+}
+
+export interface MidiaDoSite extends ResumoDeMidia {
+  conteudo: Buffer
+}
+
 export interface MensagemContato {
   id: string
   portfolioId: string

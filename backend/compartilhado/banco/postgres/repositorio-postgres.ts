@@ -1,6 +1,7 @@
 import type { RepositorioPlataforma } from '../contrato-do-repositorio.js'
 import { instalarMetodos } from '../apoio-do-repositorio.js'
 import { Pool } from 'pg'
+import { midiasPostgres } from './midias.js'
 import { atividadeDosSitesPostgres } from './atividade-dos-sites.js'
 import { contasPostgres } from './contas.js'
 import { sitesPostgres } from './sites.js'
@@ -28,6 +29,7 @@ export class RepositorioPlataformaPostgres {
   
     instalarMetodos(this, {
       ...atividadeDosSitesPostgres(pool, this),
+      ...midiasPostgres(pool),
       ...contasPostgres(pool, this),
       ...sitesPostgres(pool, this),
       ...acessoPostgres(pool, this),

@@ -1,6 +1,7 @@
 import type { RepositorioPlataforma } from '../contrato-do-repositorio.js'
 import { instalarMetodos } from '../apoio-do-repositorio.js'
 import { atividadeDosSitesEmMemoria } from './atividade-dos-sites.js'
+import { midiasEmMemoria } from './midias.js'
 import { nucleoEmMemoria } from './nucleo.js'
 import { contasEmMemoria } from './contas.js'
 import { sitesEmMemoria } from './sites.js'
@@ -21,6 +22,7 @@ export class RepositorioPlataformaEmMemoria {
     }
     instalarMetodos(this, {
       ...atividadeDosSitesEmMemoria(armazem, this),
+      ...midiasEmMemoria(armazem),
       ...nucleoEmMemoria(armazem, this),
       ...contasEmMemoria(armazem, this),
       ...sitesEmMemoria(armazem, this),

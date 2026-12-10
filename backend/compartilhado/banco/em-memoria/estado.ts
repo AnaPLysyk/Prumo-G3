@@ -1,5 +1,5 @@
 import type { EventoSite } from '../../../sites-gerados/monitoramento/desempenho-tipos.js'
-import type { Assinatura, ConfiguracaoPix, CampanhaComercial, CupomComercial, RegraComunicacaoComercial, ConfiguracaoInfraestrutura, Cortesia, EventoDeAuditoriaComercial, Pagamento, Plano, SuspensaoDeSite, PortfolioUsuario, DesafioCodigoAutenticacao, EstadoOAuthGoogle, EventoEnvioEmail, MensagemContato, PeriodoGratuito, SessaoUsuario, SolicitacaoServico, AutorizacaoEdicao, SuspensaoAdministrativa, TicketLoginGoogle, Usuario } from '../../contratos.js'
+import type { Assinatura, ConfiguracaoPix, CampanhaComercial, CupomComercial, RegraComunicacaoComercial, ConfiguracaoInfraestrutura, Cortesia, EventoDeAuditoriaComercial, Pagamento, Plano, SuspensaoDeSite, PortfolioUsuario, DesafioCodigoAutenticacao, EstadoOAuthGoogle, EventoEnvioEmail, MensagemContato, MidiaDoSite, PeriodoGratuito, SessaoUsuario, SolicitacaoServico, AutorizacaoEdicao, SuspensaoAdministrativa, TicketLoginGoogle, Usuario } from '../../contratos.js'
 import { configuracaoInicialDaInfraestrutura } from '../apoio-do-repositorio.js'
 
 // Repositório em memória: usado nos testes e no desenvolvimento local, sem banco.
@@ -35,6 +35,7 @@ export const criarEstado = () => ({
   tentativasAutenticacao: new Map<string, number[]>(),
   eventosEnvioEmail: [] as (EventoEnvioEmail & { criadoEm: number })[],
   contatos: new Map<string, MensagemContato>(),
+  midias: new Map<string, MidiaDoSite>(),
   cotasIA: new Map<string,number>(),
   planos: new Map<string, Plano>(planosIniciais().map((plano) => [plano.id, plano])),
   assinaturas: new Map<string, Assinatura>(),

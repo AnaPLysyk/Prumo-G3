@@ -1,14 +1,14 @@
 {
-  "geradoEm": "2026-12-10T20:52:27.857Z",
+  "geradoEm": "2026-12-10T22:09:37.323Z",
   "medido": {
-    "arquivos": 166,
-    "casos": 875,
-    "assercoes": 6633,
-    "linhas": 25916,
-    "rotasCitadas": 94,
-    "caminhosRegistrados": 95,
-    "operacoesRegistradas": 108,
-    "citacoesInconclusivas": 23,
+    "arquivos": 167,
+    "casos": 885,
+    "assercoes": 6705,
+    "linhas": 26104,
+    "rotasCitadas": 98,
+    "caminhosRegistrados": 99,
+    "operacoesRegistradas": 114,
+    "citacoesInconclusivas": 24,
     "citacoesEsperandoAusencia": 3,
     "arquivosComRotasCondicionais": 8,
     "arquivosFixtureDoAuditor": 3,
@@ -53,10 +53,10 @@
       "linhas": 268
     },
     "unit-http": {
-      "arquivos": 28,
-      "casos": 303,
-      "assercoes": 2182,
-      "linhas": 8085
+      "arquivos": 29,
+      "casos": 313,
+      "assercoes": 2254,
+      "linhas": 8273
     },
     "unit-unidade": {
       "arquivos": 70,
@@ -169,6 +169,7 @@
     "tests/steps/integracao/plataforma/editor/geracao-ia.test.mjs": "b992062231737b00",
     "tests/steps/integracao/sites-gerados/assistente-do-site/assistente-do-acai.test.mjs": "52aa032e7155b656",
     "tests/steps/integracao/sites-gerados/componentes/efeitos-visuais/contrato-particulas.test.mjs": "01ddf339da608937",
+    "tests/steps/integracao/sites-gerados/midia/biblioteca-de-midia.test.mjs": "df344ecda55b0271",
     "tests/steps/integracao/sites-gerados/modelos/barbearia-editor.test.mjs": "7ad003cc1c39e398",
     "tests/steps/integracao/sites-gerados/modelos/modelos-completos-do-editor.test.mjs": "b12893d1895b6377",
     "tests/steps/integracao/sites-gerados/monitoramento/desempenho-site.test.mjs": "9c81c537afbcf93b",
@@ -2940,6 +2941,43 @@
         "getImplicito": 0
       },
       {
+        "arquivo": "tests/steps/integracao/sites-gerados/midia/biblioteca-de-midia.test.mjs",
+        "natureza": "unit-http",
+        "casos": 10,
+        "assercoes": 72,
+        "linhas": 188,
+        "metodos": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST",
+          "PUT"
+        ],
+        "status": [],
+        "rotas": [
+          "/api/v1/auth/login",
+          "/api/v1/me/midias",
+          "/api/v1/me/midias/{id}",
+          "/api/v1/me/midias/{id}/arquivo",
+          "/api/v1/midias/{id}"
+        ],
+        "citacoesFora": [],
+        "inconclusivas": [
+          "/api/v1/me/midias${consulta}"
+        ],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": true,
+        "getImplicito": 0
+      },
+      {
         "arquivo": "tests/steps/integracao/sites-gerados/modelos/barbearia-editor.test.mjs",
         "natureza": "unit-http",
         "casos": 4,
@@ -5232,7 +5270,7 @@
       "/api/v1/auth/google/callback em 5 arquivos",
       "/api/v1/auth/google/session em 5 arquivos",
       "/api/v1/auth/google/start em 4 arquivos",
-      "/api/v1/auth/login em 27 arquivos",
+      "/api/v1/auth/login em 28 arquivos",
       "/api/v1/auth/logout em 5 arquivos",
       "/api/v1/auth/me em 15 arquivos",
       "/api/v1/auth/register em 56 arquivos",
