@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-10T19:15:00.661Z",
+  "geradoEm": "2026-12-10T19:35:41.445Z",
   "medido": {
-    "arquivos": 162,
-    "casos": 863,
-    "assercoes": 6542,
-    "linhas": 25638,
+    "arquivos": 163,
+    "casos": 868,
+    "assercoes": 6571,
+    "linhas": 25710,
     "rotasCitadas": 94,
     "caminhosRegistrados": 95,
     "operacoesRegistradas": 108,
@@ -42,9 +42,9 @@
     },
     "playwright": {
       "arquivos": 57,
-      "casos": 282,
-      "assercoes": 2769,
-      "linhas": 11474
+      "casos": 283,
+      "assercoes": 2774,
+      "linhas": 11487
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -54,15 +54,15 @@
     },
     "unit-http": {
       "arquivos": 28,
-      "casos": 300,
-      "assercoes": 2164,
-      "linhas": 8033
+      "casos": 301,
+      "assercoes": 2171,
+      "linhas": 8052
     },
     "unit-unidade": {
-      "arquivos": 68,
-      "casos": 281,
-      "assercoes": 1500,
-      "linhas": 5196
+      "arquivos": 69,
+      "casos": 284,
+      "assercoes": 1517,
+      "linhas": 5236
     }
   },
   "problemas": {
@@ -126,7 +126,7 @@
     "tests/steps/e2e/frontend/plataforma/editor/rascunho-e-publicacao.spec.ts": "ed667f98733a81f6",
     "tests/steps/e2e/frontend/plataforma/editor/recursos-do-editor-para-todas-as-contas.spec.ts": "180f78471b831f37",
     "tests/steps/e2e/frontend/plataforma/editor/selecao-em-lote.spec.ts": "6925636d55619a99",
-    "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts": "ed371dd27ee8ef2a",
+    "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts": "fd9dff01f48c84cf",
     "tests/steps/e2e/frontend/plataforma/editor/textos-do-cabecalho-e-rodape.spec.ts": "2e0e2f4682166ee8",
     "tests/steps/e2e/frontend/plataforma/editor/troca-de-sites.spec.ts": "9c25328b8e642d81",
     "tests/steps/e2e/frontend/plataforma/paginas-publicas/exemplos-de-sites.steps.ts": "0a58dcb56120d3c9",
@@ -161,7 +161,7 @@
     "tests/steps/e2e/frontend/sites-gerados/renderizador/qualidade-site-publicado.spec.ts": "983405fe99c57b64",
     "tests/steps/integracao/compartilhado/api/platform.test.mjs": "a8f86c547fb37bff",
     "tests/steps/integracao/compartilhado/validacao/contratos-de-corpo.test.mjs": "4d8e5558e150875c",
-    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "5360040806d5fd09",
+    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "01f6c33a3c22c39e",
     "tests/steps/integracao/plataforma/assinaturas/planos.test.mjs": "5eeb9292c2dc116c",
     "tests/steps/integracao/plataforma/editor/elementos-aninhados.test.mjs": "b09b465d8f688010",
     "tests/steps/integracao/plataforma/editor/geracao-ia.test.mjs": "b992062231737b00",
@@ -240,6 +240,7 @@
     "tests/steps/unitario/frontend/sites-gerados/demonstracoes/prumo-qa/demonstracao-sem-dados-reais.test.mjs": "8ccc1843b3465424",
     "tests/steps/unitario/frontend/sites-gerados/demonstracoes/prumo-qa/narracao-demonstracao.test.mjs": "a6ed33245e4e4a02",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/ideias-de-layout.test.mjs": "ffee290c04a7d393",
+    "tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs": "5643fb80a0fe5b42",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/site-document.test.mjs": "7fac98612c42e9cd",
     "tests/steps/unitario/frontend/sites-gerados/renderizador/carga-publica-sem-repeticao.test.mjs": "62f29571c5c9fa34",
     "tests/steps/unitario/frontend/sites-gerados/renderizador/portfolio-profissional-publicado.test.mjs": "c2931d833557b770",
@@ -1546,9 +1547,9 @@
       {
         "arquivo": "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts",
         "natureza": "playwright",
-        "casos": 25,
-        "assercoes": 258,
-        "linhas": 1271,
+        "casos": 26,
+        "assercoes": 263,
+        "linhas": 1284,
         "metodos": [
           "GET"
         ],
@@ -2682,9 +2683,9 @@
       {
         "arquivo": "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs",
         "natureza": "unit-http",
-        "casos": 6,
-        "assercoes": 32,
-        "linhas": 109,
+        "casos": 7,
+        "assercoes": 39,
+        "linhas": 128,
         "metodos": [
           "GET",
           "POST",
@@ -4951,6 +4952,29 @@
         "casos": 4,
         "assercoes": 16,
         "linhas": 51,
+        "metodos": [],
+        "status": [],
+        "rotas": [],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": false,
+        "getImplicito": 0
+      },
+      {
+        "arquivo": "tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs",
+        "natureza": "unit-unidade",
+        "casos": 3,
+        "assercoes": 17,
+        "linhas": 40,
         "metodos": [],
         "status": [],
         "rotas": [],

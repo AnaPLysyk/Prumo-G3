@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { criarSiteGunzelBarber } from '../../../../../../frontend/sites-gerados/modelos/modelo-gunzel-barber'
 
 // Texto escrito direto na prévia: clica, digita e tira o foco para confirmar.
 async function escreverNaPrevia(campo: import('@playwright/test').Locator, texto: string) {
@@ -573,6 +574,18 @@ test('CT08: tipos e segmentos diferentes produzem composições realmente difere
   expect(new Set(assinaturas.values()).size).toBe(casos.length)
   const composicoes = new Set([...assinaturas.values()].map((valor) => JSON.parse(valor).composicao))
   expect(composicoes.size).toBeGreaterThanOrEqual(4)
+})
+
+test('site do Gunzel Barber abre no editor com serviços, equipe, agenda e endereço reais', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 2600 })
+  await abrirEditor(page, { ...criarSiteGunzelBarber(), nome: 'Site de teste' } as unknown as ReturnType<typeof criarSiteEmBranco>)
+  const previa = page.locator('.site-renderer')
+  await expect(previa.getByText('GUNZEL BARBER').first()).toBeVisible()
+  await expect(previa.locator('#gunzel-servicos').getByText('Corte Degradê Navalhado + Freestyle + Barba')).toBeVisible()
+  await expect(previa.locator('#gunzel-equipe').getByText('Jonathan')).toBeVisible()
+  await expect(previa.locator('#gunzel-agenda').getByText('Escolha seu atendimento')).toBeVisible()
+  await expect(previa.locator('#gunzel-local').getByText(/Rua Lopez Trovão, 302/)).toBeVisible()
+  await page.screenshot({ path: 'test-results/evidencias/gunzel-no-editor.png', fullPage: true })
 })
 
 test('barbearia mostra ideias de layout, deixa escolher as seções e só então monta o site', async ({ page }) => {

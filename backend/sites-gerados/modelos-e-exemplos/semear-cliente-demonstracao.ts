@@ -3,7 +3,8 @@
 // e uma conta que já existe nunca tem a senha trocada por este script.
 //
 // Se o rascunho do site da conta está vazio, monta nele a ideia "Clássico completo" da barbearia (sem publicar),
-// para a pessoa entrar e avaliar. Site que já tem conteúdo nunca é tocado.
+// para a pessoa entrar e avaliar. Com CLIENTE_SITE=gunzel (ou --site=gunzel) monta o site do Gunzel Barber; ele também
+// troca um rascunho que ainda é só texto de modelo. Site que a pessoa já editou nunca é tocado.
 //
 //   DATABASE_URL_UNPOOLED=<url> CLIENTE_SENHA=<senha> npm run seed:cliente -- --email=gunzelbarber@exemplo.com --nome="Gunzel Barber"
 //
@@ -17,6 +18,7 @@ import { criarPortfolioInicial, RepositorioPlataformaPostgres, type RepositorioP
 import { criarPortfolioInicialEmBranco } from './semente-portfolio.js'
 import { ServicoAssinaturas } from '../../plataforma/assinaturas/servico-assinaturas.js'
 import { criarSiteDaIdeia, ideiasDeLayout } from '../../../frontend/sites-gerados/documento-do-site/ideias-de-layout.js'
+import { criarSiteGunzelBarber } from '../../../frontend/sites-gerados/modelos/modelo-gunzel-barber.js'
 
 export interface ClienteEmDemonstracao {
   email: string
@@ -31,7 +33,7 @@ const SENHA_MINIMA = 8
 
 export async function semearClienteEmDemonstracao(
   repositorio: RepositorioPlataforma,
-  { email, nome, senha, justificativa = 'Primeiro cliente comercial: demonstração antes da compra' }: { email: string; nome: string; senha?: string; justificativa?: string },
+  { email, nome, senha, modelo = 'barbearia', justificativa = 'Primeiro cliente comercial: demonstração antes da compra' }: { email: string; nome: string; senha?: string; modelo?: string; justificativa?: string },
 ): Promise<ClienteEmDemonstracao> {
   const enderecoDeEmail = email.trim().toLowerCase()
   if (!EMAIL_VALIDO.test(enderecoDeEmail)) throw new Error('Informe um e-mail válido em --email=.')
@@ -70,10 +72,17 @@ export async function semearClienteEmDemonstracao(
 
   let siteMontado = false
   const portfolio = await repositorio.buscarPortfolioPorUsuario(usuario.id)
-  const vazio = !portfolio?.conteudo.website || (portfolio.conteudo.website.paginas ?? []).every((pagina) => !pagina.secoes?.length)
+  const paginas = portfolio?.conteudo.website?.paginas ?? []
+  const componentes = paginas.flatMap((pagina) => (pagina.secoes ?? []).flatMap((item) => item.componentes ?? []))
+  const vazio = componentes.length === 0
+  // Só texto de modelo (nada editado pela pessoa): pode ser trocado pelo site do cliente sem perder trabalho.
+  const apenasModelo = componentes.length > 0 && componentes.every((item) => item.exemplo === true)
   const ideia = ideiasDeLayout('servicos', 'barbearia')[0]
-  if (portfolio && vazio && ideia) {
-    await repositorio.salvarPortfolio(usuario.id, portfolio.revisao, { ...portfolio.conteudo, website: criarSiteDaIdeia('servicos', 'barbearia', usuario.nome, ideia) }, 'rascunho')
+  const site = modelo === 'gunzel'
+    ? (vazio || apenasModelo ? criarSiteGunzelBarber() : undefined)
+    : (vazio && ideia ? criarSiteDaIdeia('servicos', 'barbearia', usuario.nome, ideia) : undefined)
+  if (portfolio && site) {
+    await repositorio.salvarPortfolio(usuario.id, portfolio.revisao, { ...portfolio.conteudo, website: site }, 'rascunho')
     siteMontado = true
   }
   return { email: enderecoDeEmail, contaCriada, demonstracaoIniciada, siteMontado }
@@ -85,11 +94,12 @@ export function lerConfiguracao(argumentos: string[], ambiente: Record<string, s
   return {
     email: (valor('email') || ambiente.CLIENTE_EMAIL || '').trim(),
     nome: (valor('nome') || ambiente.CLIENTE_NOME || '').trim(),
+    modelo: (valor('site') || ambiente.CLIENTE_SITE || 'barbearia').trim().toLowerCase(),
   }
 }
 
 async function executarPelaLinhaDeComando() {
-  const { email, nome } = lerConfiguracao(process.argv.slice(2), process.env)
+  const { email, nome, modelo } = lerConfiguracao(process.argv.slice(2), process.env)
   if (!email) {
     console.log('Nenhum cliente a semear: defina CLIENTE_EMAIL (ou use --email=).')
     return
@@ -102,7 +112,7 @@ async function executarPelaLinhaDeComando() {
   console.log(`Gravando no banco ${new URL(urlDoBanco).host} ...`)
   const repositorio = new RepositorioPlataformaPostgres(urlDoBanco)
   try {
-    const resultado = await semearClienteEmDemonstracao(repositorio, { email, nome, senha: process.env.CLIENTE_SENHA })
+    const resultado = await semearClienteEmDemonstracao(repositorio, { email, nome, modelo, senha: process.env.CLIENTE_SENHA })
     console.log(`${resultado.email}: conta ${resultado.contaCriada ? 'criada' : 'já existia'}; demonstração comercial ${resultado.demonstracaoIniciada ? 'iniciada' : 'já estava definida'}; rascunho do site ${resultado.siteMontado ? 'montado' : 'mantido como estava'}.`)
   } catch (erro) {
     console.error(erro instanceof Error ? erro.message : erro)

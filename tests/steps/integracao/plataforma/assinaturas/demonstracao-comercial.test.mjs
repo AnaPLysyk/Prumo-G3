@@ -102,7 +102,26 @@ test('iniciar demonstração por rota exige administradora e justificativa', asy
 
 test('a configuração do seed vem dos argumentos e, sem eles, das variáveis CLIENTE_*', async () => {
   const { lerConfiguracao } = await import('../../../../../backend/sites-gerados/modelos-e-exemplos/semear-cliente-demonstracao.ts')
-  assert.deepEqual(lerConfiguracao(['--email=a@b.co', '--nome=Fulano'], { CLIENTE_EMAIL: 'x@y.co', CLIENTE_NOME: 'Outro' }), { email: 'a@b.co', nome: 'Fulano' })
-  assert.deepEqual(lerConfiguracao([], { CLIENTE_EMAIL: ' x@y.co ', CLIENTE_NOME: 'Outro' }), { email: 'x@y.co', nome: 'Outro' })
-  assert.deepEqual(lerConfiguracao([], {}), { email: '', nome: '' })
+  assert.deepEqual(lerConfiguracao(['--email=a@b.co', '--nome=Fulano'], { CLIENTE_EMAIL: 'x@y.co', CLIENTE_NOME: 'Outro' }), { email: 'a@b.co', nome: 'Fulano', modelo: 'barbearia' })
+  assert.deepEqual(lerConfiguracao([], { CLIENTE_EMAIL: ' x@y.co ', CLIENTE_NOME: 'Outro' }), { email: 'x@y.co', nome: 'Outro', modelo: 'barbearia' })
+  assert.equal(lerConfiguracao([], { CLIENTE_SITE: ' Gunzel ' }).modelo, 'gunzel')
+  assert.deepEqual(lerConfiguracao([], {}), { email: '', nome: '', modelo: 'barbearia' })
+})
+
+test('com CLIENTE_SITE=gunzel o rascunho só de modelo vira o site do Gunzel, e depois de editado nunca mais é trocado', async () => {
+  const lerSite = async () => (await app.inject({ method: 'GET', url: '/api/v1/me/sites/rascunho', headers: auth(cliente.accessToken) })).json()
+  const troca = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', modelo: 'gunzel' })
+  assert.equal(troca.siteMontado, true)
+  let rascunho = await lerSite()
+  assert.equal(rascunho.conteudo.website.nome, 'Gunzel Barber')
+  assert.equal(rascunho.conteudo.website.paginas[0].secoes[0].id, 'gunzel-inicio')
+  const repetida = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', modelo: 'gunzel' })
+  assert.equal(repetida.siteMontado, false, 'o site do Gunzel não é gravado de novo por cima do que está lá')
+  // Uma edição da pessoa (componente que deixa de ser exemplo) já seria preservada: simulada aqui marcando um exemplo.
+  const website = rascunho.conteudo.website
+  website.paginas[0].secoes[0].componentes[0].exemplo = true
+  const salvo = await app.inject({ method: 'PUT', url: '/api/v1/me/sites/rascunho', headers: auth(cliente.accessToken), payload: { revisaoEsperada: rascunho.revisao, conteudo: { ...rascunho.conteudo, website }, publicado: false } })
+  assert.equal(salvo.statusCode, 200, salvo.body)
+  const mista = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', modelo: 'gunzel' })
+  assert.equal(mista.siteMontado, false, 'rascunho com trabalho da pessoa não é trocado')
 })

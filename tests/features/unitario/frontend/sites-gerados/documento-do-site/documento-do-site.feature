@@ -5,7 +5,7 @@ Funcionalidade: Documento do site (o modelo de dados de qualquer site criado no 
   # Módulo: sites-gerados/documento-do-site
   # Tipo de teste: unitario · Camada: frontend
   # Objetivo: que o mesmo JSON sirva ao editor, à API e ao site publicado sem surpresas
-  # Cenários: 11 (identificados como CT-DOC-NNN; cada um lista em "# prova:" o teste que o executa)
+  # Cenários: 12 (identificados como CT-DOC-NNN; cada um lista em "# prova:" o teste que o executa)
   # Origem desta feature: dividida do documento documento-do-site.feature por tipo de teste e camada
   Como dona de um site (e como o editor e o renderizador que leem o documento)
   Quero que o documento do site nasça coerente, aceite edição sem inventar conteúdo e abra sites antigos sem mudá-los
@@ -116,6 +116,17 @@ Funcionalidade: Documento do site (o modelo de dados de qualquer site criado no 
     Quando a pessoa escolhe uma ideia e desmarca seções
     Então o site traz só as seções marcadas, na ordem da ideia, com a apresentação sempre presente
     E as cores continuam as da barbearia
+
+  @unitario @frontend @CT-DOC-012
+  Cenário: O site do Gunzel Barber nasce com os dados reais e a identidade da marca
+    # prova: tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs :: o site do Gunzel nasce com os 23 serviços reais, a equipe e o endereço, sem texto de exemplo
+    # prova: tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs :: a agenda do Gunzel é demonstrativa, tem os mesmos serviços e profissionais e só um link de Instagram: Seguir
+    # prova: tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs :: a identidade é preto, branco e dourado e cada seção tem âncora própria
+    # por quê: o primeiro cliente comercial precisa abrir o site com os 23 serviços, a equipe e o endereço reais, agenda demonstrativa e só "Seguir" para o Instagram, em preto, branco e dourado, sem texto de modelo.
+    # origem: pedido do primeiro cliente comercial (Gunzel Barber): protótipo v36 levado para o editor
+    Dado o modelo do Gunzel Barber
+    Então tem 23 serviços, 3 profissionais, endereço e agenda demonstrativa, sem texto de exemplo
+    E a aparência é preto, branco e dourado
 
   Cenário: Os modelos G3 e Açaí carregam o acabamento nos próprios campos
     # prova: tests/steps/unitario/frontend/sites-gerados/documento-do-site/site-document.test.mjs :: os modelos G3 e Açaí preenchem os campos de acabamento sem depender dos identificadores antigos
