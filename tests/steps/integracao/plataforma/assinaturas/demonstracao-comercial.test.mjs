@@ -46,9 +46,9 @@ test('semear sem senha ou com senha curta não cria a conta', async () => {
 
 test('semear cria a conta já verificada e em demonstração comercial, e é idempotente', async () => {
   const primeira = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', senha: SENHA, modelo: 'barbearia' })
-  assert.deepEqual(primeira, { email: EMAIL, contaCriada: true, demonstracaoIniciada: true, siteMontado: true, prototipoCriado: false })
+  assert.deepEqual(primeira, { email: EMAIL, contaCriada: true, demonstracaoIniciada: true, siteMontado: true, prototipoCriado: false, midiasImportadas: 0 })
   const segunda = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', senha: 'outra-senha-qualquer', modelo: 'barbearia' })
-  assert.deepEqual(segunda, { email: EMAIL, contaCriada: false, demonstracaoIniciada: false, siteMontado: false, prototipoCriado: false })
+  assert.deepEqual(segunda, { email: EMAIL, contaCriada: false, demonstracaoIniciada: false, siteMontado: false, prototipoCriado: false, midiasImportadas: 0 })
 
   // A senha da primeira criação continua valendo; o script nunca troca senha de conta existente.
   const login = await app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { email: EMAIL, password: SENHA } })
@@ -157,4 +157,30 @@ test('o site do protótipo que ainda é só o botão antigo passa a incorporar o
   await repositorio.salvarPortfolio(usuario.id, depois.revisao, { ...depois.conteudo, website: mexido }, 'rascunho', depois.endereco)
   const intacto = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', modelo: 'gunzel' })
   assert.equal(intacto.prototipoCriado, false)
+})
+
+test('o Gunzel recebe no banco as 146 fotos e os 4 vídeos do protótipo, sem repetir ao semear de novo', async () => {
+  const email = 'gunzel-midias@teste.local'
+  const primeira = await semearClienteEmDemonstracao(repositorio, { email, nome: 'Gunzel Midias', senha: SENHA, modelo: 'gunzel' })
+  assert.equal(primeira.midiasImportadas, 150)
+  const usuario = await repositorio.buscarUsuarioPorEmail(email)
+  const biblioteca = await repositorio.listarMidias(usuario.id)
+  assert.equal(biblioteca.length, 150)
+  assert.equal(biblioteca.filter((midia) => midia.categoria === 'video').length, 4)
+  assert.equal(biblioteca.filter((midia) => midia.categoria === 'foto').length, 146)
+  assert.ok(biblioteca.every((midia) => midia.procedencia === 'prototipo' && midia.largura > 0 && midia.altura > 0 && midia.descricao))
+  assert.ok(biblioteca.filter((midia) => midia.categoria === 'video').every((midia) => midia.formato === 'video/mp4' && midia.duracaoMs > 3000 && midia.largura === 288 && midia.altura === 512))
+  assert.ok(biblioteca.some((midia) => midia.nome === 'Equipe · Gustavo') && biblioteca.some((midia) => midia.nome === 'Destaque · Kids'))
+
+  // A pessoa troca o nome de uma mídia; rodar o seed de novo não repete nem desfaz.
+  await repositorio.atualizarDadosDaMidia(biblioteca[0].id, usuario.id, { nome: 'Meu nome' })
+  const segunda = await semearClienteEmDemonstracao(repositorio, { email, nome: 'Gunzel Midias', senha: SENHA, modelo: 'gunzel' })
+  assert.equal(segunda.midiasImportadas, 0)
+  const depois = await repositorio.listarMidias(usuario.id)
+  assert.equal(depois.length, 150)
+  assert.ok(depois.some((midia) => midia.nome === 'Meu nome'))
+
+  // Modelo genérico da barbearia não importa mídia do Gunzel.
+  const outro = await semearClienteEmDemonstracao(repositorio, { email: 'barbearia-generica@teste.local', nome: 'Outra', senha: SENHA, modelo: 'barbearia' })
+  assert.equal(outro.midiasImportadas, 0)
 })

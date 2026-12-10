@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-10T22:09:37.323Z",
+  "geradoEm": "2026-12-10T22:12:28.574Z",
   "medido": {
     "arquivos": 167,
-    "casos": 885,
-    "assercoes": 6705,
-    "linhas": 26104,
+    "casos": 886,
+    "assercoes": 6716,
+    "linhas": 26130,
     "rotasCitadas": 98,
     "caminhosRegistrados": 99,
     "operacoesRegistradas": 114,
@@ -54,9 +54,9 @@
     },
     "unit-http": {
       "arquivos": 29,
-      "casos": 313,
-      "assercoes": 2254,
-      "linhas": 8273
+      "casos": 314,
+      "assercoes": 2265,
+      "linhas": 8299
     },
     "unit-unidade": {
       "arquivos": 70,
@@ -163,7 +163,7 @@
     "tests/steps/e2e/frontend/sites-gerados/renderizador/qualidade-site-publicado.spec.ts": "983405fe99c57b64",
     "tests/steps/integracao/compartilhado/api/platform.test.mjs": "a8f86c547fb37bff",
     "tests/steps/integracao/compartilhado/validacao/contratos-de-corpo.test.mjs": "4d8e5558e150875c",
-    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "aed5c094ad1dd580",
+    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "9a292784e76afbe8",
     "tests/steps/integracao/plataforma/assinaturas/planos.test.mjs": "5eeb9292c2dc116c",
     "tests/steps/integracao/plataforma/editor/elementos-aninhados.test.mjs": "b09b465d8f688010",
     "tests/steps/integracao/plataforma/editor/geracao-ia.test.mjs": "b992062231737b00",
@@ -2755,9 +2755,9 @@
       {
         "arquivo": "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs",
         "natureza": "unit-http",
-        "casos": 9,
-        "assercoes": 50,
-        "linhas": 161,
+        "casos": 10,
+        "assercoes": 61,
+        "linhas": 187,
         "metodos": [
           "GET",
           "POST",

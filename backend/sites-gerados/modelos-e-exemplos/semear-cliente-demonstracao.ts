@@ -21,6 +21,7 @@ import { LIMITE_DE_SITES_POR_CONTA } from '../publicacao/servico-usuario.js'
 import { criarSiteDaIdeia, ideiasDeLayout } from '../../../frontend/sites-gerados/documento-do-site/ideias-de-layout.js'
 import { criarComponente, criarSite } from '../../../frontend/sites-gerados/documento-do-site/modelo-site.js'
 import { criarSiteGunzelBarber } from '../../../frontend/sites-gerados/modelos/modelo-gunzel-barber.js'
+import { importarMidiasDoPrototipo } from '../midia/importar-midias-do-prototipo.js'
 
 export interface ClienteEmDemonstracao {
   email: string
@@ -30,6 +31,8 @@ export interface ClienteEmDemonstracao {
   siteMontado: boolean
   // O segundo site, que abre o protótipo v36, foi criado agora (já existindo, não é recriado).
   prototipoCriado: boolean
+  // Fotos e vídeos do protótipo guardados agora na biblioteca de mídia da conta (já existindo, não são repetidos).
+  midiasImportadas: number
 }
 
 // O protótipo é um arquivo estático do próprio serviço (frontend/prototipos/gunzel-barber.html, copiado no build).
@@ -133,7 +136,14 @@ export async function semearClienteEmDemonstracao(
   }
   // Com o site do Gunzel, a conta também ganha um segundo site (rascunho) que leva ao protótipo v36 completo.
   const prototipoCriado = modelo === 'gunzel' ? await semearSiteDoPrototipo(repositorio, usuario.id, urlDoPrototipo) : false
-  return { email: enderecoDeEmail, contaCriada, demonstracaoIniciada, siteMontado, prototipoCriado }
+  // As fotos e os vídeos do protótipo ficam no banco, na biblioteca da conta, para a pessoa trocar e editar pelo painel.
+  let midiasImportadas = 0
+  if (modelo === 'gunzel') {
+    const importacao = await importarMidiasDoPrototipo(repositorio, usuario.id)
+    midiasImportadas = importacao.importadas
+    if (importacao.falhas.length) console.warn(`Mídias do protótipo que não entraram (${importacao.falhas.length}): ${importacao.falhas.slice(0, 3).join(' | ')}`)
+  }
+  return { email: enderecoDeEmail, contaCriada, demonstracaoIniciada, siteMontado, prototipoCriado, midiasImportadas }
 }
 
 // --email= e --nome= mandam; sem eles valem CLIENTE_EMAIL e CLIENTE_NOME.
@@ -162,7 +172,7 @@ async function executarPelaLinhaDeComando() {
   const repositorio = new RepositorioPlataformaPostgres(urlDoBanco)
   try {
     const resultado = await semearClienteEmDemonstracao(repositorio, { email, nome, modelo, senha: process.env.CLIENTE_SENHA })
-    console.log(`${resultado.email}: conta ${resultado.contaCriada ? 'criada' : 'já existia'}; demonstração comercial ${resultado.demonstracaoIniciada ? 'iniciada' : 'já estava definida'}; rascunho do site ${resultado.siteMontado ? 'montado' : 'mantido como estava'}${resultado.prototipoCriado ? '; site do protótipo criado' : ''}.`)
+    console.log(`${resultado.email}: conta ${resultado.contaCriada ? 'criada' : 'já existia'}; demonstração comercial ${resultado.demonstracaoIniciada ? 'iniciada' : 'já estava definida'}; rascunho do site ${resultado.siteMontado ? 'montado' : 'mantido como estava'}${resultado.prototipoCriado ? '; site do protótipo criado' : ''}${resultado.midiasImportadas ? `; ${resultado.midiasImportadas} fotos e vídeos do protótipo guardados na biblioteca` : ''}.`)
   } catch (erro) {
     console.error(erro instanceof Error ? erro.message : erro)
     process.exitCode = 1
