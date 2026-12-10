@@ -1,4 +1,5 @@
 import {normalizarCena3D,type ConfigCena3D} from '../../compartilhado/recursos-3d/cena-3d'
+import {ITENS_PADRAO_DO_PROTOTIPO,LINK_DO_PROTOTIPO_DO_GUNZEL} from '../componentes/incorporar/configuracao-do-prototipo'
 import {
   ESTILOS_INICIAIS,
   FONTES_EXTRAS,
@@ -1120,7 +1121,7 @@ export function criarComponente(tipo: TipoDeComponente): ComponenteDoSite {
   const novo: ComponenteDoSite = { id: idNovo('componente'), tipo, titulo: rotulos[tipo], texto: '', link: '', midia: '', itens: [], preco: '', exemplo: true }
   // Divisor é estrutural: não possui texto de exemplo para substituir antes da publicação.
   if (tipo === 'divisor') novo.exemplo = false
-  if (tipo === 'incorporar') { novo.exemplo = false; novo.titulo = 'Protótipo' }
+  if (tipo === 'incorporar') { novo.exemplo = false; novo.titulo = 'Protótipo Gunzel Barber'; novo.link = LINK_DO_PROTOTIPO_DO_GUNZEL; novo.itens = [...ITENS_PADRAO_DO_PROTOTIPO] }
   if (tipo === 'cena-3d') {novo.cena3d=normalizarCena3D(undefined);novo.exemplo=false;novo.titulo='Cena 3D'}
   if (tipo === 'cardapio') { novo.titulo = 'Cardápio.'; novo.cardapio = cardapioVazio() }
   // WhatsApp não nasce aqui: o editor só o cria depois de um número válido (ver PainelDeRecursos).

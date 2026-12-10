@@ -3,8 +3,10 @@ import type { CSSProperties, FormEvent, KeyboardEvent, MouseEvent, ReactNode } f
 import { marcaComPadraoDaG3 } from '../../compartilhado/visual/marca-fragmentavel'
 import JornadaDeMissoes from '../componentes/missoes/JornadaDeMissoes'
 import Cena3D from '../componentes/efeitos-visuais/Cena3D'
+import { PrototipoIncorporado } from './PrototipoIncorporado'
+import { destinoDoPrototipo } from '../componentes/incorporar/configuracao-do-prototipo'
 import AgendaDemo from '../componentes/agendamento/AgendaDemo'
-import { DINAMISMO_NEUTRO, destacaUltimaLinha, TIPOS_QUE_ACEITAM_FILHOS } from '../documento-do-site/modelo-site'
+import { DINAMISMO_NEUTRO, destacaUltimaLinha, familiaDaFonte, TIPOS_QUE_ACEITAM_FILHOS } from '../documento-do-site/modelo-site'
 import type { AparenciaDoSite, ComponenteDoSite, EstiloDoSite } from '../documento-do-site/modelo-site'
 import { fluxoNormalizado } from '../componentes/efeitos-visuais/movimento-continuo-do-site'
 import { BotaoWhatsapp, CardapioInterativo, focarDadosEntrega, type ContextoDoPedido } from '../componentes/cardapio-e-pedido/PedidoNoSite'
@@ -466,11 +468,10 @@ export function renderizarComponente({
     </figure>
   }
   if(componente.tipo==='incorporar'){
-    // Só páginas que o próprio serviço entrega em /prototipos/: nunca um endereço de terceiros.
-    const destino=/^\/prototipos\/[A-Za-z0-9._-]+\.html$/.test((componente.link??'').trim())?(componente.link??'').trim():''
+    const destino=destinoDoPrototipo(componente.link)
     if(!destino&&!modoEdicao)return null
     return <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
-      {destino?<iframe className="site-incorporado" src={destino} title={componente.titulo||'Protótipo incorporado'} loading="lazy" allow="autoplay; fullscreen" allowFullScreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"/>:<p className="site-midia-vazia">{modoEdicao?'Informe o endereço do protótipo em Conteúdo (ex.: /prototipos/gunzel-barber.html)':''}</p>}
+      {destino?<PrototipoIncorporado destino={destino} titulo={componente.titulo||'Protótipo incorporado'} itens={componente.itens} tema={{destaque:aparencia.corDeDestaque,fundo:aparencia.corDeFundo,texto:aparencia.corDoTexto,fonteTitulos:aparencia.fonteDosTitulos&&aparencia.fonteDosTitulos!=='gotica'?familiaDaFonte(aparencia.fonteDosTitulos):undefined}}/>:<p className="site-midia-vazia">Informe o endereço do protótipo em Conteúdo (ex.: /prototipos/gunzel-barber.html?vista=site)</p>}
     </div>
   }
   if(componente.tipo==='cena-3d')return <figure className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>

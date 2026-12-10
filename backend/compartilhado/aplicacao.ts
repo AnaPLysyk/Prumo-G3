@@ -157,6 +157,11 @@ export const buildApp = async (options: {
       if (caminho === '/sites-gerados/demonstracoes/prumo-qa' || caminho.startsWith('/sites-gerados/demonstracoes/prumo-qa/')) {
         // O aplicativo demonstrativo contém somente dados fictícios e nunca pode acessar a sessão do G3.
         reply.header('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; sandbox allow-scripts allow-forms")
+      } else if (caminho.startsWith('/prototipos/')) {
+        // Protótipos do cliente: um único arquivo com scripts e estilos embutidos. Rodam isolados (sem a origem do G3, logo sem
+        // acesso à sessão nem à API) e sem chamadas de rede: só dados simulados que já estão dentro do arquivo. As únicas fontes de fora são
+        // a biblioteca de animação (GSAP, versão fixa) e as fontes tipográficas, que o próprio protótipo já carregava.
+        reply.header('Content-Security-Policy', "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; img-src data: blob:; media-src data: blob:; connect-src data: blob:; worker-src blob:; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; sandbox allow-scripts allow-forms allow-popups allow-modals")
       } else reply.header('Content-Security-Policy', politicaBase + "; script-src 'self'" + (/^\/(?:site-generico\.html|index\.html)?$/.test(caminho) ? " 'wasm-unsafe-eval'" : '') + "; script-src-attr 'none'")
     }
     reply.header('X-Content-Type-Options', 'nosniff')

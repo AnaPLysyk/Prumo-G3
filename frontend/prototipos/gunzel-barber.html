@@ -5651,4 +5651,46 @@ var _rp11=renderPublic;renderPublic=function(){_rp11();try{navBuild();scrollArro
 try{navBuild();scrollArrows();setTimeout(scrollArrows,600);setTimeout(scrollArrows,1800)}catch(e){console.error('v33',e)}
 
 </script>
+<style id="prumo-incorporado-css">
+/* Modo "só o site" (?vista=site): some a barra de simulação do protótipo e deixa só o site público, na tela toda. */
+html.prumo-so-site #demo{display:none!important}
+html.prumo-so-site .view{padding-top:0!important}
+html.prumo-so-site #v-site{display:block!important}
+html.prumo-so-site .view:not(#v-site){display:none!important}
+html.prumo-fonte .hx-h,html.prumo-fonte h2.big{font-family:var(--prumo-fonte-titulos)!important}
+</style>
+<script id="prumo-incorporado">
+/* Ponte com o editor do Prumo: o componente "Protótipo incorporado" manda os ajustes (Conteúdo, Aparência e Desempenho)
+   por mensagem; nada é gravado no protótipo, só aplicado na tela. */
+(function(){
+  var q=new URLSearchParams(location.search),raiz=document.documentElement;
+  if(q.get('vista')==='site')raiz.classList.add('prumo-so-site');
+  function texto(v){return typeof v==='string'?v:null}
+  function lista(v){return Array.isArray(v)?v.map(String).filter(Boolean):null}
+  function aplicar(d){
+    try{
+      var st=S.site,x=d.site||{};
+      ['name','since','tagline','addr1','addr2','cep','phone','hours','insta','face','tiktok','siteUrl'].forEach(function(k){var v=texto(x[k]);if(v!==null)st[k]=v});
+      var am=lista(x.amen),pg=lista(x.pay);if(am)st.amen=am;if(pg)st.pay=pg;
+      var m=d.modulos||{};Object.keys(m).forEach(function(k){if(k in S.mods)S.mods[k]=!!m[k]});
+      var r=d.regras||{};
+      if(typeof r.offerMin==='number')S.cfg.offerMin=r.offerMin;
+      if(typeof r.clientMin==='number')S.cfg.clientMin=r.clientMin;
+      if(typeof r.globalMin==='number')S.cfg.globalMin=r.globalMin;
+      var l=d.fidelidade||{};if(S.loy){if(typeof l.every==='number')S.loy.every=l.every;if(typeof l.validity==='number')S.loy.validity=l.validity;if(texto(l.reward)!==null&&l.reward)S.loy.reward=l.reward}
+      var t=d.tema||{};
+      if(t.destaque)raiz.style.setProperty('--ember',t.destaque);
+      if(t.fundo)raiz.style.setProperty('--ink',t.fundo);
+      if(t.texto)raiz.style.setProperty('--bone',t.texto);
+      if(t.fonteTitulos){raiz.style.setProperty('--prumo-fonte-titulos',t.fonteTitulos);raiz.classList.add('prumo-fonte')}else raiz.classList.remove('prumo-fonte');
+      renderPublic();
+    }catch(e){console.error('prumo-incorporado',e)}
+  }
+  window.addEventListener('message',function(e){
+    if(e.source!==parent||!e.data||e.data.tipo!=='prumo-configuracao')return;
+    aplicar(e.data);
+  });
+  if(parent!==window)try{parent.postMessage({tipo:'prumo-pronto'},'*')}catch(e){}
+})();
+</script>
 </body></html>

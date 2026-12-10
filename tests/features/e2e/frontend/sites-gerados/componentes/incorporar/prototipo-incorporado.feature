@@ -11,11 +11,14 @@ Funcionalidade: Protótipo incorporado no site
   Para avaliar, publicar e testar antes de levar cada parte para os componentes do sistema
 
   @e2e @frontend @CT-INC-001
-  Cenário: Site com o protótipo incorporado publica e roda como visitante
+  Cenário: Site com o protótipo incorporado publica, ocupa a tela toda e obedece aos ajustes do editor
     # prova: tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts :: site com o protótipo incorporado: publica, abre como visitante e o protótipo roda dentro da página
-    # por quê: garante que o componente "Protótipo incorporado" só aceita páginas do próprio serviço em /prototipos/ (um endereço de fora não aparece), ocupa a largura toda e o protótipo carrega de verdade dentro da página pública
-    # origem: pedido do cliente: o protótipo precisa estar dentro da conta para servir de referência ao que será portado
-    Dado uma conta nova que publicou um site com o protótipo incorporado e um endereço de fora
+    # por quê: garante que o protótipo, entregue isolado e sem acesso à sessão, roda de verdade dentro da página pública (sem violação de segurança nem erro de script), em tela cheia e sem a barra de simulação, e que Conteúdo (telefone), Desempenho (módulo de fidelidade desligado) e Aparência (cor de destaque) chegam até ele
+    # origem: pedido do cliente: o site deve ser respeitado visualmente e os ajustes ficarem em Conteúdo, Aparência e Desempenho
+    Dado uma conta nova que publicou um site só com o protótipo incorporado, com telefone, módulo de fidelidade desligado e destaque verde
     Quando o visitante abre a página pública
-    Então vê o protótipo v36 dentro de um quadro com mais de 900 px de largura
-    E o endereço de fora não gera nenhum quadro
+    Então a resposta do protótipo traz política de segurança isolada (sandbox) e sem rede
+    E a página não tem cabeçalho, título de seção nem rodapé da plataforma e o quadro ocupa a largura toda
+    E o protótipo abre só o site público, sem a barra de simulação
+    E o telefone digitado aparece em Local, a carteira de fidelidade some e a cor de destaque é a escolhida
+    E nenhum erro de script nem violação de segurança é registrado

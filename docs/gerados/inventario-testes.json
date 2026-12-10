@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-10T20:30:50.893Z",
+  "geradoEm": "2026-12-10T20:52:27.857Z",
   "medido": {
-    "arquivos": 165,
-    "casos": 872,
-    "assercoes": 6609,
-    "linhas": 25861,
+    "arquivos": 166,
+    "casos": 875,
+    "assercoes": 6633,
+    "linhas": 25916,
     "rotasCitadas": 94,
     "caminhosRegistrados": 95,
     "operacoesRegistradas": 108,
@@ -43,8 +43,8 @@
     "playwright": {
       "arquivos": 59,
       "casos": 285,
-      "assercoes": 2802,
-      "linhas": 11606
+      "assercoes": 2811,
+      "linhas": 11626
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -55,14 +55,14 @@
     "unit-http": {
       "arquivos": 28,
       "casos": 303,
-      "assercoes": 2181,
-      "linhas": 8084
+      "assercoes": 2182,
+      "linhas": 8085
     },
     "unit-unidade": {
-      "arquivos": 69,
-      "casos": 284,
-      "assercoes": 1517,
-      "linhas": 5236
+      "arquivos": 70,
+      "casos": 287,
+      "assercoes": 1531,
+      "linhas": 5270
     }
   },
   "problemas": {
@@ -146,7 +146,7 @@
     "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/passarela-humana.spec.ts": "57055f6ed7954c35",
     "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/passarela-video.spec.ts": "eceecf392cc84691",
     "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/performance-avatar.spec.ts": "705f9004ca77dbf9",
-    "tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts": "b6cb1976aa1a47e3",
+    "tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts": "92b0a783b2061d86",
     "tests/steps/e2e/frontend/sites-gerados/demonstracoes/prumo-qa/demonstracao-prumo-qa-direta.spec.ts": "b7e6c293c688c788",
     "tests/steps/e2e/frontend/sites-gerados/demonstracoes/prumo-qa/demonstracao-prumo-qa-real.spec.ts": "7674dcac9ae9a779",
     "tests/steps/e2e/frontend/sites-gerados/demonstracoes/prumo-qa/documentacao-prumo-qa.spec.ts": "2de77ad94ff472af",
@@ -163,7 +163,7 @@
     "tests/steps/e2e/frontend/sites-gerados/renderizador/qualidade-site-publicado.spec.ts": "983405fe99c57b64",
     "tests/steps/integracao/compartilhado/api/platform.test.mjs": "a8f86c547fb37bff",
     "tests/steps/integracao/compartilhado/validacao/contratos-de-corpo.test.mjs": "4d8e5558e150875c",
-    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "d1b2a57df37f003a",
+    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "aed5c094ad1dd580",
     "tests/steps/integracao/plataforma/assinaturas/planos.test.mjs": "5eeb9292c2dc116c",
     "tests/steps/integracao/plataforma/editor/elementos-aninhados.test.mjs": "b09b465d8f688010",
     "tests/steps/integracao/plataforma/editor/geracao-ia.test.mjs": "b992062231737b00",
@@ -238,6 +238,7 @@
     "tests/steps/unitario/frontend/sites-gerados/componentes/efeitos-visuais/fragmentos-metalicos.test.mjs": "6d6df5e7acb71b3c",
     "tests/steps/unitario/frontend/sites-gerados/componentes/efeitos-visuais/particula-importada.test.mjs": "c22172a9fe56636f",
     "tests/steps/unitario/frontend/sites-gerados/componentes/efeitos-visuais/passarela-3d.test.mjs": "a1202555b18e0acb",
+    "tests/steps/unitario/frontend/sites-gerados/componentes/incorporar-configuracao.test.mjs": "76c70418eca549ea",
     "tests/steps/unitario/frontend/sites-gerados/componentes/missoes/missoes.test.mjs": "733a391a49e04db8",
     "tests/steps/unitario/frontend/sites-gerados/demonstracoes/prumo-qa/demonstracao-sem-dados-reais.test.mjs": "8ccc1843b3465424",
     "tests/steps/unitario/frontend/sites-gerados/demonstracoes/prumo-qa/narracao-demonstracao.test.mjs": "a6ed33245e4e4a02",
@@ -2166,8 +2167,8 @@
         "arquivo": "tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts",
         "natureza": "playwright",
         "casos": 1,
-        "assercoes": 7,
-        "linhas": 38,
+        "assercoes": 16,
+        "linhas": 58,
         "metodos": [
           "GET",
           "POST",
@@ -2754,8 +2755,8 @@
         "arquivo": "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs",
         "natureza": "unit-http",
         "casos": 9,
-        "assercoes": 49,
-        "linhas": 160,
+        "assercoes": 50,
+        "linhas": 161,
         "metodos": [
           "GET",
           "POST",
@@ -4930,6 +4931,29 @@
         "casos": 15,
         "assercoes": 60,
         "linhas": 114,
+        "metodos": [],
+        "status": [],
+        "rotas": [],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": false,
+        "getImplicito": 0
+      },
+      {
+        "arquivo": "tests/steps/unitario/frontend/sites-gerados/componentes/incorporar-configuracao.test.mjs",
+        "natureza": "unit-unidade",
+        "casos": 3,
+        "assercoes": 14,
+        "linhas": 34,
         "metodos": [],
         "status": [],
         "rotas": [],

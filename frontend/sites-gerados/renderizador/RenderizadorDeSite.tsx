@@ -105,6 +105,8 @@ export default function RenderizadorDeSite({
   const componentesDaSecao = (secao: SecaoDoSite) => modoEdicao ? secao.componentes : secao.componentes.filter((componente) => !componente.exemplo)
   const secoes = pagina?.secoes.filter((secao) => secao.visivel
     && (modoEdicao || secao.componentes.length === 0 || (componentesDaSecao(secao).length > 0 && !soTemMidiaVazia({ ...secao, componentes: componentesDaSecao(secao) })))) ?? []
+  // Página que é só o protótipo incorporado: tela cheia, sem cabeçalho, título nem rodapé da plataforma (no editor tudo continua à vista).
+  const soIncorporado = !modoEdicao && secoes.length === 1 && secoes[0].componentes.length === 1 && secoes[0].componentes[0].tipo === 'incorporar'
   const estrutura = estruturaDoSite(aparencia, secoes)
   const lojaDeCardapio = estrutura === 'loja-de-cardapio'
   // O primeiro título de componente da página é o h1; sem ele, a página fica sem h1 em vez de ter vários.
@@ -433,7 +435,7 @@ export default function RenderizadorDeSite({
         }
         evento.stopPropagation();evento.preventDefault();aoSelecionarCamada(secao?.id??'','fundo')
       }:undefined}
-      className={`site-renderer site-renderer--${aparencia.composicao ?? 'minimalista'}${modoEdicao ? ' site-renderer--edicao' : ''}${aparencia.movimento === 'nenhum' ? ' site-renderer--sem-movimento' : ''}${anima ? ' site-renderer--anima' : ''}${aparencia.flutuacao && !semMovimento ? ' site-renderer--flutua' : ''}${aparencia.paralaxe && !semMovimento ? ' site-renderer--paralaxe' : ''}${temCtaFixo ? ' site-tem-cta' : ''}`}
+      className={`site-renderer site-renderer--${aparencia.composicao ?? 'minimalista'}${soIncorporado ? ' site-renderer--incorporado' : ''}${modoEdicao ? ' site-renderer--edicao' : ''}${aparencia.movimento === 'nenhum' ? ' site-renderer--sem-movimento' : ''}${anima ? ' site-renderer--anima' : ''}${aparencia.flutuacao && !semMovimento ? ' site-renderer--flutua' : ''}${aparencia.paralaxe && !semMovimento ? ' site-renderer--paralaxe' : ''}${temCtaFixo ? ' site-tem-cta' : ''}`}
       data-cursor={aparencia.cursorDoSite??'padrao'}
       data-tipo-site={site.tipo}
       data-estrutura={estrutura !== 'padrao' ? estrutura : undefined}
@@ -494,7 +496,7 @@ export default function RenderizadorDeSite({
           : <CamadaDeMidia key={componente.id} idEdicao={idEdicao} midia={urlSegura(componente.midia)} config={config} pausado={movimentoPausado} semMovimento={semMovimento}/>
       })}
       <div className="site-renderer__conteudo">
-        {(modoEdicao || site.nome || urlSegura(site.logo) || secoes.length > 1 || menuDePaginas.length > 1) && (
+        {!soIncorporado && (modoEdicao || site.nome || urlSegura(site.logo) || secoes.length > 1 || menuDePaginas.length > 1) && (
           <header className="site-renderer__topo" data-regiao-editavel={modoEdicao?"cabecalho":undefined}>
             {(modoEdicao || site.nome || urlSegura(site.logo)) && (
               <a href="#site-inicio" className="site-renderer__marca" onClick={(evento) => { if (modoEdicao) evento.preventDefault() }}>
@@ -712,7 +714,7 @@ export default function RenderizadorDeSite({
             ))}
           </nav>
         )}
-        {(site.nome||modoEdicao) && (
+        {!soIncorporado && (site.nome||modoEdicao) && (
           <footer className="site-renderer__rodape" data-regiao-editavel={modoEdicao?"rodape":undefined}>
             {lojaDeCardapio&&!modoEdicao
               ? <strong className="acai-thais__marca-rodape">{marcaLinha1}<small>{marcaLinha2}</small></strong>

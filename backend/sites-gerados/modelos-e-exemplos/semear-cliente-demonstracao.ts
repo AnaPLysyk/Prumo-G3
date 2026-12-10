@@ -43,15 +43,20 @@ function montarSiteDoPrototipo(url: string) {
   const base = criarSite('servicos', 'barbearia', NOME_DO_SITE_DO_PROTOTIPO)
   let caminho = url
   try { caminho = new URL(url).pathname } catch { /* já é um caminho */ }
-  const protótipo = { ...criarComponente('incorporar'), exemplo: false, titulo: 'Protótipo Gunzel Barber v36', link: caminho }
-  const secao = { id: 'gunzel-prototipo', titulo: 'Protótipo', visivel: true, componentes: [protótipo] }
+  // "?vista=site": só o site público do protótipo, sem a barra de simulação; os ajustes vêm do editor (Conteúdo, Aparência, Desempenho).
+  const incorporado = { ...criarComponente('incorporar'), exemplo: false, titulo: 'Protótipo Gunzel Barber v36', link: `${caminho}?vista=site` }
+  const secao = { id: 'gunzel-prototipo', titulo: '', visivel: true, componentes: [incorporado] }
   return { ...base, paginas: [{ ...base.paginas[0], secoes: [secao] }] }
 }
 
-function ehSiteDoPrototipoAntigo(website: { paginas?: Array<{ secoes?: Array<{ id?: string; componentes?: Array<{ tipo: string }> }> }> } | undefined) {
+// Versões anteriores do site do protótipo que ainda não foram mexidas: só um botão, ou o protótipo incorporado inteiro (com a barra de simulação).
+function ehSiteDoPrototipoAntigo(website: { paginas?: Array<{ secoes?: Array<{ id?: string; componentes?: Array<{ tipo: string; link?: string; itens?: string[] }> }> }> } | undefined) {
   const secoes = website?.paginas?.flatMap((pagina) => pagina.secoes ?? []) ?? []
-  return secoes.length === 1 && secoes[0].id === 'gunzel-prototipo' && !secoes[0].componentes?.some((c) => c.tipo === 'incorporar')
-    && (secoes[0].componentes ?? []).every((c) => ['titulo', 'texto', 'botao'].includes(c.tipo))
+  if (secoes.length !== 1 || secoes[0].id !== 'gunzel-prototipo') return false
+  const componentes = secoes[0].componentes ?? []
+  const soBotao = componentes.every((c) => ['titulo', 'texto', 'botao'].includes(c.tipo))
+  const incorporadoSemAjustes = componentes.length === 1 && componentes[0].tipo === 'incorporar' && !componentes[0].link?.includes('vista=site') && !(componentes[0].itens?.length)
+  return soBotao || incorporadoSemAjustes
 }
 
 async function semearSiteDoPrototipo(repositorio: RepositorioPlataforma, usuarioId: string, url: string) {

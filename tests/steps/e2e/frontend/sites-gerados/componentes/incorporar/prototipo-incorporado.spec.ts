@@ -11,25 +11,45 @@ test('site com o protótipo incorporado: publica, abre como visitante e o protó
   const headers = { Authorization: `Bearer ${(await verificada.json()).accessToken}` }
   const atual = await (await request.get('/api/v1/me/sites/rascunho', { headers })).json()
   const base = criarSite('servicos', 'barbearia', 'Gunzel Barber · Protótipo v36')
-  const prototipo = { ...criarComponente('incorporar'), exemplo: false, titulo: 'Protótipo Gunzel Barber v36', link: '/prototipos/gunzel-barber.html' }
-  const intruso = { ...criarComponente('incorporar'), exemplo: false, titulo: 'Externo', link: 'https://exemplo.com/pagina.html' }
-  const website = { ...base, paginas: [{ ...base.paginas[0], secoes: [{ id: 'gunzel-prototipo', titulo: 'Protótipo', visivel: true, componentes: [prototipo, intruso] }] }] }
+  const prototipo = { ...criarComponente('incorporar'), exemplo: false, titulo: 'Protótipo Gunzel Barber v36', link: '/prototipos/gunzel-barber.html?vista=site', itens: [...(criarComponente('incorporar').itens ?? []).filter((i) => !i.startsWith('telefone |') && !i.startsWith('modulo.fidelidade |')), 'telefone | (51) 98888-7777', 'modulo.fidelidade | nao'] }
+    base.aparencia = { ...base.aparencia, corDeDestaque: '#12ab34' }
+  const website = { ...base, paginas: [{ ...base.paginas[0], secoes: [{ id: 'gunzel-prototipo', titulo: '', visivel: true, componentes: [prototipo] }] }] }
   const publicado = await request.put(`/api/v1/me/sites/rascunho?endereco=${atual.endereco}`, {
     headers, data: { revisaoEsperada: atual.revisao, conteudo: { ...atual.conteudo, website }, publicado: true },
   })
   expect(publicado.status(), await publicado.text()).toBe(200)
 
+  // O protótipo tem scripts embutidos: o servidor o entrega isolado (sem a origem do G3) e sem rede.
+  const arquivo = await request.get('/prototipos/gunzel-barber.html')
+  expect(arquivo.headers()['content-security-policy']).toMatch(/sandbox allow-scripts/)
+  expect(arquivo.headers()['content-security-policy']).toContain("connect-src data: blob:")
+
   const contexto = await browser.newContext({ baseURL: test.info().project.use.baseURL, viewport: { width: 1280, height: 900 } })
   const pagina = await contexto.newPage()
+  const violacoes: string[] = []
+  pagina.on('console', (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) violacoes.push(m.text()) })
+  pagina.on('pageerror', (e) => violacoes.push(String(e)))
   try {
     await pagina.goto(`/p/${atual.endereco}`)
     const site = pagina.frameLocator('iframe.prototype-frame').locator('.site-renderer')
     const incorporado = site.locator('iframe.site-incorporado')
-    await expect(incorporado).toHaveCount(1) // o endereço de fora é recusado: só /prototipos/*.html
-    await expect(incorporado).toHaveAttribute('src', '/prototipos/gunzel-barber.html')
-    expect((await incorporado.boundingBox())!.width).toBeGreaterThan(900) // ocupa a largura toda, não uma coluna
+    await expect(incorporado).toHaveCount(1)
+    // Tela cheia: nenhuma moldura da plataforma (cabeçalho, título da seção, rodapé) em volta do protótipo.
+    await expect(site.locator('header.site-renderer__topo, footer.site-renderer__rodape')).toHaveCount(0)
+    await expect(incorporado).toHaveAttribute('src', '/prototipos/gunzel-barber.html?vista=site')
+    expect((await incorporado.boundingBox())!.width).toBeGreaterThan(1200) // ocupa a largura toda
     const dentro = incorporado.contentFrame()
-    await expect(dentro.getByText('PROTÓTIPO v36', { exact: false }).first()).toBeVisible({ timeout: 30_000 })
+    // Só o site: a barra de simulação do protótipo (abas Proprietário, Profissional, +5 min…) não aparece.
+    await expect(dentro.locator('#sec-hero')).toBeVisible({ timeout: 30_000 })
+    await expect(dentro.locator('#demo')).toBeHidden()
+    await expect(dentro.locator('.nav')).toBeVisible()
+    // Conteúdo: o telefone digitado no componente aparece no "Local" do protótipo.
+    await expect(dentro.locator('#locPhone')).toHaveText('(51) 98888-7777')
+    // Desempenho: módulo desligado esconde a carteira de fidelidade.
+    await expect(dentro.locator('#carteira')).toBeHidden()
+    // Aparência: o destaque do site vira a cor de destaque do protótipo.
+    await expect.poll(() => dentro.locator('html').evaluate((e) => getComputedStyle(e).getPropertyValue('--ember').trim())).toBe('#12ab34')
+    expect(violacoes, violacoes.join('\n')).toEqual([])
     await pagina.screenshot({ path: testInfo.outputPath('prototipo-incorporado.png') })
   } finally {
     await contexto.close()

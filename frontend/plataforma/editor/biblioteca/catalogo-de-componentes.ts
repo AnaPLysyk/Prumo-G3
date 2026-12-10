@@ -88,7 +88,7 @@ export function camposDoComponente(tipo: TipoDeComponente, tipoDeSite: TipoDeSit
     case 'cta-fixo': return [titulo('Texto do botão'), texto('Frase de apoio'), link('Para onde leva (WhatsApp, e-mail ou página)')]
     case 'planos': return [titulo('Título'), itens('Planos', 'Nome | preço | detalhes — comece a linha com * para destacar')]
     case 'cena-3d': return [titulo('Título da cena'),texto('Legenda')]
-    case 'incorporar': return [titulo('Nome do protótipo (leitores de tela)'), link('Endereço do protótipo no próprio serviço', '/prototipos/gunzel-barber.html')]
+    case 'incorporar': return [titulo('Nome do protótipo (leitores de tela)'), link('Endereço do protótipo no próprio serviço', '/prototipos/gunzel-barber.html?vista=site'), itens('Ajustes do protótipo', 'chave | valor — nome, slogan, desde, endereco, bairro, cep, telefone, horario, instagram, facebook, tiktok, site, comodidades, pagamento; modulo.<nome> | sim/nao; regra.<nome> | número')]
     case 'missoes': return [titulo('Título da jornada'), texto('Instruções'), itens('Missões', 'Nome | pontos (1 a 1000) | pergunta opcional | resposta correta | alternativas')]
     case 'faq': return [titulo('Título'), itens('Perguntas', 'Pergunta | Resposta')]
     case 'indicadores': return [titulo('Título'), itens('Números', '1.200+ | Clientes atendidos')]
