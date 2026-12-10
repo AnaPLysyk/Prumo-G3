@@ -5,7 +5,7 @@ Funcionalidade: Protótipo incorporado no site
   # Módulo: sites-gerados/componentes/incorporar
   # Tipo de teste: e2e · Camada: frontend
   # Objetivo: abrir, dentro de um site da conta, uma página entregue pelo próprio serviço (o protótipo do primeiro cliente)
-  # Cenários: 2 (identificados como CT-INC-NNN; cada um lista em "# prova:" o teste que o executa)
+  # Cenários: 3 (identificados como CT-INC-NNN; cada um lista em "# prova:" o teste que o executa)
   Como cliente comercial em demonstração
   Quero abrir o protótipo dentro do meu site
   Para avaliar, publicar e testar antes de levar cada parte para os componentes do sistema
@@ -32,3 +32,14 @@ Funcionalidade: Protótipo incorporado no site
     Quando a página carrega
     Então o cabeçalho do site começa no topo, sem o vão da barra de simulação
     E a gestão abre no Proprietário, sem a barra do protótipo, o site público, a entrada nem o editor, e troca para Profissional, WhatsApp e o horário simulado por mensagem do Prumo
+
+  @e2e @frontend @CT-INC-006
+  Cenário: O anúncio de entrada cobre a tela toda e some ao pular
+    # prova: tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts :: anúncio de entrada cobre a tela toda sem rolagem e some ao pular
+    # por quê: o anúncio não pode deixar rolagem nem faixa em branco; enquanto toca, o quadro ocupa a tela inteira e a página não rola, e ao pular tudo volta ao lugar
+    # origem: pedido do cliente: o anúncio aproveita todo o espaço ou a pessoa clica em pular
+    Dado um site publicado só com o protótipo incorporado
+    Quando o visitante abre a página pública e o anúncio de entrada começa
+    Então o quadro cobre a janela inteira e a página não rola
+    E ao clicar em Pular o anúncio some e a rolagem volta ao normal
+

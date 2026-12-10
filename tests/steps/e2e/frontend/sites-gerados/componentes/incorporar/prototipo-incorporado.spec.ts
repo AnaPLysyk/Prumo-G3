@@ -92,3 +92,39 @@ test('protótipo: modo só o site começa no topo e modo gestão abre o painel d
     await contexto.close()
   }
 })
+
+// O anúncio de entrada ocupa a tela toda (sem rolagem nem faixa em branco) ou a pessoa clica em Pular.
+test('anúncio de entrada cobre a tela toda sem rolagem e some ao pular', async ({ request, browser }) => {
+  test.setTimeout(120_000)
+  const email = `entrada-${Date.now()}@teste.local`
+  expect((await request.post('/api/v1/auth/register', { data: { nome: 'Gunzel Entrada', email, password: 'senha-segura-123' } })).status()).toBe(202)
+  const verificada = await request.post('/api/v1/auth/register/verify', { data: { email, codigo: '123456' } })
+  const headers = { Authorization: `Bearer ${(await verificada.json()).accessToken}` }
+  const atual = await (await request.get('/api/v1/me/sites/rascunho', { headers })).json()
+  const base = criarSite('servicos', 'barbearia', 'Gunzel Entrada')
+  const prototipo = { ...criarComponente('incorporar'), exemplo: false, titulo: 'Protótipo', link: '/prototipos/gunzel-barber.html?vista=site' }
+  const website = { ...base, paginas: [{ ...base.paginas[0], secoes: [{ id: 'gunzel-prototipo', titulo: '', visivel: true, componentes: [prototipo] }] }] }
+  expect((await request.put(`/api/v1/me/sites/rascunho?endereco=${atual.endereco}`, { headers, data: { revisaoEsperada: atual.revisao, conteudo: { ...atual.conteudo, website }, publicado: true } })).status()).toBe(200)
+
+  const contexto = await browser.newContext({ baseURL: test.info().project.use.baseURL, viewport: { width: 1280, height: 720 } })
+  const pagina = await contexto.newPage()
+  try {
+    await pagina.goto(`/p/${atual.endereco}`)
+    const externo = pagina.frameLocator('iframe.prototype-frame')
+    const moldura = externo.locator('.site-incorporado-moldura')
+    await expect(moldura).toHaveAttribute('data-entrada', '1', { timeout: 30_000 })
+    const quadro = externo.locator('iframe.site-incorporado')
+    const caixa = (await quadro.boundingBox())!
+    expect(caixa.x).toBeLessThanOrEqual(1)
+    expect(caixa.y).toBeLessThanOrEqual(1)
+    expect(caixa.width).toBeGreaterThanOrEqual(1278)
+    expect(caixa.height).toBeGreaterThanOrEqual(718)
+    // sem rolagem enquanto o anúncio toca
+    expect(await externo.locator('html').evaluate((e) => getComputedStyle(e).overflow)).toBe('hidden')
+    await quadro.contentFrame().locator('#inSkip').click()
+    await expect(moldura).toHaveAttribute('data-entrada', '0', { timeout: 10_000 })
+    await expect(externo.locator('html')).not.toHaveCSS('overflow', 'hidden')
+  } finally {
+    await contexto.close()
+  }
+})

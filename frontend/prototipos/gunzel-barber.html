@@ -5750,6 +5750,11 @@ html.prumo-fonte .hx-h,html.prumo-fonte h2.big{font-family:var(--prumo-fonte-tit
     }catch(x){console.error('prumo-gestao',x)}
     setTimeout(relogio,50);
   });
+  /* A entrada (anúncio) ocupa a tela toda: avisa a página que a incorpora para o quadro cobrir todo o espaço, sem rolagem nem vão. */
+  var entradaAtiva=null;
+  function entrada(){try{var el=document.getElementById('intro');var ativa=!!el&&!el.hidden&&!el.classList.contains('out');if(ativa===entradaAtiva)return;entradaAtiva=ativa;if(parent!==window)parent.postMessage({tipo:'prumo-entrada',ativa:ativa},'*')}catch(e){}}
+  try{var ei=document.getElementById('intro');if(ei)new MutationObserver(entrada).observe(ei,{attributes:true,attributeFilter:['hidden','class']})}catch(e){}
+  setTimeout(entrada,0);setTimeout(entrada,400);
   if(parent!==window)try{parent.postMessage({tipo:'prumo-pronto'},'*');setTimeout(relogio,300)}catch(e){}
 })();
 </script>
