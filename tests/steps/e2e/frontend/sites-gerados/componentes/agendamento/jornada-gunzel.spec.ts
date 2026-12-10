@@ -28,8 +28,15 @@ test('site do Gunzel publicado: visitante agenda, WhatsApp fictício, painel da 
     // Instagram: só "Seguir".
     await expect(site.getByRole('link', { name: 'Seguir' })).toHaveAttribute('href', 'https://www.instagram.com/gunzelbarber/')
 
+    // Aparência do protótipo: títulos em Pirata One, servida pelo próprio site.
+    await expect(site.locator('h1').first()).toHaveCSS('font-family', /Pirata One/)
+    await expect.poll(() => site.evaluate(() => document.fonts.ready.then(() => document.fonts.check('24px "Pirata One"')))).toBe(true)
+
     const agenda = site.locator('.agenda-demo')
     await expect(agenda).toBeVisible()
+    // Serviço sem valor fixo aparece como "Consultar", nunca como R$ 0,00.
+    await expect(agenda.getByRole('button', { name: /Corte Degradê \+ Sobrancelha.*Consultar/ })).toBeVisible()
+    await expect(agenda.getByRole('button', { name: /R\$ 0,00/ })).toHaveCount(0)
     let dia = new Date(Date.now() + 86_400_000)
     while (new Date(`${diaLocal(dia)}T12:00:00-03:00`).getUTCDay() === 0) dia = new Date(+dia + 86_400_000)
     await agenda.getByRole('button', { name: /Corte Degradê \+ Barba(?! \+)/ }).first().click()

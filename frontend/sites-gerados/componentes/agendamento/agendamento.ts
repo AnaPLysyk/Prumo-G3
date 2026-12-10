@@ -25,6 +25,8 @@ export function horariosDisponiveis(c:ConfigAgendamento,data:string,profissional
  return res
 }
 export const moeda=(n:number)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n/100)
+// Serviço sem valor fixo ("Consultar") entra na agenda com preço 0: mostra o texto em vez de R$ 0,00.
+export const precoDoServico=(centavos:number|undefined)=>centavos===0?'Consultar':moeda(centavos??0)
 export function mensagemReserva(r:ReservaDemo,c:ConfigAgendamento){
  return ['Olá! Gostaria de solicitar um horário.', 'Serviço: '+(c.servicos.find(s=>s.id===r.servico)?.nome??r.servico),'Profissional: '+(c.profissionais.find(p=>p.id===r.profissional)?.nome??r.profissional),'Data: '+r.data.split('-').reverse().join('/'),'Horário: '+r.horario,'Nome: '+r.nome,'Aguardo confirmação da barbearia.'].join('\n')
 }

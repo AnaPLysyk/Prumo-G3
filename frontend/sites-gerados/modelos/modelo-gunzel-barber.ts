@@ -75,7 +75,7 @@ export function criarSiteGunzelBarber(): WebsiteDocument {
     corDeDestaque: OURO,
     corDoBotao: OURO,
     corDoLink: OURO,
-    fonteDosTitulos: 'condensada',
+    fonteDosTitulos: 'gotica',
     composicao: 'minimalista',
     raioDaBorda: 4,
     // Preto de ponta a ponta: o destaque dourado só aparece em botões, links e detalhes.

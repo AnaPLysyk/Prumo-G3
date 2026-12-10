@@ -144,7 +144,7 @@ export const ESCALAS_DE_TEXTO: ReadonlyArray<{ valor: EscalaDeTexto; rotulo: str
   { valor: 'grande', rotulo: 'Grande', fator: 1.14 },
 ]
 
-// Fontes que já vêm instaladas nos aparelhos (sem licença nem download). As seis primeiras ficam em modelo-site.ts.
+// Fontes que já vêm instaladas nos aparelhos (sem licença nem download). A exceção é a Gótica: Pirata One, livre (OFL), vai junto com o site. As seis primeiras ficam em modelo-site.ts.
 export const FONTES_EXTRAS = [
   { chave: 'palatino', rotulo: 'Palatino', css: '"Palatino Linotype", "Book Antiqua", Palatino, serif' },
   { chave: 'garamond', rotulo: 'Garamond', css: 'Garamond, "Baskerville", "Times New Roman", serif' },
@@ -155,6 +155,7 @@ export const FONTES_EXTRAS = [
   { chave: 'impacto', rotulo: 'Impacto', css: 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif' },
   { chave: 'slab', rotulo: 'Serifa grossa', css: 'Rockwell, "Roboto Slab", "Rockwell Nova", Georgia, serif' },
   { chave: 'verdana', rotulo: 'Verdana', css: 'Verdana, Geneva, Tahoma, sans-serif' },
+  { chave: 'gotica', rotulo: 'Gótica (Pirata One)', css: '"Pirata One", Impact, "Arial Narrow Bold", sans-serif' },
   { chave: 'manuscrita', rotulo: 'Manuscrita', css: '"Segoe Script", "Brush Script MT", "Lucida Handwriting", cursive' },
 ] as const
 export type ChaveDeFonteExtra = (typeof FONTES_EXTRAS)[number]['chave']
