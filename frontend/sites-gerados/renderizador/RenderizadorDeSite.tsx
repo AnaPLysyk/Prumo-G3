@@ -106,7 +106,7 @@ export default function RenderizadorDeSite({
   const secoes = pagina?.secoes.filter((secao) => secao.visivel
     && (modoEdicao || secao.componentes.length === 0 || (componentesDaSecao(secao).length > 0 && !soTemMidiaVazia({ ...secao, componentes: componentesDaSecao(secao) })))) ?? []
   // Página que é só o protótipo incorporado: tela cheia, sem cabeçalho, título nem rodapé da plataforma (no editor tudo continua à vista).
-  const soIncorporado = !modoEdicao && secoes.length === 1 && secoes[0].componentes.length === 1 && secoes[0].componentes[0].tipo === 'incorporar'
+  const soIncorporado = !modoEdicao && secoes.length > 0 && secoes.every((secao) => secao.componentes.length > 0 && secao.componentes.every((componente) => componente.tipo === 'incorporar'))
   const estrutura = estruturaDoSite(aparencia, secoes)
   const lojaDeCardapio = estrutura === 'loja-de-cardapio'
   // O primeiro título de componente da página é o h1; sem ele, a página fica sem h1 em vez de ter vários.
@@ -580,6 +580,8 @@ export default function RenderizadorDeSite({
 
             const fundoProprio = fundoDaSecao(secao.estilo, aparencia)
             const acabamento = estiloDaSecaoComAcabamento(secao)
+            // Seção que só tem o protótipo incorporado: sem título, sobretítulo, divisor nem espaço em volta (o site é o próprio protótipo).
+            const soPrototipo = itensDaSecao.length > 0 && itensDaSecao.every((componente) => componente.tipo === 'incorporar')
             // Cabeçalho editorial do portfólio: rótulo + título à esquerda e a introdução (ou o perfil
             // do GitHub, ou os links de contato) à direita. Só vale para a estrutura do portfólio.
             const apresentacaoDoPortfolio = estrutura === 'portfolio-profissional' ? acabamento?.apresentacao : undefined
@@ -604,7 +606,8 @@ export default function RenderizadorDeSite({
               data-hero={itensDaSecao[0]?.tipo === 'titulo' ? (secao.estilo?.varianteDoHero ?? aparencia.varianteDoHero) : undefined}
               data-cards={secao.estilo?.estiloDosCards ?? aparencia.estiloDosCards}
               data-botoes={secao.estilo?.estiloDosBotoes ?? aparencia.estiloDosBotoes}
-              data-divisor={secao.estilo?.divisorDeSecao ?? aparencia.divisorDeSecao}
+              data-divisor={soPrototipo ? 'reto' : secao.estilo?.divisorDeSecao ?? aparencia.divisorDeSecao}
+              data-so-prototipo={soPrototipo ? '1' : undefined}
               data-altura={secao.estilo?.alturaDaSecao === 'tela' ? 'tela' : undefined}
               data-alinha-v={secao.estilo?.alinhamentoVertical}
               data-disposicao={secao.estilo?.disposicao && secao.estilo.disposicao !== 'empilhado' ? secao.estilo.disposicao : undefined}
@@ -640,10 +643,10 @@ export default function RenderizadorDeSite({
                     </div>
                   )}
                 </div>
-              ) : (acabamento?.rotuloNumerado || ((secao.titulo || modoEdicao) && (itensDaSecao[0]?.tipo !== 'cardapio' && (itensDaSecao[0]?.tipo !== 'titulo' || (secao.estilo?.disposicao && secao.estilo.disposicao !== 'a-direita'))))) && <h2><Editavel valor={acabamento?.rotuloNumerado || secao.titulo} aoConfirmar={editarGlobal(acabamento?.rotuloNumerado ? 'rotuloNumerado' : 'tituloDaSecao', secao.id)} placeholder="Título da seção" bloco /></h2>}
+              ) : !soPrototipo && (acabamento?.rotuloNumerado || ((secao.titulo || modoEdicao) && (itensDaSecao[0]?.tipo !== 'cardapio' && (itensDaSecao[0]?.tipo !== 'titulo' || (secao.estilo?.disposicao && secao.estilo.disposicao !== 'a-direita'))))) && <h2><Editavel valor={acabamento?.rotuloNumerado || secao.titulo} aoConfirmar={editarGlobal(acabamento?.rotuloNumerado ? 'rotuloNumerado' : 'tituloDaSecao', secao.id)} placeholder="Título da seção" bloco /></h2>}
               <div className="site-renderer__componentes">
                 {acabamento?.apresentacao === 'abertura-com-marca' && acabamento.rotuloSuperior && <span className="site-rotulo-superior"><Editavel valor={acabamento.rotuloSuperior} aoConfirmar={editarGlobal('rotuloSuperior', secao.id)} placeholder="Rótulo superior" /></span>}
-                {!cabecaDoPortfolio && (secao.sobretitulo ?? (secao.id === 'acai-da-thais-inicio' ? site.nome : '')) && <span className="site-renderer__sobretitulo"><Editavel valor={secao.sobretitulo ?? site.nome} aoConfirmar={modoEdicao&&aoEditarTexto?(valor)=>aoEditarTexto({secaoId:secao.id,componenteId:null,campo:'sobretituloDaSecao'},valor):undefined} placeholder="Texto acima da seção" /></span>}
+                {!cabecaDoPortfolio && !soPrototipo && (secao.sobretitulo ?? (secao.id === 'acai-da-thais-inicio' ? site.nome : '')) && <span className="site-renderer__sobretitulo"><Editavel valor={secao.sobretitulo ?? site.nome} aoConfirmar={modoEdicao&&aoEditarTexto?(valor)=>aoEditarTexto({secaoId:secao.id,componenteId:null,campo:'sobretituloDaSecao'},valor):undefined} placeholder="Texto acima da seção" /></span>}
                 {documentacao && pagina?.slug==='suporte' && secao.id==='suporte-s0' && itensDoCorpo.some(c=>c.id==='suporte-c3') && itensDoCorpo.some(c=>c.id==='suporte-c6') ? (
                   <>
                     {itensDoCorpo.filter(c=>['suporte-c1','suporte-c2'].includes(c.id)).map(c=>desenharComponente(secao,c))}

@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-10T22:12:28.574Z",
+  "geradoEm": "2026-12-10T22:32:01.448Z",
   "medido": {
-    "arquivos": 167,
-    "casos": 886,
-    "assercoes": 6716,
-    "linhas": 26130,
+    "arquivos": 168,
+    "casos": 889,
+    "assercoes": 6735,
+    "linhas": 26169,
     "rotasCitadas": 98,
     "caminhosRegistrados": 99,
     "operacoesRegistradas": 114,
@@ -43,8 +43,8 @@
     "playwright": {
       "arquivos": 59,
       "casos": 285,
-      "assercoes": 2811,
-      "linhas": 11626
+      "assercoes": 2814,
+      "linhas": 11630
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -59,10 +59,10 @@
       "linhas": 8299
     },
     "unit-unidade": {
-      "arquivos": 70,
-      "casos": 287,
-      "assercoes": 1531,
-      "linhas": 5270
+      "arquivos": 71,
+      "casos": 290,
+      "assercoes": 1547,
+      "linhas": 5305
     }
   },
   "problemas": {
@@ -146,7 +146,7 @@
     "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/passarela-humana.spec.ts": "57055f6ed7954c35",
     "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/passarela-video.spec.ts": "eceecf392cc84691",
     "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/performance-avatar.spec.ts": "705f9004ca77dbf9",
-    "tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts": "92b0a783b2061d86",
+    "tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts": "2203139427742eb4",
     "tests/steps/e2e/frontend/sites-gerados/demonstracoes/prumo-qa/demonstracao-prumo-qa-direta.spec.ts": "b7e6c293c688c788",
     "tests/steps/e2e/frontend/sites-gerados/demonstracoes/prumo-qa/demonstracao-prumo-qa-real.spec.ts": "7674dcac9ae9a779",
     "tests/steps/e2e/frontend/sites-gerados/demonstracoes/prumo-qa/documentacao-prumo-qa.spec.ts": "2de77ad94ff472af",
@@ -246,6 +246,7 @@
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/ideias-de-layout.test.mjs": "ffee290c04a7d393",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs": "577ab4ce2f29f6a5",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/site-document.test.mjs": "7fac98612c42e9cd",
+    "tests/steps/unitario/frontend/sites-gerados/midia/endereco-de-midia.test.mjs": "03697e2d0e554415",
     "tests/steps/unitario/frontend/sites-gerados/renderizador/carga-publica-sem-repeticao.test.mjs": "62f29571c5c9fa34",
     "tests/steps/unitario/frontend/sites-gerados/renderizador/portfolio-profissional-publicado.test.mjs": "c2931d833557b770",
     "tests/steps/unitario/frontend/sites-gerados/renderizador/site-suspenso-pagina-neutra.test.mjs": "624d868dc4adfb77"
@@ -2168,8 +2169,8 @@
         "arquivo": "tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts",
         "natureza": "playwright",
         "casos": 1,
-        "assercoes": 16,
-        "linhas": 58,
+        "assercoes": 19,
+        "linhas": 62,
         "metodos": [
           "GET",
           "POST",
@@ -5133,6 +5134,31 @@
         "metodos": [],
         "status": [],
         "rotas": [],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": false,
+        "getImplicito": 0
+      },
+      {
+        "arquivo": "tests/steps/unitario/frontend/sites-gerados/midia/endereco-de-midia.test.mjs",
+        "natureza": "unit-unidade",
+        "casos": 3,
+        "assercoes": 16,
+        "linhas": 35,
+        "metodos": [],
+        "status": [],
+        "rotas": [
+          "/api/v1/midias/{id}"
+        ],
         "citacoesFora": [],
         "inconclusivas": [],
         "esperaAusencia": 0,

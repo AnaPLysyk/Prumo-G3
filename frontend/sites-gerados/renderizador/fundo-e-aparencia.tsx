@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { origemApi } from '../../compartilhado/chamadas-ao-servidor/origem-da-api'
+import { comOrigemDaApi, ehMidiaDaBiblioteca } from '../midia/endereco-de-midia'
 import { iniciarMarca, normalizarMarca, efeitosAtivosDaMarca, type ControleDaMarca } from '../../compartilhado/visual/marca-fragmentavel'
 import { iniciarFragmentos, normalizarFragmentos, type ConfigDeFragmentos } from '../../compartilhado/recursos-3d/fragmentos-metalicos'
 import { DINAMISMO_NEUTRO, ESCALAS_DE_TEXTO_FATOR, familiaDaFonte } from '../documento-do-site/modelo-site'
@@ -37,6 +39,8 @@ export function linhasDaMarca(nome: string): [string, string] {
 export function urlSegura(valor: unknown) {
   if (typeof valor !== 'string') return ''
   const limpa = valor.trim()
+  // Mídia da biblioteca: o documento guarda só /api/v1/midias/<id>; aqui ganha a origem da API (vazia em produção).
+  if (ehMidiaDaBiblioteca(limpa)) return comOrigemDaApi(limpa, origemApi)
   return URL_VALIDA.test(limpa) || IMAGEM_IMPORTADA.test(limpa) ? limpa : ''
 }
 

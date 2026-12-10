@@ -1,4 +1,6 @@
 import AgendaReal from '../componentes/agendamento/AgendaReal'
+import GaleriaDeMidia from './GaleriaDeMidia'
+import FotoAmpliavel from './FotoAmpliavel'
 import type { CSSProperties, FormEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { marcaComPadraoDaG3 } from '../../compartilhado/visual/marca-fragmentavel'
 import JornadaDeMissoes from '../componentes/missoes/JornadaDeMissoes'
@@ -206,7 +208,7 @@ export function renderizarComponente({
   if (componente.tipo === 'imagem' || componente.tipo === 'gif') {
     if (!media && !modoEdicao) return null
     return media
-      ? <figure className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}><div className="site-foto-quadro"><img src={media} alt={textoAlternativo(componente)} loading="lazy" /></div><figcaption><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Legenda" /></figcaption></figure>
+      ? <FotoAmpliavel className={classe} style={estilo} url={media} alt={textoAlternativo(componente)} modoEdicao={Boolean(modoEdicao)} legenda={<Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Legenda" />} selecionar={selecionar} selecionarPorTeclado={selecionarPorTeclado} />
       : <div className={`${classe} site-midia-vazia`} role="img" aria-label="Imagem ainda não configurada" data-vazio-imagem="1" onClick={selecionar} onKeyDown={selecionarPorTeclado}>Clique para adicionar imagem</div>
   }
   if (componente.tipo === 'marca-animada') {
@@ -222,22 +224,7 @@ export function renderizarComponente({
       ...componente.itens.map((item, indice) => ({ url: urlSegura(item), indice })).filter((foto) => foto.url),
     ]
     if (!fotos.length && !modoEdicao) return null
-    return (
-      <div className={classe} style={estilo} aria-label={titulo || 'Galeria de imagens'} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
-        {fotos.map((foto, index) => (
-          <figure key={`${index}-${foto.url.slice(-24)}`} data-item-edicao={modoEdicao ? foto.indice : undefined}>
-            <div className="site-foto-quadro"><img src={foto.url} alt={componente.decorativa ? '' : `${componente.alt || titulo || 'Imagem'} ${index + 1}`} loading="lazy" /></div>
-            {modoEdicao && (
-              <span className="site-foto-acoes">
-                <button type="button" data-acao-imagem="trocar" data-indice={foto.indice} aria-label={`Trocar imagem ${index + 1}`}>Trocar</button>
-                <button type="button" data-acao-imagem="remover" data-indice={foto.indice} aria-label={`Remover imagem ${index + 1}`}>×</button>
-              </span>
-            )}
-          </figure>
-        ))}
-        {modoEdicao && <button type="button" className="site-midia-vazia site-midia-adicionar" data-acao-imagem="adicionar" data-indice="-2">{fotos.length ? '＋ Adicionar imagem' : 'Clique para adicionar imagem'}</button>}
-      </div>
-    )
+    return <GaleriaDeMidia className={classe} style={estilo} rotulo={titulo || 'Galeria de imagens'} fotos={fotos} modoEdicao={Boolean(modoEdicao)} decorativa={componente.decorativa} textoAlternativo={componente.alt || titulo || 'Imagem'} selecionar={selecionar} selecionarPorTeclado={selecionarPorTeclado} />
   }
   if (componente.tipo === 'video') {
     if (!media && !modoEdicao) return null

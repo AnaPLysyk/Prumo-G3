@@ -13,7 +13,7 @@ test('site com o protótipo incorporado: publica, abre como visitante e o protó
   const base = criarSite('servicos', 'barbearia', 'Gunzel Barber · Protótipo v36')
   const prototipo = { ...criarComponente('incorporar'), exemplo: false, titulo: 'Protótipo Gunzel Barber v36', link: '/prototipos/gunzel-barber.html?vista=site', itens: [...(criarComponente('incorporar').itens ?? []).filter((i) => !i.startsWith('telefone |') && !i.startsWith('modulo.fidelidade |')), 'telefone | (51) 98888-7777', 'modulo.fidelidade | nao'] }
     base.aparencia = { ...base.aparencia, corDeDestaque: '#12ab34' }
-  const website = { ...base, paginas: [{ ...base.paginas[0], secoes: [{ id: 'gunzel-prototipo', titulo: '', visivel: true, componentes: [prototipo] }] }] }
+  const website = { ...base, paginas: [{ ...base.paginas[0], secoes: [{ id: 'gunzel-prototipo', titulo: 'Protótipo', visivel: true, componentes: [prototipo] }] }] }
   const publicado = await request.put(`/api/v1/me/sites/rascunho?endereco=${atual.endereco}`, {
     headers, data: { revisaoEsperada: atual.revisao, conteudo: { ...atual.conteudo, website }, publicado: true },
   })
@@ -36,6 +36,10 @@ test('site com o protótipo incorporado: publica, abre como visitante e o protó
     await expect(incorporado).toHaveCount(1)
     // Tela cheia: nenhuma moldura da plataforma (cabeçalho, título da seção, rodapé) em volta do protótipo.
     await expect(site.locator('header.site-renderer__topo, footer.site-renderer__rodape')).toHaveCount(0)
+    // Mesmo com um título digitado na seção, nada aparece acima do protótipo e não sobra espaço em volta.
+    await expect(site.locator('h2, .site-renderer__sobretitulo')).toHaveCount(0)
+    await expect(pagina.frameLocator('iframe.prototype-frame').locator('body')).not.toContainText('Protótipo Gunzel Barber v36')
+    expect((await incorporado.boundingBox())!.y).toBeLessThanOrEqual(1)
     await expect(incorporado).toHaveAttribute('src', '/prototipos/gunzel-barber.html?vista=site')
     expect((await incorporado.boundingBox())!.width).toBeGreaterThan(1200) // ocupa a largura toda
     const dentro = incorporado.contentFrame()
