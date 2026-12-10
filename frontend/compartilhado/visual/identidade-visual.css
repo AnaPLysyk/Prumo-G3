@@ -1,0 +1,1894 @@
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: #040712;
+}
+
+.prototype-shell {
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #040712;
+}
+
+.prototype-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: #040712;
+}
+
+/* ===== Tela inicial: identidade oficial do Prumo (DS Prumo QA) ===== */
+.inicio {
+  --fundo: #040712;
+  --fundo2: #070d1d;
+  --painel: #0a1122;
+  --linha: #1c2742;
+  --texto: #f3f6fc;
+  --suave: #9aa8c2;
+  --acento: #6ea8ff;
+  --acento-texto: #04101f;
+  --qc-azul: 116, 173, 255;
+  --qc-branco: 244, 247, 255;
+  --qc-vermelho: 255, 82, 108;
+  --halo: rgba(37, 99, 235, 0.14);
+  --estrela: 219, 232, 255;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(400px, 0.92fr);
+  overflow-x: hidden;
+  overflow-y: auto;
+  background:
+    radial-gradient(46rem 30rem at 20% 30%, var(--halo), transparent 64%),
+    radial-gradient(54rem 34rem at 82% 14%, color-mix(in srgb, var(--halo) 72%, transparent), transparent 62%),
+    var(--fundo);
+  color: var(--texto);
+  color-scheme: dark;
+  font: 16px/1.65 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.inicio[data-tema='claro'] {
+  --fundo: #f5f8fc;
+  --fundo2: #eef3fb;
+  --painel: #ffffff;
+  --linha: #cfd9ea;
+  --texto: #14233d;
+  --suave: #465875;
+  --acento: #1f56b8;
+  --acento-texto: #ffffff;
+  --qc-azul: 43, 98, 184;
+  --qc-branco: 112, 128, 156;
+  --qc-vermelho: 181, 70, 96;
+  --halo: rgba(81, 130, 214, 0.14);
+  --estrela: 37, 79, 145;
+  color-scheme: light;
+}
+
+/* Coluna da marca como uma peça única: masthead (esfera+nome), mensagem e assinatura
+   num ritmo vertical contínuo, todos encostados na mesma coluna esquerda. */
+.inicio-marca {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: left;
+  min-height: 100%;
+  box-sizing: border-box;
+  gap: 0;
+  padding: clamp(26px, 4.5vh, 52px) clamp(30px, 6vw, 84px) clamp(22px, 3.5vh, 36px);
+  overflow: hidden;
+  background: transparent;
+}
+
+/* Bloom atmosférico que assenta o hero no campo estelar, em vez de blocos flutuando no vazio. */
+.inicio-marca::after {
+  content: '';
+  position: absolute;
+  left: -12%;
+  top: 4%;
+  z-index: 0;
+  width: 78%;
+  height: 68%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(var(--qc-azul), 0.1), transparent 72%);
+}
+
+.inicio[data-tema='claro'] .inicio-marca::after {
+  opacity: 0.5;
+}
+
+.inicio-estrelas {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: inicio-cintilo 5.6s linear infinite;
+}
+
+/* Campo estelar em profundidade: névoa ao fundo, três densidades de estrelas e pontos brilhantes com halo.
+   Cada camada usa vários gradientes por azulejo e tamanhos distintos para quebrar a grade e parecer céu real. */
+.inicio-estrelas i {
+  position: absolute;
+  inset: -220px;
+  background-repeat: repeat;
+}
+
+/* Nebulosa: manchas suaves e frias que dão profundidade espacial ao fundo. */
+.inicio-estrelas i:nth-child(1) {
+  background-image:
+    radial-gradient(42rem 30rem at 16% 26%, rgba(var(--qc-azul), 0.15), transparent 62%),
+    radial-gradient(36rem 26rem at 82% 64%, rgba(var(--qc-azul), 0.1), transparent 64%),
+    radial-gradient(28rem 20rem at 64% 12%, rgba(var(--qc-branco), 0.06), transparent 60%),
+    radial-gradient(30rem 22rem at 48% 92%, rgba(var(--qc-vermelho), 0.07), transparent 62%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  animation: inicio-deriva-nebula 140s ease-in-out infinite;
+}
+
+/* Estrelas distantes: muitas, miúdas e fracas. */
+.inicio-estrelas i:nth-child(2) {
+  background-image:
+    radial-gradient(1px 1px at 24px 38px, rgba(var(--estrela), 0.6), transparent),
+    radial-gradient(1px 1px at 132px 92px, rgba(var(--estrela), 0.45), transparent),
+    radial-gradient(1px 1px at 78px 168px, rgba(var(--estrela), 0.5), transparent),
+    radial-gradient(1px 1px at 198px 210px, rgba(var(--estrela), 0.4), transparent),
+    radial-gradient(1px 1px at 56px 118px, rgba(var(--estrela), 0.35), transparent),
+    radial-gradient(1px 1px at 210px 64px, rgba(var(--estrela), 0.5), transparent),
+    radial-gradient(1px 1px at 164px 150px, rgba(var(--estrela), 0.3), transparent),
+    radial-gradient(1px 1px at 104px 226px, rgba(var(--estrela), 0.42), transparent),
+    radial-gradient(1px 1px at 236px 132px, rgba(var(--estrela), 0.36), transparent),
+    radial-gradient(1px 1px at 18px 200px, rgba(var(--estrela), 0.46), transparent);
+  background-size: 260px 260px;
+  animation: inicio-deriva-a 52s ease-in-out infinite, inicio-estrelas-pulso 7s ease-in-out infinite alternate;
+}
+
+/* Estrelas médias: brilho intermediário, tons frios. */
+.inicio-estrelas i:nth-child(3) {
+  background-image:
+    radial-gradient(1.5px 1.5px at 60px 80px, rgba(var(--qc-branco), 0.72), transparent),
+    radial-gradient(1.3px 1.3px at 220px 160px, rgba(var(--qc-azul), 0.6), transparent),
+    radial-gradient(1.7px 1.7px at 140px 280px, rgba(var(--qc-branco), 0.66), transparent),
+    radial-gradient(1.2px 1.2px at 300px 40px, rgba(var(--estrela), 0.55), transparent),
+    radial-gradient(1.4px 1.4px at 30px 220px, rgba(var(--qc-azul), 0.5), transparent),
+    radial-gradient(1.6px 1.6px at 264px 300px, rgba(var(--qc-branco), 0.6), transparent),
+    radial-gradient(1.2px 1.2px at 188px 44px, rgba(var(--qc-branco), 0.5), transparent),
+    radial-gradient(1.4px 1.4px at 96px 330px, rgba(var(--qc-azul), 0.46), transparent);
+  background-size: 360px 360px;
+  animation: inicio-deriva-b 68s ease-in-out infinite, inicio-estrelas-pulso 9s ease-in-out infinite alternate;
+}
+
+/* Estrelas próximas: poucas, grandes e com halo — o brilho que caracteriza o espaço profundo. */
+.inicio-estrelas i:nth-child(4) {
+  background-image:
+    radial-gradient(circle at 120px 140px, rgba(var(--qc-branco), 0.95) 0 1px, rgba(var(--qc-azul), 0.3) 2px, transparent 5px),
+    radial-gradient(circle at 380px 300px, rgba(var(--qc-branco), 0.9) 0 1.2px, rgba(var(--qc-azul), 0.26) 2.4px, transparent 6px),
+    radial-gradient(circle at 260px 460px, rgba(var(--qc-vermelho), 0.7) 0 1px, rgba(var(--qc-vermelho), 0.18) 2px, transparent 5px),
+    radial-gradient(circle at 470px 90px, rgba(var(--qc-branco), 0.88) 0 1px, rgba(var(--qc-azul), 0.24) 2.2px, transparent 5.5px),
+    radial-gradient(circle at 60px 360px, rgba(var(--qc-branco), 0.8) 0 1px, rgba(var(--qc-azul), 0.2) 2px, transparent 5px),
+    radial-gradient(circle at 500px 420px, rgba(var(--qc-azul), 0.75) 0 1px, rgba(var(--qc-azul), 0.2) 2.2px, transparent 5.5px);
+  background-size: 560px 560px;
+  animation: inicio-deriva-c 86s ease-in-out infinite, inicio-estrelas-pulso 11s ease-in-out infinite alternate;
+}
+
+.inicio[data-tema='claro'] .inicio-estrelas i:nth-child(1) {
+  opacity: 0.45;
+}
+
+/* Controle global de tema: canto superior direito da janela, não entre as colunas. */
+.inicio-topo {
+  position: absolute;
+  top: clamp(16px, 2.6vh, 26px);
+  right: clamp(18px, 2.6vw, 36px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 20px;
+}
+
+/* Marca acoplada: esfera e nome lado a lado, alinhados à esquerda (não centralizados). */
+.inicio-lockup {
+  position: relative;
+  order: 1;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 1.6vw, 21px);
+  width: fit-content;
+  margin: 0 0 clamp(12px, 2vh, 20px);
+}
+
+.inicio-logo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: fit-content;
+  gap: 12px;
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 1.5rem;
+  text-decoration: none;
+}
+
+.inicio-logo strong {
+  color: var(--texto);
+  font-size: clamp(1.35rem, 1.6vw, 1.7rem);
+  font-weight: 640;
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+
+.inicio[data-tema='escuro'] .inicio-logo strong {
+  text-shadow: 0 0 22px rgba(var(--qc-azul), 0.35);
+}
+
+.inicio-tema {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--linha);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--painel) 70%, transparent);
+  color: var(--suave);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.inicio-tema:hover {
+  color: var(--acento);
+  border-color: var(--acento);
+}
+
+.inicio-tema svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.inicio[data-tema='claro'] .inicio-icone-sol,
+.inicio[data-tema='escuro'] .inicio-icone-lua {
+  display: none;
+}
+
+.inicio-texto {
+  position: relative;
+  order: 2;
+  z-index: 1;
+  align-self: flex-start;
+  box-sizing: border-box;
+  max-width: 560px;
+  margin: 0;
+  padding: 0;
+}
+
+.inicio-etiqueta,
+.inicio-possibilidades-titulo {
+  font-family: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+}
+
+/* Etiqueta com filete de acento: o fio horizontal que abre a mensagem logo abaixo do masthead. */
+.inicio-etiqueta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  color: var(--acento);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.inicio-etiqueta::before {
+  content: '';
+  flex: none;
+  width: 22px;
+  height: 1px;
+  background: var(--acento);
+  opacity: 0.85;
+}
+
+.inicio h1 {
+  max-width: 620px;
+  margin: 0 0 16px;
+  font-family: inherit;
+  font-size: clamp(2.45rem, 4.3vw, 4.1rem);
+  font-weight: 650;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  background: linear-gradient(98deg, var(--texto) 52%, color-mix(in srgb, var(--acento) 78%, var(--texto)) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.inicio-descricao {
+  max-width: 46ch;
+  margin: 0 0 22px;
+  color: var(--suave);
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  line-height: 1.62;
+}
+
+.inicio-possibilidades-titulo {
+  margin: 0 0 10px;
+  color: var(--suave);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.inicio-possibilidades {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--suave);
+  font-size: 0.78rem;
+}
+
+.inicio-possibilidades li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--linha) 70%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--painel) 46%, transparent);
+  backdrop-filter: blur(8px);
+  font-size: 0.76rem;
+}
+
+.inicio-possibilidades li::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--acento);
+  box-shadow: 0 0 8px rgba(var(--qc-azul), 0.8);
+}
+
+/* Caixa = silhueta visual: viewBox apertado na união das trilhas (506×365), sem margem vazia;
+   rail esquerdo e gap do lockup passam a valer para o desenho, não para a caixa antiga. */
+.inicio-orbita {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: min(196px, 27.75vh);
+  height: auto;
+  aspect-ratio: 506 / 365;
+  pointer-events: none;
+  opacity: 1;
+  animation: inicio-orbe-flutuar 8.8s ease-in-out infinite;
+}
+
+.inicio-orbita::before {
+  content: '';
+  position: absolute;
+  inset: -12% -8%;
+  background: radial-gradient(closest-side, rgba(var(--qc-azul), 0.38), rgba(var(--qc-vermelho), 0.12) 55%, transparent 75%);
+  filter: blur(26px);
+}
+
+.inicio-orbitas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 0 7px rgba(var(--qc-azul), 0.45));
+  animation: inicio-giro 44s ease-in-out infinite;
+}
+
+.inicio-orbitas ellipse {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.inicio-orbitas .trilha {
+  stroke-width: 2.4;
+  stroke-opacity: 0.18;
+}
+
+.inicio-orbitas .arco {
+  stroke-width: 3.4;
+  stroke-dasharray: 18 82;
+  stroke-dashoffset: 0;
+  stroke-opacity: 0.86;
+  animation: inicio-arco 8s linear infinite;
+}
+
+/* Fases por atraso negativo: cada arco desliza uma volta inteira e o laço fecha sem salto. */
+.inicio-orbitas .arco-b { stroke-dashoffset: 34; animation-duration: 11s; animation-delay: -3.74s; }
+.inicio-orbitas .arco-c { stroke-dashoffset: 68; animation-duration: 14s; animation-delay: -9.52s; }
+.orbita-azul { stroke: rgb(var(--qc-azul)); }
+.orbita-branca { stroke: rgb(var(--qc-branco)); }
+.orbita-vermelha { stroke: rgb(var(--qc-vermelho)); }
+
+/* Elétron na cabeça de cada arco: só aparece onde offset-path existe; some sem movimento. */
+.inicio-orbitas .eletron { display: none; }
+
+@supports (offset-path: path('M0 0h1')) {
+  .inicio-orbitas .eletron {
+    display: inline;
+    stroke: none;
+    fill: currentColor;
+    offset-rotate: 0deg;
+    filter: drop-shadow(0 0 5px currentColor);
+    animation: inicio-eletron 8s linear infinite;
+  }
+
+  .inicio-orbitas .eletron.orbita-azul { color: rgb(var(--qc-azul)); }
+  .inicio-orbitas .eletron.orbita-branca { color: rgb(var(--qc-branco)); }
+  .inicio-orbitas .eletron.orbita-vermelha { color: rgb(var(--qc-vermelho)); }
+
+  .inicio-orbitas .eletron-a {
+    --eletron-inicio: 18%;
+    offset-path: path('M 564.2 181 A 254.2 61.54 0 0 1 55.8 181 A 254.2 61.54 0 0 1 564.2 181 Z');
+  }
+
+  .inicio-orbitas .eletron-b {
+    --eletron-inicio: 52%;
+    animation-duration: 11s;
+    offset-path: path('M 514.6 181 A 204.6 97.74 0 0 1 105.4 181 A 204.6 97.74 0 0 1 514.6 181 Z');
+  }
+
+  .inicio-orbitas .eletron-c {
+    --eletron-inicio: 86%;
+    animation-duration: 14s;
+    offset-path: path('M 536.3 181 A 226.3 77.83 0 0 1 83.7 181 A 226.3 77.83 0 0 1 536.3 181 Z');
+  }
+}
+
+.inicio[data-tema='claro'] .inicio-orbitas { filter: none; }
+.inicio[data-tema='claro'] .inicio-orbitas .trilha { stroke: rgb(36, 58, 93); stroke-opacity: 0.24; }
+
+.inicio-orbe {
+  position: relative;
+  z-index: 2;
+  width: 83.8%;
+  filter: drop-shadow(0 0 22px rgba(var(--qc-azul), 0.38));
+}
+
+.inicio-orbe img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Assinatura no fim do ritmo: filete curto + crédito, fechando a peça da marca. */
+.inicio-credito {
+  position: relative;
+  order: 3;
+  z-index: 2;
+  width: fit-content;
+  margin: clamp(24px, 4.5vh, 48px) 0 0;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--linha) 72%, transparent);
+  color: var(--suave);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+.inicio-acesso {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(20px, 3vh, 44px) clamp(28px, 4.5vw, 68px);
+}
+
+.inicio-form {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 460px);
+  margin: auto;
+  box-sizing: border-box;
+  padding: clamp(24px, 3vw, 34px);
+  border: 1px solid color-mix(in srgb, var(--acento) 24%, var(--linha));
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--painel) 90%, transparent);
+  box-shadow: 0 30px 80px -38px rgba(var(--qc-azul), 0.5), inset 0 1px 0 color-mix(in srgb, rgb(var(--qc-branco)) 8%, transparent);
+  backdrop-filter: blur(18px);
+  animation: inicio-modal-surge 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.inicio-abas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fundo2) 82%, transparent);
+}
+
+.inicio-abas button {
+  padding: 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--suave);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.inicio-abas button[aria-selected='true'] {
+  background: color-mix(in srgb, var(--acento) 22%, transparent);
+  color: var(--texto);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acento) 48%, transparent), 0 6px 16px -10px rgba(var(--qc-azul), 0.55);
+}
+
+.inicio-form h2 {
+  margin: 2px 0 0;
+  color: var(--texto);
+  font-family: inherit;
+  font-size: clamp(1.5rem, 2vw, 1.8rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.inicio-form label {
+  display: grid;
+  gap: 8px;
+  color: var(--suave);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.inicio-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--suave) 45%, var(--linha));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--fundo2) 70%, var(--painel));
+  color: var(--texto);
+  font: inherit;
+  font-size: 1rem;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.inicio-form input:hover {
+  border-color: color-mix(in srgb, var(--acento) 45%, var(--linha));
+}
+
+.inicio-form input:focus {
+  border-color: var(--acento);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 22%, transparent);
+}
+
+.inicio-form input::placeholder {
+  color: color-mix(in srgb, var(--suave) 76%, transparent);
+}
+
+.inicio-form input:focus-visible,
+.inicio-abas button:focus-visible,
+.inicio-enviar:focus-visible,
+.inicio-senha button:focus-visible,
+.inicio-link:focus-visible,
+.inicio-secundario:focus-visible,
+.inicio-logo:focus-visible,
+.inicio-tema:focus-visible,
+.inicio-rodape a:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 3px;
+}
+
+.inicio-senha {
+  position: relative;
+  display: block;
+}
+
+.inicio-senha input {
+  padding-right: 84px;
+}
+
+.inicio-senha button {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--acento);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.inicio-senha button:hover {
+  background: color-mix(in srgb, var(--acento) 12%, transparent);
+}
+
+.inicio-erro {
+  min-height: 1.2em;
+  margin: -4px 0;
+  color: rgb(var(--qc-vermelho));
+  font-size: 0.85rem;
+}
+
+.inicio-enviar {
+  padding: 14px 26px;
+  border: 1px solid var(--acento);
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--acento) 88%, #ffffff) 0%, var(--acento) 62%);
+  color: var(--acento-texto);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 14px 34px -12px rgba(var(--qc-azul), 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: box-shadow 0.2s ease, filter 0.2s ease, transform 0.2s ease;
+}
+
+.inicio-enviar:not(:disabled):hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 18px 40px -12px rgba(var(--qc-azul), 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.inicio-enviar:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.inicio-rodape {
+  margin: 4px 0 0;
+  color: var(--suave);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.inicio-rodape a {
+  color: var(--acento);
+}
+
+.inicio-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--acento);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.inicio-link:disabled,
+.inicio-secundario:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.inicio-secundario {
+  padding: 12px 20px;
+  border: 1px solid color-mix(in srgb, var(--acento) 40%, var(--linha));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--painel) 84%, transparent);
+  color: var(--texto);
+  font: inherit;
+  cursor: pointer;
+}
+
+@keyframes inicio-estrelas-pulso {
+  from { opacity: 0.48; }
+  to { opacity: 0.82; }
+}
+
+/* Órbitas fechadas e fora de fase entre camadas: o campo flutua como espuma quântica, sem emenda no loop. */
+@keyframes inicio-deriva-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  25% { transform: translate3d(38px, -24px, 0) scale(1.04); }
+  50% { transform: translate3d(-14px, 32px, 0) scale(0.98); }
+  75% { transform: translate3d(-42px, -10px, 0) scale(1.03); }
+}
+
+@keyframes inicio-deriva-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  25% { transform: translate3d(-46px, 20px, 0) scale(1.05); }
+  50% { transform: translate3d(22px, -30px, 0) scale(0.97); }
+  75% { transform: translate3d(40px, 26px, 0) scale(1.02); }
+}
+
+@keyframes inicio-deriva-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  25% { transform: translate3d(26px, 40px, 0) scale(1.06); }
+  50% { transform: translate3d(-36px, -22px, 0) scale(0.98); }
+  75% { transform: translate3d(12px, -44px, 0) scale(1.04); }
+}
+
+/* Névoa espacial: deriva lenta e ampla, sem emenda, para o fundo respirar como espaço profundo. */
+@keyframes inicio-deriva-nebula {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-34px, 20px, 0) scale(1.07); }
+}
+
+/* Flutuação irregular de brilho por cima do pulso lento das camadas. */
+@keyframes inicio-cintilo {
+  0%, 100% { opacity: 1; }
+  7% { opacity: 0.82; }
+  9% { opacity: 1; }
+  43% { opacity: 0.9; }
+  45% { opacity: 1; }
+  71% { opacity: 0.85; }
+  73% { opacity: 1; }
+}
+
+/* Deriva do emblema inteiro (.inicio-orbita): esfera e trilhas flutuam juntas, núcleo sempre centrado. */
+@keyframes inicio-orbe-flutuar {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  32% { transform: translate3d(3px, -5px, 0); }
+  68% { transform: translate3d(-2px, 4px, 0); }
+}
+
+/* Uma volta inteira (100 = pathLength): 0 e -100 coincidem no padrão, o laço fecha sem salto. */
+@keyframes inicio-arco {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -100; }
+}
+
+/* O quadro de acesso se constrói ao abrir: sobe, assenta e ganha o contorno. */
+@keyframes inicio-modal-surge {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Precessão lenta das trilhas (±1,5°): orientação quase fixa nos ângulos de projeto; quem viaja são os arcos e elétrons.
+   A silhueta permanece achatada: união tight das trilhas com razão l/a 1,368–1,406 em todo o ciclo (≥ 1,2 exigido). */
+@keyframes inicio-giro {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
+}
+
+/* O elétron acompanha a cabeça do arco de mesma fase/duração na sua órbita. */
+@keyframes inicio-eletron {
+  from { offset-distance: var(--eletron-inicio); }
+  to { offset-distance: calc(var(--eletron-inicio) + 100%); }
+}
+
+/* Janelas baixas (notebooks 1366×768 com barras): compacta sem cortar controles. */
+@media (min-width: 901px) and (max-height: 880px) {
+  .inicio-orbita {
+    width: min(188px, 26.1vh);
+  }
+
+  .inicio-lockup {
+    margin-bottom: 12px;
+  }
+
+  .inicio-texto {
+    max-width: 520px;
+    padding: 0;
+  }
+
+  .inicio h1 {
+    font-size: clamp(2.2rem, 3.6vw, 3.2rem);
+    margin-bottom: 14px;
+  }
+
+  .inicio-descricao {
+    margin-bottom: 18px;
+  }
+
+  .inicio-credito {
+    margin-top: 22px;
+  }
+
+  .inicio-form {
+    gap: 13px;
+    padding: clamp(20px, 2.4vw, 28px);
+  }
+
+  .inicio-form h2 {
+    margin-top: 2px;
+  }
+}
+
+/* Janelas bem baixas: compacta marca e quadro para caber SEM rolagem, inclusive no modo criar conta. */
+@media (min-width: 901px) and (max-height: 700px) {
+  .inicio-orbita {
+    width: min(163px, 24.5vh);
+  }
+
+  .inicio-logo strong {
+    font-size: clamp(1.2rem, 1.4vw, 1.5rem);
+  }
+
+  .inicio-lockup {
+    margin-bottom: 8px;
+  }
+
+  .inicio h1 {
+    font-size: clamp(2rem, 3.2vw, 2.8rem);
+    margin-bottom: 10px;
+  }
+
+  .inicio-descricao {
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+  }
+
+  .inicio-credito {
+    margin-top: 12px;
+  }
+
+  .inicio-acesso {
+    padding: 16px clamp(24px, 4vw, 56px);
+  }
+
+  .inicio-form {
+    gap: 10px;
+    padding: 18px;
+  }
+
+  .inicio-form h2 {
+    margin: 0;
+    font-size: 1.35rem;
+  }
+
+  .inicio-form label {
+    gap: 6px;
+    font-size: 0.8rem;
+  }
+
+  .inicio-form input {
+    padding: 10px 14px;
+    font-size: 0.95rem;
+  }
+
+  .inicio-senha input {
+    padding-right: 76px;
+  }
+
+  .inicio-abas button {
+    padding: 8px;
+    font-size: 0.9rem;
+  }
+
+  .inicio-erro {
+    min-height: 1em;
+    margin: -2px 0;
+    font-size: 0.8rem;
+  }
+
+  .inicio-enviar {
+    padding: 11px 22px;
+    font-size: 0.95rem;
+  }
+
+  .inicio-rodape {
+    margin: 2px 0 0;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .inicio {
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
+    overflow-y: auto;
+  }
+
+  .inicio-marca {
+    min-height: 590px;
+    gap: 0;
+    padding: 28px clamp(22px, 7vw, 48px) 26px;
+  }
+
+  .inicio-lockup {
+    margin-bottom: 24px;
+  }
+
+  .inicio-texto {
+    display: block;
+    max-width: 620px;
+  }
+
+  .inicio-orbita {
+    width: 150px;
+    opacity: 1;
+  }
+
+  .inicio-orbe {
+    width: 68.4%;
+  }
+
+  .inicio-logo strong {
+    font-size: 1.19rem;
+  }
+
+  .inicio-credito {
+    margin-top: 30px;
+    font-size: 0.72rem;
+  }
+
+  .inicio-acesso {
+    padding: 34px clamp(18px, 6vw, 44px) 44px;
+    border-left: 0;
+    border-top: 1px solid var(--linha);
+  }
+
+  .inicio-form {
+    gap: 14px;
+    padding: 24px;
+    border-radius: 20px;
+  }
+
+  .inicio-form h2 {
+    margin: 2px 0 0;
+    font-size: 1.5rem;
+  }
+
+  .inicio-form label {
+    gap: 7px;
+    font-size: 0.82rem;
+  }
+
+  .inicio-form input {
+    padding: 13px 14px;
+    font-size: 0.95rem;
+  }
+
+  .inicio-senha input {
+    padding-right: 70px;
+  }
+
+  .inicio-abas button {
+    padding: 10px;
+    font-size: 0.9rem;
+  }
+
+  .inicio-erro {
+    min-height: 1em;
+    margin: -2px 0;
+    font-size: 0.75rem;
+  }
+
+  .inicio-enviar {
+    padding: 13px 22px;
+    font-size: 0.95rem;
+  }
+
+  .inicio-rodape {
+    margin: 4px 0 0;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .inicio-marca {
+    min-height: 610px;
+    padding: 24px 20px 28px;
+  }
+
+  .inicio-orbita {
+    width: 132px;
+  }
+
+  .inicio-logo strong {
+    font-size: 1.1rem;
+  }
+
+  .inicio-credito {
+    margin-top: 26px;
+    font-size: 0.68rem;
+  }
+
+  .inicio-acesso {
+    align-items: flex-start;
+    padding: 28px 12px 36px;
+  }
+
+  .inicio-form {
+    gap: 13px;
+    padding: 20px 16px;
+    border-radius: 18px;
+  }
+
+  .inicio-form input {
+    padding: 12px 13px;
+  }
+
+  .inicio-enviar {
+    padding: 12px 18px;
+  }
+}
+
+/* Empilhado baixo (painéis/celular em paisagem): masthead mínimo e quadro ultra-compacto, sem rolagem. */
+@media (max-width: 900px) and (max-height: 620px) {
+  .inicio-credito {
+    display: none;
+  }
+
+  .inicio-marca {
+    padding: 6px 16px 4px;
+  }
+
+  .inicio-orbita {
+    width: 100px;
+  }
+
+  .inicio-logo strong {
+    font-size: 1rem;
+  }
+
+  .inicio-acesso {
+    padding: 8px 12px 10px;
+  }
+
+  .inicio-form {
+    gap: 5px;
+    padding: 10px;
+  }
+
+  .inicio-form input {
+    padding: 7px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inicio,
+  .inicio-enviar,
+  .inicio-tema {
+    transition: none;
+  }
+
+  .inicio-estrelas,
+  .inicio .inicio-estrelas i,
+  .inicio-orbita,
+  .inicio-orbe,
+  .inicio-orbitas,
+  .inicio-orbitas .arco,
+  .inicio-orbitas .eletron,
+  .inicio-form {
+    animation: none;
+  }
+}
+
+/* ===== Portfólio não encontrado ===== */
+.inicio-vazio {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  padding: 24px;
+  background: #040712;
+  color: #f3f6fc;
+  font-family: 'IBM Plex Sans', sans-serif;
+  text-align: center;
+}
+
+.inicio-vazio h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.inicio-vazio p {
+  margin: 0;
+  color: #9aa8c2;
+}
+
+.inicio-vazio a {
+  color: #6ea8ff;
+}
+
+/* ===== Barra do usuário sobre o editor ===== */
+.barra-conta {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid rgba(155, 176, 219, 0.2);
+  border-radius: 999px;
+  background: rgba(10, 17, 34, 0.92);
+  backdrop-filter: blur(10px);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 0.8rem;
+}
+
+html.modo-previa-publicacao .barra-conta { display: none; }
+
+.barra-conta button,
+.barra-conta a {
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #dbe6ff;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.barra-conta button:hover,
+.barra-conta a:hover {
+  background: rgba(110, 168, 255, 0.16);
+}
+
+.barra-aviso {
+  position: fixed;
+  left: 16px;
+  bottom: 64px;
+  z-index: 2147483000;
+  max-width: min(420px, calc(100vw - 32px));
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(155, 176, 219, 0.25);
+  border-radius: 12px;
+  background: #0a1122;
+  color: #f3f6fc;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.barra-conta-seguranca {
+  position: fixed;
+  left: 16px;
+  bottom: 72px;
+  z-index: 2147483000;
+  display: grid;
+  gap: 10px;
+  width: min(340px, calc(100vw - 32px));
+  max-height: calc(100vh - 100px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid rgba(155, 176, 219, 0.25);
+  border-radius: 16px;
+  background:
+    radial-gradient(260px 120px at 0% 0%, rgba(110, 168, 255, 0.14), transparent 70%),
+    radial-gradient(240px 120px at 100% 0%, rgba(169, 139, 255, 0.1), transparent 70%),
+    #0a1122;
+  color: #f3f6fc;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 0.82rem;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.38);
+}
+
+.barra-seguranca-cabecalho,
+.barra-seguranca-linha,
+.barra-conta-seguranca li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.barra-conta-seguranca h2,
+.barra-conta-seguranca p {
+  margin: 0;
+}
+
+.barra-conta-seguranca h2 {
+  font-size: 1rem;
+  background: linear-gradient(90deg, #6ea8ff, #a98bff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.barra-seguranca-email {
+  margin-top: -4px;
+  color: #9aa8c2;
+  overflow-wrap: anywhere;
+}
+
+.barra-seguranca-mensagem {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(110, 168, 255, 0.12);
+  color: #dbe6ff;
+}
+
+.barra-conta-seguranca details {
+  border-top: 1px solid rgba(155, 176, 219, 0.16);
+  padding-top: 8px;
+}
+
+.barra-conta-seguranca summary {
+  color: #b7c8e4;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.barra-conta-seguranca details[open] > summary { margin-bottom: 8px; }
+
+.barra-conta-seguranca ul,
+.barra-conta-seguranca details form {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barra-conta-seguranca li span { overflow-wrap: anywhere; }
+
+.barra-conta-seguranca input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #263957;
+  border-radius: 8px;
+  background: #070d1d;
+  color: #f3f6fc;
+  font: inherit;
+}
+
+.barra-conta-seguranca input:focus-visible {
+  outline: 2px solid #6ea8ff;
+  outline-offset: 1px;
+}
+
+.barra-conta-seguranca button {
+  padding: 7px 12px;
+  border: 1px solid rgba(110, 168, 255, 0.36);
+  border-radius: 999px;
+  background: rgba(110, 168, 255, 0.08);
+  color: #dbe6ff;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.barra-conta-seguranca button:hover:not(:disabled) { background: rgba(110, 168, 255, 0.18); }
+
+.barra-conta-seguranca button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.barra-conta-seguranca .barra-zona-de-perigo { border-top-color: rgba(255, 120, 120, 0.35); }
+.barra-conta-seguranca .barra-zona-de-perigo summary { color: #ff9a9a; }
+.barra-conta-seguranca .barra-zona-de-perigo p { color: #9aa8c2; }
+.barra-conta-seguranca .barra-zona-de-perigo button[type='submit']:not(:disabled) {
+  border-color: #ff6b6b;
+  color: #ffb3b3;
+}
+
+/* Meus sites: lista leve, sem cartões. Ações em forma de link; o site aberto leva um marcador. */
+.barra-leve { gap: 6px; padding: 12px 14px; }
+.barra-sites { width: min(320px, calc(100vw - 32px)); }
+.barra-sites[aria-label="Meus sites"] { width: min(420px, calc(100vw - 32px)); overflow-x: hidden; }
+
+.barra-sites ul { gap: 2px; }
+
+.barra-sites .barra-site {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 5px;
+  padding: 9px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(155, 176, 219, 0.1);
+}
+
+.barra-sites .barra-site:last-child { border-bottom: 0; }
+
+.barra-site-nome { display: grid; min-width: 0; }
+.barra-site-nome strong { min-width: 0; font-weight: 600; line-height: 1.35; }
+.barra-site-titulo { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.barra-site-nome small { color: #9aa8c2; padding-left: 16px; }
+
+
+.barra-site-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 1px 0 0 16px; min-width: 0; }
+.barra-site-acoes > * { flex: 0 0 auto; }
+
+/* Visual leve compartilhado por Minha conta e Meus sites: botões viram links, campos só com linha embaixo. */
+.barra-conta-seguranca.barra-leve button,
+.barra-conta-seguranca.barra-leve .barra-site-acoes a {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #8fb6ff;
+  font: inherit;
+  text-align: left;
+  /* Links com texto longo quebram linha dentro do cartão: sem roladora horizontal. */
+  white-space: normal;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.barra-conta-seguranca.barra-leve button:hover:not(:disabled),
+.barra-conta-seguranca.barra-leve .barra-site-acoes a:hover { background: none; text-decoration: underline; }
+.barra-conta-seguranca.barra-leve button:disabled { color: #5b6a85; cursor: not-allowed; }
+.barra-conta-seguranca.barra-leve .barra-seguranca-cabecalho button { color: #9aa8c2; font-size: 1.2rem; }
+
+.barra-leve input {
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(155, 176, 219, 0.3);
+  border-radius: 0;
+  background: transparent;
+}
+
+.barra-leve input:focus-visible { outline: 0; border-bottom-color: #6ea8ff; }
+.barra-leve details form { gap: 10px; }
+.barra-leve details form button { justify-self: start; }
+.barra-leve .barra-seguranca-linha input { font-weight: 600; font-size: 0.95rem; }
+.barra-leve .barra-seguranca-email { margin-top: -2px; }
+
+/* Linhas de ação (Google, Sair): texto simples separado por uma linha fina. */
+.barra-conta-seguranca.barra-leve .barra-linha-link {
+  padding: 8px 0;
+  border-top: 1px solid rgba(155, 176, 219, 0.12);
+}
+
+.barra-conta-seguranca.barra-leve .barra-sair { color: #9aa8c2; }
+.barra-leve details { padding-top: 8px; }
+
+/* Entrada do painel do site (desempenho hoje; agenda e configurações depois): botão cheio, não link. */
+.barra-conta-seguranca.barra-leve .barra-site-acoes .barra-site-painel {
+  padding: 6px 16px;
+  border-radius: var(--ds-raio-pilula, 999px);
+  background: var(--ds-acento, #6ea8ff);
+  color: var(--ds-acento-texto, #0b1424);
+  font-weight: 700;
+  text-align: center;
+}
+.barra-conta-seguranca.barra-leve .barra-site-acoes .barra-site-painel:hover:not(:disabled) { background: var(--ds-acento, #6ea8ff); text-decoration: none; filter: brightness(1.1); }
+
+.barra-sites .barra-site-excluir { color: #b88a8a; }
+.barra-sites .barra-site-novo { justify-self: start; margin-top: 4px; }
+
+/* ===== Exemplos de sites ===== */
+.exemplos {
+  min-height: 100vh;
+  padding: 40px 22px 72px;
+  background:
+    radial-gradient(900px 420px at 15% -10%, rgba(110, 168, 255, 0.14), transparent 70%),
+    radial-gradient(800px 400px at 95% 0%, rgba(169, 139, 255, 0.1), transparent 70%),
+    #040712;
+  color: #f3f6fc;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.exemplos-topo,
+.exemplos-lista,
+.exemplos-aviso,
+.exemplos-convite {
+  width: min(1180px, 100%);
+  margin-inline: auto;
+}
+
+.exemplos-voltar {
+  color: #9aa8c2;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.exemplos-voltar:hover,
+.exemplos-voltar:focus-visible {
+  color: #6ea8ff;
+}
+
+.exemplos-topo h1 {
+  margin: 18px 0 10px;
+  font-size: clamp(2rem, 5.5vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.exemplos-topo h1 span {
+  background: linear-gradient(90deg, #6ea8ff, #a98bff 55%, #ff7a6b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.exemplos-topo p {
+  max-width: 620px;
+  margin: 0;
+  color: #9aa8c2;
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+
+.exemplos-aviso {
+  color: #9aa8c2;
+}
+
+.exemplos-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.exemplos-filtros input,
+.exemplos-filtros select {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(155, 176, 219, 0.25);
+  border-radius: 10px;
+  background: #0a1122;
+  color: #f3f6fc;
+  font: inherit;
+  font-size: 0.85rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.exemplos-filtros input {
+  flex: 2 1 0;
+  min-width: 0;
+}
+
+.exemplos-filtros select {
+  flex: 1 1 0;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.exemplos-filtros input:focus,
+.exemplos-filtros select:focus {
+  border-color: #6ea8ff;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(110, 168, 255, 0.16);
+}
+
+.exemplos-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 26px;
+  margin-block: 36px 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.exemplos-lista li {
+  width: 100%;
+  max-width: 760px;
+  justify-self: center;
+  animation: exemplo-entra 0.5s ease both;
+}
+
+@keyframes exemplo-entra {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.exemplo-cartao {
+  display: grid;
+  gap: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Janela de navegador com a prévia do site dentro */
+.exemplo-janela {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(155, 176, 219, 0.2);
+  border-radius: 14px;
+  background: #0b1224;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.exemplo-cartao:hover .exemplo-janela,
+.exemplo-cartao:focus-visible .exemplo-janela {
+  transform: translateY(-8px) scale(1.015);
+  border-color: var(--cor);
+  box-shadow:
+    0 24px 48px rgba(0, 0, 0, 0.5),
+    0 0 0 1px var(--cor),
+    0 0 42px color-mix(in srgb, var(--cor) 38%, transparent);
+}
+
+.exemplo-cartao:focus-visible {
+  outline: none;
+}
+
+.exemplo-barra {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  background: #0f182e;
+  border-bottom: 1px solid rgba(155, 176, 219, 0.14);
+}
+
+.exemplo-barra span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(155, 176, 219, 0.3);
+}
+
+.exemplo-barra span:first-child {
+  background: #ff6b6b;
+}
+
+.exemplo-barra span:nth-child(2) {
+  background: #ffc857;
+}
+
+.exemplo-barra span:nth-child(3) {
+  background: #5bd17a;
+}
+
+.exemplo-barra em {
+  flex: 1;
+  min-width: 0;
+  margin-left: 8px;
+  padding: 3px 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(155, 176, 219, 0.1);
+  color: #8fa0bf;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exemplo-previa {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #060b18;
+}
+
+.exemplo-previa iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  background: #060b18;
+  opacity: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.exemplo-previa iframe.pronta {
+  opacity: 1;
+}
+
+/* Desenho que aparece enquanto o site carrega, na cor do tipo */
+.exemplo-esqueleto {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  padding: 0 18%;
+  background:
+    radial-gradient(circle at 25% 20%, color-mix(in srgb, var(--cor) 38%, transparent), transparent 60%),
+    linear-gradient(160deg, color-mix(in srgb, var(--cor) 16%, #0a1124), #070c1b);
+  transition: opacity 0.5s ease;
+}
+
+.exemplo-esqueleto.some {
+  opacity: 0;
+}
+
+.exemplo-inicial {
+  color: color-mix(in srgb, var(--cor) 80%, #fff);
+  font-size: clamp(2.4rem, 7vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.exemplo-esqueleto i {
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cor) 30%, rgba(255, 255, 255, 0.08));
+}
+
+.exemplo-esqueleto i:nth-of-type(1) {
+  width: 78%;
+}
+
+.exemplo-esqueleto i:nth-of-type(2) {
+  width: 56%;
+}
+
+.exemplo-esqueleto i:nth-of-type(3) {
+  width: 34%;
+}
+
+/* Convite que aparece ao passar o mouse */
+.exemplo-abrir {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--cor);
+  color: #06101f;
+  font-size: 0.82rem;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.exemplo-cartao:hover .exemplo-abrir,
+.exemplo-cartao:focus-visible .exemplo-abrir {
+  opacity: 1;
+  transform: none;
+}
+
+.exemplo-info {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline: 4px;
+}
+
+.exemplo-info strong {
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.exemplo-tipo {
+  flex: none;
+  color: var(--cor);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.exemplos-convite {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 26px 28px;
+  border: 1px solid rgba(155, 176, 219, 0.2);
+  border-radius: 18px;
+  background: linear-gradient(120deg, rgba(110, 168, 255, 0.12), rgba(169, 139, 255, 0.1));
+}
+
+.exemplos-convite h2 {
+  margin: 0 0 6px;
+  font-size: 1.3rem;
+}
+
+.exemplos-convite p {
+  max-width: 520px;
+  margin: 0;
+  color: #b3c0da;
+  line-height: 1.5;
+}
+
+.exemplos-convite a {
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: #6ea8ff;
+  color: #06101f;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.exemplos-convite a:hover,
+.exemplos-convite a:focus-visible {
+  background: #93bdff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exemplos-lista li {
+    animation: none;
+  }
+
+  .exemplo-janela,
+  .exemplo-abrir,
+  .exemplo-previa iframe,
+  .exemplo-esqueleto {
+    transition: none;
+  }
+
+  .exemplo-cartao:hover .exemplo-janela,
+  .exemplo-cartao:focus-visible .exemplo-janela {
+    transform: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .exemplos-filtros input,
+  .exemplos-filtros select {
+    flex-basis: 100%;
+  }
+}
+
+/* Opção "Em exemplos" na barra do editor */
+.barra-exemplos {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  color: #dbe6ff;
+  cursor: pointer;
+}
+
+.barra-exemplos:hover {
+  background: rgba(110, 168, 255, 0.16);
+}
+
+.barra-exemplos input {
+  width: 15px;
+  height: 15px;
+  accent-color: #6ea8ff;
+}
+
+/* Celular: a barra da conta quebra em duas linhas em vez de passar da largura da tela. */
+@media (max-width: 520px) {
+  .barra-conta {
+    right: 8px;
+    left: 8px;
+    bottom: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 18px;
+  }
+
+  .barra-conta button,
+  .barra-conta a {
+    padding: 6px 10px;
+  }
+
+  .barra-aviso {
+    right: 8px;
+    left: 8px;
+    bottom: 84px;
+  }
+
+  .barra-conta-seguranca {
+    right: 8px;
+    left: 8px;
+    bottom: 112px;
+    width: auto;
+  }
+  .barra-sites[aria-label="Meus sites"] { width: auto; max-width: 420px; }
+}
+
+/* Telas médias: a barra fica só sob a prévia (o painel lateral tem 460px) e quebra em linhas se faltar espaço. */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .barra-conta {
+    max-width: calc(100vw - 460px - 40px);
+    flex-wrap: wrap;
+    border-radius: 18px;
+  }
+}
+
+@media (max-width: 520px) {
+  .barra-conta { font-size: 0.72rem; }
+}
+
+/* Aviso de serviço indisponível ao abrir o site: a pessoa continua conectada e a tela reconecta sozinha. */
+.servico-indisponivel { display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; color: #edf3fb; text-align: center; font-family: 'IBM Plex Sans', 'Segoe UI', sans-serif; }
+.servico-indisponivel h1 { margin: 0; font-size: 1.3rem; }
+.servico-indisponivel p { max-width: 46ch; margin: 0; color: #a9b8cf; }
+.servico-indisponivel button { min-height: 40px; padding: 0 20px; border: 1px solid #6ea8ff; border-radius: 20px; background: transparent; color: #edf3fb; font: inherit; font-weight: 600; cursor: pointer; }
+
+/* Barra da conta: situação do site em bolinha, ações como ícones. */
+.barra-ponto { display: inline-block; flex: none; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: #8a99b0; }
+.barra-ponto--verde { background: var(--ds-verde); }
+.barra-ponto--amarelo { background: var(--ds-amarelo); }
+.barra-ponto--vermelho { background: var(--ds-vermelho); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.barra-conta button.barra-icone { display: inline-flex; align-items: center; justify-content: center; padding: 7px 9px; }
+.barra-site-nome strong { display: flex; align-items: flex-start; }
+.barra-site-nome .barra-ponto { margin-top: .35em; }
+
+.link-visitar-site{display:inline-flex!important;align-items:center;gap:5px;white-space:nowrap}
+.barra-sessao-revogada{position:fixed;z-index:10000;left:50%;bottom:72px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 28px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:12px;border:1px solid var(--linha,#475569);border-radius:10px;background:var(--painel,#152033);color:var(--texto,#f1f5f9);box-shadow:0 8px 25px #0005;font-size:.85rem}
+.barra-sessao-revogada span{min-width:0;overflow-wrap:anywhere}
+.barra-sessao-revogada button{padding:7px 11px;border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+
+.barra-sessao-revogada{pointer-events:none}
+.barra-sessao-revogada button{pointer-events:auto}
+
+
+/* Links institucionais no login: nao usar a cor visitada padrao do navegador. */
+.inicio-credito a,.inicio-credito a:visited{color:var(--ds-acento);text-decoration:none;font-weight:500}
+.inicio-credito a:hover{text-decoration:underline;text-underline-offset:3px}
+.inicio-credito a:focus-visible{outline:2px solid var(--ds-acento);outline-offset:2px;border-radius:var(--ds-raio-botao)}
+@media(max-width:900px) and (max-height:620px){.inicio-credito{display:block;margin-top:5px;padding-top:4px;font-size:.68rem}}
+
+/* Acesso responsivo: a jornada de entrada tem prioridade sobre o hero promocional. */
+@media(max-width:900px){
+ .inicio{align-content:start;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;padding-bottom:env(safe-area-inset-bottom,0px)}
+ .inicio .inicio-marca{min-height:0;justify-content:flex-start;padding:calc(12px + env(safe-area-inset-top,0px)) clamp(16px,5vw,40px) 8px}
+ .inicio .inicio-lockup{margin:0 0 8px;gap:10px}
+ .inicio .inicio-orbita{width:64px}
+ .inicio .inicio-texto{width:100%;max-width:100%}
+ .inicio .inicio-etiqueta{font-size:.64rem;letter-spacing:.08em;margin:0 0 6px}
+ .inicio h1{font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.14;margin:0 0 6px}
+ .inicio .inicio-descricao{font-size:.87rem;margin:0 0 8px;line-height:1.4}
+ .inicio .inicio-possibilidades,.inicio .inicio-possibilidades-titulo{display:none}
+ .inicio .inicio-credito{display:block;margin:4px 0 0;padding-top:4px;font-size:.7rem;line-height:1.5}
+ .inicio .inicio-acesso{align-items:start;padding:12px clamp(12px,4vw,32px) 24px;border:0;min-width:0}
+ .inicio .inicio-form{width:min(100%,480px);min-width:0;margin:0;gap:12px;padding:clamp(14px,3vw,24px);animation:none}
+ .inicio .inicio-form input{box-sizing:border-box;min-width:0;width:100%;min-height:48px;font-size:16px}
+ .inicio .inicio-abas button,.inicio .inicio-enviar,.inicio .inicio-secundario,.inicio .inicio-tema{min-height:44px}
+ .inicio .inicio-tema{width:44px}
+ .inicio .inicio-topo{top:calc(12px + env(safe-area-inset-top,0px));right:16px}
+ .inicio .inicio-senha input{padding-right:82px}
+ .inicio .inicio-senha button{min-height:44px;min-width:66px}
+ .inicio .inicio-erro{overflow-wrap:anywhere}
+ .inicio .inicio-estrelas i{animation:none}
+}
+@media(max-width:480px){
+ .inicio .inicio-marca{padding-inline:16px}
+ .inicio .inicio-orbita{width:54px}
+ .inicio .inicio-descricao{font-size:.8rem}
+ .inicio .inicio-form h2{font-size:1.35rem}
+ .inicio .inicio-credito{font-size:.66rem}
+ .inicio .inicio-acesso{padding-top:8px}
+}
+@media(max-width:900px) and (max-height:480px){
+ .inicio .inicio-marca{padding-block:6px}
+ .inicio .inicio-texto{display:none}
+ .inicio .inicio-credito{display:none}
+ .inicio .inicio-lockup{margin:0}
+ .inicio .inicio-orbita{width:48px}
+ .inicio .inicio-acesso{padding-top:6px}
+}
+@media(min-width:901px) and (max-width:1180px){
+ .inicio{grid-template-columns:minmax(0,1fr) minmax(380px,1fr)}
+ .inicio .inicio-marca{padding-inline:clamp(24px,4vw,54px)}
+ .inicio .inicio-acesso{padding-inline:24px;min-width:0}
+ .inicio .inicio-form{min-width:0}
+}

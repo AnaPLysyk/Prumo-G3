@@ -1,5 +1,5 @@
 // Medição pura da suíte de testes: recebe (nome, fonte) e o mapa de rotas do Swagger e devolve o
-// inventário. Separada do CLI de propósito — assim tests/unitario/inventario-testes.test.mjs injeta
+// inventário. Separada do CLI de propósito — assim tests/steps/unitario/backend/compartilhado/validacao/inventario-testes.test.mjs injeta
 // fontes sintéticas e prova que cada classe de falha dispara sem subir a Fastify nem tocar no disco.
 //
 // O que ela mede e por quê:
@@ -63,7 +63,7 @@ export function criarResolver(caminhos: MapaRotas) {
   }
 }
 
-const SUPORTE = new Set(['tests/e2e/servidor-teste.ts', 'tests/e2e/contrato-migrations.mjs'])
+const SUPORTE = new Set(['tests/config/servidor-teste.ts', 'tests/steps/e2e/backend/compartilhado/banco/contrato-migrations.mjs'])
 
 export type Natureza =
   | 'unit-http' | 'unit-unidade' | 'playwright' | 'postgres-ci' | 'piloto-local' | 'piloto-neon'
@@ -72,7 +72,7 @@ export type Natureza =
 export function classificar(arquivo: string, fonte: string): Natureza {
   if (SUPORTE.has(arquivo)) return 'apoio'
   if (arquivo.startsWith('tests/reproducao/')) return 'sonda'
-  if (arquivo.startsWith('tests/carga/')) return 'carga'
+  if (arquivo.startsWith('tests/steps/carga/')) return 'carga'
   if (arquivo.endsWith('.spec.ts')) return 'playwright'
   if (arquivo.includes('postgres-ci')) return 'postgres-ci'
   if (arquivo.includes('neon-piloto')) return 'piloto-neon'

@@ -4,85 +4,57 @@
 
 ```text
 ana-portifolio/
-├─ frontend/                    FRONT-END (telas em telas/, compartilhados em compartilhado/)
+├─ frontend/
 │  ├─ main.tsx                  monta o React
 │  ├─ prototipo.html            protótipo aprovado (página + editor), em um iframe
-│  ├─ telas/                    uma pasta por tela
-│  │  ├─ login/                 TelaInicial.tsx e sessao.ts
-│  │  ├─ editor/                CSS e JS do editor
-│  │  └─ site-publico/          CSS e JS do site publicado
-│  └─ compartilhado/            App.tsx, identidade-visual.css, base.css, ponte-api.js
-│     ├─ autenticacao/          cadeado e login do protótipo
-│     ├─ refinamentos/          refinamentos carregados sobre o protótipo
-│     └─ assistente/            chat e gerenciador de IA (editor + site publicado)
+│  ├─ plataforma/               O PRUMO G3 COMO PRODUTO (telas que o usuário usa)
+│  │  ├─ autenticacao/          tela inicial, Entrar/Criar conta, sessão
+│  │  ├─ editor/                editor de sites
+│  │  │  ├─ paineis/            painéis de aparência, conteúdo, camadas, itens…
+│  │  │  ├─ biblioteca/         catálogo de componentes e variações
+│  │  │  ├─ componentes-do-site/  configuração de cada componente (agendamento, cardapio-e-pedido, passarela-3d)
+│  │  │  ├─ ia/                 geração de blocos por IA
+│  │  │  ├─ ferramentas/        busca, alinhamento, seleção em lote, importações
+│  │  │  ├─ estilos/            CSS do editor
+│  │  │  └─ quadro-do-prototipo/  scripts que complementam o protótipo
+│  │  ├─ assistente/            configuração do assistente (IA e conhecimento)
+│  │  ├─ assinaturas/ e servicos/  assinatura, solicitações de serviço, autorizações
+│  │  ├─ administracao/         central administrativa e comercial
+│  │  └─ paginas-publicas/      Planos, Termos, Privacidade, Exemplos de sites
+│  ├─ sites-gerados/            O QUE O PRUMO G3 GERA PARA AS EMPRESAS
+│  │  ├─ renderizador/          desenha o site publicado
+│  │  ├─ documento-do-site/     modelo do site (tipos, opções de design)
+│  │  ├─ componentes/           agendamento, cardapio-e-pedido, missoes, assistente-do-site, efeitos-visuais, documentacao
+│  │  ├─ monitoramento/         medição de acessos e ações
+│  │  ├─ modelos/               modelos de site de partida
+│  │  └─ demonstracoes/         demonstrações interativas (prumo-qa)
+│  └─ compartilhado/            App.tsx, chamadas-ao-servidor/, visual/, prototipo/, recursos-3d/
 │
-├─ backend/                     BACKEND
-│  ├─ compartilhado/            BASE COMPARTILHADA
-│  │  ├─ servidor.ts            sobe o servidor HTTP
-│  │  ├─ aplicacao.ts           monta Fastify, Swagger, JWT e registra rotas
-│  │  ├─ configuracao.ts        variáveis de ambiente
-│  │  ├─ controlador-saude.ts   rota de saúde
-│  │  ├─ tipos.ts               tipos compartilhados
-│  │  ├─ contratos.ts           usuários, sessões e portfólio do usuário
-│  │  ├─ banco/
-│  │  │  ├─ repositorio-plataforma.ts  persistência da plataforma multiusuário
-│  │  │  └─ migracoes/          migrações SQL
-│  │  ├─ documentos/            schemas usados pela API/Swagger
-│  │  └─ validacao/
-│  │     ├─ fumaca-api.ts       validação da superfície real pelo HTTP interno
-│  │     ├─ inventario-api.ts   inventário medido do Swagger + citações de rota fora do contrato (npm run docs:inventario)
-│  │     └─ exportar-openapi.ts gera/confere docs/openapi.yaml
-│  │
-│  ├─ administracao/            ADMINISTRAÇÃO
-│  │  ├─ controlador-usuarios.ts
-│  │  └─ servico-administracao.ts
-│  │
-│  ├─ autenticacao/             AUTENTICAÇÃO
-│  │  ├─ controlador.ts
-│  │  ├─ servico-autenticacao.ts
-│  │  ├─ servico-google.ts
-│  │  ├─ servico-email.ts
-│  │  ├─ sessao-http.ts
-│  │  └─ mfa-admin.ts
-│  │
-│  ├─ site-publico/             SITES PUBLICADOS E DA CONTA
-│  │  ├─ controlador-usuario.ts  sites da conta + leitura pública de /sites/{endereco}
-│  │  ├─ controlador-contato.ts
-│  │  ├─ controlador-desempenho.ts
-│  │  ├─ servico-usuario.ts
-│  │  ├─ servico-contato.ts
-│  │  ├─ servico-desempenho.ts
-│  │  ├─ endereco-publico.ts, metadados-da-pagina.ts, sanitizar-estado-visual.ts,
-│  │  │  resumo-de-site.ts, contrato-monitoramento.ts e desempenho-*.ts
-│  │  └─ banco/                 modelos, exemplos e semente (sem repositório próprio)
-│  │
-│  ├─ editor/                   GERAÇÃO POR IA (API HTTP)
-│  │  ├─ controlador-geracao-ia.ts
-│  │  ├─ contrato-geracao-ia.ts
-│  │  └─ servico-geracao-ia.ts
-│  │
-│  ├─ assinaturas/              PLANOS, ASSINATURAS E PAGAMENTOS
-│  │  ├─ controlador-assinaturas.ts
-│  │  └─ servico-assinaturas.ts
-│  │
-│  ├─ agendamentos/             AGENDA, RESERVAS E NOTIFICAÇÕES
-│  │  ├─ controlador.ts
-│  │  ├─ servico.ts
-│  │  ├─ gestao.ts
-│  │  └─ repositorio.ts
-│  │
-│  ├─ servicos/                 SOLICITAÇÕES E AUTORIZAÇÕES DE EDIÇÃO
-│  │  ├─ controlador-servicos.ts
-│  │  ├─ servico-servicos.ts
-│  │  ├─ controlador-autorizacao.ts
-│  │  └─ servico-autorizacao.ts
-│  │
-│  └─ assistente/               ASSISTENTE (REGRAS DE NEGÓCIO PRÓPRIAS)
-│     ├─ controlador.ts
-│     ├─ contratos.ts
-│     ├─ motor-de-respostas.ts
-│     ├─ migracao-legada.ts
-│     └─ servico-assistente.ts
+├─ backend/
+│  ├─ plataforma/               O PRUMO G3 COMO PRODUTO
+│  │  ├─ autenticacao/          login, cadastro, sessão, MFA
+│  │  ├─ administracao/         gestão de usuárias
+│  │  ├─ assinaturas/           planos, assinaturas, pagamentos, cupons
+│  │  ├─ servicos/              solicitações de serviço e autorizações de edição
+│  │  └─ editor/                geração por IA (API HTTP)
+│  ├─ sites-gerados/            O QUE O PRUMO G3 GERA
+│  │  ├─ publicacao/            sites da conta (rascunho, publicação) e leitura pública de /sites/{endereco}
+│  │  ├─ agendamento/           agenda, reservas, fila de encaixe, WhatsApp
+│  │  ├─ assistente-do-site/    respostas do assistente do site
+│  │  ├─ contato/               formulário de contato do site
+│  │  ├─ monitoramento/         desempenho e acessos do site publicado
+│  │  └─ modelos-e-exemplos/    modelos, exemplos e semente (sem repositório próprio)
+│  └─ compartilhado/            BASE COMPARTILHADA
+│     ├─ servidor.ts, aplicacao.ts, configuracao.ts, controlador-saude.ts
+│     ├─ tipos.ts, contratos.ts usuários, sessões e portfólio do usuário
+│     ├─ banco/                 repositorio-plataforma.ts (entrada), contrato-do-repositorio.ts, em-memoria/ e postgres/ (um arquivo por domínio: contas, sites, acesso, comercial, serviços), migracoes/ (SQL)
+│     ├─ documentos/            schemas da API/Swagger, um arquivo por assunto (schemas-do-portfolio, schemas-do-assistente…)
+│     └─ validacao/             fumaca-api, inventário e exportação do OpenAPI
+│
+├─ tests/
+│  ├─ unitario/                 backend/, frontend/ e integracao/
+│  ├─ e2e/                      Playwright
+│  └─ carga/
 │
 └─ docs/
    ├─ openapi.yaml
@@ -114,7 +86,7 @@ backend/ (controladores de cada módulo)
 Exemplo:
 
 ```text
-backend/site-publico/controlador-usuario.ts
+backend/sites-gerados/publicacao/controlador-usuario.ts
 ```
 
 define, entre outras:
@@ -145,7 +117,7 @@ backend/ (serviços de cada módulo)
 Exemplo:
 
 ```text
-backend/site-publico/servico-usuario.ts
+backend/sites-gerados/publicacao/servico-usuario.ts
 ```
 
 É ali que o sistema decide:
@@ -156,12 +128,12 @@ backend/site-publico/servico-usuario.ts
 - como preservar o restante do documento ao salvar;
 - se publicar está liberado pelo plano, pela suspensão e pelo limite de sites.
 
-As regras de telemetria e de propriedade do desempenho ficam em `backend/site-publico/servico-desempenho.ts`; a portaria de plano, cota e concorrência da geração por IA fica em `backend/editor/servico-geracao-ia.ts`.
+As regras de telemetria e de propriedade do desempenho ficam em `backend/sites-gerados/monitoramento/servico-desempenho.ts`; a portaria de plano, cota e concorrência da geração por IA fica em `backend/plataforma/editor/servico-geracao-ia.ts`.
 
 O assistente tem regra própria em:
 
 ```text
-backend/assistente/servico-assistente.ts
+backend/sites-gerados/assistente-do-site/servico-assistente.ts
 ```
 
 O mesmo serviço normaliza texto, calcula a correspondência determinística, valida referências e ciclos dos fluxos de quatro tipos de bloco, executa condições e ligações, roda os testes do editor e cria a versão publicada. A execução pública usa exclusivamente o snapshot publicado; o conhecimento do portfólio depende de `usePortfolioKnowledge`. As rotas identificam o proprietário exclusivamente pela sessão; o endereço público acessa somente o portfólio publicado.
@@ -179,7 +151,7 @@ O mesmo serviço normaliza texto, calcula a correspondência determinística, va
 
 ### Comercial e Pix manual
 
-`backend/assinaturas/controlador-assinaturas.ts` define o contrato HTTP e confere a sessão/papel. `servico-assinaturas.ts` concentra plano, solicitação Pix, cortesia, vencimento e auditoria. O repository guarda planos, configuração Pix, assinaturas, pagamentos e histórico em memória ou PostgreSQL.
+`backend/plataforma/assinaturas/controlador-assinaturas.ts` define o contrato HTTP e confere a sessão/papel. `servico-assinaturas.ts` concentra plano, solicitação Pix, cortesia, vencimento e auditoria. O repository guarda planos, configuração Pix, assinaturas, pagamentos e histórico em memória ou PostgreSQL.
 
 A solicitação guarda o plano proposto e a data do aceite. O aviso do Pix guarda separadamente o nome do pagador. A confirmação manual bloqueia pagamento e assinatura na mesma transação, aceita somente o estado `informado`, marca o recebimento e soma um ciclo do plano uma única vez: 30 dias no mensal ou 365 dias no anual. As telas usam um contrato neutro de solicitação e o campo `metodo`; outro meio de pagamento poderá ser adicionado futuramente sem mudar a regra que autoriza publicar.
 
@@ -192,7 +164,7 @@ backend/compartilhado/banco/repositorio-plataforma.ts
 backend/compartilhado/banco/migracoes/
 ```
 
-O repository seleciona PostgreSQL quando `DATABASE_URL` existe. As migrations criam 33 tabelas e 232 colunas — a lista exata está em `docs/inventario-banco.json`, gerada por `npm run db:inventario:json` — e conteúdo e estado visual ficam isolados por `usuario_id`. A frase anterior desta linha citava quatro tabelas (`usuarios`, `portfolios`, `sessoes`, `midias`) num domínio de 33: `midias` não aparece em SQL algum da aplicação.
+O repository seleciona PostgreSQL quando `DATABASE_URL` existe. As migrations criam 33 tabelas e 232 colunas — a lista exata está em `docs/gerados/inventario-banco.json`, gerada por `npm run db:inventario:json` — e conteúdo e estado visual ficam isolados por `usuario_id`. A frase anterior desta linha citava quatro tabelas (`usuarios`, `portfolios`, `sessoes`, `midias`) num domínio de 33: `midias` não aparece em SQL algum da aplicação.
 
 A API e as regras NÃO devem precisar mudar quando o banco entrar.
 
@@ -212,16 +184,16 @@ PostgreSQL
 
 ### Inventário do schema e dívida medida — 7 de dezembro de 2026
 
-Nenhum teste unitário toca um PostgreSQL: todos correm sobre `RepositorioPlataformaEmMemoria`. Antes desta etapa, a estrutura do banco existia apenas como texto nas migrations. `backend/compartilhado/validacao/inventario-banco.ts` reproduz as 36 migrations na mesma ordem do runner (`001-plataforma.sql .. 041-agenda-persistente.sql`, 123 sentenças, 16 delas de dados) e mede o schema resultante: 33 tabelas, 232 colunas, 33 PKs, 38 FKs, 6 UNIQUE, 34 CHECK e 27 índices explícitos. Sobre o schema medido ele cruza o SQL escrito em `compartilhado/banco/repositorio-plataforma.ts`, `agendamentos/repositorio.ts` e `site-publico/banco/semear-exemplos.ts`.
+Nenhum teste unitário toca um PostgreSQL: todos correm sobre `RepositorioPlataformaEmMemoria`. Antes desta etapa, a estrutura do banco existia apenas como texto nas migrations. `backend/compartilhado/validacao/inventario-banco.ts` reproduz as 36 migrations na mesma ordem do runner (`001-plataforma.sql .. 041-agenda-persistente.sql`, 123 sentenças, 16 delas de dados) e mede o schema resultante: 33 tabelas, 232 colunas, 33 PKs, 38 FKs, 6 UNIQUE, 34 CHECK e 27 índices explícitos. Sobre o schema medido ele cruza o SQL escrito em `compartilhado/banco/repositorio-plataforma.ts`, `sites-gerados/agendamento/repositorio.ts` e `sites-gerados/modelos-e-exemplos/semear-exemplos.ts`.
 
 - `npm run db:inventario` mostra o resumo e falha (código 1) em inconsistência dura: FK apontando tabela ou coluna inexistente, índice duplicado, ALTER antes do CREATE, migration editada depois do commit ou SQL da aplicação citando tabela/coluna que ninguém criou.
 - `npm run db:inventario:json` grava o baseline commitado. Com problema estrutural aberto ele **não** regrava: apagar a própria evidência para ficar verde está bloqueado no script.
 - `npm run db:inventario:check` compara o estado medido com o baseline campo a campo. É o passo do CI: editar uma migration já aplicada deixa de ser invisível, porque `migracoes_aplicadas` guarda só o nome, sem checksum.
 - `npm run db:migrate:check` consulta um banco real sem escrever nada: quantas migrations estão aplicadas, quais faltam e em qual banco se está (`AMBIENTE | banco=... | controle=...`). Existe para que "homologação ou produção?" seja respondido com leitura antes de qualquer gravação.
 
-O job `migrations-postgres` de `.github/workflows/api-validation.yml` aplica as 36 migrations num PostgreSQL 16 descartável do Actions, roda o runner uma segunda vez (deve reportar 36 `MIGRATION_JA_APLICADA` e zero `MIGRATION_OK`), confere que `--check` não criou `migracoes_aplicadas`, compara o catálogo do servidor (`pg_constraint`, `pg_indexes`, `information_schema.columns`) com o inventário estático através de `tests/e2e/contrato-migrations.mjs` e exercita as constraints com escritas reais conferindo o SQLSTATE: 23505 para unique, 23514 para CHECK, 23503 para foreign key. `tests/unitario/migrations-postgres.test.mjs` cobre o comparador e audita o SQL do cenário contra o schema medido, sem depender de servidor.
+O job `migrations-postgres` de `.github/workflows/api-validation.yml` aplica as 36 migrations num PostgreSQL 16 descartável do Actions, roda o runner uma segunda vez (deve reportar 36 `MIGRATION_JA_APLICADA` e zero `MIGRATION_OK`), confere que `--check` não criou `migracoes_aplicadas`, compara o catálogo do servidor (`pg_constraint`, `pg_indexes`, `information_schema.columns`) com o inventário estático através de `tests/steps/e2e/backend/compartilhado/banco/contrato-migrations.mjs` e exercita as constraints com escritas reais conferindo o SQLSTATE: 23505 para unique, 23514 para CHECK, 23503 para foreign key. `tests/steps/unitario/backend/compartilhado/banco/migrations-postgres.test.mjs` cobre o comparador e audita o SQL do cenário contra o schema medido, sem depender de servidor.
 
-Dívida medida, registrada em `docs/inventario-banco.json` e não consertada às pressas nesta etapa:
+Dívida medida, registrada em `docs/gerados/inventario-banco.json` e não consertada às pressas nesta etapa:
 
 | Medido | Origem | Por que não virou migration nesta rodada |
 | --- | --- | --- |
@@ -242,29 +214,29 @@ A revisão abaixo usa os arquivos e as execuções atuais da `dev`, não os núm
 
 | Módulo | Controller e contratos | Service e dependências | Repository e segurança | Testes atuais e conclusão |
 | --- | --- | --- | --- | --- |
-| Autenticação | `autenticacao/controlador.ts`; bodies de cadastro, login, códigos, Google, MFA, sessão e conta | `servico-autenticacao.ts`, `servico-google.ts`, `servico-email.ts`, `mfa-admin.ts` | `RepositorioPlataforma`; JWT com sessão ativa, papel conferido, MFA e cookie com origem/sessão | `auth-flows`, `auth-envio`, `auth-login-invalido`, `alterar-senha-recuperacao`, `mfa-administrativa`, `papel-de-administrador`, `sessao-http`. A coordenação HTTP de desafios/tickets ainda chama persistência no controller; dívida média, sem SQL na camada HTTP. |
-| Administração | `administracao/controlador-usuarios.ts`; filtros, IDs e justificativas no schema | `servico-administracao.ts`, com `ServicoAssinaturas` para visão comercial | `RepositorioPlataforma`; papel administrativo verificado a cada operação e sessões revogadas ao bloquear/rebaixar | `administracao-de-contas`, `comercial-reflexo-nos-usuarios`, `papel-de-administrador`. A listagem não expõe credenciais e deixa de fora as contas de administradora; o parâmetro de repositório que o controller não usava foi removido. |
-| Sites | `site-publico/controlador-usuario.ts` (sites da conta + leitura pública de `/api/v1/sites/{endereco}`), `controlador-contato.ts`, `controlador-desempenho.ts`; schemas de documento, revisão e endereço | `servico-usuario.ts`, `servico-contato.ts`, `servico-desempenho.ts`; publicação consulta `ServicoAssinaturas` | `RepositorioPlataforma` para conta, sites e documento; propriedade pela sessão e revisão otimista | `platform`, `publicacao-atomica`, `enderecos`, `elementos-aninhados`, `compartilhar-site`, `site-suspenso-pagina-neutra`. Não há SQL nos services. As rotas de portfólio único (`/me/portfolio`, `/profile`, `/hero`, `/projects`, `/experience`, `/appearance`) e os controllers/services/repositório legados correspondentes foram retirados; `fumaca-api.ts` falha se alguma delas voltar ou se uma rota obrigatória sumir. |
-| Assinaturas | `assinaturas/controlador-assinaturas.ts`; planos, assinatura, cortesia e cupom | `servico-assinaturas.ts`; usa relógio, envio de e-mail e repository | Planos, assinaturas, trials e cortesias em `RepositorioPlataforma`; regras comerciais fora do SQL | `assinaturas`, `planos`, `periodo-gratuito`, `comercial-reflexo-nos-usuarios`. |
+| Autenticação | `plataforma/autenticacao/controlador.ts`; bodies de cadastro, login, códigos, Google, MFA, sessão e conta | `servico-autenticacao.ts`, `servico-google.ts`, `servico-email.ts`, `mfa-admin.ts` | `RepositorioPlataforma`; JWT com sessão ativa, papel conferido, MFA e cookie com origem/sessão | `auth-flows`, `auth-envio`, `auth-login-invalido`, `alterar-senha-recuperacao`, `mfa-administrativa`, `papel-de-administrador`, `sessao-http`. A coordenação HTTP de desafios/tickets ainda chama persistência no controller; dívida média, sem SQL na camada HTTP. |
+| Administração | `plataforma/administracao/controlador-usuarios.ts`; filtros, IDs e justificativas no schema | `servico-administracao.ts`, com `ServicoAssinaturas` para visão comercial | `RepositorioPlataforma`; papel administrativo verificado a cada operação e sessões revogadas ao bloquear/rebaixar | `administracao-de-contas`, `comercial-reflexo-nos-usuarios`, `papel-de-administrador`. A listagem não expõe credenciais e deixa de fora as contas de administradora; o parâmetro de repositório que o controller não usava foi removido. |
+| Sites | `sites-gerados/publicacao/controlador-usuario.ts` (sites da conta + leitura pública de `/api/v1/sites/{endereco}`), `controlador-contato.ts`, `controlador-desempenho.ts`; schemas de documento, revisão e endereço | `servico-usuario.ts`, `servico-contato.ts`, `servico-desempenho.ts`; publicação consulta `ServicoAssinaturas` | `RepositorioPlataforma` para conta, sites e documento; propriedade pela sessão e revisão otimista | `platform`, `publicacao-atomica`, `enderecos`, `elementos-aninhados`, `compartilhar-site`, `site-suspenso-pagina-neutra`. Não há SQL nos services. As rotas de portfólio único (`/me/portfolio`, `/profile`, `/hero`, `/projects`, `/experience`, `/appearance`) e os controllers/services/repositório legados correspondentes foram retirados; `fumaca-api.ts` falha se alguma delas voltar ou se uma rota obrigatória sumir. |
+| Assinaturas | `plataforma/assinaturas/controlador-assinaturas.ts`; planos, assinatura, cortesia e cupom | `servico-assinaturas.ts`; usa relógio, envio de e-mail e repository | Planos, assinaturas, trials e cortesias em `RepositorioPlataforma`; regras comerciais fora do SQL | `assinaturas`, `planos`, `periodo-gratuito`, `comercial-reflexo-nos-usuarios`. |
 | Pagamentos | O mesmo controller comercial; solicitação, informação e confirmação têm operações distintas | `servico-assinaturas.ts` e `br-code.ts` | `criarCobranca` e `confirmarPagamentoManual` garantem atomicidade, estado informado e referência única; a decisão de confirmar é da administradora | `pix-semiautomatico`, `assinaturas`, `br-code`. Informar pagamento não é apresentado como confirmação. |
-| Assistente | `assistente/controlador.ts`; `contratos.ts` e schemas de configuração, chat, rascunho e publicação | `servico-assistente.ts`, `motor-de-respostas.ts`, `migracao-legada.ts`; acesso a sites por `PortfolioUsuarioService` | Configuração fica no documento do site; o visitante recebe somente snapshot sanitizado | `fluxos-do-portfolio`, `assistente-do-acai`, `portfolio-profissional-publicado`, `seguranca-adversarial`. O chat público passou a ser lido/gravado por `/api/v1/sites/{endereco}/assistant/messages`; os testes que ainda apontavam para rota removida foram corrigidos, não relaxados. |
-| Agendamentos | `agendamentos/controlador.ts` e `webhook.ts`; comandos e filtros validados na entrada | `servico.ts`, `gestao.ts`, `fluxo.ts`, `processador.ts`; WhatsApp é integração externa isolada | `AgendaPostgres.alterar` usa transação, inserção idempotente da linha e `SELECT ... FOR UPDATE`; `AgendaMemoria` é apenas teste/desenvolvimento | `agendamento`, `api-agenda-real`, `agenda-persistente`, `encaixe`, `encaixe-persistente`, `fila-agenda`, `processador-agenda`, `webhook-agenda`. **Lacuna crítica medida:** `buildApp` só chama `registrarAgenda` dentro de `options.agendaPiloto`, que exige `NODE_ENV=test` sem `DATABASE_URL`. Fora do piloto a API real não monta nenhuma rota `/api/v1/agenda/*` — o Swagger tem 0 operações de agenda — enquanto `frontend/telas/site-publico/AgendaReal.tsx` chama `/api/v1/agenda/{endereco}` para formulário com `agendamento.demonstrativo === false`. A migration `041-agenda-persistente.sql` existe, mas nada a conecta à aplicação. Habilitar em produção é decisão de produto e não foi tomada nesta etapa. |
-| Serviços | `servicos/controlador-servicos.ts`; pedido, transição e filtros | `servico-servicos.ts`; consulta plano e envia comunicações | `RepositorioPlataforma`; escopo da conta ou administradora | `servicos`, `planos`. Sem SQL ou autorização comercial no repository. |
-| Autorizações | `servicos/controlador-autorizacao.ts`; concessão por site, prazo e revogação | `servico-autorizacao.ts`; reutiliza `PortfolioUsuarioService` para salvar com as mesmas regras | Grants e auditoria em `RepositorioPlataforma`; permissão conferida no backend | `autorizacao-edicao`. Não há segunda implementação de salvamento. |
-| Desempenho | `site-publico/controlador-desempenho.ts`; evento, período e exportação | `servico-desempenho.ts`; valida componente publicado, pedido, propriedade, filtros e agregação | `registrarEventoSite` e `resumoEventoSite`; consultas da conta usam `buscarPortfolioPorUsuario` | `desempenho-site`, `desempenho-resumos`, `graficos-de-desempenho`, `monitoramento-componentes`, `monitoramento-integracao-catalogo`. As regras foram retiradas do controller sem mudar o contrato. |
+| Assistente | `sites-gerados/assistente-do-site/controlador.ts`; `contratos.ts` e schemas de configuração, chat, rascunho e publicação | `servico-assistente.ts`, `motor-de-respostas.ts`, `migracao-legada.ts`; acesso a sites por `PortfolioUsuarioService` | Configuração fica no documento do site; o visitante recebe somente snapshot sanitizado | `fluxos-do-portfolio`, `assistente-do-acai`, `portfolio-profissional-publicado`, `seguranca-adversarial`. O chat público passou a ser lido/gravado por `/api/v1/sites/{endereco}/assistant/messages`; os testes que ainda apontavam para rota removida foram corrigidos, não relaxados. |
+| Agendamentos | `sites-gerados/agendamento/controlador.ts` e `webhook.ts`; comandos e filtros validados na entrada | `servico.ts`, `gestao.ts`, `fluxo.ts`, `processador.ts`; WhatsApp é integração externa isolada | `AgendaPostgres.alterar` usa transação, inserção idempotente da linha e `SELECT ... FOR UPDATE`; `AgendaMemoria` é apenas teste/desenvolvimento | `agendamento`, `api-agenda-real`, `agenda-persistente`, `encaixe`, `encaixe-persistente`, `fila-agenda`, `processador-agenda`, `webhook-agenda`. **Lacuna crítica medida:** `buildApp` só chama `registrarAgenda` dentro de `options.agendaPiloto`, que exige `NODE_ENV=test` sem `DATABASE_URL`. Fora do piloto a API real não monta nenhuma rota `/api/v1/agenda/*` — o Swagger tem 0 operações de agenda — enquanto `frontend/sites-gerados/componentes/agendamento/AgendaReal.tsx` chama `/api/v1/agenda/{endereco}` para formulário com `agendamento.demonstrativo === false`. A migration `041-agenda-persistente.sql` existe, mas nada a conecta à aplicação. Habilitar em produção é decisão de produto e não foi tomada nesta etapa. |
+| Serviços | `plataforma/servicos/controlador-servicos.ts`; pedido, transição e filtros | `servico-servicos.ts`; consulta plano e envia comunicações | `RepositorioPlataforma`; escopo da conta ou administradora | `servicos`, `planos`. Sem SQL ou autorização comercial no repository. |
+| Autorizações | `plataforma/servicos/controlador-autorizacao.ts`; concessão por site, prazo e revogação | `servico-autorizacao.ts`; reutiliza `PortfolioUsuarioService` para salvar com as mesmas regras | Grants e auditoria em `RepositorioPlataforma`; permissão conferida no backend | `autorizacao-edicao`. Não há segunda implementação de salvamento. |
+| Desempenho | `sites-gerados/monitoramento/controlador-desempenho.ts`; evento, período e exportação | `servico-desempenho.ts`; valida componente publicado, pedido, propriedade, filtros e agregação | `registrarEventoSite` e `resumoEventoSite`; consultas da conta usam `buscarPortfolioPorUsuario` | `desempenho-site`, `desempenho-resumos`, `graficos-de-desempenho`, `monitoramento-componentes`, `monitoramento-integracao-catalogo`. As regras foram retiradas do controller sem mudar o contrato. |
 | Infraestrutura | `compartilhado/controlador-saude.ts` e rotas administrativas; configuração e saúde têm contratos próprios | `servico-infraestrutura.ts` e `monitoramento.ts`; configuração vem de `configuracao.ts` | `verificarSaude`, configuração e auditoria em `RepositorioPlataforma`; diagnóstico exige administradora | `estabilidade-da-api`, `auth-envio`, testes de saúde no smoke. Configuração e auditoria são gravações separadas; risco médio de consistência, sem perda automática de dados. |
-| Persistência | Sem rotas próprias; tipos persistidos ficam em `compartilhado/contratos.ts` | Services não importam `pg`, não montam SQL nem recebem `Pool` | `compartilhado/banco/repositorio-plataforma.ts` (memória e PostgreSQL no mesmo arquivo), `agendamentos/repositorio.ts` e migrations; constraints/transações ficam no repository | `platform`, `publicacao-atomica`, `agenda-persistente`. A auditoria de PK/FK/índices está na seção "Inventário do schema e dívida medida" acima (`npm run db:inventario`); `tests/e2e/migrations-postgres-ci.mjs` aplica as 36 migrations num PostgreSQL real no CI. |
+| Persistência | Sem rotas próprias; tipos persistidos ficam em `compartilhado/contratos.ts` | Services não importam `pg`, não montam SQL nem recebem `Pool` | `compartilhado/banco/repositorio-plataforma.ts` (memória e PostgreSQL no mesmo arquivo), `sites-gerados/agendamento/repositorio.ts` e migrations; constraints/transações ficam no repository | `platform`, `publicacao-atomica`, `agenda-persistente`. A auditoria de PK/FK/índices está na seção "Inventário do schema e dívida medida" acima (`npm run db:inventario`); `tests/steps/e2e/backend/compartilhado/banco/migrations-postgres-ci.mjs` aplica as 36 migrations num PostgreSQL real no CI. |
 
 **Correções desta etapa:** as regras de telemetria/propriedade saíram de `controlador-desempenho.ts` para `servico-desempenho.ts`; permissão por plano, reserva de cota e exclusão mútua da geração de IA saíram de `controlador-geracao-ia.ts` para `ServicoGeracaoIA`, no service já existente. Nenhuma rota, resposta, dependência externa ou regra comercial foi acrescentada.
 
-**Pendências deliberadamente não mascaradas:** constraints e índices foram medidos (seção "Inventário do schema e dívida medida"), e a dívida encontrada ficou registrada em `docs/inventario-banco.json` em vez de virar migration sem medir o banco real. A busca estática não encontrou SQL em controllers ou services, mas isso não substitui os testes HTTP com PostgreSQL da Etapa 8. A Agenda continua fora da API real (linha Agendamentos acima) — lacuna crítica registrada, não corrigida nesta etapa por exigir decisão de produto e montagem de um domínio inteiro em produção.
+**Pendências deliberadamente não mascaradas:** constraints e índices foram medidos (seção "Inventário do schema e dívida medida"), e a dívida encontrada ficou registrada em `docs/gerados/inventario-banco.json` em vez de virar migration sem medir o banco real. A busca estática não encontrou SQL em controllers ou services, mas isso não substitui os testes HTTP com PostgreSQL da Etapa 8. A Agenda continua fora da API real (linha Agendamentos acima) — lacuna crítica registrada, não corrigida nesta etapa por exigir decisão de produto e montagem de um domínio inteiro em produção.
 
 ## Inventário da suíte de testes e lacunas por risco — 7 de dezembro de 2026
 
-A frase "temos 595 testes" não dizia o que eles cobrem. `backend/compartilhado/validacao/auditoria-de-testes.ts` mede a suíte a partir dos arquivos reais (varredura recursiva de `tests/unitario`, `tests/e2e`, `tests/carga` e `tests/reproducao`) contra o Swagger construído por `buildApp()`; `backend/compartilhado/validacao/inventario-testes.ts` é só o CLI que liga as duas coisas e imprime.
+A frase "temos 595 testes" não dizia o que eles cobrem. `backend/compartilhado/validacao/auditoria-de-testes.ts` mede a suíte a partir dos arquivos reais (varredura recursiva de `tests/unitario`, `tests/e2e` e `tests/carga`, mais o servidor de teste) contra o Swagger construído por `buildApp()`; `backend/compartilhado/validacao/inventario-testes.ts` é só o CLI que liga as duas coisas e imprime.
 
 - `npm run test:inventario` — resumo por natureza e a lista das lacunas;
-- `npm run test:inventario:json` — grava o baseline `docs/inventario-testes.json` e **recusa** regravá-lo enquanto houver problema aberto; apagar a própria evidência para ficar verde está bloqueado no script;
+- `npm run test:inventario:json` — grava o baseline `docs/gerados/inventario-testes.json` e **recusa** regravá-lo enquanto houver problema aberto; apagar a própria evidência para ficar verde está bloqueado no script;
 - `npm run test:inventario:check` — compara campo a campo com o baseline commitado (cada divergência sai como `medido.casos: 9999 -> 812`, não como "mudou"). É passo do CI em `.github/workflows/api-validation.yml`: sumir com um arquivo de teste, perder cobertura ou relaxar uma asserção deixa de ser invisível.
 
 Estado medido nesta data: 185 arquivos, 814 casos, 5.995 asserções, 24.393 linhas, 87 dos 93 caminhos do Swagger citados (106 operações).
@@ -291,7 +263,7 @@ Pilotos, carga e sondas não declaram `test()`: são scripts que sobem, agem e c
 | `citacoesQuebradas` | teste chama rota que o Swagger não registra — foi exatamente assim que T-004 morreu | 0 |
 | `withOnly` | `test.only`/`grepInvert` reduzindo a suíte em silêncio | 0 |
 
-Três citações esperam 404 de propósito (rota morta como produto, não como defeito: `tests/unitario/enderecos.test.mjs`, `tests/e2e/agenda-piloto-local.mjs` e a isca do próprio auditor) e 8 arquivos citam rotas que só existem sob o piloto de agenda — aceitos porque o marcador de montagem (`agendaPiloto`/`registrarAgenda`) está no mesmo arquivo, e não por uma allowlist aberta.
+Três citações esperam 404 de propósito (rota morta como produto, não como defeito: `tests/steps/unitario/backend/sites-gerados/publicacao/enderecos.test.mjs`, `tests/steps/e2e/backend/sites-gerados/agendamento/agenda-piloto-local.mjs` e a isca do próprio auditor) e 8 arquivos citam rotas que só existem sob o piloto de agenda — aceitos porque o marcador de montagem (`agendaPiloto`/`registrarAgenda`) está no mesmo arquivo, e não por uma allowlist aberta.
 
 **Lacunas por risco — medidas, não bloqueiam, e são a fila da Etapa 8:**
 
@@ -299,14 +271,14 @@ Três citações esperam 404 de propósito (rota morta como produto, não como d
 | --- | --- | --- |
 | Escrita sem teste algum | 2 | `PUT /api/v1/me/sites/endereco`, `POST /api/v1/me/assinatura/cancelar` |
 | Leitura sem teste | 2 | `GET /api/v1/auth/google`, `GET /api/v1/me/assinatura/campanha` |
-| Escreveu e não releu | 18 | 12 cenários Playwright e 6 unitários, entre eles `tests/e2e/administradores.spec.ts` e `tests/unitario/webhook-agenda.test.mjs` |
+| Escreveu e não releu | 18 | 12 cenários Playwright e 6 unitários, entre eles `tests/steps/e2e/frontend/plataforma/administracao/administradores.spec.ts` e `tests/steps/unitario/backend/sites-gerados/agendamento/webhook-agenda.test.mjs` |
 | Arquivos com skip | 19 | concentrados em `comercial-g3.spec.ts` (10), `portfolio.spec.ts` (8), `cardapio-pedido-whatsapp.spec.ts` (4), `sessao-http.spec.ts` (4) |
 | Mesma rota citada por mais de 3 arquivos | 25 | `/api/v1/auth/login` em 23 arquivos, `/api/v1/admin/comercial/pix` em 12 |
 | Asserção rala (<1 por caso), retries, mocks | 0 | nenhum arquivo |
 
 A duplicidade conta `login` em 23 arquivos porque quase todo cenário precisa de sessão, e não porque alguém decidiu testar login 23 vezes: repetir a entrada não é repetir a cobertura de regra. Por isso o número fica como dívida de estrutura, e o contrato por rota vai para a Etapa 8 junto com as 4 operações sem teste.
 
-**Auto-referência controlada.** A isenção é estreita de propósito: só um arquivo que importa `auditoria-de-testes.ts` (ou `contrato-migrations.ts`) deixa de contar as próprias rotas de teste, e a isenção vale para a região de texto — template, string, comentário — e não para o arquivo inteiro. Hoje são 3 arquivos fixture e 9 ocorrências de `.only` presas em texto, todas contadas no baseline (`medido.onlyPresoEmTexto`). Um `test.only` de verdade dentro do próprio `tests/unitario/inventario-testes.test.mjs` falha o gate; os 20 testes desse arquivo injetam cada defeito e exigem que a classe dispare, inclusive o caso `/api/v1/agenda/*` que hoje só existe sob piloto e a mutação `itens[m].length` que zerava as operações registradas.
+**Auto-referência controlada.** A isenção é estreita de propósito: só um arquivo que importa `auditoria-de-testes.ts` (ou `contrato-migrations.ts`) deixa de contar as próprias rotas de teste, e a isenção vale para a região de texto — template, string, comentário — e não para o arquivo inteiro. Hoje são 3 arquivos fixture e 9 ocorrências de `.only` presas em texto, todas contadas no baseline (`medido.onlyPresoEmTexto`). Um `test.only` de verdade dentro do próprio `tests/steps/unitario/backend/compartilhado/validacao/inventario-testes.test.mjs` falha o gate; os 20 testes desse arquivo injetam cada defeito e exigem que a classe dispare, inclusive o caso `/api/v1/agenda/*` que hoje só existe sob piloto e a mutação `itens[m].length` que zerava as operações registradas.
 
 **O que o inventário não prova.** Contar asserções não mede se a asserção é a certa; "rota citada" não é "resposta verificada"; e nada aqui substitui atravessar o `RepositorioPlataformaPostgres` pelo HTTP — a suíte unitária inteira continua correndo sobre repositório em memória (linha Persistência da tabela acima e `docs/API_RULES.md` §16). As 2 escritas sem teste, as 2 leituras sem teste e as 18 escritas sem reconsulta são a lista de entrada da Etapa 8.
 
@@ -372,7 +344,7 @@ http://localhost:3333/docs
 
 O Swagger é construído a partir das rotas reais nos controladores em `backend/` e dos schemas em `backend/compartilhado/documentos/`. A interface monta `uiConfig` com `docExpansion: list`, `deepLinking: true` e `filter: true` — sem `filter` o Swagger UI esconde a caixa de busca, e ninguém rola 106 operações para achar uma.
 
-O documento servido é o mesmo contrato commitado: `/docs/json` e `docs/openapi.yaml` têm a mesma contagem de operações, e `tests/e2e/swagger-ui.spec.ts` mede isso no navegador (grupos com descrição, busca, parâmetros, códigos de resposta, schema e exemplo pré-preenchido do corpo). A CSP que já bloqueava script inline no `/docs` está em `tests/e2e/desempenho-acesso.spec.ts`.
+O documento servido é o mesmo contrato commitado: `/docs/json` e `docs/gerados/openapi.yaml` têm a mesma contagem de operações, e `tests/steps/e2e/backend/compartilhado/api/swagger-ui.spec.ts` mede isso no navegador (grupos com descrição, busca, parâmetros, códigos de resposta, schema e exemplo pré-preenchido do corpo). A CSP que já bloqueava script inline no `/docs` está em `tests/steps/e2e/frontend/sites-gerados/monitoramento/desempenho-acesso.spec.ts`.
 
 ## Validação antes do Playwright
 
@@ -389,20 +361,20 @@ npm run test:unit
 
 O smoke usa `Fastify.inject`, então testa as rotas reais sem navegador e sem precisar subir uma porta. `docs:inventario` exige que a documentação cite rotas que a API realmente registra; `db:inventario:check` exige que o schema medido pelas migrations continue igual ao baseline commitado; `test:inventario:check` exige que a suíte continue sendo o que o baseline diz — 185 arquivos, 814 casos, 5.995 asserções e 87/93 rotas citadas (seção "Inventário da suíte de testes e lacunas por risco" acima). Nenhum dos três precisa de banco.
 
-Os testes E2E já rodam em `tests/e2e/` (`npm run test:e2e`).
+Os testes E2E já rodam em `tests/steps/e2e/` e nas features de `tests/features/` (`npm run test:e2e`).
 
 ## Playwright
 
-A suíte vigente está em `tests/e2e/`, com configuração em `playwright.config.ts` e servidor de teste em `tests/e2e/servidor-teste.ts`. Sem `BASE_URL`, o Playwright compila e sobe a aplicação local com repositório em memória; portanto, essa suíte valida UI/integração HTTP, mas não é apresentada como E2E backend com PostgreSQL. Com `BASE_URL`, ela aponta para o ambiente informado e não sobe um servidor local. Testes de escrita em homologação exigem dados isolados e nunca são tratados como autorização para produção.
+A suíte vigente está em `tests/steps/e2e/` (specs) e `tests/features/` (features executáveis), com configuração em `playwright.config.ts` e servidor de teste em `tests/config/servidor-teste.ts`. Sem `BASE_URL`, o Playwright compila e sobe a aplicação local com repositório em memória; portanto, essa suíte valida UI/integração HTTP, mas não é apresentada como E2E backend com PostgreSQL. Com `BASE_URL`, ela aponta para o ambiente informado e não sobe um servidor local. Testes de escrita em homologação exigem dados isolados e nunca são tratados como autorização para produção.
 
-`tests/e2e/swagger-ui.spec.ts` é a cobertura da interface de documentação: ela compara o `/docs/json` servido com `docs/openapi.yaml` e com o DOM (106 operações, 12 grupos descritos, busca, deep link, códigos de resposta, schema `PortfolioDocument`/`ErrorResponse`, exemplo executável e zero requisição fora da origem).
+`tests/steps/e2e/backend/compartilhado/api/swagger-ui.spec.ts` é a cobertura da interface de documentação: ela compara o `/docs/json` servido com `docs/gerados/openapi.yaml` e com o DOM (106 operações, 12 grupos descritos, busca, deep link, códigos de resposta, schema `PortfolioDocument`/`ErrorResponse`, exemplo executável e zero requisição fora da origem).
 
 ## Rastreabilidade e consumidores das operações — 8 de dezembro de 2026
 
 Dois arquivos gerados por `npm run docs:operacoes` (e conferidos no CI por `npm run docs:operacoes -- --check`) respondem "quem usa isto e por onde passa":
 
-- [`docs/MATRIZ_DE_RASTREABILIDADE.md`](MATRIZ_DE_RASTREABILIDADE.md): por módulo funcional, tela (arquivo do front) → endpoint → controlador → serviço → repositório → tabela → regra de negócio → testes. A infraestrutura (sondas de saúde) fica numa seção à parte; hospedagem e deploy estão em `INFRAESTRUTURA.md`.
-- [`docs/auditoria-operacoes.json`](auditoria-operacoes.json): cada uma das 106 operações classificada como frontend, administração, integração externa, automação, infraestrutura, redundante comprovada, sem consumidor comprovado ou inconclusiva. Teste e documentação são listados, mas não contam como consumo.
+- [`docs/gerados/MATRIZ_DE_RASTREABILIDADE.md`](MATRIZ_DE_RASTREABILIDADE.md): por módulo funcional, tela (arquivo do front) → endpoint → controlador → serviço → repositório → tabela → regra de negócio → testes. A infraestrutura (sondas de saúde) fica numa seção à parte; hospedagem e deploy estão em `INFRAESTRUTURA.md`.
+- [`docs/gerados/auditoria-operacoes.json`](auditoria-operacoes.json): cada uma das 106 operações classificada como frontend, administração, integração externa, automação, infraestrutura, redundante comprovada, sem consumidor comprovado ou inconclusiva. Teste e documentação são listados, mas não contam como consumo.
 
 Resultado atual: 56 frontend, 42 administração, 2 infraestrutura, 1 integração externa, 5 sem consumidor comprovado; nenhuma inconclusiva nem redundante comprovada.
 
@@ -418,4 +390,4 @@ Resultado atual: 56 frontend, 42 administração, 2 infraestrutura, 1 integraç�
 
 ### Clientes HTTP do front
 
-A regra "em `localhost:5173` a API é `127.0.0.1:3333`" estava copiada em três lugares; agora a parte TypeScript usa `frontend/compartilhado/origem-da-api.ts` (`sessao.ts`, `desempenho-publico.ts`, `AgendaReal.tsx`). Só a URL é comum: sessão, cabeçalhos, erros e timeout continuam em cada cliente, porque requisição pública, autenticada e administrativa têm necessidades diferentes. `ponte-api.js` e `chat-conversacional.js` ficam como estão: são scripts do protótipo em iframe, sem bundler, e o chat precisa funcionar também no site publicado sem a ponte.
+A regra "em `localhost:5173` a API é `127.0.0.1:3333`" estava copiada em três lugares; agora a parte TypeScript usa `frontend/compartilhado/chamadas-ao-servidor/origem-da-api.ts` (`sessao.ts`, `desempenho-publico.ts`, `AgendaReal.tsx`). Só a URL é comum: sessão, cabeçalhos, erros e timeout continuam em cada cliente, porque requisição pública, autenticada e administrativa têm necessidades diferentes. `ponte-api.js` e `chat-conversacional.js` ficam como estão: são scripts do protótipo em iframe, sem bundler, e o chat precisa funcionar também no site publicado sem a ponte.

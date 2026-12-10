@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import Fastify, { type FastifyRequest, type FastifyReply } from 'fastify'
-import { enderecoNaRaiz, caminhoPublico } from '../site-publico/endereco-publico.js'
+import { enderecoNaRaiz, caminhoPublico } from '../sites-gerados/publicacao/endereco-publico.js'
 import cors from '@fastify/cors'
 import jwt from '@fastify/jwt'
 import fastifyStatic from '@fastify/static'
@@ -15,36 +15,36 @@ import type { DadosSessao } from './contratos.js'
 import { criarRepositorioPlataforma, type RepositorioPlataforma } from './banco/repositorio-plataforma.js'
 import { registerOpenApiSchemas } from './documentos/schemas.js'
 import { arquivoDoControlador, documentarOperacoes } from './documentos/documentos-openapi.js'
-import { registerAssistantRoutes } from '../assistente/controlador.js'
-import { registerAuthRoutes } from '../autenticacao/controlador.js'
-import { origemDoCookieValida, solicitaCookie, tokenDoCookie } from '../autenticacao/sessao-http.js'
-import { mfaAdminObrigatoria, versaoMfaAdmin } from '../autenticacao/mfa-admin.js'
-import { registerGeracaoIARoutes } from '../editor/controlador-geracao-ia.js'
+import { registerAssistantRoutes } from '../sites-gerados/assistente-do-site/controlador.js'
+import { registerAuthRoutes } from '../plataforma/autenticacao/controlador.js'
+import { origemDoCookieValida, solicitaCookie, tokenDoCookie } from '../plataforma/autenticacao/sessao-http.js'
+import { mfaAdminObrigatoria, versaoMfaAdmin } from '../plataforma/autenticacao/mfa-admin.js'
+import { registerGeracaoIARoutes } from '../plataforma/editor/controlador-geracao-ia.js'
 import { registerHealthRoutes } from './controlador-saude.js'
 import { Monitoramento } from './monitoramento.js'
-import { registerPortfolioUsuarioRoutes } from '../site-publico/controlador-usuario.js'
-import { registerDesempenhoRoutes } from '../site-publico/controlador-desempenho.js'
-import { registrarAgenda } from '../agendamentos/controlador.js'
-import { ServicoAgenda } from '../agendamentos/servico.js'
-import { AgendaMemoria } from '../agendamentos/repositorio.js'
-import { GestaoAgenda, preferenciasAgenda } from '../agendamentos/gestao.js'
-import { AgendadorAgenda } from '../agendamentos/agendador.js'
-import { registrarWebhookAgenda } from '../agendamentos/webhook.js'
-import { ProcessadorAgenda, type ConfigProcessador } from '../agendamentos/processador.js'
-import { registerContatoRoutes } from '../site-publico/controlador-contato.js'
-import { registerUsuarioRoutes } from '../administracao/controlador-usuarios.js'
-import { ServicoAdministracao } from '../administracao/servico-administracao.js'
-import { registerAssinaturasRoutes } from '../assinaturas/controlador-assinaturas.js'
-import { ServicoAssinaturas } from '../assinaturas/servico-assinaturas.js'
-import { registerServicosRoutes } from '../servicos/controlador-servicos.js'
-import { ServicoServicos } from '../servicos/servico-servicos.js'
-import { registerAutorizacaoRoutes } from '../servicos/controlador-autorizacao.js'
-import { ServicoAutorizacao } from '../servicos/servico-autorizacao.js'
-import { AutenticacaoService } from '../autenticacao/servico-autenticacao.js'
-import { BrevoEmailSender } from '../autenticacao/servico-email.js'
-import type { DependenciasRotasAutenticacao } from '../autenticacao/controlador.js'
-import { ErroPortfolioUsuario, PortfolioUsuarioService } from '../site-publico/servico-usuario.js'
-import { aplicarMetadadosNoHtml, metadadosDoSite } from '../site-publico/metadados-da-pagina.js'
+import { registerPortfolioUsuarioRoutes } from '../sites-gerados/publicacao/controlador-usuario.js'
+import { registerDesempenhoRoutes } from '../sites-gerados/monitoramento/controlador-desempenho.js'
+import { registrarAgenda } from '../sites-gerados/agendamento/controlador.js'
+import { ServicoAgenda } from '../sites-gerados/agendamento/servico.js'
+import { AgendaMemoria } from '../sites-gerados/agendamento/repositorio.js'
+import { GestaoAgenda, preferenciasAgenda } from '../sites-gerados/agendamento/gestao.js'
+import { AgendadorAgenda } from '../sites-gerados/agendamento/agendador.js'
+import { registrarWebhookAgenda } from '../sites-gerados/agendamento/webhook.js'
+import { ProcessadorAgenda, type ConfigProcessador } from '../sites-gerados/agendamento/processador.js'
+import { registerContatoRoutes } from '../sites-gerados/contato/controlador-contato.js'
+import { registerUsuarioRoutes } from '../plataforma/administracao/controlador-usuarios.js'
+import { ServicoAdministracao } from '../plataforma/administracao/servico-administracao.js'
+import { registerAssinaturasRoutes } from '../plataforma/assinaturas/controlador-assinaturas.js'
+import { ServicoAssinaturas } from '../plataforma/assinaturas/servico-assinaturas.js'
+import { registerServicosRoutes } from '../plataforma/servicos/controlador-servicos.js'
+import { ServicoServicos } from '../plataforma/servicos/servico-servicos.js'
+import { registerAutorizacaoRoutes } from '../plataforma/servicos/controlador-autorizacao.js'
+import { ServicoAutorizacao } from '../plataforma/servicos/servico-autorizacao.js'
+import { AutenticacaoService } from '../plataforma/autenticacao/servico-autenticacao.js'
+import { BrevoEmailSender } from '../plataforma/autenticacao/servico-email.js'
+import type { DependenciasRotasAutenticacao } from '../plataforma/autenticacao/controlador.js'
+import { ErroPortfolioUsuario, PortfolioUsuarioService } from '../sites-gerados/publicacao/servico-usuario.js'
+import { aplicarMetadadosNoHtml, metadadosDoSite } from '../sites-gerados/publicacao/metadados-da-pagina.js'
 
 // HTTP e mensagem de cada código de erro das regras de site, iguais aos dos controladores.
 // Fica fora dos controladores para que uma rota nova sem tratamento próprio não responda 500
@@ -73,6 +73,28 @@ function caminhoDecodificado(url: string) {
   } catch {
     return semQuery
   }
+}
+
+// Diz, em português, o primeiro campo que o contrato recusou. Sem isso a pessoa só lê "não atende ao contrato"
+// e não sabe o que corrigir. O detalhe técnico completo continua em `details.validation`.
+function mensagemDeValidacao(erros: any[] | undefined) {
+  const base = 'A requisição não atende ao contrato da API.'
+  const primeiro = erros?.[0]
+  if (!primeiro) return base
+  const campo = String(primeiro.keyword === 'required' ? primeiro.params?.missingProperty : (primeiro.instancePath ?? '').replace(/^\//, '').replace(/\//g, ' › ')) || 'corpo'
+  const limite = primeiro.params?.limit
+  const motivos: Record<string, string> = {
+    minLength: `precisa ter pelo menos ${limite} caracteres`,
+    maxLength: `aceita no máximo ${limite} caracteres`,
+    required: 'é obrigatório',
+    pattern: 'está em um formato que não é aceito',
+    enum: 'não é uma das opções aceitas',
+    minimum: `precisa ser no mínimo ${limite}`,
+    maximum: `precisa ser no máximo ${limite}`,
+    type: `precisa ser do tipo ${primeiro.params?.type}`,
+    additionalProperties: 'não faz parte do contrato',
+  }
+  return `${base} O campo "${campo}" ${motivos[primeiro.keyword] ?? primeiro.message ?? 'está inválido'}.`
 }
 
 export const buildApp = async (options: {
@@ -132,7 +154,7 @@ export const buildApp = async (options: {
     if (String(reply.getHeader('content-type') ?? '').includes('text/html')) {
       const politicaBase = "object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
       // React, protótipo e Swagger carregam scripts externos da mesma origem.
-      if (caminho === '/telas/site-publico/prumo-qa-demo' || caminho.startsWith('/telas/site-publico/prumo-qa-demo/')) {
+      if (caminho === '/sites-gerados/demonstracoes/prumo-qa' || caminho.startsWith('/sites-gerados/demonstracoes/prumo-qa/')) {
         // O aplicativo demonstrativo contém somente dados fictícios e nunca pode acessar a sessão do G3.
         reply.header('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; sandbox allow-scripts allow-forms")
       } else reply.header('Content-Security-Policy', politicaBase + "; script-src 'self'" + (/^\/(?:site-generico\.html|index\.html)?$/.test(caminho) ? " 'wasm-unsafe-eval'" : '') + "; script-src-attr 'none'")
@@ -415,7 +437,7 @@ export const buildApp = async (options: {
     if (error.validation) {
       return reply.code(400).send({
         code: 'VALIDATION_ERROR',
-        message: 'A requisição não atende ao contrato da API.',
+        message: mensagemDeValidacao(error.validation),
         details: {
           validation: error.validation,
         },
@@ -461,7 +483,7 @@ export const buildApp = async (options: {
   })
 
   if (options.distParaTeste && process.env.NODE_ENV !== 'test') throw new Error('distParaTeste exige NODE_ENV=test')
-  const distPath = options.distParaTeste ?? (process.env.NODE_ENV === 'test' ? process.env.G3_DIST_TESTE || undefined : undefined) ?? fileURLToPath(new URL('../../dist', import.meta.url))
+  const distPath = options.distParaTeste ?? (process.env.NODE_ENV === 'test' ? process.env.G3_DIST_TESTE || undefined : undefined) ?? join(process.cwd(), 'build', 'frontend')
   if (existsSync(join(distPath, 'index.html'))) {
     await app.register(fastifyStatic, {
       root: distPath,

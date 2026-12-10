@@ -1,0 +1,113 @@
+/* Tela "Qualidade dos testes". Só usa tokens do sistema de design; o verde das funcionalidades (--ds-verde)
+   é cor de seção e não depende do resultado: o resultado aparece no indicador (símbolo + texto). */
+.comercial .qt { --qt-feature: var(--ds-verde); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; color: var(--ds-texto); font-size: var(--ds-fonte-pequena); }
+.comercial .qt button { cursor: pointer; min-height: 0; padding: 0; border: 0; border-radius: var(--ds-raio-botao); background: transparent; box-shadow: none; color: inherit; }
+.comercial .qt button:hover:not(:disabled) { background: var(--ds-hover); border-color: var(--ds-linha); }
+.comercial .qt button:disabled { cursor: default; opacity: .6; }
+
+/* Filtros: uma linha só, que quebra apenas quando a tela é estreita. */
+.comercial .qt .qt-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.comercial .qt .qt-filtros input[type=search] { flex: 1 1 220px; width: auto; min-width: 150px; }
+.comercial .qt .qt-filtros select { flex: 0 1 auto; width: auto; min-width: 0; max-width: 170px; }
+.comercial .qt .qt-filtros input, .comercial .qt .qt-filtros select, .comercial .qt .qt-filtros button { height: 28px; padding: 0 8px; border: 1px solid var(--ds-linha); border-radius: var(--ds-raio-campo); background: var(--ds-campo); color: var(--ds-texto); font-size: var(--ds-fonte-pequena); }
+.comercial .qt .qt-contagem { color: var(--ds-suave); margin-left: auto; white-space: nowrap; }
+
+.comercial .qt .qt-layout { display: grid; grid-template-columns: minmax(230px, 320px) minmax(0, 1fr); gap: 10px; align-items: start; min-width: 0; }
+
+/* Árvore: a única rolagem própria da coluna esquerda. */
+.comercial .qt .qt-arvore { min-width: 0; max-height: calc(100vh - 240px); min-height: 240px; overflow: auto; border: 1px solid var(--ds-linha); border-radius: var(--ds-raio-campo); padding: 4px; background: var(--ds-painel); scrollbar-width: thin; }
+.comercial .qt .qt-arvore ul { list-style: none; margin: 0; padding: 0 0 0 12px; }
+.comercial .qt .qt-arvore > ul { padding-left: 0; }
+.comercial .qt .qt-linha-no { display: flex; align-items: center; min-width: 0; }
+.comercial .qt .qt-no { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; padding: 3px 6px; border: 0; border-radius: var(--ds-raio-botao); background: transparent; color: inherit; text-align: left; font: inherit; line-height: 1.35; }
+.comercial .qt .qt-no > span:not(.qt-status):not(.qt-seta) { min-width: 0; overflow-wrap: anywhere; flex: 1 1 auto; }
+.comercial .qt .qt-no:hover, .comercial .qt .qt-relacionados button:hover { background: var(--ds-hover); }
+.comercial .qt .qt-no[aria-current], .comercial .qt .qt-abas [aria-selected=true] { background: var(--ds-selecionado); color: var(--ds-titulo); }
+.comercial .qt .qt-no--tipo { font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--ds-rotulo); }
+.comercial .qt .qt-no--camada { color: var(--ds-titulo); }
+.comercial .qt .qt-no--modulo { color: var(--ds-suave); }
+.comercial .qt .qt-no--feature { color: var(--qt-feature); font-weight: 600; }
+.comercial .qt .qt-no--cenario { padding-left: 20px; color: var(--ds-texto); font-size: .74rem; }
+.comercial .qt .qt-no--visao { margin-bottom: 4px; border-bottom: 1px solid var(--ds-linha-suave); border-radius: 0; }
+.comercial .qt .qt-seta { flex: 0 0 14px; width: 14px; padding: 0; border: 0; background: transparent; color: var(--ds-suave); font-size: .8rem; text-align: center; }
+.comercial .qt .qt-subtitulo { margin: 8px 6px 2px; color: var(--ds-rotulo); font-weight: 600; }
+.comercial .qt .qt-vazio { margin: 8px; color: var(--ds-suave); }
+
+/* Ícones: cada tipo de arquivo tem forma própria; a feature é verde. */
+.comercial .qt .qt-icone { flex: 0 0 14px; width: 14px; height: 14px; color: var(--ds-suave); }
+.comercial .qt .qt-icone[data-categoria=feature] { color: var(--qt-feature); }
+.comercial .qt .qt-icone[data-categoria=steps] { color: var(--ds-roxo); }
+.comercial .qt .qt-icone[data-categoria=spec] { color: var(--ds-ciano); }
+.comercial .qt .qt-icone[data-categoria=teste] { color: var(--ds-azul); }
+.comercial .qt .qt-icone[data-categoria=pom] { color: var(--ds-laranja); }
+.comercial .qt .qt-icone[data-categoria=util], .comercial .qt .qt-icone[data-categoria=fixture], .comercial .qt .qt-icone[data-categoria=config] { color: var(--ds-amarelo); }
+
+/* Indicador de resultado: símbolo discreto, sem fundo. A cor nunca é o único sinal. */
+.comercial .qt .qt-status { display: inline-block; min-width: 12px; font-weight: 700; font-size: .72rem; text-align: center; color: var(--ds-suave); }
+.comercial .qt .qt-status[data-status=aprovado] { color: var(--ds-ok-texto); }
+.comercial .qt .qt-status[data-status=falhou] { color: var(--ds-erro-texto); }
+.comercial .qt .qt-status[data-status=pulado] { color: var(--ds-atencao-texto); }
+
+/* Coluna da direita: cresce com a página (sem segunda rolagem aninhada). */
+.comercial .qt .qt-leitura { min-width: 0; border: 1px solid var(--ds-linha); border-radius: var(--ds-raio-campo); background: var(--ds-painel); padding: 10px 12px; }
+.comercial .qt .qt-cabecalho h4 { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--ds-titulo); font: 600 .84rem var(--ds-fonte-mono); overflow-wrap: anywhere; }
+.comercial .qt .qt-meta { margin: 2px 0 6px; color: var(--ds-suave); font-size: .72rem; overflow-wrap: anywhere; }
+.comercial .qt .qt-relacionados { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.comercial .qt .qt-relacionados button, .comercial .qt .qt-tags button { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border: 1px solid var(--ds-linha); border-radius: var(--ds-raio-pilula); background: transparent; color: var(--ds-texto); font-size: .72rem; }
+.comercial .qt .qt-abas { display: flex; gap: 2px; border-bottom: 1px solid var(--ds-linha); margin-bottom: 8px; }
+.comercial .qt .qt-abas button { padding: 4px 10px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--ds-suave); border-radius: var(--ds-raio-botao) var(--ds-raio-botao) 0 0; }
+.comercial .qt .qt-abas [aria-selected=true] { border-bottom-color: var(--ds-acento); }
+
+/* Código com numeração; rolagem horizontal só dentro do bloco. */
+.comercial .qt .qt-codigo { overflow-x: auto; border: 1px solid var(--ds-linha-suave); border-radius: var(--ds-raio-botao); background: var(--ds-fundo-2); font: .74rem/1.55 var(--ds-fonte-mono); }
+.comercial .qt .qt-linha { display: flex; min-width: max-content; }
+.comercial .qt .qt-linha[data-ativa] { background: var(--ds-selecionado); }
+.comercial .qt .qt-numero { flex: 0 0 4ch; padding: 0 8px; text-align: right; color: var(--ds-suave); user-select: none; border-right: 1px solid var(--ds-linha-suave); margin-right: 8px; box-sizing: content-box; }
+.comercial .qt .qt-linha code { white-space: pre; font: inherit; }
+.comercial .qt .qt-t-comentario { color: var(--ds-suave); font-style: italic; }
+.comercial .qt .qt-t-texto { color: var(--ds-laranja); }
+.comercial .qt .qt-t-palavra { color: var(--ds-roxo); }
+.comercial .qt .qt-t-numero { color: var(--ds-ciano); }
+.comercial .qt .qt-t-etiqueta { color: var(--ds-amarelo); }
+.comercial .qt .qt-t-passo { color: var(--ds-azul); font-weight: 600; }
+.comercial .qt .qt-t-titulo { color: var(--qt-feature); font-weight: 700; }
+
+/* Visão geral, detalhes e tabelas */
+.comercial .qt .qt-numeros { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; margin: 0 0 6px; padding: 0; }
+.comercial .qt .qt-numeros li { display: flex; align-items: baseline; gap: 5px; }
+.comercial .qt .qt-numeros strong { color: var(--ds-titulo); font-size: 1.05rem; }
+.comercial .qt .qt-numeros span, .comercial .qt .qt-execucao small { color: var(--ds-suave); }
+.comercial .qt .qt-execucao { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; }
+.comercial .qt .qt-execucao small { flex-basis: 100%; }
+.comercial .qt .qt-leitura h5 { margin: 12px 0 4px; color: var(--ds-titulo); font-size: .8rem; }
+.comercial .qt .qt-tabela { overflow-x: auto; }
+.comercial .qt .qt-tabela table { width: 100%; border-collapse: collapse; }
+.comercial .qt .qt-tabela th, .comercial .qt .qt-tabela td { padding: 3px 8px; border-bottom: 1px solid var(--ds-linha-suave); text-align: left; vertical-align: top; }
+.comercial .qt .qt-tabela th { color: var(--ds-rotulo); font-weight: 600; white-space: nowrap; }
+.comercial .qt .qt-tabela td small { display: block; color: var(--ds-suave); }
+.comercial .qt .qt-leitura td button, .comercial .qt .qt-lista li button, .comercial .qt .qt-prova button, .comercial .qt .qt-passos button { padding: 0; border: 0; background: transparent; color: var(--ds-acento); text-align: left; font: inherit; }
+.comercial .qt .qt-lista { margin: 2px 0; }
+.comercial .qt .qt-lista summary, .comercial .qt .qt-cenario summary { cursor: pointer; }
+.comercial .qt .qt-lista ul { margin: 4px 0 4px 6px; padding-left: 16px; max-height: 220px; overflow: auto; overflow-wrap: anywhere; }
+.comercial .qt .qt-cenario { border-bottom: 1px solid var(--ds-linha-suave); padding: 4px 0; }
+.comercial .qt .qt-cenario > * { margin-left: 4px; }
+.comercial .qt .qt-passos { margin: 4px 0; padding-left: 18px; }
+.comercial .qt .qt-passos b { color: var(--ds-azul); }
+.comercial .qt .qt-prova { margin: 2px 4px; overflow-wrap: anywhere; }
+.comercial .qt .qt-historia { margin: 0 0 6px; line-height: 1.6; }
+.comercial .qt .qt-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.comercial .qt .qt-tags span { padding: 0 7px; border: 1px solid var(--ds-linha); border-radius: var(--ds-raio-pilula); font-size: .7rem; color: var(--ds-suave); }
+.comercial .qt .qt-erro { margin: 4px 0; padding: 6px 8px; overflow-x: auto; border-radius: var(--ds-raio-botao); background: var(--ds-erro-fundo); color: var(--ds-erro-texto); font: .72rem/1.5 var(--ds-fonte-mono); white-space: pre-wrap; }
+.comercial .qt .qt-anexos { margin: 0; padding-left: 16px; overflow-wrap: anywhere; }
+
+/* Tablet e celular: a árvore vira bloco acima do conteúdo, com altura limitada. */
+@media (max-width: 900px) {
+  .comercial .qt .qt-layout { grid-template-columns: minmax(0, 1fr); }
+  .comercial .qt .qt-arvore { max-height: 38vh; min-height: 0; }
+  .comercial .qt .qt-contagem { margin-left: 0; flex-basis: 100%; white-space: normal; }
+}
+@media (max-width: 560px) {
+  .comercial .qt .qt-filtros select { flex: 1 1 28%; max-width: none; }
+  .comercial .qt .qt-numero { flex-basis: 3ch; }
+}
+.comercial .qt .qt-no--feature[aria-current] { color: var(--qt-feature); }

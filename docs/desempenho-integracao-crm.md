@@ -53,7 +53,7 @@ O link nativo continua funcionando se a telemetria estiver indisponivel. A refer
 
 ## Monitoramento universal dos componentes publicados
 
-O contrato `backend/site-publico/contrato-monitoramento.ts` cobre todos os tipos do catálogo do editor. A verificação de paridade entre catálogo e contrato é obrigatória nos testes. Cada capacidade depende da configuração publicada, não do tipo de site escolhido inicialmente. A API resolve coleções e componentes aninhados, rejeita ações incompatíveis, preserva o histórico e retorna detalhes dos componentes atuais somente ao proprietário.
+O contrato `backend/sites-gerados/monitoramento/contrato-monitoramento.ts` cobre todos os tipos do catálogo do editor. A verificação de paridade entre catálogo e contrato é obrigatória nos testes. Cada capacidade depende da configuração publicada, não do tipo de site escolhido inicialmente. A API resolve coleções e componentes aninhados, rejeita ações incompatíveis, preserva o histórico e retorna detalhes dos componentes atuais somente ao proprietário.
 
 - Botões, links, contatos, CTAs, projetos e produtos: cliques em controles efetivos, com links WhatsApp contabilizados no canal WhatsApp sem duplicação em interações gerais.
 - Imagens, galerias, catálogos e outros conteúdos não decorativos: exibição observada no viewport, uma vez por montagem/página; não significa atenção ou leitura. Rolagem horizontal da galeria: deslocamentos observados.

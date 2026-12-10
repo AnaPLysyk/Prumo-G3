@@ -1,5 +1,5 @@
 // Auditoria das operações da API: quem consome cada uma?
-// Uso: npm run docs:operacoes           -> resumo e grava docs/auditoria-operacoes.json
+// Uso: npm run docs:operacoes           -> resumo e grava docs/gerados/auditoria-operacoes.json
 //      npm run docs:operacoes -- --check -> falha se o arquivo versionado divergir do código
 //
 // Regra do contrato: testes e documentação NÃO são consumidores funcionais. Eles ficam registrados
@@ -17,7 +17,7 @@ process.env.ADMIN_PASSWORD ??= randomUUID()
 process.env.JWT_SECRET ??= 'auditoria-operacoes-secret-with-enough-entropy'
 
 const raiz = fileURLToPath(new URL('../../../', import.meta.url))
-const arquivoDeSaida = join(raiz, 'docs', 'auditoria-operacoes.json')
+const arquivoDeSaida = join(raiz, 'docs', 'gerados', 'auditoria-operacoes.json')
 
 export type Classe =
   | 'frontend'
@@ -38,10 +38,10 @@ const REDUNDANTES_COMPROVADAS: Record<string, string> = {}
 // chamada alguma. Cada entrada cita a evidência. "Sem consumidor" aqui NÃO autoriza remover:
 // é pergunta para a dona do produto (ex.: o recebimento de contatos pode estar previsto para o CRM).
 const REVISAO_MANUAL: Record<string, { classe: Classe; motivo: string }> = {
-  'GET /api/v1/me/desempenho/exportar': { classe: 'frontend', motivo: 'frontend/telas/comercial/Desempenho.tsx:28 monta `/me/desempenho/` + `exportar?`.' },
-  'GET /api/v1/me/desempenho/contatos/exportar': { classe: 'frontend', motivo: 'frontend/telas/comercial/Desempenho.tsx:28 monta `/me/desempenho/contatos/exportar?`.' },
-  'GET /api/v1/admin/desempenho': { classe: 'administracao', motivo: 'frontend/telas/comercial/Desempenho.tsx:30 escolhe `/admin` ou `/me` + `/desempenho?` conforme o papel.' },
-  'POST /api/v1/sites/{endereco}/eventos': { classe: 'frontend', motivo: 'frontend/telas/site-publico/desempenho-publico.ts:21 envia POST ao site publicado (medição anônima).' },
+  'GET /api/v1/me/desempenho/exportar': { classe: 'frontend', motivo: 'frontend/plataforma/administracao/desempenho/Desempenho.tsx:28 monta `/me/desempenho/` + `exportar?`.' },
+  'GET /api/v1/me/desempenho/contatos/exportar': { classe: 'frontend', motivo: 'frontend/plataforma/administracao/desempenho/Desempenho.tsx:28 monta `/me/desempenho/contatos/exportar?`.' },
+  'GET /api/v1/admin/desempenho': { classe: 'administracao', motivo: 'frontend/plataforma/administracao/desempenho/Desempenho.tsx:30 escolhe `/admin` ou `/me` + `/desempenho?` conforme o papel.' },
+  'POST /api/v1/sites/{endereco}/eventos': { classe: 'frontend', motivo: 'frontend/sites-gerados/monitoramento/desempenho-publico.ts:21 envia POST ao site publicado (medição anônima).' },
   'GET /p/{endereco}': { classe: 'frontend', motivo: 'Endereço público do site publicado: é o link que a dona compartilha e que os visitantes abrem no navegador.' },
   'GET /api/v1/auth/google': { classe: 'sem-consumidor-comprovado', motivo: 'O front inicia o Google por POST /auth/google/start e volta por GET /auth/google/callback (ticket em google_ticket). Esta rota é a entrada por redirecionamento do navegador: usa a mesma criarUrlGoogle(login) (state de uso único + PKCE), tem teste (cobertura-auditada.test.mjs) e não duplica regra. DECISÃO: manter; remover só se a dona do produto abrir mão do login por link direto.' },
   'POST /api/v1/me/sites/despublicar': { classe: 'sem-consumidor-comprovado', motivo: 'Única forma de tirar um site do ar: PUT /me/sites/rascunho com publicado:false só grava o rascunho. Regra viva e testada (trial não reinicia, isolamento entre contas). Falta o botão no front. DECISÃO: manter; candidata ao backlog: botão Despublicar no editor.' },
@@ -61,7 +61,7 @@ function ehInfraestrutura(caminho: string): boolean {
 function listar(dir: string, aceita: (arquivo: string) => boolean, saida: string[] = []): string[] {
   if (!existsSync(dir)) return saida
   for (const nome of readdirSync(dir)) {
-    if (['node_modules', 'dist', 'dist-server', 'coverage', 'release', 'vendor', '.git', 'test-results', 'tmp'].includes(nome)) continue
+    if (['node_modules', 'build', 'dist', 'coverage', 'release', 'vendor', '.git', 'test-results', 'tmp'].includes(nome)) continue
     const completo = join(dir, nome)
     if (statSync(completo).isDirectory()) listar(completo, aceita, saida)
     else if (aceita(completo)) saida.push(completo)
@@ -118,7 +118,7 @@ function citacoesDe(arquivos: string[], resolver: ReturnType<typeof criarResolve
       // `fetch(api('/x'))` sem method é GET por definição. Já `solicitar('/x', corpo)` esconde o método
       // dentro de um helper: sem pista na janela, o método é INDETERMINADO e não vira GET por palpite.
       const antes = texto.slice(Math.max(0, (m.index ?? 0) - 40), m.index ?? 0)
-      // `solicitar` (frontend/telas/login/sessao.ts) é o único helper que sempre envia POST: está no
+      // `solicitar` (frontend/plataforma/autenticacao/sessao.ts) é o único helper que sempre envia POST: está no
       // código acima (`method: 'POST'`) e por isso é tratado como verbo explícito.
       if (/\bsolicitar\s*\(\s*$/.test(texto.slice(Math.max(0, (m.index ?? 0) - 30), m.index ?? 0))) metodos.add('POST')
       // Chamada só com o caminho (`fetch(api('/x'))`, `chamar('/x')`) é GET; com segundo argumento e sem
@@ -252,7 +252,7 @@ for (const o of operacoes) porClasse[o.classe] = (porClasse[o.classe] ?? 0) + 1
 const relatorio = { total: operacoes.length, porClasse, operacoes }
 const json = JSON.stringify(relatorio, null, 2) + '\n'
 
-const arquivoDaMatriz = join(raiz, 'docs', 'MATRIZ_DE_RASTREABILIDADE.md')
+const arquivoDaMatriz = join(raiz, 'docs', 'gerados', 'MATRIZ_DE_RASTREABILIDADE.md')
 const matriz = montarMatriz(
   raiz,
   swagger,
@@ -270,7 +270,7 @@ if (process.argv.includes('--check')) {
 } else {
   writeFileSync(arquivoDeSaida, json)
   writeFileSync(arquivoDaMatriz, matriz)
-  console.log(`docs/auditoria-operacoes.json atualizado (${operacoes.length} operações)`)
+  console.log(`docs/gerados/auditoria-operacoes.json atualizado (${operacoes.length} operações)`)
   for (const [classe, n] of Object.entries(porClasse)) console.log(`  ${classe.padEnd(28)} ${n}`)
   const semProva = operacoes.filter((o) => o.classe === 'sem-consumidor-comprovado' || o.classe === 'inconclusiva')
   for (const o of semProva) console.log(`  ? ${o.classe.padEnd(26)} ${o.operacao}`)

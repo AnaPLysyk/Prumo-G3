@@ -151,10 +151,10 @@ export const err409Revision = errorBody(
 // campos do corpo e o ARQUIVO RESPONSÁVEL. O arquivo não vem de uma lista escrita à mão: é o arquivo do
 // controlador que registrou a rota, capturado na hora do registro (ver `arquivoDoControlador`).
 
-// A pilha de chamadas de `app.get(...)` aponta o controlador. Aceita o .ts (dev) e o .js (dist-server).
+// A pilha de chamadas de `app.get(...)` aponta o controlador. Aceita o .ts (dev) e o .js (build/backend).
 export function arquivoDoControlador(pilha: string | undefined): string | undefined {
   for (const linha of (pilha ?? '').split('\n')) {
-    const achado = /(?:backend|dist-server)[\\/]([^:()\s]*(?:controlador|aplicacao)[^:()\s]*?)\.(?:ts|js)/.exec(linha)
+    const achado = /backend[\\/]([^:()\s]*(?:controlador|aplicacao)[^:()\s]*?)\.(?:ts|js)/.exec(linha)
     if (achado) return `backend/${achado[1].replace(/\\/g, '/')}.ts`
   }
   return undefined

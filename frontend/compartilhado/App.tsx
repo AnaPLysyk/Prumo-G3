@@ -1,20 +1,20 @@
-import { caminhoPublico, enderecoNaRaiz } from '../../backend/site-publico/endereco-publico'
+import { caminhoPublico, enderecoNaRaiz } from '../../backend/sites-gerados/publicacao/endereco-publico'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type SyntheticEvent } from 'react'
-import TelaInicial from '../telas/login/TelaInicial'
-import { prepararCompartilhamento, copiarCompartilhamento } from './compartilhar-site'
-import ExemplosDeSites from '../telas/exemplos/ExemplosDeSites'
-import { PaginaDeDocumentacao, PaginaDePlanos, PaginaDePrivacidade, PaginaDeTermos } from '../telas/institucional/PaginasPublicas'
-import MinhaAssinatura from '../telas/assinatura/MinhaAssinatura'
-import SolicitacoesDeServico from '../telas/assinatura/SolicitacoesDeServico'
-import AutorizacoesDeEdicao from '../telas/assinatura/AutorizacoesDeEdicao'
-const AgendaProfissional = lazy(() => import('../telas/editor/AgendaProfissional'))
-const GestaoAgenda = lazy(() => import('../telas/editor/GestaoAgenda'))
-const Comercial = lazy(() => import('../telas/comercial/Comercial'))
-const Desempenho = lazy(() => import('../telas/comercial/Desempenho'))
+import TelaInicial from '../plataforma/autenticacao/TelaInicial'
+import { prepararCompartilhamento, copiarCompartilhamento } from '../plataforma/editor/ferramentas/compartilhar-site'
+import ExemplosDeSites from '../plataforma/paginas-publicas/ExemplosDeSites'
+import { PaginaDeDocumentacao, PaginaDePlanos, PaginaDePrivacidade, PaginaDeTermos } from '../plataforma/paginas-publicas/PaginasPublicas'
+import MinhaAssinatura from '../plataforma/assinaturas/MinhaAssinatura'
+import SolicitacoesDeServico from '../plataforma/servicos/SolicitacoesDeServico'
+import AutorizacoesDeEdicao from '../plataforma/servicos/AutorizacoesDeEdicao'
+const AgendaProfissional = lazy(() => import('../plataforma/editor/componentes-do-site/agendamento/AgendaProfissional'))
+const GestaoAgenda = lazy(() => import('../plataforma/editor/componentes-do-site/agendamento/GestaoAgenda'))
+const Comercial = lazy(() => import('../plataforma/administracao/Comercial'))
+const Desempenho = lazy(() => import('../plataforma/administracao/desempenho/Desempenho'))
 
 // O editor só entra em cena quando a pessoa abre o próprio site. Carregado sob demanda,
 // ele não pesa no login, nos exemplos nem nos sites publicados.
-const carregarEditor = () => import('../telas/editor/EditorDeSite')
+const carregarEditor = () => import('../plataforma/editor/EditorDeSite')
 const EditorDeSite = lazy(carregarEditor)
 const carregandoEditor = <main className="prototype-shell" role="status" aria-live="polite"><p style={{margin:'auto',padding:'24px',color:'var(--ds-texto)'}}>Carregando seu site...</p></main>
 import {
@@ -43,45 +43,44 @@ import {
   type MinhaConta,
   type ResumoDeSite,
   type SessaoAtiva,
-} from '../telas/login/sessao'
+} from '../plataforma/autenticacao/sessao'
 
-const refinamentos = '/compartilhado/refinamentos'
 
 // Arquivos carregados sobre o protótipo, na ordem em que sempre foram carregados.
 const arquivosDoPrototipo: ReadonlyArray<readonly ['css' | 'js', string, string]> = [
-  ['css', 'portfolio-toolbar-so-icones-css', `${refinamentos}/toolbar-so-icones.css`],
-  ['js', 'portfolio-toolbar-so-icones-js', `${refinamentos}/toolbar-so-icones.js`],
-  ['js', 'portfolio-arrastar-elementos-js', `${refinamentos}/arrastar-elementos.js`],
-  ['css', 'portfolio-chat-conversacional-css', '/compartilhado/assistente/chat-conversacional.css'],
-  ['js', 'portfolio-three-js', '/compartilhado/assistente/three-0.159.0.min.js'],
-  ['js', 'portfolio-robos-3d-prumo-js', '/compartilhado/assistente/robos-3d-prumo.js'],
-  ['js', 'portfolio-chat-conversacional-js', '/compartilhado/assistente/chat-conversacional.js'],
-  ['css', 'portfolio-projetos-e-editor-claro-css', `${refinamentos}/projetos-e-editor-claro.css`],
-  ['js', 'portfolio-orbita-suave-icone-projetos-js', `${refinamentos}/orbita-suave-icone-projetos.js`],
-  ['css', 'portfolio-esfera-aparencia-compacta-css', `${refinamentos}/esfera-aparencia-compacta.css`],
-  ['js', 'portfolio-esfera-aparencia-compacta-js', `${refinamentos}/esfera-aparencia-compacta.js`],
-  ['js', 'portfolio-orbita-sem-piso-js', `${refinamentos}/orbita-sem-piso.js`],
-  ['js', 'portfolio-orbitas-curvas-sem-piso-js', `${refinamentos}/orbitas-curvas-sem-piso.js`],
-  ['js', 'portfolio-canvas-respiro-vertical-js', `${refinamentos}/canvas-respiro-vertical.js`],
-  ['css', 'portfolio-aparencia-design-system-css', `${refinamentos}/aparencia-design-system.css`],
-  ['js', 'portfolio-aparencia-design-system-js', `${refinamentos}/aparencia-design-system.js`],
-  ['css', 'portfolio-composicao-de-secao-css', `${refinamentos}/composicao-de-secao.css`],
-  ['js', 'portfolio-composicao-de-secao-js', `${refinamentos}/composicao-de-secao.js`],
-  ['css', 'portfolio-cta-assistente-discreto-css', `${refinamentos}/cta-assistente-discreto.css`],
-  ['js', 'portfolio-cta-balao-lateral-js', `${refinamentos}/cta-balao-lateral.js`],
-  ['css', 'portfolio-biblioteca-elementos-do-quadro-css', `${refinamentos}/biblioteca-elementos-do-quadro.css`],
-  ['js', 'portfolio-gerador-elementos-do-quadro-js', `${refinamentos}/gerador-elementos-do-quadro.js`],
-  ['css', 'portfolio-elementos-gerados-visiveis-css', `${refinamentos}/elementos-gerados-visiveis.css`],
-  ['js', 'portfolio-edicao-contextual-de-texto-js', `${refinamentos}/edicao-contextual-de-texto.js`],
-  ['css', 'portfolio-cor-unica-do-sistema-css', `${refinamentos}/cor-unica-do-sistema.css`],
-  ['js', 'portfolio-sincronizacao-da-cor-js', `${refinamentos}/sincronizacao-da-cor.js`],
-  ['css', 'portfolio-icones-livres-css', `${refinamentos}/icones-livres.css`],
-  ['js', 'portfolio-icones-livres-js', `${refinamentos}/icones-livres.js`],
-  ['css', 'portfolio-robo-e-cta-independentes-css', `${refinamentos}/robo-e-cta-independentes.css`],
-  ['js', 'portfolio-robo-e-cta-independentes-js', `${refinamentos}/robo-e-cta-independentes.js`],
+  ['css', 'portfolio-toolbar-so-icones-css', `/plataforma/editor/estilos/toolbar-so-icones.css`],
+  ['js', 'portfolio-toolbar-so-icones-js', `/plataforma/editor/quadro-do-prototipo/toolbar-so-icones.js`],
+  ['js', 'portfolio-arrastar-elementos-js', `/plataforma/editor/quadro-do-prototipo/arrastar-elementos.js`],
+  ['css', 'portfolio-chat-conversacional-css', '/sites-gerados/componentes/assistente-do-site/chat-conversacional.css'],
+  ['js', 'portfolio-three-js', '/sites-gerados/componentes/assistente-do-site/three-0.159.0.min.js'],
+  ['js', 'portfolio-robos-3d-prumo-js', '/sites-gerados/componentes/assistente-do-site/robos-3d-prumo.js'],
+  ['js', 'portfolio-chat-conversacional-js', '/sites-gerados/componentes/assistente-do-site/chat-conversacional.js'],
+  ['css', 'portfolio-projetos-e-editor-claro-css', `/plataforma/editor/estilos/projetos-e-editor-claro.css`],
+  ['js', 'portfolio-orbita-suave-icone-projetos-js', `/sites-gerados/componentes/efeitos-visuais/orbita/orbita-suave-icone-projetos.js`],
+  ['css', 'portfolio-esfera-aparencia-compacta-css', `/plataforma/editor/estilos/esfera-aparencia-compacta.css`],
+  ['js', 'portfolio-esfera-aparencia-compacta-js', `/plataforma/editor/quadro-do-prototipo/esfera-aparencia-compacta.js`],
+  ['js', 'portfolio-orbita-sem-piso-js', `/sites-gerados/componentes/efeitos-visuais/orbita/orbita-sem-piso.js`],
+  ['js', 'portfolio-orbitas-curvas-sem-piso-js', `/sites-gerados/componentes/efeitos-visuais/orbita/orbitas-curvas-sem-piso.js`],
+  ['js', 'portfolio-canvas-respiro-vertical-js', `/plataforma/editor/quadro-do-prototipo/canvas-respiro-vertical.js`],
+  ['css', 'portfolio-aparencia-design-system-css', `/plataforma/editor/estilos/aparencia-design-system.css`],
+  ['js', 'portfolio-aparencia-design-system-js', `/plataforma/editor/quadro-do-prototipo/aparencia-design-system.js`],
+  ['css', 'portfolio-composicao-de-secao-css', `/plataforma/editor/estilos/composicao-de-secao.css`],
+  ['js', 'portfolio-composicao-de-secao-js', `/plataforma/editor/quadro-do-prototipo/composicao-de-secao.js`],
+  ['css', 'portfolio-cta-assistente-discreto-css', `/sites-gerados/componentes/assistente-do-site/cta-assistente-discreto.css`],
+  ['js', 'portfolio-cta-balao-lateral-js', `/sites-gerados/componentes/assistente-do-site/cta-balao-lateral.js`],
+  ['css', 'portfolio-biblioteca-elementos-do-quadro-css', `/plataforma/editor/estilos/biblioteca-elementos-do-quadro.css`],
+  ['js', 'portfolio-gerador-elementos-do-quadro-js', `/plataforma/editor/quadro-do-prototipo/gerador-elementos-do-quadro.js`],
+  ['css', 'portfolio-elementos-gerados-visiveis-css', `/plataforma/editor/estilos/elementos-gerados-visiveis.css`],
+  ['js', 'portfolio-edicao-contextual-de-texto-js', `/plataforma/editor/quadro-do-prototipo/edicao-contextual-de-texto.js`],
+  ['css', 'portfolio-cor-unica-do-sistema-css', `/plataforma/editor/estilos/cor-unica-do-sistema.css`],
+  ['js', 'portfolio-sincronizacao-da-cor-js', `/plataforma/editor/quadro-do-prototipo/sincronizacao-da-cor.js`],
+  ['css', 'portfolio-icones-livres-css', `/plataforma/editor/estilos/icones-livres.css`],
+  ['js', 'portfolio-icones-livres-js', `/plataforma/editor/quadro-do-prototipo/icones-livres.js`],
+  ['css', 'portfolio-robo-e-cta-independentes-css', `/sites-gerados/componentes/assistente-do-site/robo-e-cta-independentes.css`],
+  ['js', 'portfolio-robo-e-cta-independentes-js', `/sites-gerados/componentes/assistente-do-site/robo-e-cta-independentes.js`],
   // v199 substitui a pilha experimental v190-v198 por uma única fonte de verdade.
-  ['css', 'portfolio-editor-responsividade-css', `${refinamentos}/editor-responsividade.css`],
-  ['js', 'portfolio-editor-responsividade-js', `${refinamentos}/editor-responsividade.js`],
+  ['css', 'portfolio-editor-responsividade-css', `/plataforma/editor/estilos/editor-responsividade.css`],
+  ['js', 'portfolio-editor-responsividade-js', `/plataforma/editor/quadro-do-prototipo/editor-responsividade.js`],
 ]
 
 function carregarArquivo(doc: Document, tipo: 'css' | 'js', id: string, src: string) {
@@ -580,7 +579,7 @@ function AreaDoUsuario({ aoSair }: { aoSair: () => void }) {
       {sessaoRevogada && !ocultarAvisoSessao && <div className="barra-sessao-revogada" role="alert"><span>Sua sessão expirou ou suas permissões mudaram. Entre novamente para continuar.</span><button type="button" onClick={entrarNovamente}>Entrar novamente</button><button type="button" aria-label="Fechar aviso de sessão" onClick={()=>setOcultarAvisoSessao(true)}>×</button></div>}
       {painelProfissional&&<Suspense fallback={<div role="status">Carregando agenda profissional...</div>}><AgendaProfissional aoFechar={()=>setPainelProfissional(false)}/></Suspense>}
       {painelAgenda&&agendaIntegrada&&<Suspense fallback={<div role="status">Carregando agenda...</div>}><GestaoAgenda key={meu.endereco} endereco={meu.endereco} agenda={agendaIntegrada} aoFechar={()=>setPainelAgenda(false)}/></Suspense>}
-      {siteDesempenho&&<Suspense fallback={<div role="status">Carregando desempenho?</div>}><Desempenho sites={sites} enderecoInicial={siteDesempenho} aoFechar={()=>setSiteDesempenho(null)}/></Suspense>}
+      {siteDesempenho&&<Suspense fallback={<div role="status">Carregando desempenho…</div>}><Desempenho sites={sites} enderecoInicial={siteDesempenho} aoFechar={()=>setSiteDesempenho(null)}/></Suspense>}
       {painelComercial && ehAdministradora && <Suspense fallback={<div className="comercial" role="status">Carregando Administrador…</div>}><Comercial aoFechar={() => setPainelComercial(false)} /></Suspense>}
       {painelSites && (
         <section className="barra-conta-seguranca barra-leve barra-sites" aria-label="Meus sites">
@@ -600,7 +599,7 @@ function AreaDoUsuario({ aoSair }: { aoSair: () => void }) {
                     {(atual || site.suspenso) && <small>{[atual && 'Editando', site.suspenso && situacao.texto].filter(Boolean).join(' · ')}</small>}
                   </div>
                   <div className="barra-site-acoes">
-                    <button type="button" onClick={()=>{setPainelSites(false);setPainelComercial(false);setSiteDesempenho(site.endereco)}}>Desempenho</button>
+                    <button type="button" className="barra-site-painel" onClick={()=>{setPainelSites(false);setPainelComercial(false);setSiteDesempenho(site.endereco)}}>Desempenho</button>
                     {!atual && <button type="button" onClick={() => abrirSite(site.endereco)}>Editar</button>}
                     {site.publicado && !site.suspenso && <a className="link-visitar-site" href={caminhoPublico(site.endereco)} target="_blank" rel="noopener noreferrer" title="Abrir como visitante" aria-label={`Visitar site público: ${nome}`}><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> Visitar</a>}
                     {sites.length > 1 && <button type="button" className="barra-site-excluir" onClick={() => excluirSite(site, nome)}>Excluir</button>}

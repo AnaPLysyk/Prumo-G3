@@ -52,7 +52,7 @@
     "validacao-api": {
       "executable": "node",
       "args": [
-        "dist-server/compartilhado/validacao/fumaca-api.js"
+        "build/backend/compartilhado/validacao/fumaca-api.js"
       ],
       "cwd": ".",
       "env": {},

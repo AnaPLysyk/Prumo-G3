@@ -80,10 +80,11 @@ const RAIZ = new URL('../../../', import.meta.url)
 const ARQUIVOS_DE_DOC = [
   'README.md',
   'AGENTS.md',
-  'frontend/telas/comercial/DocumentacaoTecnica.tsx',
+  'frontend/plataforma/administracao/DocumentacaoTecnica.tsx',
   ...readdirSync(fileURLToPath(new URL('docs', RAIZ)), { withFileTypes: true })
     .filter((entrada) => entrada.isFile() && entrada.name.endsWith('.md'))
     .map((entrada) => `docs/${entrada.name}`),
+  'docs/gerados/MATRIZ_DE_RASTREABILIDADE.md',
 ]
 // Única rota citada sem existir: registrarAgenda só roda dentro de options.agendaPiloto
 // (NODE_ENV=test sem DATABASE_URL), então a API real não monta /api/v1/agenda/*. A lacuna está
@@ -136,9 +137,9 @@ const saida = {
 }
 
 if (process.argv.includes('--json')) {
-  const destino = new URL('../../../docs/inventario-api.json', import.meta.url)
+  const destino = new URL('../../../docs/gerados/inventario-api.json', import.meta.url)
   writeFileSync(destino, JSON.stringify(saida, null, 2) + '\n')
-  console.log(`docs/inventario-api.json atualizado (${operacoes} operações, ${caminhos.size} caminhos).`)
+  console.log(`docs/gerados/inventario-api.json atualizado (${operacoes} operações, ${caminhos.size} caminhos).`)
 } else {
   console.log(`Operações: ${operacoes}`)
   console.log(`Caminhos: ${caminhos.size}`)

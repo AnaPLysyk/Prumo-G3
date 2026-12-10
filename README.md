@@ -141,7 +141,7 @@ npm run db:migrate:check
 npm run db:migrate
 ```
 
-`db:migrate:check` imprime `MIGRATION_APLICADA`/`MIGRATION_PENDENTE` por arquivo, a linha `AMBIENTE | banco=...` e sai com código 1 quando há pendência. O schema que essas migrations produzem está medido em `docs/inventario-banco.json`; `npm run db:inventario:check` falha se o conjunto de arquivos deixar de gerar aquele estado.
+`db:migrate:check` imprime `MIGRATION_APLICADA`/`MIGRATION_PENDENTE` por arquivo, a linha `AMBIENTE | banco=...` e sai com código 1 quando há pendência. O schema que essas migrations produzem está medido em `docs/gerados/inventario-banco.json`; `npm run db:inventario:check` falha se o conjunto de arquivos deixar de gerar aquele estado.
 
 Sem `DATABASE_URL`, a API usa memória somente para desenvolvimento e testes.
 
@@ -197,9 +197,9 @@ O motor não usa IA externa. Ele normaliza a pergunta, calcula uma pontuação d
 
 ## Cardápio com pedido, WhatsApp e movimento contínuo
 
-Três elementos do editor (Conteúdo > Adicionar elemento) servem a qualquer segmento comercial; o site demonstrativo **Açaí da Thaís** (`frontend/telas/editor/modelo-acai-da-thais.ts`) usa os três.
+Três elementos do editor (Conteúdo > Adicionar elemento) servem a qualquer segmento comercial; o site demonstrativo **Açaí da Thaís** (`frontend/sites-gerados/modelos/modelo-acai-da-thais.ts`) usa os três.
 
-- **Cardápio com pedido** (`cardapio`, categoria Comercial): categorias, produtos (nome, tamanho, preço, foto, descrição, disponível, visível, quantidade máxima) e complementos, tudo editável no painel (adicionar, duplicar, reordenar, excluir). Preços em **centavos**. O visitante monta o pedido (vários copos, complementos por copo, quantidades, observações e, quando habilitado, endereço de entrega); o pedido vive só no navegador dele e nunca altera o site publicado. Regras em `frontend/compartilhado/pedido.ts` (testadas em `tests/unitario/pedido-whatsapp.test.mjs`).
+- **Cardápio com pedido** (`cardapio`, categoria Comercial): categorias, produtos (nome, tamanho, preço, foto, descrição, disponível, visível, quantidade máxima) e complementos, tudo editável no painel (adicionar, duplicar, reordenar, excluir). Preços em **centavos**. O visitante monta o pedido (vários copos, complementos por copo, quantidades, observações e, quando habilitado, endereço de entrega); o pedido vive só no navegador dele e nunca altera o site publicado. Regras em `frontend/sites-gerados/componentes/cardapio-e-pedido/regras-do-cardapio-e-pedido.ts` (testadas em `tests/steps/unitario/frontend/sites-gerados/componentes/cardapio-e-pedido/pedido-whatsapp.test.mjs`).
 - **WhatsApp** (`whatsapp`, categoria Contato): ao escolher o elemento o editor pede o número comercial (`55` + DDD + telefone) e só habilita "Adicionar componente" quando ele é válido. O servidor também recusa componente ativo sem número válido (schema do `PortfolioDocument`). O proprietário pode habilitar o campo de endereço; o visitante o preenche no pedido e o valor segue na mensagem do WhatsApp. O botão abre `https://wa.me/NUMERO?text=...` com a mensagem montada do pedido atual (itens, quantidades, complementos, observações, endereço, subtotais e total, conforme as opções do componente). O visitante confirma o envio no próprio WhatsApp; nada é enviado automaticamente.
 - **Movimento contínuo** (`fluxo`, categoria Mídia): camada única que atravessa as seções sem reiniciar. Modo *mídia* (GIF, imagem ou vídeo, com posição, largura, opacidade, camada, rolagem, cursor e alternativa estática) ou modo *cascata* (foto + textura de líquido desenhadas em canvas 2D, descendo até passar do fim da página). É imagem + canvas: **não há simulação 3D**. Respeita "reduzir movimento", pausa com a aba oculta e tem o botão público "Pausar movimento".
 
@@ -243,7 +243,7 @@ DATABASE_URL_UNPOOLED='<url do Neon de homologação>' npm run seed:exemplos -- 
 
 Ele publica o G3 no site principal da conta e o deixa visível em `/exemplos`. Se esse site já tiver conteúdo, o comando recusa; para trocá-lo pelo G3, acrescente `--substituir`.
 
-O comando é idempotente: reexecutar atualiza os mesmos nove sites e não toca em outras contas. Se a API limitar cadastros (429), aguarde 15 minutos ou aumente `AUTH_LIMITE_TENTATIVAS` no servidor; as contas já criadas são reaproveitadas. As definições ficam em `backend/site-publico/banco/exemplos-de-sites.ts` e o script em `semear-exemplos.ts` (rodam com `tsx`, fora do build do servidor). O teste `tests/e2e/exemplos-galeria.spec.ts` semeia, confere a galeria, abre cada site e o editor da dona.
+O comando é idempotente: reexecutar atualiza os mesmos nove sites e não toca em outras contas. Se a API limitar cadastros (429), aguarde 15 minutos ou aumente `AUTH_LIMITE_TENTATIVAS` no servidor; as contas já criadas são reaproveitadas. As definições ficam em `backend/sites-gerados/modelos-e-exemplos/exemplos-de-sites.ts` e o script em `semear-exemplos.ts` (rodam com `tsx`, fora do build do servidor). O teste `tests/e2e/frontend/plataforma/paginas-publicas/exemplos-galeria.spec.ts` semeia, confere a galeria, abre cada site e o editor da dona.
 
 ## Render Web Service (homologação)
 
@@ -280,13 +280,35 @@ Somente API:
 npm run build:api
 ```
 
+## Mapa da documentação (`docs/`)
+
+Escritos à mão:
+
+- `API_RULES.md` — regras de negócio e decisões da API
+- `BACKEND_ARCHITECTURE.md` — camadas e fluxo de uma requisição no backend
+- `INFRAESTRUTURA.md` — operação, monitoramento e recuperação
+- `evolucao-editor-visual.md` — pesquisa e decisões do editor visual
+- `desempenho-integracao-crm.md` — medição de acessos e integração com CRM
+- `exemplos/vesta/` — site de referência validado por teste de contrato
+
+Gerados por script em `docs/gerados/` — não editar à mão (os caminhos são fixos nos scripts de `backend/compartilhado/validacao/`):
+
+- `openapi.yaml` — contrato OpenAPI (`npm run docs:openapi`)
+- `inventario-api.json` — `npm run docs:inventario`
+- `MATRIZ_DE_RASTREABILIDADE.md` e `auditoria-operacoes.json` — `npm run docs:operacoes`
+- `inventario-banco.json` — `npm run db:inventario:json`
+- `inventario-testes.json` — `npm run test:inventario:json`
+- `inventario-modelos-editor.json` — inventário dos modelos do editor (`gerar-inventario-editor.mts`), lido por teste unitário
+
+`API_ENDPOINTS.md` fica em `docs/` e lista as operações do contrato.
+
 ## Contrato da API
 
-- `docs/openapi.yaml` — contrato OpenAPI
+- `docs/gerados/openapi.yaml` — contrato OpenAPI
 - `docs/API_RULES.md` — regras de negócio e decisões da API
 - `/docs` — Swagger UI quando a API estiver rodando
 
-Principais endpoints (lista completa em `/docs` e `docs/openapi.yaml`):
+Principais endpoints (lista completa em `/docs` e `docs/gerados/openapi.yaml`):
 
 - `GET /api/v1/health`
 - `GET /api/v1/exemplos` — galeria curada: portfólio da administradora e sites-modelo oficiais (contas `@exemplos.g3.invalid`) publicados, exceto os ocultados pela dona
@@ -302,38 +324,58 @@ Principais endpoints (lista completa em `/docs` e `docs/openapi.yaml`):
 
 ## Organização
 
-Front (telas em `frontend/telas/`, compartilhados em `frontend/compartilhado/`):
+Front (o Prumo como produto em `frontend/plataforma/`, o que ele gera em `frontend/sites-gerados/`, o que as duas metades dividem em `frontend/compartilhado/`):
 
 - `frontend/compartilhado/App.tsx` — `/` (tela inicial ou área do usuário), `/exemplos` e `/p/:endereco` (página pública)
-- `frontend/telas/login/TelaInicial.tsx` — Entrar / Criar conta; `frontend/telas/login/sessao.ts` — login e cadastro
-- `frontend/telas/exemplos/ExemplosDeSites.tsx` — página pública `/exemplos`, com o portfólio da Ana e os sites-modelo oficiais
-- `frontend/telas/editor/EditorDeSite.tsx` — editor declarativo das contas comuns, com estrutura, componentes, aparência, prévia responsiva e histórico
-- `frontend/compartilhado/modelo-site.ts` — tipos, modelos iniciais e sugestões por segmento; `frontend/telas/site-publico/RenderizadorDeSite.tsx` — renderizador compartilhado por prévia e publicação
+- `frontend/plataforma/autenticacao/TelaInicial.tsx` — Entrar / Criar conta; `frontend/plataforma/autenticacao/sessao.ts` — login e cadastro
+- `frontend/plataforma/paginas-publicas/ExemplosDeSites.tsx` — página pública `/exemplos`, com o portfólio da Ana e os sites-modelo oficiais
+- `frontend/plataforma/editor/EditorDeSite.tsx` — editor declarativo das contas comuns, com estrutura, componentes, aparência, prévia responsiva e histórico
+- `frontend/sites-gerados/documento-do-site/modelo-site.ts` — tipos, modelos iniciais e sugestões por segmento; `frontend/sites-gerados/renderizador/RenderizadorDeSite.tsx` — renderizador compartilhado por prévia e publicação
 - `frontend/site-generico.html` — entrada pública de sites genéricos; `/p/ana` mantém `frontend/prototipo.html` e sua aparência original
 - `frontend/prototipo.html` — protótipo original da Ana e integração legada usada pela aba IA
-- `frontend/telas/editor/`, `frontend/telas/site-publico/` — estilos e telas React organizados por responsabilidade
+- `frontend/plataforma/editor/`, `frontend/sites-gerados/componentes/` — o editor e o catálogo de componentes que ele oferece (agendamento, cardápio e pedido, missões…), cada componente em uma pasta própria
 - `frontend/compartilhado/` — base (`base.css`, `identidade-visual.css`), **sistema de design** (`sistema-de-design.css`: único lugar das cores, formas e estados do editor, da central Comercial e do pagamento; leia o comentário no topo do arquivo), ponte com a API (`ponte-api.js`), `autenticacao/` (cadeado e login do protótipo), `refinamentos/` e `assistente/` (chat e gerenciador de IA, usados pelo editor e pelo site publicado)
-- `administracao` existe só no backend: ainda não tem tela
+- `frontend/plataforma/administracao/` e `backend/plataforma/administracao/` — central administrativa e comercial
 
-Backend (uma pasta por módulo):
+Raiz: só arquivos que as ferramentas exigem ali (`package.json`, `tsconfig*.json`, `vite.config.ts`, `playwright.config.ts`, `render.yaml`, `qa.project.json`, `.env.example`). Os geradores moram junto do que descrevem: `backend/compartilhado/validacao/gerar-documentacao-tecnica.mjs` (`npm run docs:codigo`), `frontend/plataforma/editor/biblioteca/gerar-inventario-editor.mts` (inventário dos modelos do editor) e `frontend/sites-gerados/demonstracoes/prumo-qa/gerar-narracao-demo.py` (falas da demonstração).
+
+Backend (`plataforma/`, `sites-gerados/` e `compartilhado/`, com os mesmos nomes do front):
 
 - `backend/compartilhado/aplicacao.ts` — configuração do Fastify/Swagger
 - `backend/compartilhado/servidor.ts` — inicialização da API
 - `backend/compartilhado/contratos.ts` + `backend/compartilhado/tipos.ts` — contratos de domínio
 - `backend/compartilhado/banco/repositorio-plataforma.ts` — usuários, sessões e portfólios da plataforma
-- `backend/site-publico/banco/semente-portfolio.ts` — seed
-- `backend/*/banco/` — acesso/persistência por módulo
-- `backend/*/controlador-*.ts` — endpoints HTTP
-- `backend/*/servico-*.ts` — regras de aplicação
+- `backend/sites-gerados/modelos-e-exemplos/semente-portfolio.ts` — seed
+- `backend/sites-gerados/modelos-e-exemplos/` — sementes de modelos e exemplos (a persistência fica no repositório compartilhado)
+- `backend/plataforma/*/controlador-*.ts` e `backend/sites-gerados/*/controlador*.ts` — endpoints HTTP
+- `servico-*.ts` ao lado de cada controlador — regras de aplicação
 - `backend/compartilhado/documentos/` — schemas e docs usados pelo Swagger/runtime
 
 ## Testes
 
-Só existem dois tipos de teste:
+Os testes se organizam em três níveis: **tipo de teste** → **backend, frontend ou integração** → **módulo**, com os mesmos módulos do código (`plataforma/autenticacao`, `plataforma/editor`, `sites-gerados/agendamento`…). Para testar um módulo, abra a pasta dele dentro do tipo desejado.
 
-- `tests/unitario/` — roda em memória, sem rede e sem navegador: `npm run test:unit`
-- `tests/e2e/` — Playwright contra a aplicação compilada (API + front) na porta 3333: `npm run test:e2e`; `tests/e2e/site-builder.spec.ts` usa respostas de API isoladas para validar criação, edição, publicação e responsividade
-- `tests/carga/` — carga na parte pública (visitantes lendo sites e exemplos), sem dependência nova: `npm run test:carga` (ou `BASE_URL=... npm run test:carga` contra um ambiente no ar)
+```text
+tests/
+  unitario/                   em memória, sem rede e sem navegador: npm run test:unit
+    backend/<plataforma|sites-gerados|compartilhado>/<módulo>/
+    frontend/<plataforma|sites-gerados|compartilhado>/<módulo>/
+    integracao/...            cenários que cruzam backend e frontend
+  e2e/                        Playwright (*.spec.ts, npm run test:e2e) e pilotos de agenda/migrations em PostgreSQL (*.mjs, CI)
+    backend/...
+    frontend/...
+  carga/                      visitantes lendo sites e exemplos: npm run test:carga
+    backend/sites-gerados/publicacao/
+  compartilhado/              servidor-teste.ts (sobe API + front para o Playwright) e contrato-de-corpo.mjs
+```
+
+Exemplos: `tests/steps/unitario/backend/plataforma/autenticacao/` (regras de login e sessão), `tests/steps/e2e/frontend/plataforma/editor/` (editor no navegador), `tests/steps/unitario/frontend/sites-gerados/componentes/agendamento/` (regras do componente de agenda).
+
+Detalhes: o Playwright roda contra a aplicação compilada (API + front) na porta 3333 (`tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts` usa respostas de API isoladas para validar criação, edição, publicação e responsividade); o teste de carga aceita `BASE_URL=... npm run test:carga` contra um ambiente no ar.
+
+**Features (Gherkin em português):** `tests/features/<tipo>/<frontend|backend>/<grupo>/<módulo>/*.feature` descreve, para cada módulo, a história, o objetivo, as regras e os cenários (positivos e negativos) com `@CT-…`. As marcadas `@executavel` rodam no Playwright com `playwright-bdd` (passos em `tests/steps/**/*.steps.ts`, Page Objects só de UI em `tests/pom/`, suporte em `tests/utils/`, fixtures em `tests/fixtures/index.ts`); as marcadas `@documentacao` explicam um spec ou teste unitário que continua em código (`*.spec.ts`, `*.test.mjs`) e apontam o arquivo. `npm run test:e2e:features` gera os specs em `.features-gen` (não versionado) e roda só as executáveis; `npm run test:e2e` roda também os specs ainda não migrados (projeto `legado`). Resultados reais ficam em `test-results/` (`resultado-playwright.json`, `resultado-unitarios.xml`), nunca versionados. Ao criar, mover ou apagar um teste, atualize a feature do módulo e rode `npm run test:inventario`.
+
+**Qualidade dos testes (tela da administradora):** em Administração > Infraestrutura, a seção "Qualidade dos testes" mostra a árvore tipo > frontend/backend > módulo > funcionalidade > cenário, o Gherkin e o código com realce, a rastreabilidade e o último resultado real. Os dados vêm de `GET /api/v1/admin/documentacao-testes`, gerados por `npm run docs:testes` (arquivo ignorado pelo git; `npm run docs:testes:check` falha se uma prova apontar para arquivo inexistente ou repetir identificador). Sem `test-results/`, o status aparece como "não executado".
 
 O `npm run validate:api` continua como verificação rápida dos endpoints usada no GitHub Actions.
 

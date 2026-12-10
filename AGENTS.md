@@ -95,7 +95,7 @@ Uma route não deve concentrar regra de negócio. Um repository não deve decidi
 
 Vocabulário de rota decidido e fechado na Etapa 6: o recurso é `site`, não `portfolio`. As rotas próprias são `/api/v1/me/sites/...` (`rascunho`, `endereco`, `endereco/disponibilidade`, `despublicar`, `exemplo`, `{endereco}`) e o público é `/api/v1/sites/{endereco}/...`. `PortfolioUsuario*` continua como nome interno de serviço/repositório, porque ali descreve o documento, não a URL.
 
-Renomear rota não é busca e substituição de texto. Um literal de cliente que não contém a palavra antiga fica vivo depois do rename e vira 404 silencioso — foi o que aconteceu em `frontend/telas/login/sessao.ts` com `/me/endereco` e `/me/endereco/disponibilidade`. A checagem obrigatória depois de qualquer mudança de caminho é na direção inversa: percorrer as chamadas do frontend, do backend e dos testes e confirmar que cada uma casa com uma operação de `docs/openapi.yaml`, mais a cena de navegador que percorre a tela.
+Renomear rota não é busca e substituição de texto. Um literal de cliente que não contém a palavra antiga fica vivo depois do rename e vira 404 silencioso — foi o que aconteceu em `frontend/plataforma/autenticacao/sessao.ts` com `/me/endereco` e `/me/endereco/disponibilidade`. A checagem obrigatória depois de qualquer mudança de caminho é na direção inversa: percorrer as chamadas do frontend, do backend e dos testes e confirmar que cada uma casa com uma operação de `docs/gerados/openapi.yaml`, mais a cena de navegador que percorre a tela.
 
 ## Swagger / OpenAPI
 
@@ -114,7 +114,7 @@ Cada endpoint deve deixar claro:
 
 O Swagger deve refletir o comportamento real da API. Não manter documentação mentindo sobre o código.
 
-O contrato publicado cobre a plataforma padrão. As superfícies condicionais de piloto — `/api/v1/agenda/...` e `/api/v1/agenda-webhook/whatsapp` — só existem quando o chamador liga a flag (`buildApp({ agendaPiloto: true })` / `registrarAgenda`) e por isso não entram em `docs/openapi.yaml`. Consequência obrigatória: todo número de inventário (operações, caminhos, tags) descreve a plataforma padrão e precisa dizer isso junto; a cobertura do piloto é documentada à parte, com os cenários que a exercitam. Não usar a ausência no contrato como evidência de que a rota é morta.
+O contrato publicado cobre a plataforma padrão. As superfícies condicionais de piloto — `/api/v1/agenda/...` e `/api/v1/agenda-webhook/whatsapp` — só existem quando o chamador liga a flag (`buildApp({ agendaPiloto: true })` / `registrarAgenda`) e por isso não entram em `docs/gerados/openapi.yaml`. Consequência obrigatória: todo número de inventário (operações, caminhos, tags) descreve a plataforma padrão e precisa dizer isso junto; a cobertura do piloto é documentada à parte, com os cenários que a exercitam. Não usar a ausência no contrato como evidência de que a rota é morta.
 
 ## Persistência
 
@@ -132,31 +132,29 @@ Ordem planejada:
 
 API multiusuário funcional -> PostgreSQL -> editor integrado -> testes API/UI -> homologação no Render -> regressão completa
 
-Para Playwright, manter separação clara entre API e UI (estrutura alvo; hoje os testes estão em `tests/e2e/`):
+Para Playwright, manter separação clara entre API e UI. A organização dos testes espelha a dos módulos do código e vale para todo teste novo:
 
 ```text
-playwright/
-  features/
-    api/
-    ui/
-  steps/
-    api/
-    ui/
-  pom/
-    ui/
-  utils/
-    api/
-    auth/
-    data/
-    evidence/
-  fixtures/
+tests/
+  features/<tipo>/<frontend|backend>/<plataforma|sites-gerados|compartilhado>/<módulo>/*.feature   (Gherkin em português)
+  steps/<tipo>/[<frontend|backend>/]<plataforma|sites-gerados|compartilhado>/<módulo>/              (código executável)
+  pom/<plataforma|sites-gerados|compartilhado>/<módulo>/                                           (Page Objects, só UI)
+  utils/                                                                                           (suporte: api/, autenticacao/)
+  fixtures/index.ts                                                                                (fixtures e os nomes Dado/Quando/Entao)
+  config/servidor-teste.ts                                                                         (sobe API + front para o Playwright)
 ```
+
+- `<tipo>` é `unitario`, `e2e`, `integracao`, `api`, `carga` ou `seguranca`; `integracao`, `api`, `carga` e `seguranca` não têm o nível `frontend|backend`. O módulo repete o nome do módulo do código.
+- Em `steps/`: `*.spec.ts` é teste Playwright ainda escrito sem Gherkin (projeto `legado`); `*.test.ts`/`*.test.mjs` é teste unitário do runner do Node; `*.steps.ts` são os passos de uma feature executável (`playwright-bdd`, `npm run test:e2e:features`). Teste unitário simples não ganha BDD.
+- Feature tem sempre `# language: pt`, `# Identificador: FEAT-…`, módulo, tipo e camada, história, objetivo, regras, cenários positivos e negativos com `@CT-…`, critérios de aceitação e rastreabilidade para o arquivo de teste. `@executavel` roda no Playwright; `@documentacao` descreve um spec/teste que continua em código e não é gerado por `bddgen`. A feature nunca é fonte de resultado: status vem do último relatório real (`test-results/`), sem número inventado.
+- Ao migrar um spec para feature executável, o spec antigo é removido, nunca mantido em duplicidade. Ao criar, mover ou apagar teste, atualize a feature do módulo, os imports, `package.json`, o CI e o inventário (`npm run test:inventario`) na mesma mudança.
+- Não reduzir cobertura nem enfraquecer asserção para mover teste; sem `retries` nem timeout inflado para esconder instabilidade; isolamento de banco e de ambiente do `servidor-teste.ts` é preservado.
 
 POM é somente para UI. Não misturar automação de API com Page Object. Testes devem validar comportamento, não detalhes internos desnecessários.
 
 Asserção de geometria e de rolagem mede só depois do layout assentar. O CSS do editor é chunk preguiçoso (nenhuma regra `.site-editor` vem no CSS inicial) e a webfont de `index.html` é `display=swap`, então existe uma janela em que o elemento já está visível e ainda não tem o layout que a asserção descreve — medir nesse instante inverte o resultado e produz falha intermitente. A correção é de mecanismo (`waitForFunction` no estilo calculado, `document.fonts.ready` antes do scroll), nunca de tolerância, `expect.soft` ou skip: a exigência geométrica continua exatamente a mesma.
 
-Antes de rodar uma suíte sensível a tempo, confirme que não há servidor de teste órfão. Com `reuseExistingServer: false`, um processo pai morto deixa o `tests/e2e/servidor-teste.ts` vivo, e alguns deles chegam a ocupar a máquina sem aparecer no resultado da rodada. O limitador de cadastro do ambiente de teste se ajusta pela variável de ambiente `AUTH_LIMITE_TENTATIVAS` do processo; uma rodada que termine com `MUITAS_TENTATIVAS` ou "A API limitou os cadastros" é evidência de ambiente, não de produto, e não pode ser reportada como verde nem como falha de contrato.
+Antes de rodar uma suíte sensível a tempo, confirme que não há servidor de teste órfão. Com `reuseExistingServer: false`, um processo pai morto deixa o `tests/config/servidor-teste.ts` vivo, e alguns deles chegam a ocupar a máquina sem aparecer no resultado da rodada. O limitador de cadastro do ambiente de teste se ajusta pela variável de ambiente `AUTH_LIMITE_TENTATIVAS` do processo; uma rodada que termine com `MUITAS_TENTATIVAS` ou "A API limitou os cadastros" é evidência de ambiente, não de produto, e não pode ser reportada como verde nem como falha de contrato.
 
 ## Organização
 
@@ -189,40 +187,60 @@ Antes de criar, pesquise. Antes de duplicar, reutilize. Antes de abstrair, prove
 
 Esta organização é obrigatória para toda implementação futura: arquivo novo nasce na pasta da sua responsabilidade; mover ou renomear exige atualizar imports, as listas de carregamento, os testes e a documentação na mesma mudança.
 
-Frontend organizado por telas, dentro de `frontend/telas/`:
+O código tem duas metades, no front e no back, com a mesma divisão. Quem abre o repositório deve entender só pelo nome da pasta se algo é **o Prumo G3 como produto** ou **o que o Prumo G3 gera para as empresas**:
 
-- `frontend/telas/login/` — tela inicial, Entrar/Criar conta e sessão (`TelaInicial.tsx`, `sessao.ts`);
-- `frontend/telas/exemplos/` — página pública "Exemplos de sites" (`ExemplosDeSites.tsx`), com sites publicados por padrão e opção de ocultar;
-- `frontend/telas/editor/` — CSS e JS do editor de páginas;
-- `frontend/telas/institucional/` — páginas públicas Planos, Termos de uso e Política de privacidade (`PaginasPublicas.tsx`);
-- `frontend/telas/site-publico/` — CSS e JS do portfólio publicado;
-- `frontend/compartilhado/` — o que é usado por mais de uma tela: `App.tsx`, identidade visual, base, ponte com a API (`ponte-api.js`), `autenticacao/` (cadeado/login do protótipo), `refinamentos/` e `assistente/` (chat conversacional, gerenciador de IA e conhecimento, usados pelo editor e pelo site publicado);
-- `frontend/prototipo.html` — protótipo visual aprovado (página + editor), carregado em um iframe.
+- `plataforma/` — o Prumo G3 em si: as telas e as regras que a pessoa usa para criar e administrar seus sites (entrar, editar, assinar, administrar). Só existe pasta aqui se existir tela ou rota correspondente para o usuário; não se inventa tela.
+- `sites-gerados/` — o que o Prumo produz: o site publicado e o catálogo de componentes que o editor oferece para qualquer estabelecimento (agendamento, cardápio e pedido, missões, passarela 3D, assistente do site, efeitos), os modelos de partida e as demonstrações. Um componente novo (por exemplo, agendamento para uma barbearia) nasce em `sites-gerados/componentes/<nome>/`; a tela de configuração dele dentro do editor fica em `plataforma/editor/componentes-do-site/<nome>/`.
+- `compartilhado/` — só o que as duas metades usam: servidor, banco e validação no back; ponte com a API, identidade visual e recursos 3D no front.
 
-Backend organizado por responsabilidades de negócio:
+Frontend (`frontend/`):
 
-- `backend/autenticacao/` — login, cadastro e sessão;
-- `backend/editor/` — salvamento do conteúdo editável (aparência, conteúdo, experiência, perfil, projetos);
-- `backend/site-publico/` — publicação e leitura do portfólio (controladores público/usuário, serviços e banco);
-- `backend/assistente/` — respostas da IA (motor de respostas, serviço, controlador, contratos);
-- `backend/administracao/` — gestão de usuárias; ainda não existe tela, por isso não há pasta no frontend;
-- `backend/compartilhado/` — servidor, aplicação, configuração, contratos da plataforma (usuárias, sessões, portfólios), banco/migrações, documentos e validação.
+- `plataforma/autenticacao/` — tela inicial, Entrar/Criar conta, sessão e cadeado do protótipo;
+- `plataforma/editor/` — o editor: `EditorDeSite.tsx`, `paineis/`, `biblioteca/`, `ferramentas/`, `estilos/`, `ia/`, `quadro-do-prototipo/` (scripts do protótipo) e `componentes-do-site/<nome>/` (configuração de cada componente);
+- `plataforma/assistente/` — configuração do assistente (gerenciador de IA e conhecimento);
+- `plataforma/assinaturas/` e `plataforma/servicos/` — assinatura da conta, solicitações de serviço e autorizações de edição;
+- `plataforma/administracao/` — central administrativa/comercial (`abas/`, `desempenho/`);
+- `plataforma/paginas-publicas/` — Planos, Termos, Privacidade e Exemplos de sites;
+- `sites-gerados/renderizador/` — desenha o site publicado e o site genérico (`RenderizadorDeSite.tsx`, `tema-claro/`);
+- `sites-gerados/documento-do-site/` — o modelo do site (tipos, opções de design, coleções);
+- `sites-gerados/componentes/` — um componente por pasta: `agendamento/`, `cardapio-e-pedido/`, `missoes/`, `assistente-do-site/`, `efeitos-visuais/` (inclui `orbita/`), `documentacao/`;
+- `sites-gerados/monitoramento/` — medição de acessos e ações do site publicado;
+- `sites-gerados/modelos/` — modelos de site de partida (portfólio, açaí, barbearia, G3 institucional…);
+- `sites-gerados/demonstracoes/prumo-qa/` — demonstração interativa do Prumo QA (e sua `midia/`);
+- `compartilhado/` — `App.tsx`, `chamadas-ao-servidor/` (ponte com a API), `visual/` (base, identidade visual, sistema de design), `prototipo/` (carregamento do protótipo), `recursos-3d/`;
+- `prototipo.html` — protótipo visual aprovado (página + editor), carregado em um iframe.
+
+Backend (`backend/`), com os mesmos nomes:
+
+- `plataforma/autenticacao/` — login, cadastro e sessão;
+- `plataforma/administracao/` — gestão de usuárias;
+- `plataforma/assinaturas/` e `plataforma/servicos/` — planos, pagamentos, cupons, solicitações de serviço e autorizações de edição;
+- `plataforma/editor/` — geração de blocos por IA no editor;
+- `sites-gerados/publicacao/` — rascunho, publicação e leitura do site (controlador e serviço do usuário, endereço público, resumo, sanitização);
+- `sites-gerados/agendamento/` — agenda, fila de encaixe, WhatsApp e webhook;
+- `sites-gerados/assistente-do-site/` — respostas do assistente do site (motor, serviço, controlador, contratos);
+- `sites-gerados/contato/` — formulário de contato do site;
+- `sites-gerados/monitoramento/` — desempenho e acessos do site publicado;
+- `sites-gerados/modelos-e-exemplos/` — sementes de modelos, exemplos de sites e imagens de exemplo;
+- `compartilhado/` — servidor, aplicação, configuração, contratos da plataforma (usuárias, sessões, portfólios), banco/migrações, documentos e validação.
 
 Onde procurar cada problema:
 
 | Problema | Onde procurar |
 | --- | --- |
-| Tela de login | `frontend/telas/login/` |
-| Autenticação | `backend/autenticacao/` |
-| Edição de páginas | `frontend/telas/editor/` |
-| Salvamento | `backend/editor/` |
-| Site publicado | `frontend/telas/site-publico/` |
-| Exemplos de sites (lista e opção "Em exemplos") | `frontend/telas/exemplos/` e `backend/site-publico/` |
-| Publicação | `backend/site-publico/` |
-| Planos públicos, Termos e Privacidade | `frontend/telas/institucional/` e `GET /api/v1/planos` em `backend/assinaturas/` |
-| Respostas da IA | `backend/assistente/` |
-| Identidade visual | `frontend/compartilhado/` |
-| Cores, raios, tamanhos e estados das telas do editor, do Comercial e do pagamento (sistema de design) | `frontend/compartilhado/sistema-de-design.css` |
+| Tela de login | `frontend/plataforma/autenticacao/` |
+| Autenticação | `backend/plataforma/autenticacao/` |
+| Edição de páginas | `frontend/plataforma/editor/` |
+| Configurar agenda, cardápio ou passarela no editor | `frontend/plataforma/editor/componentes-do-site/<nome>/` |
+| Componente que aparece no site (agenda, cardápio, missões…) | `frontend/sites-gerados/componentes/<nome>/` |
+| Salvamento e publicação | `backend/sites-gerados/publicacao/` |
+| Site publicado | `frontend/sites-gerados/renderizador/` |
+| Agenda e agendamentos (regras) | `backend/sites-gerados/agendamento/` |
+| Exemplos de sites (lista e opção "Em exemplos") | `frontend/plataforma/paginas-publicas/` e `backend/sites-gerados/modelos-e-exemplos/` |
+| Planos públicos, Termos e Privacidade | `frontend/plataforma/paginas-publicas/` e `GET /api/v1/planos` em `backend/plataforma/assinaturas/` |
+| Respostas da IA no site | `backend/sites-gerados/assistente-do-site/` |
+| Identidade visual | `frontend/compartilhado/visual/` |
+| Cores, raios, tamanhos e estados das telas do editor, do Comercial e do pagamento (sistema de design) | `frontend/compartilhado/visual/sistema-de-design.css` |
 
 Regras de nomes e identificação:
 

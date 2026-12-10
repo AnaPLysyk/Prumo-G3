@@ -1,4 +1,4 @@
-// Monta docs/MATRIZ_DE_RASTREABILIDADE.md: para cada operação da API, o caminho completo
+// Monta docs/gerados/MATRIZ_DE_RASTREABILIDADE.md: para cada operação da API, o caminho completo
 // tela (arquivo do front) -> endpoint -> controlador -> serviço -> repositório -> tabela -> regra -> testes.
 //
 // O caminho é lido do próprio código, não escrito à mão: o controlador diz qual serviço chama, o serviço
@@ -59,10 +59,8 @@ export function montarMatriz(raiz: string, swagger: { paths: Record<string, Reco
   const arquivoDaClasse = (nome: string) => [...texto].find(([, t]) => new RegExp(`class ${nome}\\b`).test(t))?.[0]
 
   // Repositório de produção: o SQL só existe na classe Postgres.
-  const arquivoDoRepositorio = 'backend/compartilhado/banco/repositorio-plataforma.ts'
-  const textoRepositorio = texto.get(arquivoDoRepositorio) ?? ''
-  const inicioPostgres = textoRepositorio.indexOf('class RepositorioPlataformaPostgres')
-  const postgres = inicioPostgres >= 0 ? textoRepositorio.slice(inicioPostgres) : ''
+  // O SQL de produção está nos arquivos de backend/compartilhado/banco/postgres/ (um por domínio).
+  const postgres = [...texto].filter(([caminho]) => caminho.startsWith('backend/compartilhado/banco/postgres/')).map(([, conteudo]) => conteudo).join('\n')
 
   const tabelasDoMetodo = (metodo: string): string[] => {
     const corpo = corpoDoMetodo(postgres, metodo)
@@ -132,7 +130,7 @@ export function montarMatriz(raiz: string, swagger: { paths: Record<string, Reco
     '',
     'Como ler: **Tela** → **Endpoint** → **Controlador** (contrato HTTP) → **Serviço** (regra) → **Repositório** (persistência) → **Tabela** → **Regra de negócio** (o `summary` do Swagger) → **Testes** que citam a rota. `—` quer dizer que o elo não foi encontrado no código; isso não prova que ele não existe.',
     '',
-    'O repositório é um só (`backend/compartilhado/banco/repositorio-plataforma.ts`): em memória nos testes e PostgreSQL em produção. As tabelas vêm do SQL da classe PostgreSQL. A coluna de testes conta arquivos que citam a rota; teste não é consumidor funcional.',
+    'O repositório é um só (entrada em `backend/compartilhado/banco/repositorio-plataforma.ts`, um arquivo por domínio em `em-memoria/` e `postgres/`): em memória nos testes e PostgreSQL em produção. As tabelas vêm do SQL da classe PostgreSQL. A coluna de testes conta arquivos que citam a rota; teste não é consumidor funcional.',
     '',
   ]
   for (const [modulo, linhas] of [...linhasPorModulo].sort((a, b) => a[0].localeCompare(b[0], 'pt'))) {

@@ -1,13 +1,17 @@
 node_modules
-dist
+build
 .env
 .env.local
 .DS_Store
-dist-server
-tsconfig.tsbuildinfo
 test-results
 test-results-*
 playwright-report
 
 # Inventário técnico gerado no build; não publicar no bundle do frontend.
 /backend/compartilhado/documentos/documentacao-inventario.json
+
+# Specs gerados pelo bddgen a partir de tests/features.
+.features-gen
+
+# Documentação dos testes gerada a partir de tests/ e dos resultados; não publicar no bundle do frontend.
+/backend/compartilhado/documentos/documentacao-testes.json
