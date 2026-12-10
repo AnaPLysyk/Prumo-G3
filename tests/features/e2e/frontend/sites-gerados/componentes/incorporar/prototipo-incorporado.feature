@@ -5,7 +5,7 @@ Funcionalidade: Protótipo incorporado no site
   # Módulo: sites-gerados/componentes/incorporar
   # Tipo de teste: e2e · Camada: frontend
   # Objetivo: abrir, dentro de um site da conta, uma página entregue pelo próprio serviço (o protótipo do primeiro cliente)
-  # Cenários: 3 (identificados como CT-INC-NNN; cada um lista em "# prova:" o teste que o executa)
+  # Cenários: 4 (identificados como CT-INC-NNN; cada um lista em "# prova:" o teste que o executa)
   Como cliente comercial em demonstração
   Quero abrir o protótipo dentro do meu site
   Para avaliar, publicar e testar antes de levar cada parte para os componentes do sistema
@@ -42,4 +42,13 @@ Funcionalidade: Protótipo incorporado no site
     Quando o visitante abre a página pública e o anúncio de entrada começa
     Então o quadro cobre a janela inteira e a página não rola
     E ao clicar em Pular o anúncio some e a rolagem volta ao normal
+
+  @e2e @frontend @CT-INC-008
+  Cenário: Com o módulo Anúncio desligado o site publicado abre sem anúncio
+    # prova: tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts :: módulo Anúncio desligado: o site publicado abre direto, sem anúncio de entrada
+    # por quê: o dono pode desligar o anúncio em Conteúdo; o visitante não deve vê-lo
+    # origem: pedido do cliente: o anúncio é um módulo (como campanhas e cupons) e só aparece no site publicado
+    Dado um site publicado com o módulo Anúncio desligado
+    Quando o visitante abre a página pública
+    Então o anúncio de entrada não aparece e o site abre direto
 

@@ -34,6 +34,12 @@ test('abas de gestão seguem os módulos ligados e cada uma abre só a sua tela,
   await page.evaluate(({ token, endereco }) => { sessionStorage.setItem('portfolio_access_token', token); sessionStorage.setItem('prumo_site_atual', endereco) }, { token: dono.token, endereco: dono.endereco })
   await page.reload()
   await expect(page.locator('.site-editor')).toBeVisible({ timeout: 20_000 })
+  // Na edição o anúncio de entrada não toca: o protótipo abre em modo de edição e a entrada fica escondida.
+  const previa = page.locator('.site-editor__previa iframe.site-incorporado')
+  await expect(previa).toHaveAttribute('src', /edicao=1/, { timeout: 20_000 })
+  await expect(previa.contentFrame().locator('html.prumo-edicao')).toBeAttached({ timeout: 20_000 })
+  await page.waitForTimeout(3500)
+  await expect(previa.contentFrame().locator('#intro')).toBeHidden()
   await page.getByRole('button', { name: /^Meus sites/ }).click()
   await page.getByRole('button', { name: 'Desempenho', exact: true }).click()
   const painel = page.getByRole('region', { name: 'Desempenho do site' })
@@ -43,7 +49,7 @@ test('abas de gestão seguem os módulos ligados e cada uma abre só a sua tela,
 
   // A aba "Gestão" única não existe mais; cada módulo ligado tem a sua, e o desligado (fidelidade) não aparece.
   await expect(painel.getByRole('navigation', { name: 'Indicadores' }).getByRole('button', { name: 'Gestão', exact: true })).toHaveCount(0)
-  for (const nome of ['Agenda', 'Mensagens', 'Profissionais', 'Clientes', 'Cupons', 'Campanhas', 'Comunicados', 'Configurações']) {
+  for (const nome of ['Agenda', 'Mensagens', 'Profissionais', 'Clientes', 'Cupons', 'Campanhas', 'Comunicados', 'Anúncio', 'Configurações']) {
     await expect(gestao.getByRole('button', { name: nome, exact: true })).toBeVisible()
   }
   await expect(gestao.getByRole('button', { name: 'Fidelidade', exact: true })).toHaveCount(0)
@@ -60,6 +66,25 @@ test('abas de gestão seguem os módulos ligados e cada uma abre só a sua tela,
   // Mensagens abre outra tela no próprio módulo.
   await gestao.getByRole('button', { name: 'Mensagens', exact: true }).click()
   await expect(painel.locator('iframe[title="Mensagens"]')).toBeVisible()
+
+  // Anúncio de entrada: aba própria; mudar a duração e salvar grava só no rascunho (o site publicado não muda).
+  await gestao.getByRole('button', { name: 'Anúncio', exact: true }).click()
+  const anuncio = painel.frameLocator('iframe[title="Anúncio"]')
+  const duracao = anuncio.locator('select[data-ic="secs"]')
+  await expect(duracao).toBeVisible({ timeout: 20_000 })
+  const salvar = painel.getByRole('button', { name: 'Salvar no rascunho do site' })
+  await expect(salvar).toBeDisabled()
+  await duracao.selectOption('30')
+  await expect(salvar).toBeEnabled()
+  await salvar.click()
+  await expect(painel.getByText(/Salvo no rascunho/)).toBeVisible({ timeout: 15_000 })
+  const depois = await (await request.get(url, { headers: dono.headers })).json()
+  const linhas = (depois.conteudo.website.paginas as Array<{ secoes: Array<{ componentes: Array<{ tipo: string; itens?: string[] }> }> }>).flatMap((pg) => pg.secoes).flatMap((sc) => sc.componentes).find((c) => c.tipo === 'incorporar')!.itens!
+  expect(linhas).toContain('anuncio.duracao | 30')
+  expect(linhas).toContain('modulo.anuncio | sim')
+  const publicadoAgora = await (await request.get(`/api/v1/sites/${dono.endereco}`)).json()
+  const linhasPublicadas = (publicadoAgora.conteudo.website.paginas as Array<{ secoes: Array<{ componentes: Array<{ tipo: string; itens?: string[] }> }> }>).flatMap((pg) => pg.secoes).flatMap((sc) => sc.componentes).find((c) => c.tipo === 'incorporar')!.itens!
+  expect(linhasPublicadas).toContain('anuncio.duracao | 15')
 
   // Ligando fidelidade em Conteúdo a aba aparece no Desempenho.
   const rascunho = await (await request.get(url, { headers: dono.headers })).json()

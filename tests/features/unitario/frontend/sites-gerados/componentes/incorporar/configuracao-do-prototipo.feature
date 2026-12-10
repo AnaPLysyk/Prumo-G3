@@ -5,7 +5,7 @@ Funcionalidade: Ajustes do protótipo incorporado
   # Módulo: sites-gerados/componentes/incorporar
   # Tipo de teste: unitário · Camada: frontend
   # Objetivo: transformar os campos do editor (Conteúdo, Aparência, Desempenho) nos ajustes que o protótipo aplica na tela
-  # Cenários: 3 (identificados como CT-INC-NNN; cada um lista em "# prova:" o teste que o executa)
+  # Cenários: 4 (identificados como CT-INC-NNN; cada um lista em "# prova:" o teste que o executa)
   Como cliente comercial em demonstração
   Quero mudar dados, cores e regras do protótipo pelo editor
   Para o protótipo respeitar o que está em Conteúdo, Aparência e Desempenho
@@ -21,12 +21,12 @@ Funcionalidade: Ajustes do protótipo incorporado
 
   @unitario @frontend @CT-INC-003
   Cenário: Ajustes iniciais trazem os dados reais da Gunzel
-    # prova: tests/steps/unitario/frontend/sites-gerados/componentes/incorporar-configuracao.test.mjs :: os ajustes iniciais trazem os dados reais da Gunzel e os oito módulos ligados
-    # por quê: o componente já nasce preenchido com endereço, CEP e os oito módulos ligados, sem inventar dados
+    # prova: tests/steps/unitario/frontend/sites-gerados/componentes/incorporar-configuracao.test.mjs :: os ajustes iniciais trazem os dados reais da Gunzel e os nove módulos ligados
+    # por quê: o componente já nasce preenchido com endereço, CEP e os nove módulos ligados, sem inventar dados
     # origem: pedido do cliente: o site deve respeitar o que o protótipo tem
     Dado o componente recém-criado
     Quando a configuração é montada
-    Então o endereço e o CEP são os da Gunzel, os oito módulos estão ligados e as regras são 5, 5 e 30 minutos
+    Então o endereço e o CEP são os da Gunzel, os nove módulos estão ligados e as regras são 5, 5 e 30 minutos
 
   @unitario @frontend @CT-INC-004
   Cenário: Só páginas do próprio serviço são aceitas
@@ -36,3 +36,13 @@ Funcionalidade: Ajustes do protótipo incorporado
     Dado endereços de fora, com "..", com parâmetros extras e "javascript:"
     Quando o destino é validado
     Então todos são recusados e só /prototipos/*.html (com ?vista=site opcional) é aceito
+
+  @unitario @frontend @CT-INC-007
+  Cenário: O anúncio de entrada leva duração e vídeos e o módulo liga ou desliga
+    # prova: tests/steps/unitario/frontend/sites-gerados/componentes/incorporar-configuracao.test.mjs :: o anúncio de entrada leva duração e vídeos, com limites, e o módulo liga ou desliga
+    # por quê: a edição do anúncio no Desempenho grava linhas em Conteúdo; o protótipo só recebe valores válidos (5 a 60 s, ids de vídeo inteiros)
+    # origem: pedido do cliente: o anúncio é um módulo editável no Desempenho
+    Dado as linhas de Conteúdo com módulo do anúncio desligado, duração 90 e vídeos "0, 2, x, -1, 5"
+    Quando a configuração do protótipo é montada
+    Então o módulo do anúncio fica desligado, a duração fica em 60 segundos e os vídeos válidos são 0, 2 e 5
+

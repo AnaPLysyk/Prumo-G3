@@ -6,12 +6,14 @@ interface Props {
   titulo: string
   itens: readonly string[] | undefined
   tema: TemaDoPrototipo
+  // Na edição do site o anúncio de entrada não toca: só quem visita o site publicado o vê.
+  edicao?: boolean
 }
 
 // Página do próprio serviço dentro do site. Os ajustes do editor (Conteúdo, Aparência e Desempenho) chegam por mensagem.
 // O quadro só aparece depois que o protótipo aplica esses ajustes: até lá o fundo já é o do site, para a tela não
 // piscar do protótipo padrão para o site configurado (nem ao recarregar com F5).
-export function PrototipoIncorporado({ destino, titulo, itens, tema }: Props) {
+export function PrototipoIncorporado({ destino, titulo, itens, tema, edicao = false }: Props) {
   const quadro = useRef<HTMLIFrameElement>(null)
   const [pronto, definirPronto] = useState(false)
   const [entrada, definirEntrada] = useState(false)
@@ -51,7 +53,7 @@ export function PrototipoIncorporado({ destino, titulo, itens, tema }: Props) {
   }, [destino])
   return (
     <div className="site-incorporado-moldura" style={{ background: tema.fundo || '#0b0a09', ...(entrada && altura ? { height: altura } : {}) }} data-pronto={pronto ? '1' : '0'} data-entrada={entrada ? '1' : '0'}>
-      <iframe ref={quadro} className={entrada ? 'site-incorporado site-incorporado--entrada' : 'site-incorporado'} src={destino} title={titulo} onLoad={enviar}
+      <iframe ref={quadro} className={entrada ? 'site-incorporado site-incorporado--entrada' : 'site-incorporado'} src={edicao ? `${destino}${destino.includes('?') ? '&' : '?'}edicao=1` : destino} title={titulo} onLoad={enviar}
         style={{ opacity: pronto ? 1 : 0, transition: 'opacity .25s ease' }}
         allow="autoplay; fullscreen" allowFullScreen sandbox="allow-scripts allow-forms allow-popups allow-modals" />
     </div>

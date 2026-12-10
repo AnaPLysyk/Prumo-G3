@@ -6,7 +6,7 @@ export const CHAVES_DE_CONTEUDO = {
   horario: 'hours', instagram: 'insta', facebook: 'face', tiktok: 'tiktok', site: 'siteUrl',
 } as const
 
-export const MODULOS_DO_PROTOTIPO = ['agenda', 'instant', 'equipe', 'fidelidade', 'descontos', 'campanhas', 'whatsapp', 'avisos'] as const
+export const MODULOS_DO_PROTOTIPO = ['agenda', 'instant', 'equipe', 'fidelidade', 'descontos', 'campanhas', 'whatsapp', 'avisos', 'anuncio'] as const
 export type ModuloDoPrototipo = (typeof MODULOS_DO_PROTOTIPO)[number]
 
 export const REGRAS_DO_PROTOTIPO = {
@@ -21,6 +21,7 @@ export interface MensagemDeConfiguracao {
   modulos: Record<string, boolean>
   regras: Record<string, number>
   fidelidade: { every?: number; validity?: number; reward?: string }
+  anuncio: { secs?: number; clips?: number[] }
   tema: TemaDoPrototipo
 }
 
@@ -29,7 +30,7 @@ const lista = (valor: string) => valor.split(/[,;]/).map((parte) => parte.trim()
 const numero = (valor: string) => { const n = Number(valor.replace(',', '.')); return Number.isFinite(n) && n > 0 ? n : undefined }
 
 export function montarConfiguracaoDoPrototipo(itens: readonly string[] | undefined, tema: TemaDoPrototipo = {}): MensagemDeConfiguracao {
-  const mensagem: MensagemDeConfiguracao = { tipo: 'prumo-configuracao', site: {}, modulos: {}, regras: {}, fidelidade: {}, tema }
+  const mensagem: MensagemDeConfiguracao = { tipo: 'prumo-configuracao', site: {}, modulos: {}, regras: {}, fidelidade: {}, anuncio: {}, tema }
   for (const linha of itens ?? []) {
     const corte = linha.indexOf('|')
     if (corte < 0) continue
@@ -38,6 +39,8 @@ export function montarConfiguracaoDoPrototipo(itens: readonly string[] | undefin
     if (chave in CHAVES_DE_CONTEUDO) mensagem.site[CHAVES_DE_CONTEUDO[chave as keyof typeof CHAVES_DE_CONTEUDO]] = valor
     else if (chave === 'comodidades') mensagem.site.amen = lista(valor)
     else if (chave === 'pagamento') mensagem.site.pay = lista(valor)
+    else if (chave === 'anuncio.duracao') { const n = numero(valor); if (n !== undefined) mensagem.anuncio.secs = Math.max(5, Math.min(60, Math.round(n))) }
+    else if (chave === 'anuncio.videos') { const ids = lista(valor).map(Number).filter((n) => Number.isInteger(n) && n >= 0); if (ids.length) mensagem.anuncio.clips = ids }
     else if (chave.startsWith('modulo.')) {
       const nome = chave.slice(7)
       if ((MODULOS_DO_PROTOTIPO as readonly string[]).includes(nome)) mensagem.modulos[nome] = SIM.test(valor)
@@ -75,6 +78,7 @@ export const ITENS_PADRAO_DO_PROTOTIPO: readonly string[] = [
   'comodidades | Wi-fi, Estacionamento, Acessibilidade, Atende crianças',
   'pagamento | Dinheiro, Cartão de Crédito, Cartão de Débito',
   ...MODULOS_DO_PROTOTIPO.map((modulo) => `modulo.${modulo} | sim`),
+  'anuncio.duracao | 15',
   'regra.prazo-profissional | 5',
   'regra.prazo-cliente | 5',
   'regra.limite-global | 30',

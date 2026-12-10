@@ -17,13 +17,21 @@ test('os itens de Conteúdo viram os ajustes do site, dos módulos e das regras 
   assert.equal(m.tema.destaque, '#c9a46a')
 })
 
-test('os ajustes iniciais trazem os dados reais da Gunzel e os oito módulos ligados', () => {
+test('os ajustes iniciais trazem os dados reais da Gunzel e os nove módulos ligados', () => {
   const m = montarConfiguracaoDoPrototipo(ITENS_PADRAO_DO_PROTOTIPO)
   assert.equal(m.site.addr1, 'Rua Lopez Trovão, 302')
   assert.equal(m.site.cep, '93320-500')
-  assert.equal(Object.keys(m.modulos).length, 8)
+  assert.equal(Object.keys(m.modulos).length, 9)
   assert.ok(Object.values(m.modulos).every(Boolean))
   assert.deepEqual(m.regras, { offerMin: 5, clientMin: 5, globalMin: 30 })
+  assert.deepEqual(m.anuncio, { secs: 15 })
+})
+
+test('o anúncio de entrada leva duração e vídeos, com limites, e o módulo liga ou desliga', () => {
+  const m = montarConfiguracaoDoPrototipo(['modulo.anuncio | nao', 'anuncio.duracao | 90', 'anuncio.videos | 0, 2, x, -1, 5'])
+  assert.deepEqual(m.modulos, { anuncio: false })
+  assert.deepEqual(m.anuncio, { secs: 60, clips: [0, 2, 5] }, 'duração limitada a 60 s e só ids de vídeo válidos')
+  assert.deepEqual(montarConfiguracaoDoPrototipo(['anuncio.duracao | 2']).anuncio, { secs: 5 })
 })
 
 test('só aceita páginas do próprio serviço em /prototipos/', () => {

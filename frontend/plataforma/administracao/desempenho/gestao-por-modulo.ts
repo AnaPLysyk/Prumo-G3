@@ -1,4 +1,4 @@
-import { buscarMeuPortfolio } from '../../autenticacao/sessao'
+import { buscarMeuPortfolio, salvarMeuPortfolio } from '../../autenticacao/sessao'
 import { familiaDaFonte } from '../../../sites-gerados/documento-do-site/modelo-site'
 import { MODULOS_DO_PROTOTIPO, type ModuloDoPrototipo, type TemaDoPrototipo } from '../../../sites-gerados/componentes/incorporar/configuracao-do-prototipo'
 
@@ -19,6 +19,7 @@ export const AREAS_DE_GESTAO: readonly AreaDeGestao[] = [
   { id: 'promo', rotulo: 'Cupons', modulo: 'descontos' },
   { id: 'campanhas', rotulo: 'Campanhas', modulo: 'campanhas' },
   { id: 'avisos', rotulo: 'Comunicados', modulo: 'avisos' },
+  { id: 'anuncio', rotulo: 'Anúncio', modulo: 'anuncio' },
   { id: 'config', rotulo: 'Configurações' },
   { id: 'audit', rotulo: 'Auditoria' },
 ]
@@ -68,4 +69,34 @@ export async function lerAjustesDoSite(endereco: string): Promise<AjustesDoSite 
     }
   }
   return null
+}
+
+const trocarLinha = (itens: readonly string[], chave: string, valor: string) => {
+  const novo = `${chave} | ${valor}`
+  let achou = false
+  const saida = itens.map((linha) => {
+    const corte = linha.indexOf('|')
+    if (corte >= 0 && linha.slice(0, corte).trim().toLowerCase() === chave) { achou = true; return novo }
+    return linha
+  })
+  return achou ? saida : [...saida, novo]
+}
+
+export interface AjusteDoAnuncio { on: boolean; secs: number; clips: number[] }
+
+// Anúncio de entrada: liga/desliga (módulo), duração e vídeos, gravados nas linhas do componente.
+export const itensComAnuncio = (itens: readonly string[], ajuste: AjusteDoAnuncio) =>
+  trocarLinha(trocarLinha(trocarLinha(itens, 'modulo.anuncio', ajuste.on ? 'sim' : 'nao'), 'anuncio.duracao', String(Math.round(ajuste.secs))), 'anuncio.videos', ajuste.clips.join(', '))
+
+// Grava no rascunho do site (nunca publica): o dono publica quando quiser.
+export async function gravarItensDoIncorporado(endereco: string, itens: string[]): Promise<void> {
+  const portfolio = await buscarMeuPortfolio(endereco || undefined)
+  const website = portfolio?.conteudo?.website as unknown as { paginas?: Array<{ secoes?: Array<{ componentes?: Array<{ tipo?: string; itens?: string[] }> }> }> } | undefined
+  if (!portfolio || !website) throw new Error('Não encontrei o site para salvar.')
+  let achou = false
+  for (const pagina of website.paginas ?? []) for (const secao of pagina.secoes ?? []) for (const componente of secao.componentes ?? []) {
+    if (!achou && componente.tipo === 'incorporar') { componente.itens = itens; achou = true }
+  }
+  if (!achou) throw new Error('O site não tem mais o componente do protótipo.')
+  await salvarMeuPortfolio(portfolio, website as unknown as Parameters<typeof salvarMeuPortfolio>[1], false)
 }

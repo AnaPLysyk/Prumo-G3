@@ -128,3 +128,29 @@ test('anúncio de entrada cobre a tela toda sem rolagem e some ao pular', async 
     await contexto.close()
   }
 })
+
+// Com o módulo Anúncio desligado em Conteúdo, o visitante não vê o anúncio de entrada.
+test('módulo Anúncio desligado: o site publicado abre direto, sem anúncio de entrada', async ({ request, browser }) => {
+  test.setTimeout(120_000)
+  const email = `sem-anuncio-${Date.now()}@teste.local`
+  expect((await request.post('/api/v1/auth/register', { data: { nome: 'Gunzel Sem Anuncio', email, password: 'senha-segura-123' } })).status()).toBe(202)
+  const verificada = await request.post('/api/v1/auth/register/verify', { data: { email, codigo: '123456' } })
+  const headers = { Authorization: `Bearer ${(await verificada.json()).accessToken}` }
+  const atual = await (await request.get('/api/v1/me/sites/rascunho', { headers })).json()
+  const base = criarSite('servicos', 'barbearia', 'Gunzel Sem Anuncio')
+  const prototipo = { ...criarComponente('incorporar'), exemplo: false, titulo: 'Protótipo', link: '/prototipos/gunzel-barber.html?vista=site', itens: ['modulo.anuncio | nao'] }
+  const website = { ...base, paginas: [{ ...base.paginas[0], secoes: [{ id: 'gunzel-prototipo', titulo: '', visivel: true, componentes: [prototipo] }] }] }
+  expect((await request.put(`/api/v1/me/sites/rascunho?endereco=${atual.endereco}`, { headers, data: { revisaoEsperada: atual.revisao, conteudo: { ...atual.conteudo, website }, publicado: true } })).status()).toBe(200)
+  const contexto = await browser.newContext({ baseURL: test.info().project.use.baseURL, viewport: { width: 1280, height: 720 } })
+  const pagina = await contexto.newPage()
+  try {
+    await pagina.goto(`/p/${atual.endereco}`)
+    const quadro = pagina.frameLocator('iframe.prototype-frame').locator('iframe.site-incorporado').contentFrame()
+    await expect(quadro.locator('#sec-hero')).toBeVisible({ timeout: 30_000 })
+    await pagina.waitForTimeout(4000)
+    await expect(quadro.locator('#intro')).toBeHidden()
+    await expect(pagina.frameLocator('iframe.prototype-frame').locator('.site-incorporado-moldura')).toHaveAttribute('data-entrada', '0')
+  } finally {
+    await contexto.close()
+  }
+})

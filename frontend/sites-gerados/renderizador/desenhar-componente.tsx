@@ -459,7 +459,7 @@ export function renderizarComponente({
     const destino=destinoDoPrototipo(componente.link)
     if(!destino&&!modoEdicao)return null
     return <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
-      {destino?<PrototipoIncorporado destino={destino} titulo={componente.titulo||'Protótipo incorporado'} itens={componente.itens} tema={{destaque:aparencia.corDeDestaque,fundo:aparencia.corDeFundo,texto:aparencia.corDoTexto,fonteTitulos:aparencia.fonteDosTitulos&&aparencia.fonteDosTitulos!=='gotica'?familiaDaFonte(aparencia.fonteDosTitulos):undefined}}/>:<p className="site-midia-vazia">Informe o endereço do protótipo em Conteúdo (ex.: /prototipos/gunzel-barber.html?vista=site)</p>}
+      {destino?<PrototipoIncorporado destino={destino} titulo={componente.titulo||'Protótipo incorporado'} itens={componente.itens} edicao={modoEdicao} tema={{destaque:aparencia.corDeDestaque,fundo:aparencia.corDeFundo,texto:aparencia.corDoTexto,fonteTitulos:aparencia.fonteDosTitulos&&aparencia.fonteDosTitulos!=='gotica'?familiaDaFonte(aparencia.fonteDosTitulos):undefined}}/>:<p className="site-midia-vazia">Informe o endereço do protótipo em Conteúdo (ex.: /prototipos/gunzel-barber.html?vista=site)</p>}
     </div>
   }
   if(componente.tipo==='cena-3d')return <figure className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>

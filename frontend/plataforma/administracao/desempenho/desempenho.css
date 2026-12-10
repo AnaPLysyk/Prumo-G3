@@ -132,3 +132,6 @@ body:has(.des-painel) .barra-conta{visibility:hidden}
 .des-gestao__relogio{font:700 13px ui-monospace,monospace;padding:0 6px}
 .desempenho .des-tabs--gestao{display:flex;flex-wrap:wrap;align-items:center;margin-top:2px}
 .desempenho .des-tabs__titulo{font:700 .7rem/1 inherit;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin-right:4px}
+.des-gestao__salvar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.des-gestao__principal{min-height:36px;padding:4px 16px;border:0;border-radius:8px;background:#6ea8ff;color:#04101f;font:700 13px inherit;cursor:pointer}
+.des-gestao__principal:disabled{opacity:.45;cursor:not-allowed}

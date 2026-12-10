@@ -11,7 +11,7 @@ const IDENTIDADE: Array<{ chave: string; rotulo: string; dica?: string }> = [
 ]
 const MODULOS: Record<ModuloDoPrototipo, string> = {
   agenda: 'Agendamento online', instant: 'Encaixe “agora”', equipe: 'Equipe e profissionais', fidelidade: 'Cartão fidelidade',
-  descontos: 'Descontos e cupons', campanhas: 'Campanhas', whatsapp: 'Mensagens no WhatsApp', avisos: 'Avisos aos clientes',
+  descontos: 'Descontos e cupons', campanhas: 'Campanhas', whatsapp: 'Mensagens no WhatsApp', avisos: 'Avisos aos clientes', anuncio: 'Anúncio de entrada (só no site publicado)',
 }
 const REGRAS: Array<{ chave: string; rotulo: string; unidade: string; min: number; max: number }> = [
   { chave: 'regra.prazo-profissional', rotulo: 'Prazo para o profissional responder', unidade: 'min', min: 1, max: 240 },

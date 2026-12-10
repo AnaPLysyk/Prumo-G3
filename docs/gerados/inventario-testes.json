@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-10T23:37:17.390Z",
+  "geradoEm": "2026-12-10T23:57:45.723Z",
   "medido": {
     "arquivos": 170,
-    "casos": 898,
-    "assercoes": 6830,
-    "linhas": 26556,
+    "casos": 900,
+    "assercoes": 6849,
+    "linhas": 26615,
     "rotasCitadas": 98,
     "caminhosRegistrados": 99,
     "operacoesRegistradas": 114,
@@ -42,9 +42,9 @@
     },
     "playwright": {
       "arquivos": 61,
-      "casos": 290,
-      "assercoes": 2885,
-      "linhas": 11932
+      "casos": 291,
+      "assercoes": 2900,
+      "linhas": 11983
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -60,9 +60,9 @@
     },
     "unit-unidade": {
       "arquivos": 71,
-      "casos": 290,
-      "assercoes": 1547,
-      "linhas": 5305
+      "casos": 291,
+      "assercoes": 1551,
+      "linhas": 5313
     }
   },
   "problemas": {
@@ -99,7 +99,7 @@
     "tests/steps/e2e/frontend/compartilhado/visual/sistema-de-design.spec.ts": "ba85fd21a2714dc4",
     "tests/steps/e2e/frontend/plataforma/administracao/administradores.spec.ts": "7cc874e7c42876b0",
     "tests/steps/e2e/frontend/plataforma/administracao/central-administrativa.spec.ts": "a4c213445a944215",
-    "tests/steps/e2e/frontend/plataforma/administracao/desempenho-gestao-por-modulo.spec.ts": "577efdadc64bff2f",
+    "tests/steps/e2e/frontend/plataforma/administracao/desempenho-gestao-por-modulo.spec.ts": "8ed55a3902121eba",
     "tests/steps/e2e/frontend/plataforma/assinaturas/comercial-g3.spec.ts": "27f179499ecd2598",
     "tests/steps/e2e/frontend/plataforma/autenticacao/autenticacao.steps.ts": "af261b195f2ac539",
     "tests/steps/e2e/frontend/plataforma/autenticacao/barra-da-conta.steps.ts": "535a257231024738",
@@ -148,7 +148,7 @@
     "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/passarela-humana.spec.ts": "57055f6ed7954c35",
     "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/passarela-video.spec.ts": "eceecf392cc84691",
     "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/performance-avatar.spec.ts": "705f9004ca77dbf9",
-    "tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts": "452a8bf49d8e8461",
+    "tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts": "24f4262f9a5f4bb4",
     "tests/steps/e2e/frontend/sites-gerados/demonstracoes/prumo-qa/demonstracao-prumo-qa-direta.spec.ts": "b7e6c293c688c788",
     "tests/steps/e2e/frontend/sites-gerados/demonstracoes/prumo-qa/demonstracao-prumo-qa-real.spec.ts": "7674dcac9ae9a779",
     "tests/steps/e2e/frontend/sites-gerados/demonstracoes/prumo-qa/documentacao-prumo-qa.spec.ts": "2de77ad94ff472af",
@@ -241,7 +241,7 @@
     "tests/steps/unitario/frontend/sites-gerados/componentes/efeitos-visuais/fragmentos-metalicos.test.mjs": "6d6df5e7acb71b3c",
     "tests/steps/unitario/frontend/sites-gerados/componentes/efeitos-visuais/particula-importada.test.mjs": "c22172a9fe56636f",
     "tests/steps/unitario/frontend/sites-gerados/componentes/efeitos-visuais/passarela-3d.test.mjs": "a1202555b18e0acb",
-    "tests/steps/unitario/frontend/sites-gerados/componentes/incorporar-configuracao.test.mjs": "76c70418eca549ea",
+    "tests/steps/unitario/frontend/sites-gerados/componentes/incorporar-configuracao.test.mjs": "3d0a301281729d07",
     "tests/steps/unitario/frontend/sites-gerados/componentes/missoes/missoes.test.mjs": "733a391a49e04db8",
     "tests/steps/unitario/frontend/sites-gerados/demonstracoes/prumo-qa/demonstracao-sem-dados-reais.test.mjs": "8ccc1843b3465424",
     "tests/steps/unitario/frontend/sites-gerados/demonstracoes/prumo-qa/narracao-demonstracao.test.mjs": "a6ed33245e4e4a02",
@@ -762,8 +762,8 @@
         "arquivo": "tests/steps/e2e/frontend/plataforma/administracao/desempenho-gestao-por-modulo.spec.ts",
         "natureza": "playwright",
         "casos": 1,
-        "assercoes": 17,
-        "linhas": 75,
+        "assercoes": 27,
+        "linhas": 100,
         "metodos": [
           "GET",
           "POST"
@@ -776,7 +776,8 @@
           "/api/v1/auth/register",
           "/api/v1/auth/register/verify",
           "/api/v1/me/sites",
-          "/api/v1/me/sites/rascunho"
+          "/api/v1/me/sites/rascunho",
+          "/api/v1/sites/{endereco}"
         ],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -2240,9 +2241,9 @@
       {
         "arquivo": "tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts",
         "natureza": "playwright",
-        "casos": 3,
-        "assercoes": 42,
-        "linhas": 131,
+        "casos": 4,
+        "assercoes": 47,
+        "linhas": 157,
         "metodos": [
           "GET",
           "POST",
@@ -5064,9 +5065,9 @@
       {
         "arquivo": "tests/steps/unitario/frontend/sites-gerados/componentes/incorporar-configuracao.test.mjs",
         "natureza": "unit-unidade",
-        "casos": 3,
-        "assercoes": 14,
-        "linhas": 34,
+        "casos": 4,
+        "assercoes": 18,
+        "linhas": 42,
         "metodos": [],
         "status": [],
         "rotas": [],
@@ -5387,7 +5388,7 @@
       "/api/v1/me/sites/exemplo em 6 arquivos",
       "/api/v1/me/sites/rascunho em 62 arquivos",
       "/api/v1/planos em 4 arquivos",
-      "/api/v1/sites/{endereco} em 19 arquivos",
+      "/api/v1/sites/{endereco} em 20 arquivos",
       "/api/v1/sites/{endereco}/assistant/messages em 5 arquivos",
       "/api/v1/sites/{endereco}/contato em 4 arquivos"
     ]

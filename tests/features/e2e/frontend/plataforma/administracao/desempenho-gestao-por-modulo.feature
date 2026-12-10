@@ -20,4 +20,6 @@ Funcionalidade: Gestão do negócio em abas por módulo no Desempenho
     Então existe uma navegação "Gestão do negócio" com Agenda, Mensagens, Profissionais, Clientes, Cupons, Campanhas, Comunicados e Configurações
     E não existe a aba Fidelidade nem uma aba "Gestão" única
     E a aba Agenda abre só a agenda, sem menu lateral nem barra do protótipo e sem filtros de visitantes
+    E na edição do site o anúncio de entrada não toca
+    E a aba Anúncio permite mudar a duração e salvar só no rascunho, sem alterar o site publicado
     E ao ligar a fidelidade em Conteúdo a aba Fidelidade aparece
