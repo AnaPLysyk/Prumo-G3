@@ -42,7 +42,7 @@ const EQUIPE = ['Gustavo', 'Jonathan', 'Yuri']
 
 const reais = (valor: number) => `R$ ${valor.toFixed(2).replace('.', ',')}`
 const linhaDoServico = ([, nome, preco, duracao, tipo]: (typeof SERVICOS)[number]) =>
-  `${nome} | ${preco === null ? 'Consultar' : reais(preco)} | ${duracao} min${tipo === 'from' ? ' · a partir de' : ''}`
+  `${nome} · ${duracao} min${tipo === 'from' ? ' · a partir de' : ''} | ${preco === null ? 'Consultar' : reais(preco)}`
 
 function componente(tipo: ComponenteDoSite['tipo'], campos: Partial<ComponenteDoSite>): ComponenteDoSite {
   return { ...criarComponente(tipo), exemplo: false, ...campos }

@@ -5,7 +5,7 @@ Funcionalidade: Agenda demonstrativa no site publicado (barbearia)
   # Módulo: sites-gerados/componentes/agendamento
   # Tipo de teste: e2e · Camada: frontend
   # Objetivo: ver a agenda funcionando antes de o estabelecimento ligar a agenda real
-  # Cenários: 4 (identificados como CT-AGE-NNN; cada um lista em "# prova:" o teste que o executa)
+  # Cenários: 5 (identificados como CT-AGE-NNN; cada um lista em "# prova:" o teste que o executa)
   # Origem desta feature: dividida do documento agendamento-no-navegador.feature por tipo de teste e camada
   Como visitante de um site de barbearia gerado pelo Prumo
   Quero escolher serviço, dia e horário, pedir e acompanhar meu agendamento
@@ -77,3 +77,14 @@ Funcionalidade: Agenda demonstrativa no site publicado (barbearia)
     E em 1366, 1024, 768 e 390 px não há rolagem horizontal
     E com movimento reduzido a animação da imagem é "none"
     E clicar no link de um cartão mostra a agenda demonstrativa
+
+  @e2e @frontend @CT-AGE-052
+  Cenário: Site do Gunzel Barber publicado: agendar com WhatsApp fictício, confirmar, reagendar e cancelar
+    # prova: tests/steps/e2e/frontend/sites-gerados/componentes/agendamento/jornada-gunzel.spec.ts :: site do Gunzel publicado: visitante agenda, WhatsApp fictício, painel da barbearia confirma, reagenda e cancela
+    # por quê: confere, com conta nova e página pública real, que o modelo do primeiro cliente (serviços, endereço, "Seguir" do Instagram e agenda com os 23 serviços) funciona de ponta a ponta antes de ligar o WhatsApp de verdade; a mensagem só é montada na tela, com link de envio manual
+    # origem: jornada pedida pelo cliente para validar o sistema antes da integração do WhatsApp
+    Dado uma conta nova que publicou o site do Gunzel Barber
+    Quando o visitante agenda um serviço, informa o nome e solicita
+    Então vê a mensagem de WhatsApp fictícia com link de envio manual e nada é enviado
+    E o painel da barbearia confirma, reagenda e o visitante cancela, liberando o horário
+    E em 390 px a página não rola na horizontal

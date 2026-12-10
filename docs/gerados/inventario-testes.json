@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-10T19:49:39.671Z",
+  "geradoEm": "2026-12-10T20:00:04.736Z",
   "medido": {
-    "arquivos": 163,
-    "casos": 869,
-    "assercoes": 6576,
-    "linhas": 25723,
+    "arquivos": 164,
+    "casos": 870,
+    "assercoes": 6593,
+    "linhas": 25797,
     "rotasCitadas": 94,
     "caminhosRegistrados": 95,
     "operacoesRegistradas": 108,
@@ -41,10 +41,10 @@
       "linhas": 37
     },
     "playwright": {
-      "arquivos": 57,
-      "casos": 283,
-      "assercoes": 2774,
-      "linhas": 11487
+      "arquivos": 58,
+      "casos": 284,
+      "assercoes": 2791,
+      "linhas": 11561
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -135,6 +135,7 @@
     "tests/steps/e2e/frontend/sites-gerados/componentes/agendamento/auditoria-agenda-multicliente.spec.ts": "5205560806cd4bb4",
     "tests/steps/e2e/frontend/sites-gerados/componentes/agendamento/barbearia-demo-agenda.spec.ts": "ea9f822b8dce3113",
     "tests/steps/e2e/frontend/sites-gerados/componentes/agendamento/encaixe-barbearia.spec.ts": "72c0ba02a4a1a991",
+    "tests/steps/e2e/frontend/sites-gerados/componentes/agendamento/jornada-gunzel.spec.ts": "3c8a55b530b12e8f",
     "tests/steps/e2e/frontend/sites-gerados/componentes/assistente-do-site/assistente-do-acai.spec.ts": "1786d614c62e8d1b",
     "tests/steps/e2e/frontend/sites-gerados/componentes/assistente-do-site/assistente-funcional.spec.ts": "cf94b41f30a90e1d",
     "tests/steps/e2e/frontend/sites-gerados/componentes/cardapio-e-pedido/cardapio-pedido-whatsapp.spec.ts": "272be8a5cee4e091",
@@ -240,7 +241,7 @@
     "tests/steps/unitario/frontend/sites-gerados/demonstracoes/prumo-qa/demonstracao-sem-dados-reais.test.mjs": "8ccc1843b3465424",
     "tests/steps/unitario/frontend/sites-gerados/demonstracoes/prumo-qa/narracao-demonstracao.test.mjs": "a6ed33245e4e4a02",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/ideias-de-layout.test.mjs": "ffee290c04a7d393",
-    "tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs": "5643fb80a0fe5b42",
+    "tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs": "577ab4ce2f29f6a5",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/site-document.test.mjs": "7fac98612c42e9cd",
     "tests/steps/unitario/frontend/sites-gerados/renderizador/carga-publica-sem-repeticao.test.mjs": "62f29571c5c9fa34",
     "tests/steps/unitario/frontend/sites-gerados/renderizador/portfolio-profissional-publicado.test.mjs": "c2931d833557b770",
@@ -1809,6 +1810,40 @@
         "retries": 0,
         "mocks": 1,
         "reconsulta": false,
+        "getImplicito": 0
+      },
+      {
+        "arquivo": "tests/steps/e2e/frontend/sites-gerados/componentes/agendamento/jornada-gunzel.spec.ts",
+        "natureza": "playwright",
+        "casos": 1,
+        "assercoes": 17,
+        "linhas": 74,
+        "metodos": [
+          "GET",
+          "POST",
+          "PUT"
+        ],
+        "status": [
+          "200",
+          "202"
+        ],
+        "rotas": [
+          "/api/v1/auth/register",
+          "/api/v1/auth/register/verify",
+          "/api/v1/me/sites/rascunho"
+        ],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": true,
         "getImplicito": 0
       },
       {
@@ -5141,8 +5176,8 @@
       "/api/v1/auth/login em 27 arquivos",
       "/api/v1/auth/logout em 5 arquivos",
       "/api/v1/auth/me em 15 arquivos",
-      "/api/v1/auth/register em 54 arquivos",
-      "/api/v1/auth/register/verify em 54 arquivos",
+      "/api/v1/auth/register em 55 arquivos",
+      "/api/v1/auth/register/verify em 55 arquivos",
       "/api/v1/exemplos em 10 arquivos",
       "/api/v1/health em 6 arquivos",
       "/api/v1/me/assinatura em 10 arquivos",
@@ -5153,7 +5188,7 @@
       "/api/v1/me/sites em 19 arquivos",
       "/api/v1/me/sites/{endereco} em 7 arquivos",
       "/api/v1/me/sites/exemplo em 6 arquivos",
-      "/api/v1/me/sites/rascunho em 58 arquivos",
+      "/api/v1/me/sites/rascunho em 59 arquivos",
       "/api/v1/planos em 4 arquivos",
       "/api/v1/sites/{endereco} em 19 arquivos",
       "/api/v1/sites/{endereco}/assistant/messages em 5 arquivos",

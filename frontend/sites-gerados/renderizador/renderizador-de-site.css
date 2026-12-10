@@ -862,7 +862,7 @@ h1.site-componente--titulo { margin-block: 0; }
 /* Tabelas e listas mais leves */
 .site-componente--tabela td { padding: 12px 14px; border: 0; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
 .site-componente--tabela tr:last-child td { border-bottom: 0; }
-.site-componente--tabela td:last-child { font-weight: 700; color: var(--site-accent, currentColor); text-align: right; }
+.site-componente--tabela td:last-child { font-weight: 700; color: var(--site-accent, currentColor); text-align: right; white-space: nowrap; }
 .site-componente--lista ul { list-style: none; padding: 0; display: grid; gap: 10px; }
 .site-componente--lista li { position: relative; padding-left: 28px; margin: 0; }
 .site-componente--lista li::before { content: '✓'; position: absolute; left: 0; color: var(--site-accent, currentColor); font-weight: 800; }
