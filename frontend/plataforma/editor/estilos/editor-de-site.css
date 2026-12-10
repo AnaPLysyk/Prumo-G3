@@ -1778,7 +1778,7 @@
 .site-editor__pular { position: absolute; left: 8px; top: -48px; z-index: 50; padding: 10px 14px; border-radius: 8px; background: var(--acento); color: #fff; font-weight: 600; text-decoration: none; }
 .site-editor__pular:focus { top: 8px; outline: 2px solid #fff; outline-offset: 2px; }
 .site-editor__lateral:focus { outline: none; }
-.site-editor:not(.site-editor--ia) .site-editor__endereco-alterar { min-height: 32px; padding: 0 10px; }
+.site-editor:not(.site-editor--ia) .site-editor__endereco-alterar { min-height: 24px; padding: 0 10px; }
 .site-editor .biblioteca-movimento { min-height: 32px; padding: 4px 6px; }
 .site-editor .trilho-seta { width: 28px; flex-basis: 28px; }
 .site-editor__selecao-lote button { min-width: 32px; min-height: 32px; }
