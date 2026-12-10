@@ -3,7 +3,7 @@
 // e uma conta que já existe nunca tem a senha trocada por este script.
 //
 // Se o rascunho do site da conta está vazio, monta nele a ideia "Clássico completo" da barbearia (sem publicar),
-// para a pessoa entrar e avaliar. Com CLIENTE_SITE=gunzel (ou --site=gunzel) monta o site do Gunzel Barber; ele também
+// para a pessoa entrar e avaliar. Por padrão (ou com CLIENTE_SITE=gunzel / --site=gunzel) monta o site do Gunzel Barber; com CLIENTE_SITE=barbearia monta só a ideia genérica; ele também
 // troca um rascunho que ainda é só texto de modelo. Site que a pessoa já editou nunca é tocado.
 //
 //   DATABASE_URL_UNPOOLED=<url> CLIENTE_SENHA=<senha> npm run seed:cliente -- --email=gunzelbarber@exemplo.com --nome="Gunzel Barber"
@@ -57,7 +57,7 @@ const SENHA_MINIMA = 8
 
 export async function semearClienteEmDemonstracao(
   repositorio: RepositorioPlataforma,
-  { email, nome, senha, modelo = 'barbearia', urlDoPrototipo = URL_DO_PROTOTIPO, justificativa = 'Primeiro cliente comercial: demonstração antes da compra' }: { email: string; nome: string; senha?: string; modelo?: string; urlDoPrototipo?: string; justificativa?: string },
+  { email, nome, senha, modelo = 'gunzel', urlDoPrototipo = URL_DO_PROTOTIPO, justificativa = 'Primeiro cliente comercial: demonstração antes da compra' }: { email: string; nome: string; senha?: string; modelo?: string; urlDoPrototipo?: string; justificativa?: string },
 ): Promise<ClienteEmDemonstracao> {
   const enderecoDeEmail = email.trim().toLowerCase()
   if (!EMAIL_VALIDO.test(enderecoDeEmail)) throw new Error('Informe um e-mail válido em --email=.')
@@ -120,7 +120,8 @@ export function lerConfiguracao(argumentos: string[], ambiente: Record<string, s
   return {
     email: (valor('email') || ambiente.CLIENTE_EMAIL || '').trim(),
     nome: (valor('nome') || ambiente.CLIENTE_NOME || '').trim(),
-    modelo: (valor('site') || ambiente.CLIENTE_SITE || 'barbearia').trim().toLowerCase(),
+    // O primeiro cliente é o Gunzel Barber: sem CLIENTE_SITE vale o site dele ('barbearia' = só as ideias de layout genéricas).
+    modelo: (valor('site') || ambiente.CLIENTE_SITE || 'gunzel').trim().toLowerCase(),
   }
 }
 

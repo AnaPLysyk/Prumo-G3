@@ -45,9 +45,9 @@ test('semear sem senha ou com senha curta não cria a conta', async () => {
 })
 
 test('semear cria a conta já verificada e em demonstração comercial, e é idempotente', async () => {
-  const primeira = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', senha: SENHA })
+  const primeira = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', senha: SENHA, modelo: 'barbearia' })
   assert.deepEqual(primeira, { email: EMAIL, contaCriada: true, demonstracaoIniciada: true, siteMontado: true, prototipoCriado: false })
-  const segunda = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', senha: 'outra-senha-qualquer' })
+  const segunda = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', senha: 'outra-senha-qualquer', modelo: 'barbearia' })
   assert.deepEqual(segunda, { email: EMAIL, contaCriada: false, demonstracaoIniciada: false, siteMontado: false, prototipoCriado: false })
 
   // A senha da primeira criação continua valendo; o script nunca troca senha de conta existente.
@@ -102,10 +102,10 @@ test('iniciar demonstração por rota exige administradora e justificativa', asy
 
 test('a configuração do seed vem dos argumentos e, sem eles, das variáveis CLIENTE_*', async () => {
   const { lerConfiguracao } = await import('../../../../../backend/sites-gerados/modelos-e-exemplos/semear-cliente-demonstracao.ts')
-  assert.deepEqual(lerConfiguracao(['--email=a@b.co', '--nome=Fulano'], { CLIENTE_EMAIL: 'x@y.co', CLIENTE_NOME: 'Outro' }), { email: 'a@b.co', nome: 'Fulano', modelo: 'barbearia' })
-  assert.deepEqual(lerConfiguracao([], { CLIENTE_EMAIL: ' x@y.co ', CLIENTE_NOME: 'Outro' }), { email: 'x@y.co', nome: 'Outro', modelo: 'barbearia' })
+  assert.deepEqual(lerConfiguracao(['--email=a@b.co', '--nome=Fulano'], { CLIENTE_EMAIL: 'x@y.co', CLIENTE_NOME: 'Outro' }), { email: 'a@b.co', nome: 'Fulano', modelo: 'gunzel' })
+  assert.deepEqual(lerConfiguracao([], { CLIENTE_EMAIL: ' x@y.co ', CLIENTE_NOME: 'Outro' }), { email: 'x@y.co', nome: 'Outro', modelo: 'gunzel' })
   assert.equal(lerConfiguracao([], { CLIENTE_SITE: ' Gunzel ' }).modelo, 'gunzel')
-  assert.deepEqual(lerConfiguracao([], {}), { email: '', nome: '', modelo: 'barbearia' })
+  assert.deepEqual(lerConfiguracao([], {}), { email: '', nome: '', modelo: 'gunzel' })
 })
 
 test('com CLIENTE_SITE=gunzel o rascunho só de modelo vira o site do Gunzel, e depois de editado nunca mais é trocado', async () => {
