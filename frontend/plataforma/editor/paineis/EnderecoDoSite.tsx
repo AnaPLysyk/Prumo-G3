@@ -4,8 +4,10 @@ import { alterarEnderecoPublico, consultarEnderecoPublico, type MeuPortfolio } f
 
 interface Props {
   portfolio: MeuPortfolio
-  // O editor é remontado quando o endereço muda (key no App); por isso só liberamos a troca sem alterações pendentes.
+  // O editor é remontado quando o endereço muda (key no App); por isso as alterações pendentes são
+  // salvas como rascunho antes da troca, e nada que a pessoa escreveu se perde.
   temAlteracoesNaoSalvas: boolean
+  salvarRascunho: () => Promise<MeuPortfolio | null>
   aoAlterado: (portfolio: MeuPortfolio) => void
 }
 
@@ -17,7 +19,7 @@ interface Consulta {
 
 // Endereço público do site (/p/endereco): editar, pré-visualizar, conferir disponibilidade e trocar.
 // Os links antigos continuam funcionando como atalhos do mesmo site.
-export default function EnderecoDoSite({ portfolio, temAlteracoesNaoSalvas, aoAlterado }: Props) {
+export default function EnderecoDoSite({ portfolio, temAlteracoesNaoSalvas, salvarRascunho, aoAlterado }: Props) {
   const [texto, setTexto] = useState(portfolio.endereco)
   const [consulta, setConsulta] = useState<Consulta | null>(null)
   const [consultando, setConsultando] = useState(false)
@@ -54,7 +56,7 @@ export default function EnderecoDoSite({ portfolio, temAlteracoesNaoSalvas, aoAl
   }, [texto, portfolio.endereco])
 
   const previa = `${window.location.origin}${caminhoPublico(consulta?.endereco || texto || portfolio.endereco)}`
-  const podeAplicar = Boolean(consulta?.disponivel) && consulta?.endereco !== portfolio.endereco && !aplicando && !temAlteracoesNaoSalvas
+  const podeAplicar = Boolean(consulta?.disponivel) && consulta?.endereco !== portfolio.endereco && !aplicando
 
   async function aplicar() {
     if (!consulta?.disponivel) return
@@ -63,7 +65,13 @@ export default function EnderecoDoSite({ portfolio, temAlteracoesNaoSalvas, aoAl
     setAplicando(true)
     setErro('')
     try {
-      const novo = await alterarEnderecoPublico(portfolio, texto, portfolio.publicado)
+      let atual = portfolio
+      if (temAlteracoesNaoSalvas) {
+        const salvo = await salvarRascunho()
+        if (!salvo) { setErro('Não foi possível salvar o rascunho, então o endereço não foi trocado.'); return }
+        atual = salvo
+      }
+      const novo = await alterarEnderecoPublico(atual, texto, atual.publicado)
       sessionStorage.setItem('prumo_site_atual', novo.endereco)
       setMensagem('Endereço atualizado. Os links antigos continuam funcionando.')
       setConsulta(null)
@@ -107,7 +115,7 @@ export default function EnderecoDoSite({ portfolio, temAlteracoesNaoSalvas, aoAl
           </button>
         </div>
         <p id="endereco-do-site-previa" className="site-editor__endereco-previa">{previa}</p>
-        {temAlteracoesNaoSalvas && <p className="site-editor__endereco-aviso" role="status">Salve as alterações do site antes de trocar o endereço.</p>}
+        {temAlteracoesNaoSalvas && <p className="site-editor__endereco-aviso" role="status">Suas alterações serão salvas como rascunho ao trocar o endereço. O site publicado não muda.</p>}
         {consultando && <p className="site-editor__endereco-estado" role="status">Conferindo disponibilidade…</p>}
         {!consultando && consulta && !consulta.disponivel && consulta.problema && (
           <p className="site-editor__endereco-erro" role="alert">{consulta.problema}</p>

@@ -144,7 +144,8 @@ test('conta nova monta G3 e Açaí da Thaís do zero e os dois aparecem na galer
 
   await page.getByRole('button', { name: /Meus sites/ }).click()
   await page.getByRole('button', { name: '+ Novo site' }).click()
-  await expect(page.locator('.site-editor__endereco-atual')).toBeVisible({ timeout: 20_000 })
+  // O endereço do G3 continua na tela até o site novo abrir; esperar só "visível" gravava o Açaí no rascunho do G3.
+  await expect.poll(enderecoAtual, { timeout: 20_000 }).not.toBe(enderecoG3)
   await aplicarModeloNoEditor(page, criarSiteMvpAcai('5511999990000'))
   await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: 'salvas e publicadas' })).toBeVisible({ timeout: 20_000 })

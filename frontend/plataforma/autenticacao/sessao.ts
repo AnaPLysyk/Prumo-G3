@@ -362,6 +362,7 @@ export async function excluirMinhaConta(confirmacaoEmail: string) {
     throw new Error('Serviço indisponível neste ambiente. Tente novamente em instantes.')
   })
   if (!resposta.ok) throw new Error(await mensagemDeErro(resposta))
+  esquecerRascunhosDoAparelho()
 }
 
 export function limparSessaoLocal() {
@@ -371,11 +372,22 @@ export function limparSessaoLocal() {
   limparCacheDoPortfolio()
 }
 
+// Rascunhos e preferências do editor ficam no aparelho para a pessoa não perder o que escreveu se a conexão cair
+// ou a sessão expirar. Quando ela sai de propósito (ou apaga a conta) eles também somem: quem usar o mesmo
+// computador depois não pode ler, pelo DevTools, o que foi escrito.
+const esquecerRascunhosDoAparelho = () => {
+  for (let indice = localStorage.length - 1; indice >= 0; indice -= 1) {
+    const chave = localStorage.key(indice)
+    if (chave?.startsWith('prumo-rascunho:') || chave?.startsWith('prumo-editor-preferencias:')) localStorage.removeItem(chave)
+  }
+}
+
 export function sair() {
   const cabecalhoAtual = temSessao() ? cabecalho() : undefined
   // Sair do navegador não depende da rede: primeiro removemos token e caches locais,
   // depois tentamos revogar a sessão no servidor com o cabeçalho capturado acima.
   limparSessaoLocal()
+  esquecerRascunhosDoAparelho()
   if (!cabecalhoAtual) {
     return Promise.resolve(true)
   }

@@ -1,6 +1,13 @@
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test'
 import { existsSync, readFileSync } from 'node:fs'
 import { randomBytes } from 'node:crypto'
+import {
+  conferirAparelhoLimpoDepoisDeSair,
+  conferirArquivosPublicosSemSegredo,
+  conferirCabecalhosDeSeguranca,
+  conferirNadaSensivelNoNavegador,
+  observarRede,
+} from '../../../../../utils/autenticacao/exposicao-no-navegador'
 
 // Jornada completa de quem usa o Prumo G3 de verdade: cadastrar, sair, entrar, montar um site novo,
 // publicar, conferir como visitante e apagar a conta de teste no fim.
@@ -55,12 +62,17 @@ async function entrar(page: Page) {
   await expect(page.locator('.site-editor')).toBeVisible({ timeout: 60_000 })
 }
 
-test('a jornada inteira: cadastro, login, edição de um site novo, publicação, visitante e exclusão da conta', async ({ page, browser, request }) => {
+test('a jornada inteira: cadastro, login, edição de um site novo, publicação, visitante e exclusão da conta', async ({ page, browser, request, baseURL }) => {
+  const rede = observarRede(page)
   // 1. Visitante sem conta: as páginas abertas ao público carregam.
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeVisible({ timeout: 90_000 })
   const publico = await request.get('/api/v1/health')
   expect(publico.status()).toBe(200)
+  // Segurança do que o navegador recebe: cabeçalhos (com HSTS em https) e nenhum segredo nem mapa de código nos arquivos.
+  await conferirCabecalhosDeSeguranca(request, baseURL!)
+  await conferirArquivosPublicosSemSegredo(page, request)
+  await page.goto('/')
 
   // 2. Cadastro com confirmação por e-mail real.
   await page.getByRole('tab', { name: 'Criar conta' }).click()
@@ -79,6 +91,8 @@ test('a jornada inteira: cadastro, login, edição de um site novo, publicação
   await page.getByRole('button', { name: 'Sair' }).click()
   await expect(page.locator('.site-editor')).toHaveCount(0)
   await entrar(page)
+  // Logada: a senha não aparece em armazenamento, página nem URL, e a API não devolve campo de senha, hash ou segredo.
+  await conferirNadaSensivelNoNavegador(page, rede, senha)
 
   // 4. Edição de um site que não existe no catálogo: estrutura, textos e identidade visual próprios.
   const marca = page.locator('.site-renderer__marca > .site-editavel')
@@ -151,6 +165,13 @@ test('a jornada inteira: cadastro, login, edição de um site novo, publicação
   // 9. O rascunho sobrevive a um recarregamento do editor.
   await page.reload()
   await expect(page.locator('.site-renderer__marca > .site-editavel')).toHaveText(`${marcador} (v2)`, { timeout: 60_000 })
+
+  // Sair de propósito não deixa nada no aparelho: nem token nem o texto escrito. Depois entra de novo para a limpeza.
+  await page.getByRole('button', { name: 'Minha conta' }).click()
+  await page.getByRole('button', { name: 'Sair' }).click()
+  await expect(page.locator('.site-editor')).toHaveCount(0)
+  await conferirAparelhoLimpoDepoisDeSair(page, `${marcador} (v2)`)
+  await entrar(page)
 
   // 10. Limpeza: exclui a conta de teste e confirma que o site e o login deixaram de existir.
   await page.getByRole('button', { name: 'Minha conta' }).click()

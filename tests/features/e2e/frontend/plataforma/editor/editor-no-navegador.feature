@@ -165,6 +165,19 @@ Funcionalidade: O editor salva, publica e não perde o trabalho da pessoa
     Então o navegador faz GET em /endereco/disponibilidade e recebe 200
     E o corpo da resposta tem o campo "disponivel"
 
+  # prova: tests/steps/e2e/frontend/plataforma/editor/endereco-do-site.spec.ts :: com alterações não salvas, o endereço disponível pode ser usado e o rascunho é salvo junto
+  # por quê: com alterações não salvas o botão "Usar" ficava desabilitado mesmo com "Endereço disponível." na tela, e a pessoa não entendia
+  #   o motivo. Agora "Usar" salva o rascunho e depois troca o endereço (o editor reabre no endereço novo). O teste cria uma conta, escreve
+  #   no site, digita um endereço livre, confere que "Usar" está habilitado e que, depois da troca e de recarregar, o texto escrito continua lá.
+  # origem: defeito relatado na rodada de homologação
+
+  @e2e @frontend @CT-EDT-133
+  Cenário: Com alterações não salvas, o endereço disponível pode ser usado e o rascunho é salvo junto
+    Dado uma conta nova com o site alterado e ainda não salvo
+    Quando ela digita um endereço disponível e clica em Usar
+    Então o endereço do site muda
+    E o texto escrito antes da troca continua no rascunho depois de recarregar
+
   # prova: tests/steps/e2e/frontend/plataforma/editor/troca-de-sites.spec.ts :: trocar entre dois sites mantém preferências independentes e não faz o painel oscilar
   # prova: tests/steps/e2e/frontend/plataforma/editor/selecao-em-lote.spec.ts :: preferências da interface não são herdadas por outro site
   # por quê: cada site guarda as próprias preferências (aba, dispositivo). Ao trocar, o novo

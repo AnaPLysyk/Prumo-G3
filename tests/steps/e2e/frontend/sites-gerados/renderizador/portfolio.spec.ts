@@ -171,9 +171,11 @@ test('conta comum cria, publica e compartilha um website genérico sem herdar da
   await visitante.goto('/exemplos')
   await expect(visitante.locator('.exemplo-cartao').first()).toBeVisible()
   await expect(visitante.locator(`.exemplo-cartao[href="${enderecoDaMaria}"]`)).toHaveCount(1)
-  // A administradora aparece primeiro, mas o cartão mostra o tipo real do site, não um rótulo de equipe.
-  await expect(visitante.locator('.exemplo-cartao').first()).not.toContainText('equipe')
-  await expect(visitante.locator('.exemplo-cartao').first()).toContainText('Portfólio')
+  // Os sites da administradora aparecem primeiro, mas o cartão da Ana mostra o tipo real do site, não um rótulo de equipe.
+  // Procura pelo endereço: outro site da administradora, publicado antes por outro teste, pode vir à frente na lista.
+  const cartaoDaAna = visitante.locator('a.exemplo-cartao[href$="/ana"]')
+  await expect(cartaoDaAna).not.toContainText('equipe')
+  await expect(cartaoDaAna).toContainText('Portfólio')
 
   // Sair e entrar de novo: o editor devolve o que foi salvo.
   await page.getByRole('button', { name: 'Minha conta' }).click()

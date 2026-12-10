@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-10T13:23:52.959Z",
+  "geradoEm": "2026-12-10T13:39:08.511Z",
   "medido": {
-    "arquivos": 159,
-    "casos": 850,
-    "assercoes": 6474,
-    "linhas": 25344,
+    "arquivos": 160,
+    "casos": 852,
+    "assercoes": 6487,
+    "linhas": 25460,
     "rotasCitadas": 92,
     "caminhosRegistrados": 94,
     "operacoesRegistradas": 107,
@@ -41,10 +41,10 @@
       "linhas": 37
     },
     "playwright": {
-      "arquivos": 56,
-      "casos": 279,
-      "assercoes": 2749,
-      "linhas": 11340
+      "arquivos": 57,
+      "casos": 281,
+      "assercoes": 2762,
+      "linhas": 11456
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -95,7 +95,7 @@
     "tests/steps/e2e/backend/sites-gerados/agendamento/encaixe-piloto-local.mjs": "5dd20c0758bca8f9",
     "tests/steps/e2e/backend/sites-gerados/agendamento/encaixe-postgres-ci.mjs": "187f9470b5ee526d",
     "tests/steps/e2e/frontend/compartilhado/homologacao/homologacao.spec.ts": "969b4ea8fd49fe58",
-    "tests/steps/e2e/frontend/compartilhado/homologacao/jornada-do-publico.spec.ts": "0959c0a832b05f71",
+    "tests/steps/e2e/frontend/compartilhado/homologacao/jornada-do-publico.spec.ts": "e366f657d54ddeea",
     "tests/steps/e2e/frontend/compartilhado/visual/sistema-de-design.spec.ts": "ba85fd21a2714dc4",
     "tests/steps/e2e/frontend/plataforma/administracao/administradores.spec.ts": "7cc874e7c42876b0",
     "tests/steps/e2e/frontend/plataforma/administracao/central-administrativa.spec.ts": "a4c213445a944215",
@@ -103,6 +103,7 @@
     "tests/steps/e2e/frontend/plataforma/autenticacao/autenticacao.steps.ts": "af261b195f2ac539",
     "tests/steps/e2e/frontend/plataforma/autenticacao/barra-da-conta.steps.ts": "535a257231024738",
     "tests/steps/e2e/frontend/plataforma/autenticacao/configuracoes-da-conta.steps.ts": "a864aef3542b03ad",
+    "tests/steps/e2e/frontend/plataforma/autenticacao/exposicao-no-navegador.spec.ts": "9ca6b638f5633383",
     "tests/steps/e2e/frontend/plataforma/autenticacao/segundo-fator-administrativo.steps.ts": "fedbc56830d4640f",
     "tests/steps/e2e/frontend/plataforma/autenticacao/sessao-http.steps.ts": "85a70418542fe965",
     "tests/steps/e2e/frontend/plataforma/editor/auditoria-componentes.spec.ts": "bf5c70bde11f1b21",
@@ -113,7 +114,7 @@
     "tests/steps/e2e/frontend/plataforma/editor/colecoes-e-recursos.spec.ts": "8140c2278602f228",
     "tests/steps/e2e/frontend/plataforma/editor/editor-leve.spec.ts": "36da4d39665bb9d8",
     "tests/steps/e2e/frontend/plataforma/editor/emulador-responsivo.spec.ts": "abb74e24ed3c7f9f",
-    "tests/steps/e2e/frontend/plataforma/editor/endereco-do-site.spec.ts": "01858397e883e624",
+    "tests/steps/e2e/frontend/plataforma/editor/endereco-do-site.spec.ts": "ace89db47cd39e12",
     "tests/steps/e2e/frontend/plataforma/editor/estabilidade-do-editor.spec.ts": "eb84059e4c8407c0",
     "tests/steps/e2e/frontend/plataforma/editor/fidelidade-previa-publicacao.spec.ts": "211a24008594a282",
     "tests/steps/e2e/frontend/plataforma/editor/fluxos-da-ia.spec.ts": "296f6ad5dd8e5c75",
@@ -121,7 +122,7 @@
     "tests/steps/e2e/frontend/plataforma/editor/itens-internos-editor.spec.ts": "83e3bb5d9bb2214c",
     "tests/steps/e2e/frontend/plataforma/editor/layout-editor.spec.ts": "267bd2ce12933f06",
     "tests/steps/e2e/frontend/plataforma/editor/modelo-no-editor.ts": "f92f5775433ed393",
-    "tests/steps/e2e/frontend/plataforma/editor/prototipos-aprovados.spec.ts": "2cd555f9e6359141",
+    "tests/steps/e2e/frontend/plataforma/editor/prototipos-aprovados.spec.ts": "657136153b90d308",
     "tests/steps/e2e/frontend/plataforma/editor/rascunho-e-publicacao.spec.ts": "ed667f98733a81f6",
     "tests/steps/e2e/frontend/plataforma/editor/recursos-do-editor-para-todas-as-contas.spec.ts": "180f78471b831f37",
     "tests/steps/e2e/frontend/plataforma/editor/selecao-em-lote.spec.ts": "6925636d55619a99",
@@ -155,7 +156,7 @@
     "tests/steps/e2e/frontend/sites-gerados/monitoramento/monitoramento-navegador.spec.ts": "9391308ba82e0fd0",
     "tests/steps/e2e/frontend/sites-gerados/renderizador/geometria-do-portfolio-publicado.spec.ts": "5bb7d96e75a951df",
     "tests/steps/e2e/frontend/sites-gerados/renderizador/largura-e-rolagem-do-site.spec.ts": "9cbe602af5f1e0dc",
-    "tests/steps/e2e/frontend/sites-gerados/renderizador/portfolio.spec.ts": "97c8cb7329d5f4ad",
+    "tests/steps/e2e/frontend/sites-gerados/renderizador/portfolio.spec.ts": "82eafd58389fde54",
     "tests/steps/e2e/frontend/sites-gerados/renderizador/projeto-do-portfolio.spec.ts": "e414938d9657a265",
     "tests/steps/e2e/frontend/sites-gerados/renderizador/qualidade-site-publicado.spec.ts": "983405fe99c57b64",
     "tests/steps/integracao/compartilhado/api/platform.test.mjs": "a8f86c547fb37bff",
@@ -615,8 +616,8 @@
         "arquivo": "tests/steps/e2e/frontend/compartilhado/homologacao/jornada-do-publico.spec.ts",
         "natureza": "playwright",
         "casos": 2,
-        "assercoes": 31,
-        "linhas": 170,
+        "assercoes": 32,
+        "linhas": 191,
         "metodos": [
           "GET"
         ],
@@ -876,6 +877,29 @@
         "onlyEmTexto": 0,
         "retries": 0,
         "mocks": 7,
+        "reconsulta": false,
+        "getImplicito": 0
+      },
+      {
+        "arquivo": "tests/steps/e2e/frontend/plataforma/autenticacao/exposicao-no-navegador.spec.ts",
+        "natureza": "playwright",
+        "casos": 1,
+        "assercoes": 5,
+        "linhas": 57,
+        "metodos": [],
+        "status": [],
+        "rotas": [],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
         "reconsulta": false,
         "getImplicito": 0
       },
@@ -1177,9 +1201,9 @@
       {
         "arquivo": "tests/steps/e2e/frontend/plataforma/editor/endereco-do-site.spec.ts",
         "natureza": "playwright",
-        "casos": 1,
-        "assercoes": 4,
-        "linhas": 37,
+        "casos": 2,
+        "assercoes": 11,
+        "linhas": 72,
         "metodos": [
           "GET"
         ],
@@ -1422,7 +1446,7 @@
         "natureza": "playwright",
         "casos": 7,
         "assercoes": 33,
-        "linhas": 175,
+        "linhas": 176,
         "metodos": [],
         "status": [
           "200"
@@ -2454,7 +2478,7 @@
         "natureza": "playwright",
         "casos": 21,
         "assercoes": 121,
-        "linhas": 442,
+        "linhas": 444,
         "metodos": [
           "GET",
           "POST"

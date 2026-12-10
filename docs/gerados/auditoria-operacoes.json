@@ -261,7 +261,8 @@
         "tests/steps/e2e/frontend/plataforma/editor/editor-leve.spec.ts",
         "tests/steps/e2e/frontend/plataforma/editor/importacao-de-imagens.spec.ts",
         "tests/steps/integracao/compartilhado/api/platform.test.mjs",
-        "tests/steps/unitario/backend/plataforma/autenticacao/auth-envio.test.mjs"
+        "tests/steps/unitario/backend/plataforma/autenticacao/auth-envio.test.mjs",
+        "tests/utils/autenticacao/exposicao-no-navegador.ts"
       ],
       "documentos": [
         "docs/API_ENDPOINTS.md"

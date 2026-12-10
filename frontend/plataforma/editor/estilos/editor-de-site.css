@@ -1773,3 +1773,14 @@
 .site-editor .aparencia .cor[data-valor]::after{content:attr(data-valor);align-self:start;font:.66rem ui-monospace,Consolas,monospace;text-transform:uppercase;color:var(--suave)}
 .site-editor .aparencia .cores--amostras{display:flex;flex-wrap:wrap;gap:8px}
 .site-editor .aparencia .cores--amostras .camada-amostra-cor{width:32px;height:32px;border-radius:8px;flex:none}
+
+/* Acessibilidade do editor: atalho de teclado, alvos de toque e contraste da barra de seleção. */
+.site-editor__pular { position: absolute; left: 8px; top: -48px; z-index: 50; padding: 10px 14px; border-radius: 8px; background: var(--acento); color: #fff; font-weight: 600; text-decoration: none; }
+.site-editor__pular:focus { top: 8px; outline: 2px solid #fff; outline-offset: 2px; }
+.site-editor__lateral:focus { outline: none; }
+.site-editor:not(.site-editor--ia) .site-editor__endereco-alterar { min-height: 32px; padding: 0 10px; }
+.site-editor .biblioteca-movimento { min-height: 32px; padding: 4px 6px; }
+.site-editor .trilho-seta { width: 28px; flex-basis: 28px; }
+.site-editor__selecao-lote button { min-width: 32px; min-height: 32px; }
+.site-editor__selecao-lote button:disabled { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .site-editor *, .site-editor *::before, .site-editor *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; } }

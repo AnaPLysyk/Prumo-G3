@@ -1009,7 +1009,8 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
   }
 
   // Salvar grava só o rascunho; Publicar grava e também atualiza o site que os visitantes veem.
-  async function gravar(publicar: boolean, automatico = false) {
+  // Devolve o site salvo, ou null quando não foi possível salvar (quem chama decide o que fazer).
+  async function gravar(publicar: boolean, automatico = false): Promise<MeuPortfolio | null> {
     setSalvando(true)
     setErro('')
     if (!automatico) setMensagem('')
@@ -1025,9 +1026,10 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
         : publicar
           ? `Alterações salvas e publicadas.${temConteudoProprio ? '' : ' Atenção: o site ainda não tem conteúdo próprio, então a página pública aparece vazia. Escreva ou importe algo nos elementos de exemplo.'}`
           : 'Rascunho salvo. O site publicado não mudou.')
+      return atualizado
     } catch (falha) {
-      if (falha instanceof AssinaturaNecessariaError) return await salvarRascunhoEOferecerPlano()
-      if (falha instanceof ContaSuspensaError) return await salvarRascunhoDeContaSuspensa(falha.message)
+      if (falha instanceof AssinaturaNecessariaError) { await salvarRascunhoEOferecerPlano(); return null }
+      if (falha instanceof ContaSuspensaError) { await salvarRascunhoDeContaSuspensa(falha.message); return null }
       if (falha instanceof ServicoIndisponivelError) {
         // Grava a cópia local agora, sem esperar o temporizador: a mensagem abaixo só é verdade se ela existir.
         guardarRascunho(portfolio.endereco, portfolio.revisao, JSON.stringify(site))
@@ -1036,10 +1038,11 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
         setErro(publicar
           ? 'O serviço está temporariamente indisponível, então nada foi publicado. Suas alterações estão guardadas neste aparelho e o rascunho será salvo assim que a conexão voltar; depois clique em Publicar.'
           : 'O serviço está temporariamente indisponível. Suas alterações estão guardadas neste aparelho e a tela tentará salvar de novo sozinha.')
-        return
+        return null
       }
-      if (falha instanceof ConflitoDeRevisaoError) return await tratarConflito()
+      if (falha instanceof ConflitoDeRevisaoError) { await tratarConflito(); return null }
       setErro(falha instanceof Error ? falha.message : 'Não foi possível salvar as alterações.')
+      return null
     } finally {
       setSalvando(false)
     }
@@ -1193,6 +1196,8 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
   />
   return (
     <main className={`site-editor site-editor--${dispositivo}${aba === 'ia' ? ' site-editor--ia' : ''}${previsualizandoPublicacao ? ' site-editor--previsualizacao' : ''}`} data-modo-compacto={modoCompacto} data-tema={tema} data-lateral={lateralRecolhida && aba !== 'ia' ? 'recolhida' : 'aberta'} style={{'--largura-lateral':larguraLateral+'px',} as CSSProperties}>
+      {/* Sem este atalho, quem usa só o teclado passa por todos os links da prévia antes de chegar ao painel. */}
+      {aba !== 'ia' && !previsualizandoPublicacao && <a className="site-editor__pular" href="#painel-de-edicao" onClick={(evento) => { evento.preventDefault(); document.getElementById('painel-de-edicao')?.focus() }}>Ir para o painel de edição</a>}
       {aba !== 'ia' && !previsualizandoPublicacao && (
         <nav className="site-editor__modo-compacto" aria-label="Espaço de trabalho">
           <button type="button" aria-pressed={modoCompacto === 'edicao' && !lateralRecolhida} onClick={() => escolherModoCompacto('edicao')}>Editar</button>
@@ -1250,7 +1255,7 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
         onDoubleClick={recolherLateral}
         onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();ajustarLateral(larguraLateral+(e.key==='ArrowLeft'?20:-20))}else if(e.key==='Enter'){e.preventDefault();recolherLateral()}}}
         title="Arraste para redimensionar; clique duplo para recolher"><span aria-hidden="true">‹›</span></div>}
-      <aside className="site-editor__lateral" aria-label="Área de edição">
+      <aside id="painel-de-edicao" tabIndex={-1} className="site-editor__lateral" aria-label="Área de edição">
         <header className="site-editor__cabecalho">
           <MarcaPrumo compacta />
           <div>
@@ -1266,7 +1271,7 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
           </div>
         </header>
 
-        <EnderecoDoSite portfolio={portfolio} temAlteracoesNaoSalvas={alterado} aoAlterado={aoSalvar} />
+        <EnderecoDoSite portfolio={portfolio} temAlteracoesNaoSalvas={alterado} salvarRascunho={() => gravar(false)} aoAlterado={aoSalvar} />
 
         <nav className="site-editor__abas" aria-label="Áreas do editor">
           {(['conteudo', 'aparencia', 'ia'] as const).map((item) => (
