@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-10T14:22:34.472Z",
+  "geradoEm": "2026-12-10T15:42:45.600Z",
   "medido": {
     "arquivos": 160,
     "casos": 852,
@@ -105,7 +105,7 @@
     "tests/steps/e2e/frontend/plataforma/autenticacao/configuracoes-da-conta.steps.ts": "a864aef3542b03ad",
     "tests/steps/e2e/frontend/plataforma/autenticacao/exposicao-no-navegador.spec.ts": "9ca6b638f5633383",
     "tests/steps/e2e/frontend/plataforma/autenticacao/segundo-fator-administrativo.steps.ts": "fedbc56830d4640f",
-    "tests/steps/e2e/frontend/plataforma/autenticacao/sessao-http.steps.ts": "fb987c91e4f4cd71",
+    "tests/steps/e2e/frontend/plataforma/autenticacao/sessao-http.steps.ts": "23bb1e9499b8fcc5",
     "tests/steps/e2e/frontend/plataforma/editor/auditoria-componentes.spec.ts": "bf5c70bde11f1b21",
     "tests/steps/e2e/frontend/plataforma/editor/biblioteca-entre-projetos.spec.ts": "7e70c373f4050eff",
     "tests/steps/e2e/frontend/plataforma/editor/busca-global.spec.ts": "0709dec521fe1f5d",

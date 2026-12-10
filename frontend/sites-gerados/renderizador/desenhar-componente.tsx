@@ -1,5 +1,5 @@
 import AgendaReal from '../componentes/agendamento/AgendaReal'
-import type { CSSProperties, FormEvent, MouseEvent, ReactNode } from 'react'
+import type { CSSProperties, FormEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { marcaComPadraoDaG3 } from '../../compartilhado/visual/marca-fragmentavel'
 import JornadaDeMissoes from '../componentes/missoes/JornadaDeMissoes'
 import Cena3D from '../componentes/efeitos-visuais/Cena3D'
@@ -146,6 +146,16 @@ export function renderizarComponente({
     aoSelecionar?.()
   }
 
+  // Enter ou Espaço no próprio bloco seleciona, como o clique. Só vale com o foco no bloco: dentro de um
+  // texto editável a tecla pertence ao texto (Enter quebra linha), então ela não pode selecionar nada.
+  function selecionarPorTeclado(evento: KeyboardEvent<HTMLElement>) {
+    if (!modoEdicao || evento.target !== evento.currentTarget) return
+    if (evento.key !== 'Enter' && evento.key !== ' ') return
+    evento.preventDefault()
+    evento.stopPropagation()
+    aoSelecionar?.()
+  }
+
   if (componente.tipo === 'cardapio') {
     if (!componente.cardapio) return null
     return (
@@ -178,30 +188,30 @@ export function renderizarComponente({
   if (componente.tipo === 'fluxo') {
     // O fluxo configurado é desenhado na camada da página; somente o vazio ocupa espaço no editor.
     if (!modoEdicao || (media && fluxoNormalizado(componente.fluxo).ativo)) return null
-    return <div className={`${classe} site-midia-vazia`} role="img" aria-label="Movimento contínuo" onClick={selecionar}>{media ? <img src={media} alt="" style={{ maxHeight: 220 }} /> : null}<p>Movimento contínuo: aparece atrás de toda a página no site publicado.</p></div>
+    return <div className={`${classe} site-midia-vazia`} role="img" aria-label="Movimento contínuo" onClick={selecionar} onKeyDown={selecionarPorTeclado}>{media ? <img src={media} alt="" style={{ maxHeight: 220 }} /> : null}<p>Movimento contínuo: aparece atrás de toda a página no site publicado.</p></div>
   }
-  if (componente.tipo === 'divisor') return <hr className={classe} style={estilo} onClick={selecionar} />
+  if (componente.tipo === 'divisor') return <hr className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado} />
   if (componente.tipo === 'titulo') {
     // Uma página tem um único h1: o título de abertura. Os demais títulos são h2.
     const Nivel = tituloPrincipal ? 'h1' : 'h2'
     const linhasDoTitulo = componente.titulo.split('\n')
     if (destacaUltimaLinha(componente) && linhasDoTitulo.length > 1) {
-      return <Nivel className={classe} style={estilo} data-destaque-ultima-linha="1" onClick={selecionar}><span className="site-titulo-formatado" aria-hidden={modoEdicao ? true : undefined}>{linhasDoTitulo.slice(0, -1).map((linha, posicao) => <span key={posicao}>{linha}</span>)}<em>{linhasDoTitulo[linhasDoTitulo.length - 1]}</em></span>{modoEdicao && <Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Escreva o título" bloco multilinha />}</Nivel>
+      return <Nivel className={classe} style={estilo} data-destaque-ultima-linha="1" onClick={selecionar} onKeyDown={selecionarPorTeclado}><span className="site-titulo-formatado" aria-hidden={modoEdicao ? true : undefined}>{linhasDoTitulo.slice(0, -1).map((linha, posicao) => <span key={posicao}>{linha}</span>)}<em>{linhasDoTitulo[linhasDoTitulo.length - 1]}</em></span>{modoEdicao && <Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Escreva o título" bloco multilinha />}</Nivel>
     }
-    return <Nivel className={classe} style={estilo} onClick={selecionar}><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Escreva o título" bloco /></Nivel>
+    return <Nivel className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Escreva o título" bloco /></Nivel>
   }
-  if (componente.tipo === 'texto') return <p className={classe} style={estilo} onClick={selecionar}><Editavel valor={componente.texto} aoConfirmar={editar('texto')} placeholder="Clique para escrever" multilinha bloco /></p>
+  if (componente.tipo === 'texto') return <p className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}><Editavel valor={componente.texto} aoConfirmar={editar('texto')} placeholder="Clique para escrever" multilinha bloco /></p>
   if (componente.tipo === 'imagem' || componente.tipo === 'gif') {
     if (!media && !modoEdicao) return null
     return media
-      ? <figure className={classe} style={estilo} onClick={selecionar}><div className="site-foto-quadro"><img src={media} alt={textoAlternativo(componente)} loading="lazy" /></div><figcaption><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Legenda" /></figcaption></figure>
-      : <div className={`${classe} site-midia-vazia`} role="img" aria-label="Imagem ainda não configurada" data-vazio-imagem="1" onClick={selecionar}>Clique para adicionar imagem</div>
+      ? <figure className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}><div className="site-foto-quadro"><img src={media} alt={textoAlternativo(componente)} loading="lazy" /></div><figcaption><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Legenda" /></figcaption></figure>
+      : <div className={`${classe} site-midia-vazia`} role="img" aria-label="Imagem ainda não configurada" data-vazio-imagem="1" onClick={selecionar} onKeyDown={selecionarPorTeclado}>Clique para adicionar imagem</div>
   }
   if (componente.tipo === 'marca-animada') {
     if (!media && !modoEdicao) return null
-    if (!media) return <div className={`${classe} site-midia-vazia`} role="img" aria-label="Logotipo ainda não configurado" data-vazio-imagem="1" onClick={selecionar}>Clique para adicionar o logotipo</div>
+    if (!media) return <div className={`${classe} site-midia-vazia`} role="img" aria-label="Logotipo ainda não configurado" data-vazio-imagem="1" onClick={selecionar} onKeyDown={selecionarPorTeclado}>Clique para adicionar o logotipo</div>
     // Editor e publicação compartilham a mesma animação; apenas a seleção é exclusiva da edição.
-    return <div className={classe} style={estilo} onClick={selecionar}><MarcaAnimada url={media} nome={titulo || 'Logotipo'} config={marcaComPadraoDaG3(componente.marca, secaoId)} semMovimento={aparencia.movimento === 'nenhum'} controlesFora={componente.marca?.controlesFora ?? secaoId === 'g3-abertura'} /></div>
+    return <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}><MarcaAnimada url={media} nome={titulo || 'Logotipo'} config={marcaComPadraoDaG3(componente.marca, secaoId)} semMovimento={aparencia.movimento === 'nenhum'} controlesFora={componente.marca?.controlesFora ?? secaoId === 'g3-abertura'} /></div>
   }
   if (componente.tipo === 'galeria' || componente.tipo === 'carrossel') {
     // Cada foto lembra de onde veio (mídia principal ou item da lista) para trocar ou remover a certa.
@@ -211,7 +221,7 @@ export function renderizarComponente({
     ]
     if (!fotos.length && !modoEdicao) return null
     return (
-      <div className={classe} style={estilo} aria-label={titulo || 'Galeria de imagens'} onClick={selecionar}>
+      <div className={classe} style={estilo} aria-label={titulo || 'Galeria de imagens'} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
         {fotos.map((foto, index) => (
           <figure key={`${index}-${foto.url.slice(-24)}`} data-item-edicao={modoEdicao ? foto.indice : undefined}>
             <div className="site-foto-quadro"><img src={foto.url} alt={componente.decorativa ? '' : `${componente.alt || titulo || 'Imagem'} ${index + 1}`} loading="lazy" /></div>
@@ -230,13 +240,13 @@ export function renderizarComponente({
   if (componente.tipo === 'video') {
     if (!media && !modoEdicao) return null
     return media
-      ? <video className={classe} style={estilo} src={media} controls preload="metadata" onClick={selecionar}>{titulo}</video>
-      : <div className={`${classe} site-midia-vazia`} onClick={selecionar}>Adicionar vídeo</div>
+      ? <video className={classe} style={estilo} src={media} controls preload="metadata" onClick={selecionar} onKeyDown={selecionarPorTeclado}>{titulo}</video>
+      : <div className={`${classe} site-midia-vazia`} onClick={selecionar} onKeyDown={selecionarPorTeclado}>Adicionar vídeo</div>
   }
   if (componente.tipo === 'tabela') {
     if (!linhas.length && !titulo && !modoEdicao) return null
     return (
-      <div className={classe} style={estilo} onClick={selecionar}>
+      <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
         {(titulo || modoEdicao) && <h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Título da tabela" /></h3>}
         <table>
           <tbody>{linhas.length === 0
@@ -257,7 +267,7 @@ export function renderizarComponente({
     if (!produtos.length && componente.preco) produtos.push({ indice: -1, partes: [titulo, componente.preco, texto] })
     if (!produtos.length && !titulo && !modoEdicao) return null
     return (
-      <div className={classe} style={estilo} onClick={selecionar}>
+      <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
         {(titulo || modoEdicao) && <h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Título do catálogo" /></h3>}
         <div className="site-catalogo" style={colunasParaItens(produtos.length)}>
           {(produtos.length ? produtos : modoEdicao ? [{ indice: -1, partes: ['Produto', 'Preço', 'Descrição'] }] : []).map((produto, posicao) => {
@@ -278,7 +288,7 @@ export function renderizarComponente({
   if (componente.tipo === 'grafico') {
     if (!itens.length && !titulo && !modoEdicao) return null
     return (
-      <figure className={`${classe} site-grafico`} style={estilo} aria-label={titulo || 'Gráfico'} onClick={selecionar}>
+      <figure className={`${classe} site-grafico`} style={estilo} aria-label={titulo || 'Gráfico'} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
         {titulo && <figcaption>{titulo}</figcaption>}
         {(linhas.filter(l=>l.texto.trim()).length ? linhas.filter(l=>l.texto.trim()) : modoEdicao ? [{texto:'Exemplo | 50',indice:-1}] : []).map(({texto:linha,indice}) => {
           const [rotulo, valorTexto] = linha.split('|').map((parte) => parte.trim())
@@ -292,7 +302,7 @@ export function renderizarComponente({
   }
   if (componente.tipo === 'linha-do-tempo') {
     if (!linhas.length && !titulo && !modoEdicao) return null
-    return <div className={classe} style={estilo} onClick={selecionar}>
+    return <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
       {(titulo || modoEdicao) && <h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Título" /></h3>}
       <ol className="site-timeline">{linhas.length === 0
         ? modoEdicao ? <li>Use “Itens” no painel para adicionar marcos</li> : null
@@ -303,7 +313,7 @@ export function renderizarComponente({
     if (!linhas.length && !titulo && !modoEdicao && !blocoDeFilhos) return null
     const vazio = <p className="site-renderer__vazio">Use “Itens” no painel para adicionar itens</p>
     return (
-      <div className={classe} style={estilo} onClick={selecionar}>
+      <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
         {(titulo || modoEdicao) && <h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Título" /></h3>}
         {linhas.length === 0 ? modoEdicao && !blocoDeFilhos ? vazio : null : componente.tipo === 'lista'
           ? <ul>{linhas.map((linha) => <li key={linha.indice} data-item-edicao={modoEdicao ? linha.indice : undefined}><Editavel valor={linha.texto} aoConfirmar={editar('item', linha.indice)} placeholder="Item" /></li>)}</ul>
@@ -315,14 +325,14 @@ export function renderizarComponente({
   if (componente.tipo === 'preco') {
     if (!componente.preco && !texto && !modoEdicao) return null
     return (
-      <div className={classe} style={estilo} onClick={selecionar}>
+      <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
         <h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Nome do plano" /></h3>
         <strong>{modoEdicao ? <Editavel valor={componente.preco} aoConfirmar={editar('preco')} placeholder="R$ 0,00" /> : (componente.preco || texto)}</strong>
       </div>
     )
   }
-  if(componente.tipo==='formulario'&&componente.agendamento?.demonstrativo===false)return <div className={classe} style={estilo} onClick={selecionar}><h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Agendamento"/></h3><AgendaReal config={componente.agendamento} endereco={enderecoPublico} edicao={modoEdicao}/></div>
-  if(componente.tipo==='formulario'&&componente.agendamento?.demonstrativo===true)return <div className={classe} style={estilo} onClick={selecionar}><h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Agendamento"/></h3>{texto&&<p><Editavel valor={componente.texto} aoConfirmar={editar('texto')} placeholder="Descrição"/></p>}<AgendaDemo config={componente.agendamento} id={(enderecoPublico||'previa')+':'+componente.id} edicao={modoEdicao}/></div>
+  if(componente.tipo==='formulario'&&componente.agendamento?.demonstrativo===false)return <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}><h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Agendamento"/></h3><AgendaReal config={componente.agendamento} endereco={enderecoPublico} edicao={modoEdicao}/></div>
+  if(componente.tipo==='formulario'&&componente.agendamento?.demonstrativo===true)return <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}><h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Agendamento"/></h3>{texto&&<p><Editavel valor={componente.texto} aoConfirmar={editar('texto')} placeholder="Descrição"/></p>}<AgendaDemo config={componente.agendamento} id={(enderecoPublico||'previa')+':'+componente.id} edicao={modoEdicao}/></div>
   if (componente.tipo === 'formulario') {
     const campos = linhas.filter(l=>l.texto.trim()).length ? linhas.filter(l=>l.texto.trim()) : ['Nome', 'E-mail', 'Mensagem'].map((texto,indice)=>({texto,indice:-1-indice}))
     const nomeDoCampo = (campo:string,indice:number)=>campos.filter(c=>c.texto===campo).length>1?campo+'-'+indice:campo
@@ -342,7 +352,7 @@ export function renderizarComponente({
       window.location.href = `${link}${separador}subject=${encodeURIComponent(titulo || 'Contato pelo site')}&body=${encodeURIComponent(corpo)}`
     }
     return (
-      <form className={`${classe} site-formulario`} style={estilo} onClick={selecionar} onSubmit={enviarFormulario}>
+      <form className={`${classe} site-formulario`} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado} onSubmit={enviarFormulario}>
         {(titulo || modoEdicao) && <h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Título do formulário" /></h3>}
         {campos.map(({texto:campo,indice}) => <label key={indice} data-item-edicao={modoEdicao&&indice>=0?indice:undefined}>{campo}
           {campo.toLowerCase().includes('mensagem')
@@ -362,7 +372,7 @@ export function renderizarComponente({
     if (!modoEdicao && !texto && !titulo) return null
     const nota = Math.max(0, Math.min(5, Math.round(Number(componente.nota ?? 0))))
     return (
-      <figure className={classe} style={estilo} onClick={selecionar}>
+      <figure className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
         {media
           ? <img className="site-depoimento__foto" src={media} alt={componente.decorativa ? '' : (componente.alt?.trim() || `Foto de ${titulo}`)} loading="lazy" />
           : <span className="site-avatar" aria-hidden="true" data-vazio-imagem={modoEdicao ? '1' : undefined} title={modoEdicao ? 'Clique para adicionar a foto' : undefined}>{iniciais(titulo)}</span>}
@@ -378,7 +388,7 @@ export function renderizarComponente({
   if (componente.tipo === 'equipe') {
     if (!linhas.length && !titulo && !modoEdicao) return null
     return (
-      <div className={classe} style={estilo} onClick={selecionar}>
+      <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
         {(titulo || modoEdicao) && <h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Título" /></h3>}
         <ul className="site-equipe">
           {linhas.map((linha) => {
@@ -390,7 +400,7 @@ export function renderizarComponente({
                 {fotoSegura ? <img src={fotoSegura} alt={`Foto de ${nome}`} loading="lazy" /> : <span className="site-avatar" aria-hidden="true">{iniciais(nome)}</span>}
                 <strong><Editavel valor={nome} aoConfirmar={editarCelula(linha.indice, 0)} placeholder="Nome" /></strong>
                 <span><Editavel valor={funcao} aoConfirmar={editarCelula(linha.indice, 1)} placeholder="Função" /></span>
-                {perfil && <a href={modoEdicao ? undefined : perfil} target="_blank" rel="noopener noreferrer" onClick={selecionar}>Perfil</a>}
+                {perfil && <a href={modoEdicao ? undefined : perfil} target="_blank" rel="noopener noreferrer" onClick={selecionar} onKeyDown={selecionarPorTeclado}>Perfil</a>}
               </li>
             )
           })}
@@ -404,11 +414,11 @@ export function renderizarComponente({
     const destino = link.startsWith('https://') ? link
       : texto ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(texto)}` : ''
     return (
-      <div className={classe} style={estilo} onClick={selecionar}>
+      <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
         <h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Nome do local" /></h3>
         <p className="site-mapa__endereco"><span aria-hidden="true">📍</span> <Editavel valor={componente.texto} aoConfirmar={editar('texto')} placeholder="Endereço" multilinha bloco /></p>
         {(componente.subtitulo || modoEdicao) && <p className="site-mapa__horarios"><span aria-hidden="true">🕒</span> <Editavel valor={componente.subtitulo ?? ''} aoConfirmar={editar('subtitulo')} placeholder="Horários de atendimento" /></p>}
-        {destino && <a className="site-mapa__botao" href={modoEdicao ? undefined : destino} target="_blank" rel="noopener noreferrer" onClick={selecionar}>Como chegar</a>}
+        {destino && <a className="site-mapa__botao" href={modoEdicao ? undefined : destino} target="_blank" rel="noopener noreferrer" onClick={selecionar} onKeyDown={selecionarPorTeclado}>Como chegar</a>}
       </div>
     )
   }
@@ -416,7 +426,7 @@ export function renderizarComponente({
     const destino = link || linkPadrao
     if (!modoEdicao && !(titulo && destino)) return null
     return (
-      <aside className={`${classe}${modoEdicao ? '' : ' site-cta-fixo--publicado'}`} style={estilo} onClick={selecionar} aria-label="Chamada fixa">
+      <aside className={`${classe}${modoEdicao ? '' : ' site-cta-fixo--publicado'}`} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado} aria-label="Chamada fixa">
         {(texto || modoEdicao) && <p><Editavel valor={componente.texto} aoConfirmar={editar('texto')} placeholder="Frase de apoio" /></p>}
         {modoEdicao
           ? <span className="site-cta-fixo__botao"><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Texto do botão" /></span>
@@ -428,7 +438,7 @@ export function renderizarComponente({
   if (componente.tipo === 'planos') {
     if (!linhas.length && !titulo && !modoEdicao) return null
     return (
-      <div className={classe} style={estilo} onClick={selecionar}>
+      <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
         {(titulo || modoEdicao) && <h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Título" /></h3>}
         <div className="site-planos">
           {linhas.map((linha) => {
@@ -450,19 +460,19 @@ export function renderizarComponente({
   }
   if(componente.tipo==='cena-3d'&&['frente','atras'].includes(componente.cena3d?.passarela?.video?.textoCamada??'')){
     const v=componente.cena3d!.passarela!.video!,fundo=componente.cena3d!.passarela!.fundo
-    return <figure className={classe+' site-vitrine-camadas'} data-texto-camada={v.textoCamada} data-composicao-cinematografica={v.composicaoCinematografica?'sim':undefined} data-revelar-marca={v.revelarMarcaNoFim&&v.reproduzirUmaVez?'sim':undefined} data-vitrine-edicao={modoEdicao?'sim':undefined} style={{...estilo,background:v.fundoTransparente?'transparent':fundo}} onClick={selecionar}>
+    return <figure className={classe+' site-vitrine-camadas'} data-texto-camada={v.textoCamada} data-composicao-cinematografica={v.composicaoCinematografica?'sim':undefined} data-revelar-marca={v.revelarMarcaNoFim&&v.reproduzirUmaVez?'sim':undefined} data-vitrine-edicao={modoEdicao?'sim':undefined} style={{...estilo,background:v.fundoTransparente?'transparent':fundo}} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
       <div className="site-vitrine-camadas__video"><Cena3D config={componente.cena3d} modoEdicao={modoEdicao} semMovimento={aparencia.movimento==='nenhum'} aoSelecionarObjeto={aoSelecionarObjeto3D}/></div>
       <div className="site-vitrine-camadas__texto">{(titulo||modoEdicao)&&<figcaption><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Titulo da vitrine"/></figcaption>}{(texto||modoEdicao)&&<p><Editavel valor={componente.texto} aoConfirmar={editar('texto')} placeholder="Legenda da vitrine"/></p>}</div>
     </figure>
   }
-  if(componente.tipo==='cena-3d')return <figure className={classe} style={estilo} onClick={selecionar}>
+  if(componente.tipo==='cena-3d')return <figure className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
     <Cena3D config={componente.cena3d} modoEdicao={modoEdicao} semMovimento={aparencia.movimento==='nenhum'} aoSelecionarObjeto={aoSelecionarObjeto3D}/>
     {(titulo||modoEdicao)&&<figcaption><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Título da cena"/></figcaption>}
     {(texto||modoEdicao)&&<p><Editavel valor={componente.texto} aoConfirmar={editar('texto')} placeholder="Legenda da cena"/></p>}
   </figure>
   if (componente.tipo === 'missoes') {
     return (
-      <div className={classe} style={estilo} onClick={selecionar}>
+      <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
         {(titulo || modoEdicao) && <h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Título da jornada" /></h3>}
         {(texto || modoEdicao) && <p><Editavel valor={componente.texto} aoConfirmar={editar('texto')} placeholder="Instruções" multilinha /></p>}
         {modoEdicao ? <ul className="site-missoes__lista">{linhas.map(l=>{
@@ -475,7 +485,7 @@ export function renderizarComponente({
   if (componente.tipo === 'faq') {
     if (!linhas.length && !titulo && !modoEdicao) return null
     return (
-      <div className={classe} style={estilo} onClick={selecionar}>
+      <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
         {(titulo || modoEdicao) && <h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Título" /></h3>}
         <div className="site-faq">
           {linhas.map((linha) => {
@@ -492,7 +502,7 @@ export function renderizarComponente({
   if (componente.tipo === 'indicadores') {
     if (!linhas.length && !titulo && !modoEdicao) return null
     return (
-      <div className={classe} style={estilo} onClick={selecionar}>
+      <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
         {(titulo || modoEdicao) && <h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Título" /></h3>}
         <ul className="site-indicadores">
           {linhas.map((linha) => {
@@ -507,19 +517,19 @@ export function renderizarComponente({
     const label = titulo || texto || 'Saiba mais'
     // Na edição o rótulo é digitável; por isso o botão vira um bloco simples, sem href nem submit.
     if (modoEdicao) {
-      return <div className={classe} style={estilo} onClick={selecionar}><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Texto do botão" /></div>
+      return <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Texto do botão" /></div>
     }
     if (link) {
       // Contato do portfólio: rótulo à esquerda, handle do endereço à direita (como no site aprovado).
       if (componente.tipo === 'link' && estiloDaSecao?.apresentacao === 'contato-de-portfolio') {
-        return <a className={classe} style={estilo} href={link} target={link.startsWith('http') ? '_blank' : undefined} rel="noreferrer" onClick={selecionar}><strong>{label}</strong><span>{alcanceDoLink(link)} ↗</span></a>
+        return <a className={classe} style={estilo} href={link} target={link.startsWith('http') ? '_blank' : undefined} rel="noreferrer" onClick={selecionar} onKeyDown={selecionarPorTeclado}><strong>{label}</strong><span>{alcanceDoLink(link)} ↗</span></a>
       }
-      return <a className={classe} style={estilo} href={modoEdicao ? undefined : link} target={/^https?:/i.test(link) ? "_blank" : undefined} rel="noopener noreferrer" onClick={selecionar}>{label}</a>
+      return <a className={classe} style={estilo} href={modoEdicao ? undefined : link} target={/^https?:/i.test(link) ? "_blank" : undefined} rel="noopener noreferrer" onClick={selecionar} onKeyDown={selecionarPorTeclado}>{label}</a>
     }
-    return <button className={classe} style={estilo} type="button" onClick={selecionar}>{label}</button>
+    return <button className={classe} style={estilo} type="button" onClick={selecionar} onKeyDown={selecionarPorTeclado}>{label}</button>
   }
   if (componente.tipo === 'icone' || componente.tipo === 'forma') {
-    return <div className={classe} style={estilo} onClick={selecionar}><span aria-hidden={modoEdicao ? undefined : 'true'}>{modoEdicao ? <Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="◇" /> : (titulo || '◇')}</span>{(texto || modoEdicao) && <p><Editavel valor={componente.texto} aoConfirmar={editar('texto')} placeholder="Legenda" multilinha /></p>}</div>
+    return <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}><span aria-hidden={modoEdicao ? undefined : 'true'}>{modoEdicao ? <Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="◇" /> : (titulo || '◇')}</span>{(texto || modoEdicao) && <p><Editavel valor={componente.texto} aoConfirmar={editar('texto')} placeholder="Legenda" multilinha /></p>}</div>
   }
 
   // Portfólio aprovado: repositórios e trajetória abrem e fecham no site publicado (na edição
@@ -606,11 +616,11 @@ export function renderizarComponente({
         ? <SituacaoDoProjeto valor={componente.preco} aoConfirmar={editar('preco')} />
         : (componente.preco || (modoEdicao && componente.tipo === 'produto')) && <strong><Editavel valor={componente.preco} aoConfirmar={editar('preco')} placeholder="R$ 0,00" /></strong>}
       {linhas.length > 0 && <ul>{linhas.map((linha) => <li key={linha.indice} data-item-edicao={modoEdicao ? linha.indice : undefined}><Editavel valor={linha.texto} aoConfirmar={editar('item', linha.indice)} placeholder="Item" /></li>)}</ul>}
-      {link && <a href={modoEdicao ? undefined : link} onClick={selecionar}>Ver mais</a>}
+      {link && <a href={modoEdicao ? undefined : link} onClick={selecionar} onKeyDown={selecionarPorTeclado}>Ver mais</a>}
     </>
   )
   return (
-    <article className={classe} style={estilo} onClick={selecionar}>
+    <article className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
       {media
         ? componente.subtitulo?.trim()
           ? <figure className="site-produto__midia"><img src={media} alt={textoAlternativo(componente)} loading="lazy" /><figcaption><Editavel valor={componente.subtitulo} aoConfirmar={editar('subtitulo')} placeholder="Legenda da imagem" /></figcaption></figure>
