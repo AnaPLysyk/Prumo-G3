@@ -8,7 +8,7 @@ Funcionalidade: Migrations do banco PostgreSQL conferidas contra o inventário
   # Cenários: 3 (identificados como CT-BAN-NNN; cada um lista em "# prova:" o teste que o executa)
   # Origem desta feature: dividida do documento banco.feature por tipo de teste e camada
   Como mantenedora da plataforma
-  Quero provar que as 37 migrations criam exatamente o schema que o inventário descreve e que as regras do banco funcionam de verdade
+  Quero provar que as migrations criam exatamente o schema que o inventário descreve e que as regras do banco funcionam de verdade
   Para que a troca da memória pelo PostgreSQL/Neon não esconda tabela, índice ou regra faltando
 
   # O que este módulo faz
@@ -27,9 +27,9 @@ Funcionalidade: Migrations do banco PostgreSQL conferidas contra o inventário
   # Por isso NÃO é executado em máquina de desenvolvimento nem por "npm test".
 
   @e2e @backend @CT-BAN-001 @CT-BAN-002
-  Cenário: As 37 migrations se aplicam, são repetíveis e o catálogo real bate com o inventário
+  Cenário: As migrations se aplicam, são repetíveis e o catálogo real bate com o inventário
     # prova: tests/steps/e2e/backend/compartilhado/banco/migrations-postgres-ci.mjs :: (script, sem nome de teste; seções 1 a 3)
-    # por quê: com um PostgreSQL vazio, "--check" sai com código 1 e "pendentes=37" sem criar a tabela de controle; a primeira execução grava 37 "MIGRATION_OK"; a segunda não reexecuta nenhuma ("MIGRATION_JA_APLICADA" 37x); o catálogo lido (tabelas, colunas, primárias, estrangeiras, únicas, checks e índices explícitos) é igual ao inventário; e a quantidade de tabelas bate.
+    # por quê: com um PostgreSQL vazio, "--check" sai com código 1 e "pendentes=N" sem criar a tabela de controle; a primeira execução grava N "MIGRATION_OK"; a segunda não reexecuta nenhuma ("MIGRATION_JA_APLICADA" Nx); o catálogo lido (tabelas, colunas, primárias, estrangeiras, únicas, checks e índices explícitos) é igual ao inventário; e a quantidade de tabelas bate.
     # origem: bf4bc5a fix(ci): sonda de plano inexistente usa conta sem assinatura (criação em bea8cc5 test: auditor de rotas, auditoria das operacoes e matriz de rastreabilidade)
     Dado um PostgreSQL descartável do GitHub Actions
     Quando o runner aplica as migrations duas vezes e o catálogo é lido

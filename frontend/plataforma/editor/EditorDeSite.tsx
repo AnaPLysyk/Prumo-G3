@@ -39,11 +39,12 @@ const PainelDeAparencia = lazy(()=>import('./paineis/PainelDeAparencia'))
 const PainelDeGeracaoIA = lazy(()=>import('./ia/PainelDeGeracaoIA'))
 const AparenciaDoProduto = lazy(()=>import('./componentes-do-site/cardapio-e-pedido/AparenciaDoProduto'))
 import EnderecoDoSite from './paineis/EnderecoDoSite'
+const PainelDePublicacao = lazy(()=>import('./paineis/PainelDePublicacao'))
 import { EmuladorDeDispositivos, PERFIS, type PerfilDispositivo } from './paineis/EmuladorDeDispositivos'
 import type { DestinoDeBusca } from './ferramentas/busca-global'
 import './estilos/editor-de-site.css'
 
-type AbaEditor = 'conteudo' | 'aparencia' | 'ia'
+type AbaEditor = 'conteudo' | 'aparencia' | 'ia' | 'publicacao'
 type Dispositivo = 'computador' | 'tablet' | 'celular'
 
 // Preferências de interface independentes por projeto; o conteúdo continua no documento.
@@ -51,7 +52,7 @@ function lerPreferenciasDoProjeto(endereco:string) {
   const chave='prumo-editor-preferencias:'+encodeURIComponent(endereco)
   try {
     const v=JSON.parse(localStorage.getItem(chave)||'{}')
-    const aba:AbaEditor=['conteudo','aparencia','ia'].includes(v.aba)?v.aba:'conteudo'
+    const aba:AbaEditor=['conteudo','aparencia','ia','publicacao'].includes(v.aba)?v.aba:'conteudo'
     const dispositivo:Dispositivo=['computador','tablet','celular'].includes(v.dispositivo)?v.dispositivo:'computador'
     const perfil=PERFIS[dispositivo].find(p=>p.id===v.perfilId)??(dispositivo==='computador'?null:PERFIS[dispositivo][0])
     return {chave,aba,dispositivo,perfil,largura:Number(v.largura)>=300&&Number(v.largura)<=720?Number(v.largura):360,recolhida:v.recolhida===true}
@@ -108,12 +109,13 @@ function temaInicial(): 'claro' | 'escuro' {
   return window.matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro'
 }
 
-const NUMERO_DA_ABA: Record<AbaEditor, string> = { conteudo: '01', aparencia: '02', ia: '03' }
+const NUMERO_DA_ABA: Record<AbaEditor, string> = { conteudo: '01', aparencia: '02', ia: '03', publicacao: '04' }
 // Ícones das abas (traço simples, herdam a cor do texto).
 const ICONE_DA_ABA: Record<AbaEditor, string> = {
   conteudo: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',
   aparencia: 'M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-1.5-1.2-1.7-1.2-3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3zM7.5 11a1 1 0 1 0 0-.1M10 7.5a1 1 0 1 0 0-.1M15 7.5a1 1 0 1 0 0-.1',
   ia: 'M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 10h8M8 13h5',
+  publicacao: 'M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5',
 }
 
 function siteDoPortfolio(portfolio: MeuPortfolio) {
@@ -1283,10 +1285,10 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
         <EnderecoDoSite portfolio={portfolio} temAlteracoesNaoSalvas={alterado} salvarRascunho={() => gravar(false)} aoAlterado={aoSalvar} />
 
         <nav className="site-editor__abas" aria-label="Áreas do editor">
-          {(['conteudo', 'aparencia', 'ia'] as const).map((item) => (
+          {(['conteudo', 'aparencia', 'ia', 'publicacao'] as const).map((item) => (
             <button key={item} type="button" aria-pressed={aba === item} onClick={() => setAba(item)}>
               <svg className="site-editor__aba-icone" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={ICONE_DA_ABA[item]} /></svg>
-              <span className="site-editor__aba-numero" aria-hidden="true">{NUMERO_DA_ABA[item]}</span> {item === 'conteudo' ? 'Conteúdo' : item === 'aparencia' ? 'Aparência' : 'Assistente'}
+              <span className="site-editor__aba-numero" aria-hidden="true">{NUMERO_DA_ABA[item]}</span> {item === 'conteudo' ? 'Conteúdo' : item === 'aparencia' ? 'Aparência' : item === 'ia' ? 'Assistente' : 'Publicação'}
             </button>
           ))}
         </nav>
@@ -1318,9 +1320,10 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
             {aba==='conteudo'&&!previsualizandoPublicacao&&componente?.tipo==='missoes'&&!camada&&!configurarNoCanvas&&!elementoBloqueado(site,componente.id)&&<PainelDeRecursos key={'missoes:'+componente.id} edicao={edicao} componente={componente} aoErrar={setErro}/>}
             {aba === 'conteudo' && !previsualizandoPublicacao && componente?.tipo==='fluxo' && !camada && !configurarNoCanvas && !elementoBloqueado(site, componente.id) && <section aria-label="Composicao do movimento continuo"><PainelDeRecursos key={componente.id} edicao={edicao} componente={componente} aoErrar={setErro}/></section>}
             {aba === 'conteudo' && !previsualizandoPublicacao && componente && !camada && !configurarNoCanvas && !elementoBloqueado(site, componente.id) && <PainelDeItens key={'itens:'+componente.id} edicao={edicao} aoErrar={setErro}/>}
-            {aba !== 'ia' && !camada && (secaoId || aba === 'aparencia') && <InspetorVisual somenteVisual={aba==='conteudo'} edicao={edicao} aoReproduzir={reproduzirMovimento} aoReproduzirCena={reproduzirCena} aoDispositivo={d=>setDispositivo(d)} aoAparencia={aba === 'conteudo' ? () => setAba('aparencia') : undefined} aoConteudo={aba === 'aparencia' ? editarNoSite : undefined} />}
+            {aba !== 'ia' && aba !== 'publicacao' && !camada && (secaoId || aba === 'aparencia') && <InspetorVisual somenteVisual={aba==='conteudo'} edicao={edicao} aoReproduzir={reproduzirMovimento} aoReproduzirCena={reproduzirCena} aoDispositivo={d=>setDispositivo(d)} aoAparencia={aba === 'conteudo' ? () => setAba('aparencia') : undefined} aoConteudo={aba === 'aparencia' ? editarNoSite : undefined} />}
             {aba === 'conteudo' && <><div className="editor-paginas-visuais"><select aria-label="Página atual" value={pagina?.id??''} onChange={e=>{edicao.definirPaginaId(e.target.value);edicao.selecionar('','')}}>{site.paginas.map(p=><option key={p.id} value={p.id}>{p.titulo||'Página'}</option>)}</select><button type="button" aria-label="Gerenciar páginas e seções" onClick={()=>{setConfigurarSiteInteiro(true);setConfigurarNoCanvas(v=>!v)}}>☷</button></div>{Boolean(pagina?.secoes.length)&&<div className="editor-navegar-secoes"><TrilhoVisual rotulo="Seções desta página" classe="editor-trilho-secoes">{pagina?.secoes.map(s=><button type="button" key={s.id} aria-pressed={secaoId===s.id} onClick={()=>edicao.localizarNaPrevia?.(s.id,'')} title={s.titulo||'Seção'}>{s.titulo||'Seção'}</button>)}</TrilhoVisual></div>}{!configurarNoCanvas&&site.tipo==='branco'&&site.paginas.every(p=>p.secoes.length===0)&&<PainelDeConteudo somenteModelos edicao={edicao} aoErrar={setErro}/>}<BibliotecaRapida edicao={edicao} aoConteudo={()=>setAba('conteudo')} aoMovimento={abrirMovimento}/></>}
             {aba === 'aparencia' && <><div className="editor-camadas"><h3>Camadas</h3><TrilhoVisual rotulo="Camadas do site" classe="editor-trilho-secoes"><button type="button" aria-pressed={camada==='fundo'&&!secao} onClick={()=>selecionarCamada('','fundo')}>Fundo do site</button><button type="button" aria-pressed={camada==='particulas'&&!secao} onClick={()=>selecionarCamada('','particulas')}>Partículas do site</button>{secao&&<><button type="button" aria-pressed={camada==='fundo'} onClick={()=>selecionarCamada(secao.id,'fundo')}>Fundo da seção</button><button type="button" aria-pressed={camada==='particulas'} onClick={()=>selecionarCamada(secao.id,'particulas')}>Partículas da seção</button></>}</TrilhoVisual>{camada&&<><label className="campo">Editar camada de<select aria-label="Alvo da camada visual" value={secao?.id??''} onChange={e=>{const id=e.target.value;selecionarCamada(id,camada);rolarAteDestino(id,'')}}><option value="">Site inteiro</option>{pagina?.secoes.map(s=><option key={s.id} value={s.id}>{s.titulo||'Seção'}</option>)}</select></label><button type="button" className="inspetor-reset" onClick={()=>setCamada(null)}>Todos os ajustes</button></>}{pagina?.secoes.flatMap(s=>todosOsComponentes(s.componentes).filter(c=>c.tipo==='marca-animada').map(c=><button key={c.id} type="button" className="inspetor-reset" aria-pressed={componenteId===c.id&&!camada} onClick={()=>{edicao.abrirAjusteVisual?.(s.id,c.id,'Este elemento');rolarAteDestino(s.id,c.id)}}>Editar marca animada · {s.titulo||'Seção'}</button>))}</div><Suspense fallback={<p role="status">Carregando opcoes...</p>}><PainelDeAparencia edicao={edicao} aoErrar={setErro} camada={camada}/></Suspense></>}
+            {aba === 'publicacao' && <Suspense fallback={<p role="status">Carregando publicação...</p>}><PainelDePublicacao portfolio={portfolio} salvarRascunho={() => gravar(false)} aoAlterado={aoSalvar} /></Suspense>}
             {(aba === 'ia' || iaPreaquecida) && (
               <div className={`site-editor__ia${aba === 'ia' ? '' : ' site-editor__ia--escondida'}${fluxoAberto && aba === 'ia' ? ' site-editor__ia--tela-cheia' : ''}`}>
                 {!iaCarregada && (

@@ -1,3 +1,4 @@
+import type { DominioPersonalizado } from '../../sites-gerados/publicacao/dominios/tipos-de-dominio.js'
 import type { ResumoDeSitePersistido } from '../../sites-gerados/publicacao/resumo-de-site.js'
 import type { IntervaloSite } from '../../sites-gerados/monitoramento/desempenho-periodo.js'
 import type { EventoSite, ResumoEventoSite } from '../../sites-gerados/monitoramento/desempenho-tipos.js'
@@ -211,5 +212,23 @@ export interface RepositorioPlataforma {
   buscarDesafioMfa(hash: string): Promise<string | undefined>
   verificarDesafioMfa(hash: string, passo: number | null): Promise<boolean>
   consumirRecuperacaoMfa(hash: string, codigoHash: string | null): Promise<boolean>
+  /** Domínios personalizados: CRUD e resolução multi-tenant. */
+  criarDominioPersonalizado(dominio: DominioPersonalizado): Promise<void>
+  buscarDominioPersonalizado(id: string): Promise<DominioPersonalizado | undefined>
+  buscarDominioPorNome(nome: string): Promise<DominioPersonalizado | undefined>
+  /** Resolve o site pelo domínio HTTP (resolução multi-tenant). */
+  buscarPortfolioPorDominio(nomeDominio: string): Promise<PortfolioUsuario | undefined>
+  listarDominiosDoPortfolio(portfolioId: string): Promise<DominioPersonalizado[]>
+  listarDominiosDoUsuario(usuarioId: string): Promise<DominioPersonalizado[]>
+  /** Todos os domínios da plataforma (admin). */
+  listarTodosDominios(): Promise<DominioPersonalizado[]>
+  atualizarDominioPersonalizado(id: string, atualizacoes: Partial<Pick<DominioPersonalizado, 'statusVerificacao' | 'statusCertificado' | 'idProvedor' | 'ehPrincipal' | 'redirecionaPara' | 'ultimaFalha' | 'atualizadoEm'>>): Promise<DominioPersonalizado | undefined>
+  removerDominioPersonalizado(id: string): Promise<boolean>
+  /** Conta domínios verificados do usuário (para aplicar limite do plano). */
+  contarDominiosDoUsuario(usuarioId: string): Promise<number>
+  /** Conta domínios verificados do site (para aplicar limite por site). */
+  contarDominiosDoPortfolio(portfolioId: string): Promise<number>
+  /** Define um domínio como principal e desativa os demais do mesmo site. */
+  definirDominioPrincipal(portfolioId: string, dominioId: string): Promise<void>
   fechar(): Promise<void>
 }

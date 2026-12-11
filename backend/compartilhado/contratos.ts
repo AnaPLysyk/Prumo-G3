@@ -244,6 +244,10 @@ export interface Plano {
   cena3dDisponivel?: boolean
   efeitosDisponiveis?: boolean
   limiteGeracoesIA?: number
+  // Domínio personalizado: permissão e limites. NULL = recurso não disponível (planos legados).
+  dominioProprioDisponivel?: boolean
+  limiteDominiosPorSite?: number
+  limiteDominiosPorConta?: number
   vitrine?: VitrinePlano
   disponivel: boolean
   atualizadoEm: string

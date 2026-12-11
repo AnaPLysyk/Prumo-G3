@@ -8,6 +8,7 @@ import { sitesEmMemoria } from './sites.js'
 import { acessoEmMemoria } from './acesso.js'
 import { comercialEmMemoria } from './comercial.js'
 import { servicosEmMemoria } from './servicos.js'
+import { dominiosEmMemoria } from './dominios.js'
 import { criarEstado } from './estado.js'
 
 export interface RepositorioPlataformaEmMemoria extends RepositorioPlataforma {}
@@ -29,6 +30,7 @@ export class RepositorioPlataformaEmMemoria {
       ...acessoEmMemoria(armazem, this),
       ...comercialEmMemoria(armazem, this),
       ...servicosEmMemoria(armazem, this),
+      ...dominiosEmMemoria(armazem),
     } satisfies RepositorioPlataforma)
   }
 }

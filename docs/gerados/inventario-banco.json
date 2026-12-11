@@ -1,21 +1,21 @@
 {
-  "geradoEm": "2026-12-11T13:35:07.393Z",
-  "migrations": 41,
-  "intervalo": "001-plataforma.sql .. 046-midia-de-modelo-por-arquivo.sql",
+  "geradoEm": "2026-12-11T22:18:15.994Z",
+  "migrations": 42,
+  "intervalo": "001-plataforma.sql .. 047-dominios-personalizados.sql",
   "lacunasDeNumeracao": [
     "35 a 39"
   ],
   "medido": {
-    "arquivos": 41,
-    "sentencas": 236,
+    "arquivos": 42,
+    "sentencas": 244,
     "statementsDeDados": 117,
-    "tabelas": 35,
-    "colunas": 263,
-    "fks": 39,
-    "checks": 40,
-    "unicos": 7,
-    "indices": 30,
-    "checagens": 40,
+    "tabelas": 36,
+    "colunas": 280,
+    "fks": 41,
+    "checks": 43,
+    "unicos": 8,
+    "indices": 34,
+    "checagens": 43,
     "fksSemIndice": 18,
     "tabelasSemSql": 1,
     "tabelasSemPoda": 25
@@ -76,7 +76,8 @@
     "043-demonstracao-comercial.sql": "eb4290b86823c043",
     "044-midias-do-site.sql": "a22f3d146a8d16a8",
     "045-midias-de-modelo.sql": "29f6c759a7927450",
-    "046-midia-de-modelo-por-arquivo.sql": "bdd2fb9fe6eafc4f"
+    "046-midia-de-modelo-por-arquivo.sql": "bdd2fb9fe6eafc4f",
+    "047-dominios-personalizados.sql": "f7071479fd146db4"
   },
   "detalhes": {
     "fkSemTabelaDestino": [],
@@ -439,6 +440,42 @@
         ],
         "unico": false,
         "parcial": false
+      },
+      {
+        "nome": "dominios_personalizados_nome_idx",
+        "tabela": "dominios_personalizados",
+        "colunas": [
+          "LOWER"
+        ],
+        "unico": true,
+        "parcial": false
+      },
+      {
+        "nome": "dominios_personalizados_portfolio_idx",
+        "tabela": "dominios_personalizados",
+        "colunas": [
+          "portfolio_id"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "dominios_personalizados_usuario_idx",
+        "tabela": "dominios_personalizados",
+        "colunas": [
+          "usuario_id"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "dominios_personalizados_principal_idx",
+        "tabela": "dominios_personalizados",
+        "colunas": [
+          "portfolio_id"
+        ],
+        "unico": true,
+        "parcial": true
       }
     ],
     "lacunasDeNumeracao": [
@@ -779,9 +816,12 @@
           "descricao",
           "design_disponivel",
           "disponivel",
+          "dominio_proprio_disponivel",
           "efeitos_disponiveis",
           "gamificacao_disponivel",
           "id",
+          "limite_dominios_por_conta",
+          "limite_dominios_por_site",
           "limite_geracoes_ia",
           "limite_manutencao",
           "limite_sites_publicados",
@@ -1462,6 +1502,50 @@
         "checks": 2,
         "indices": [
           "midias_de_modelo_ordem_idx"
+        ]
+      },
+      {
+        "nome": "dominios_personalizados",
+        "criadaEm": "047-dominios-personalizados.sql",
+        "colunas": [
+          "atualizado_em",
+          "codigo_verificacao",
+          "criado_em",
+          "eh_principal",
+          "id",
+          "id_provedor",
+          "nome",
+          "portfolio_id",
+          "redireciona_para",
+          "status_certificado",
+          "status_verificacao",
+          "tipo_dominio",
+          "ultima_falha",
+          "usuario_id"
+        ],
+        "obrigatorias": [
+          "codigo_verificacao",
+          "nome",
+          "portfolio_id",
+          "tipo_dominio",
+          "usuario_id"
+        ],
+        "primarias": [
+          "id"
+        ],
+        "estrangeiras": [
+          "portfolio_id->portfolios.id CASCADE",
+          "usuario_id->usuarios.id CASCADE"
+        ],
+        "unicas": [
+          "dominios_personalizados_nome_unico(nome)"
+        ],
+        "checks": 3,
+        "indices": [
+          "dominios_personalizados_nome_idx (único)",
+          "dominios_personalizados_portfolio_idx",
+          "dominios_personalizados_usuario_idx",
+          "dominios_personalizados_principal_idx (único) (parcial)"
         ]
       }
     ]

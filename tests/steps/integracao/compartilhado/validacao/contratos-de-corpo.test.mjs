@@ -37,6 +37,7 @@ const PLANO = {
   id: S, nome: S, descricao: T, valorCentavos: N, periodicidade: um('mensal', 'anual'),
   limiteSitesPublicados: N, valorCriacaoCentavos: N, limiteManutencao: N,
   servicosInclusos: lista(S), disponivel: B, atualizadoEm: I,
+  dominioProprioDisponivel: B, limiteDominiosPorSite: N, limiteDominiosPorConta: N,
 }
 const SOLICITACAO = {
   id: U, usuarioId: U, portfolioId: U, endereco: S, tipo: um('design', 'manutencao'), descricao: S,

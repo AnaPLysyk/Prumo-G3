@@ -716,6 +716,10 @@ export default function App() {
   const [logada, setLogada] = useState(temSessao())
   const endereco = window.location.pathname.match(/^\/p\/([^/]+)/)?.[1]
 
+  // Domínio personalizado: o servidor injeta o endereço do site no HTML.
+  // Quando presente, o site é servido diretamente pelo domínio do cliente.
+  const enderecoDominioPersonalizado = (window as any).__PRUMO_SITE_ENDERECO__ as string | undefined
+
   const caminho = window.location.pathname.replace(/\/$/, '')
   if (caminho === '/exemplos') return <ExemplosDeSites />
   if (caminho === '/documentacao') return <PaginaDeDocumentacao />
@@ -723,6 +727,8 @@ export default function App() {
   if (caminho === '/termos') return <PaginaDeTermos />
   if (caminho === '/privacidade') return <PaginaDePrivacidade />
   if (endereco) return <PortfolioPublico endereco={decodeURIComponent(endereco)} />
+  // Domínio personalizado: carrega o site vinculado ao domínio
+  if (enderecoDominioPersonalizado) return <PortfolioPublico endereco={enderecoDominioPersonalizado} />
   const slug = caminho.slice(1)
   if (enderecoNaRaiz(slug)) return <PortfolioPublico endereco={slug} />
   if (!logada) return <TelaInicial aoEntrar={() => setLogada(true)} />

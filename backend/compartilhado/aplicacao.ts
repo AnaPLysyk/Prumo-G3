@@ -23,6 +23,9 @@ import { registerGeracaoIARoutes } from '../plataforma/editor/controlador-geraca
 import { registerHealthRoutes } from './controlador-saude.js'
 import { Monitoramento } from './monitoramento.js'
 import { registerPortfolioUsuarioRoutes } from '../sites-gerados/publicacao/controlador-usuario.js'
+import { registerDominioRoutes } from '../sites-gerados/publicacao/dominios/controlador-dominios.js'
+import { registrarRotasSeo } from '../sites-gerados/publicacao/rotas-seo.js'
+import { ServicoDominios } from '../sites-gerados/publicacao/dominios/servico-dominios.js'
 import { registerDesempenhoRoutes } from '../sites-gerados/monitoramento/controlador-desempenho.js'
 import { registerMidiaRoutes } from '../sites-gerados/midia/controlador-midia.js'
 import { registrarAgenda } from '../sites-gerados/agendamento/controlador.js'
@@ -369,6 +372,8 @@ export const buildApp = async (options: {
   const administracao = new ServicoAdministracao(repositorioPlataforma, assinaturas, { relogio: options.relogio, emailDaAdministradoraPrincipal: adminEmail() })
   await registerUsuarioRoutes(app, administracao, assinaturas)
   await registerPortfolioUsuarioRoutes(app, repositorioPlataforma, controleDePublicacao)
+  await registerDominioRoutes(app, repositorioPlataforma)
+  registrarRotasSeo(app, repositorioPlataforma)
   await registerDesempenhoRoutes(app, repositorioPlataforma, controleDePublicacao)
   await registerAssinaturasRoutes(app, assinaturas)
   const servicos = new ServicoServicos(repositorioPlataforma, { enviadorEmail, relogio: options.relogio })
@@ -511,6 +516,65 @@ export const buildApp = async (options: {
     // HTML da raiz da plataforma com metadados institucionais do Prumo G3 (fallback quando
     // a requisição não corresponde a nenhum site publicado).
     const htmlRaizInstitucional = aplicarMetadadosNoHtml(htmlBase, metadadosDaPlataforma(origemPublica('https://prumog3.onrender.com')))
+
+    // --- Resolução multi-tenant por domínio personalizado ---
+    // Quando a requisição chega com um Host que é um domínio personalizado verificado,
+    // o site correspondente é servido diretamente, sem iframe e sem redirecionamento.
+    // Rotas administrativas (/api/v1/me/*, /admin, etc.) são bloqueadas em domínios de terceiros.
+    const servicoDominiosResolucao = new ServicoDominios(repositorioPlataforma)
+    const dominiosDaPlataforma = new Set<string>([
+      'localhost',
+      '127.0.0.1',
+      '0.0.0.0',
+      config.dominioOficial?.toLowerCase(),
+      'prumog3.onrender.com',
+      'g3-api-hml.onrender.com',
+    ].filter(Boolean) as string[])
+
+    function ehDominioDaPlataforma(hostname: string): boolean {
+      const h = hostname.toLowerCase().split(':')[0] // remove porta
+      if (dominiosDaPlataforma.has(h)) return true
+      // Subdomínios do domínio oficial
+      if (config.dominioOficial && h.endsWith(`.${config.dominioOficial.toLowerCase()}`)) return true
+      return false
+    }
+
+    // Rotas que NÃO podem ser acessadas por domínio personalizado (só pela plataforma).
+    const rotasAdministrativas = /^\/(api\/v1\/me\/|admin|docs|auth|login|cadastro)/
+
+    app.addHook('onRequest', async (request, reply) => {
+      const hostname = request.hostname.toLowerCase().split(':')[0]
+
+      // Pula resolução para domínios da plataforma
+      if (ehDominioDaPlataforma(hostname)) return
+
+      // Pula requisições para assets estáticos (CSS, JS, imagens)
+      if (request.url.startsWith('/assets/')) return
+
+      // Bloqueia rotas administrativas em domínios de terceiros
+      if (rotasAdministrativas.test(request.url)) {
+        return reply.code(404).send({ code: 'NOT_FOUND', message: 'Not found.' })
+      }
+
+      // Tenta resolver o domínio personalizado
+      try {
+        const portfolio = await servicoDominiosResolucao.resolverPorDominio(hostname)
+        if (portfolio && portfolio.publicado && portfolio.conteudoPublicado) {
+          // Armazena no contexto da requisição para o handler de HTML usar
+          ;(request as any).dominioPersonalizado = {
+            portfolioId: portfolio.id,
+            endereco: portfolio.endereco,
+            hostname,
+          }
+        }
+      } catch {
+        // Falha na resolução: continua com o fluxo normal
+      }
+    })
+
+    // Handler para a raiz em domínio personalizado (via setNotFoundHandler abaixo)
+    // A resolução multi-tenant é feita pelo onRequest hook, e o not-found handler
+    // verifica se é um domínio personalizado para servir o site correto.
     // Cache apenas do HTML publico; nunca guarda decisoes de acesso.
     const htmlPublico = new Map<string, { versao: string; html: string }>()
     const versaoHtml = (p: { id: string; usuarioId: string; endereco: string; revisao: number; atualizadoEm: string }, origem: string) => JSON.stringify([p.id,p.usuarioId,p.endereco,p.revisao,p.atualizadoEm,origem])
@@ -522,11 +586,12 @@ export const buildApp = async (options: {
       const meta = await repositorioPlataforma.buscarMetadadosPortfolioPublicado(endereco)
       const origem = origemPublica(`${request.protocol}://${request.hostname}`)
       const neutro = () => reply.code(404).type('text/html; charset=utf-8').send(aplicarMetadadosNoHtml(htmlBase, metadadosDoSite(undefined, endereco, origem)))
+      const neutroSuspenso = () => reply.type('text/html; charset=utf-8').send(aplicarMetadadosNoHtml(htmlBase, metadadosDoSite(undefined, endereco, origem)))
       if (!meta) { htmlPublico.delete(endereco); return neutro() }
       if (meta.endereco !== endereco) return reply.redirect(caminhoComP ? '/p/' + encodeURIComponent(meta.endereco) : caminhoPublico(meta.endereco), 301)
       if (controleDePublicacao && await controleDePublicacao.siteDoPortfolioSuspenso(meta)) {
         htmlPublico.delete(endereco)
-        return neutro()
+        return neutroSuspenso()
       }
       const guardado = htmlPublico.get(endereco)
       if (guardado?.versao === versaoHtml(meta, origem)) {
@@ -539,7 +604,7 @@ export const buildApp = async (options: {
       if (portfolio.endereco !== endereco) return reply.redirect(caminhoComP ? '/p/' + encodeURIComponent(portfolio.endereco) : caminhoPublico(portfolio.endereco), 301)
       if (controleDePublicacao && await controleDePublicacao.siteDoPortfolioSuspenso(portfolio)) {
         htmlPublico.delete(endereco)
-        return neutro()
+        return neutroSuspenso()
       }
       const html = aplicarMetadadosNoHtml(htmlBase, metadadosDoSite(portfolio.conteudo, endereco, origem))
       htmlPublico.delete(endereco)
@@ -564,9 +629,23 @@ export const buildApp = async (options: {
       },
     }, servirSitePublicado)
     app.get<{ Params: { endereco: string } }>('/:endereco', { schema: { hide: true } }, servirSitePublicado)
-    app.setNotFoundHandler((request, reply) => {
+    app.setNotFoundHandler(async (request, reply) => {
       if (request.url.startsWith('/api/')) {
         return reply.code(404).send({ code: 'NOT_FOUND', message: 'Endpoint não encontrado.' })
+      }
+      // Domínio personalizado na raiz: serve o site com o endereço injetado
+      const dominioCustom = (request as any).dominioPersonalizado
+      if (dominioCustom && (request.url === '/' || request.url === '')) {
+        const origem = `${request.protocol}://${request.hostname}`
+        const portfolio = await repositorioPlataforma.buscarPortfolioPublicado(dominioCustom.endereco)
+        if (portfolio) {
+          const htmlComEndereco = htmlBase.replace(
+            '</head>',
+            `<script>window.__PRUMO_SITE_ENDERECO__=${JSON.stringify(portfolio.endereco)};window.__PRUMO_DOMINIO_PERSONALIZADO__=true;</script></head>`,
+          )
+          const html = aplicarMetadadosNoHtml(htmlComEndereco, metadadosDoSite(portfolio.conteudo, dominioCustom.endereco, origem))
+          return reply.type('text/html; charset=utf-8').send(html)
+        }
       }
       return reply.type('text/html; charset=utf-8').send(htmlRaizInstitucional)
     })

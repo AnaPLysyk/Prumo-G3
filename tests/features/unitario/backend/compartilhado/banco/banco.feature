@@ -8,7 +8,7 @@ Funcionalidade: Migrations do banco PostgreSQL conferidas contra o inventário
   # Cenários: 4 (identificados como CT-BAN-NNN; cada um lista em "# prova:" o teste que o executa)
   # Origem desta feature: dividida do documento banco.feature por tipo de teste e camada
   Como mantenedora da plataforma
-  Quero provar que as 37 migrations criam exatamente o schema que o inventário descreve e que as regras do banco funcionam de verdade
+  Quero provar que as migrations criam exatamente o schema que o inventário descreve e que as regras do banco funcionam de verdade
   Para que a troca da memória pelo PostgreSQL/Neon não esconda tabela, índice ou regra faltando
 
   # O que este módulo faz
@@ -75,8 +75,8 @@ Funcionalidade: Migrations do banco PostgreSQL conferidas contra o inventário
   # b) TESTES FRACOS OU ALEATÓRIOS
   #   - O cenário de CI nunca roda em máquina local nem em "npm test" (exige CI=true e banco migrations_ci). Uma regressão no
   #     SQL só aparece quando o GitHub Actions rodar; a fase "PostgreSQL/Neon de desenvolvimento" do roadmap não é coberta aqui.
-  #   - O número 37 está fixo no cenário ("pendentes=37", "aplicadas=37"): ao criar a migration 38 o cenário reprova até alguém
-  #     editar o arquivo (o outro lado do mesmo número é inventario.migrations, que é calculado). Trocar os dois "37" por inventario.migrations.
+  #   - O número de migrations está em `inventario.migrations` (calculado): ao criar uma migration nova o cenário
+  #     reprova até alguém regenerar o inventário (`npm run db:inventario`).
   #   - As duas constraints aceitas por dívida (cupom_codigo sem FK) afirmam que o defeito existe; se alguém corrigir o schema, o teste
   #     reprova e precisa ser invertido. É intencional, mas surpreende.
   # c) LACUNAS
