@@ -198,11 +198,21 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
     secao('Início', 'gunzel-inicio', [
       ...(mosaicoDaAbertura ? [mosaicoDaAbertura] : []),
       componente('titulo', { 
+        titulo: 'GUNZEL BARBER',
+        estilo: { 
+          tamanhoDoTexto: 100, 
+          alinhamento: 'centro',
+        }
+      }),
+      componente('titulo', { 
         titulo: 'Experiência que vai além do horário marcado.',
         estilo: { 
           tamanhoDoTexto: 180, 
           alinhamento: 'esquerda',
         }
+      }),
+      componente('texto', { 
+        texto: 'Barbearia artesanal no coração de Novo Hamburgo.',
       }),
       componente('botao', { 
         titulo: 'ATENDER AGORA', 

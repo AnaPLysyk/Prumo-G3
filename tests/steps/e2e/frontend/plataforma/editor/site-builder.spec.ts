@@ -723,7 +723,7 @@ test('quebra-cabeça: remover e trocar foto pela prévia, editar texto e botão 
 
   // Botão sobreposto ao mosaico: o rótulo também é digitável na prévia.
   await escreverNaPrevia(abertura.locator('.site-componente--botao .site-editavel').first(), 'Reservar meu horário')
-  await expect(abertura.locator('.site-componente--botao')).toContainText('Reservar meu horário')
+  await expect(abertura.locator('.site-componente--botao').first()).toContainText('Reservar meu horário')
 
   // Salvar o rascunho grava as três mudanças; recarregar o editor mostra o mesmo estado.
   await page.getByRole('button', { name: 'Salvar rascunho' }).click()
@@ -746,7 +746,7 @@ test('quebra-cabeça: remover e trocar foto pela prévia, editar texto e botão 
   await expect(quebraCabeca.locator('figure[data-posicao]')).toHaveCount(11)
   await expect(quebraCabeca.locator('img[src^="data:image/"]').first()).toBeAttached()
   await expect(abertura.locator('.site-componente--texto')).toContainText('Barbearia com hora marcada desde 2018.')
-  await expect(abertura.locator('.site-componente--botao')).toContainText('Reservar meu horário')
+  await expect(abertura.locator('.site-componente--botao').first()).toContainText('Reservar meu horário')
 })
 
 test('novo site: a galeria vira quebra-cabeça pelo painel, recebe fotos e publica o mosaico', async ({ page }) => {

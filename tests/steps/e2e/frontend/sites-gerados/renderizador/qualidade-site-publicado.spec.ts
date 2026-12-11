@@ -28,6 +28,12 @@ test('o HTML de cada site traz a própria identidade, sem metadados do portfóli
     titulos.add(titulo!)
     expect(html).toMatch(/<meta name="description" content="[^"]{10,}"/)
     expect(html).toMatch(/<meta property="og:title"/)
+    expect(html).toMatch(/<meta property="og:description"/)
+    expect(html).toMatch(/<meta property="og:url"/)
+    expect(html).toMatch(/<meta property="og:type" content="website"/)
+    expect(html).toMatch(/<meta property="og:locale" content="pt_BR"/)
+    expect(html).toMatch(/<link rel="canonical"/)
+    expect(html).toMatch(/<meta name="twitter:card"/)
   }
   expect(titulos.size).toBe(semeados.length)
 })
@@ -36,6 +42,10 @@ test('endereço não publicado não vaza metadados e pede para não ser indexado
   const html = await (await request.get('/p/endereco-que-nao-existe')).text()
   expect(html).toContain('noindex')
   expect(html).not.toMatch(/Ana Paula Lysyk/)
+  expect(html).not.toMatch(/ana-portifolio-0ie8/)
+  // Mesmo sem site, os metadados da plataforma estão presentes.
+  expect(html).toMatch(/<meta property="og:title"/)
+  expect(html).toMatch(/<meta property="og:image"/)
 })
 
 for (const largura of LARGURAS) {

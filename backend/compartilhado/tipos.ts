@@ -501,6 +501,17 @@ export interface WebsiteDocument {
   aparencia: AparenciaDoSite
   anuncio?: AnuncioDeEntrada
   legacyBackup?: string
+  // Configurações de compartilhamento social e SEO (Open Graph, Twitter Card, buscadores).
+  // Quando ausentes, os metadados são gerados automaticamente a partir do nome, do segmento
+  // e do primeiro texto do site.
+  compartilhamento?: {
+    titulo?: string          // título de compartilhamento (og:title); até 70 caracteres
+    descricao?: string       // descrição (og:description); entre 100 e 160 caracteres
+    imagem?: string          // URL pública da imagem de compartilhamento (1200×630 recomendado)
+    imagemAlt?: string       // texto alternativo da imagem (acessibilidade)
+    urlCanonica?: string     // URL canônica personalizada; se ausente, usa a URL pública do site
+    indexacao?: 'index' | 'noindex'  // controle de indexação (robots); padrão: 'index' quando publicado
+  }
 }
 
 export interface AssistantContext {

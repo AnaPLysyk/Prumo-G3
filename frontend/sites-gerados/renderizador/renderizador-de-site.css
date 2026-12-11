@@ -1224,7 +1224,7 @@ h1.site-componente--titulo { margin-block: 0; }
 .site-renderer--edicao .site-foto { position: relative; }
 .site-renderer--edicao .site-foto em { position: absolute; inset: auto 8px 8px; padding: 4px 8px; border-radius: 6px; background: rgb(0 0 0 / 55%); color: #fff; font-size: .72rem; font-style: normal; text-align: center; }
 .site-renderer--edicao figure { position: relative; }
-.site-foto-acoes { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; opacity: 0; transition: opacity .12s; }
+.site-foto-acoes { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; opacity: 0; transition: opacity .12s; z-index: 6; }
 .site-renderer--edicao figure:hover .site-foto-acoes, .site-renderer--edicao figure:focus-within .site-foto-acoes { opacity: 1; }
 .site-foto-acoes button { min-height: 28px; padding: 2px 9px; border: 0; border-radius: 6px; color: #fff; background: rgb(0 0 0 / 70%); font: inherit; font-size: .74rem; cursor: pointer; }
 .site-midia-adicionar { display: grid; place-items: center; width: 100%; min-height: 96px; color: inherit; font: inherit; cursor: pointer; }
@@ -4417,6 +4417,7 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
   padding: 0;
   overflow: hidden;
   background: #080808;
+  align-content: start;
 }
 .site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) > .site-renderer__componentes {
   width: 100%;
@@ -4458,8 +4459,17 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
 }
 .site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--titulo { grid-row: 2; }
 .site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--texto { grid-row: 3; }
-.site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--botao { grid-row: 4; }
+.site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--botao { grid-row: auto; }
 .site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-formato--quebra-cabeca figure { aspect-ratio: auto; min-height: 0; }
+/* No editor, a página sobe acima do cabeçalho transparente para os botões da galeria de abertura ficarem clicáveis. */
+.site-renderer--edicao:has(.site-formato--quebra-cabeca) .site-renderer__pagina {
+  position: relative;
+  z-index: 6;
+}
+.site-renderer--edicao .site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) > .site-renderer__componentes {
+  position: relative;
+  z-index: 6;
+}
 .site-renderer--edicao .site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-midia-adicionar {
   position: absolute;
   z-index: 2;

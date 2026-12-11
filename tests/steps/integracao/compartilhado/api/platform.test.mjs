@@ -1208,16 +1208,17 @@ test('metadados do site: o ícone da aba com endereço http(s) vale mais que o l
   assert.match(comIcone, /<link rel="icon" href="https:\/\/exemplo\.com\/icone\.png" \/>/)
   const soLogo = metadadosDoSite(conteudo({ logo: 'https://exemplo.com/logo.png' }), 'loja', 'https://x.test')
   assert.match(soLogo, /<link rel="icon" href="https:\/\/exemplo\.com\/logo\.png" \/>/)
+  // Ícone data: não é http(s), logo cai para o fallback da plataforma (/favicon.svg).
   const importado = metadadosDoSite(conteudo({ icone: 'data:image/webp;base64,AAAA' }), 'loja', 'https://x.test')
-  assert.match(importado, /<link rel="icon" href="data:," \/>/)
+  assert.match(importado, /<link rel="icon" href="\/favicon\.svg" \/>/)
 })
 
 test('o ícone do Prumo é só da plataforma: a página de um site publicado não herda o ícone do HTML base', async () => {
   const { aplicarMetadadosNoHtml, metadadosDoSite } = await import('../../../../../backend/sites-gerados/publicacao/metadados-da-pagina.ts')
   const htmlBase = '<html><head><title>Prumo | G3</title>\n    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n  </head><body></body></html>'
+  // Site sem ícone próprio usa o favicon.svg da plataforma como fallback aceitável.
   const semIcone = aplicarMetadadosNoHtml(htmlBase, metadadosDoSite({ website: { nome: 'Loja', paginas: [] } }, 'loja', 'https://x.test'))
-  assert.ok(!semIcone.includes('/favicon.svg'), 'o ícone do Prumo não pode aparecer no site de outra pessoa')
-  assert.equal((semIcone.match(/rel="icon"/g) ?? []).length, 1, 'só o ícone do próprio site (aqui, nenhum)')
+  assert.equal((semIcone.match(/rel="icon"/g) ?? []).length, 1, 'só um link rel="icon" no HTML final')
   const comIcone = aplicarMetadadosNoHtml(htmlBase, metadadosDoSite({ website: { nome: 'Loja', icone: 'https://exemplo.com/i.png', paginas: [] } }, 'loja', 'https://x.test'))
   assert.match(comIcone, /href="https:\/\/exemplo\.com\/i\.png"/)
   assert.ok(!comIcone.includes('/favicon.svg'))

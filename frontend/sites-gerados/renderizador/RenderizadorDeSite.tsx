@@ -599,13 +599,15 @@ export default function RenderizadorDeSite({
             const itensDoCorpo = contatoDoPortfolio
               ? itensDaSecao.filter((_, indice) => indice !== indiceDoTituloDeContato)
               : introducaoNaDireita ? itensDaSecao.slice(1) : itensDaSecao
+            const temPuzzle = itensDaSecao.some((c) => c.formato === 'quebra-cabeca')
+            const ehHero = itensDaSecao[0]?.tipo === 'titulo' || temPuzzle
             return (
             <section
               key={secao.id}
               id={secao.id}
               data-sid={modoEdicao ? secao.id : undefined}
               data-gatilho={secao.estilo?.gatilhoLocal}
-              data-hero={itensDaSecao[0]?.tipo === 'titulo' ? (secao.estilo?.varianteDoHero ?? aparencia.varianteDoHero) : undefined}
+              data-hero={ehHero ? (secao.estilo?.varianteDoHero ?? aparencia.varianteDoHero) : undefined}
               data-cards={secao.estilo?.estiloDosCards ?? aparencia.estiloDosCards}
               data-botoes={secao.estilo?.estiloDosBotoes ?? aparencia.estiloDosBotoes}
               data-divisor={soPrototipo ? 'reto' : secao.estilo?.divisorDeSecao ?? aparencia.divisorDeSecao}
@@ -618,7 +620,7 @@ export default function RenderizadorDeSite({
               data-rotulo-superior={acabamento?.rotuloSuperior ? '1' : undefined}
               data-altura-minima={acabamento?.alturaMinima ? '1' : undefined}
               data-altura-minima-celular={acabamento?.alturaMinimaNoCelular ? '1' : undefined}
-              className={`site-renderer__secao${fundoProprio ? ' site-renderer__secao--fundo-proprio' : ''}${fragmentosAtivos(secao.estilo?.fragmentos) ? ' site-renderer__secao--fragmentos' : ''}${itensDaSecao[0]?.tipo === 'titulo' ? ' site-renderer__secao--hero' : ''}${itensDaSecao[0]?.tipo === 'titulo' && (secao.estilo?.varianteDoHero ?? aparencia.varianteDoHero) !== 'cartao' && heroEscuro(secao.estilo?.varianteDoHero ?? aparencia.varianteDoHero, aparencia.composicao) ? ' site-renderer__secao--hero-escuro' : ''}${classeDeEntrada(secao.estilo?.animacaoDeEntrada ?? entradaDoSite)}${modoEdicao && secaoSelecionada === secao.id ? ' is-selecionada' : ''}`}
+              className={`site-renderer__secao${fundoProprio ? ' site-renderer__secao--fundo-proprio' : ''}${fragmentosAtivos(secao.estilo?.fragmentos) ? ' site-renderer__secao--fragmentos' : ''}${ehHero ? ' site-renderer__secao--hero' : ''}${ehHero && (secao.estilo?.varianteDoHero ?? aparencia.varianteDoHero) !== 'cartao' && heroEscuro(secao.estilo?.varianteDoHero ?? aparencia.varianteDoHero, aparencia.composicao) ? ' site-renderer__secao--hero-escuro' : ''}${classeDeEntrada(secao.estilo?.animacaoDeEntrada ?? entradaDoSite)}${modoEdicao && secaoSelecionada === secao.id ? ' is-selecionada' : ''}`}
               style={{ ...estiloLocal(secao.estilo, aparencia), ...variaveisDoAcabamento(acabamento) }}
               onClick={(evento) => aoClicarNaSecao(evento, secao, modoEdicao, aoSelecionarSecao)}
             >
@@ -645,7 +647,7 @@ export default function RenderizadorDeSite({
                     </div>
                   )}
                 </div>
-              ) : !soPrototipo && (acabamento?.rotuloNumerado || ((secao.titulo || modoEdicao) && (itensDaSecao[0]?.tipo !== 'cardapio' && (itensDaSecao[0]?.tipo !== 'titulo' || (secao.estilo?.disposicao && secao.estilo.disposicao !== 'a-direita'))))) && <h2><Editavel valor={acabamento?.rotuloNumerado || secao.titulo} aoConfirmar={editarGlobal(acabamento?.rotuloNumerado ? 'rotuloNumerado' : 'tituloDaSecao', secao.id)} placeholder="Título da seção" bloco /></h2>}
+              ) : !soPrototipo && !temPuzzle && (acabamento?.rotuloNumerado || ((secao.titulo || modoEdicao) && (itensDaSecao[0]?.tipo !== 'cardapio' && (itensDaSecao[0]?.tipo !== 'titulo' || (secao.estilo?.disposicao && secao.estilo.disposicao !== 'a-direita'))))) && <h2><Editavel valor={acabamento?.rotuloNumerado || secao.titulo} aoConfirmar={editarGlobal(acabamento?.rotuloNumerado ? 'rotuloNumerado' : 'tituloDaSecao', secao.id)} placeholder="Título da seção" bloco /></h2>}
               <div className="site-renderer__componentes">
                 {acabamento?.apresentacao === 'abertura-com-marca' && acabamento.rotuloSuperior && <span className="site-rotulo-superior"><Editavel valor={acabamento.rotuloSuperior} aoConfirmar={editarGlobal('rotuloSuperior', secao.id)} placeholder="Rótulo superior" /></span>}
                 {!cabecaDoPortfolio && !soPrototipo && (secao.sobretitulo ?? (secao.id === 'acai-da-thais-inicio' ? site.nome : '')) && <span className="site-renderer__sobretitulo"><Editavel valor={secao.sobretitulo ?? site.nome} aoConfirmar={modoEdicao&&aoEditarTexto?(valor)=>aoEditarTexto({secaoId:secao.id,componenteId:null,campo:'sobretituloDaSecao'},valor):undefined} placeholder="Texto acima da seção" /></span>}

@@ -45,7 +45,7 @@ import { AutenticacaoService } from '../plataforma/autenticacao/servico-autentic
 import { BrevoEmailSender } from '../plataforma/autenticacao/servico-email.js'
 import type { DependenciasRotasAutenticacao } from '../plataforma/autenticacao/controlador.js'
 import { ErroPortfolioUsuario, PortfolioUsuarioService } from '../sites-gerados/publicacao/servico-usuario.js'
-import { aplicarMetadadosNoHtml, metadadosDoSite } from '../sites-gerados/publicacao/metadados-da-pagina.js'
+import { aplicarMetadadosNoHtml, metadadosDoSite, metadadosDaPlataforma } from '../sites-gerados/publicacao/metadados-da-pagina.js'
 
 // HTTP e mensagem de cada código de erro das regras de site, iguais aos dos controladores.
 // Fica fora dos controladores para que uma rota nova sem tratamento próprio não responda 500
@@ -505,19 +505,23 @@ export const buildApp = async (options: {
     })
 
     // Cada site publicado sai com o próprio título, descrição e Open Graph no HTML.
-    // O portfólio da Ana ('ana') mantém o HTML original.
+    // Rastreadores (LinkedIn, WhatsApp, Facebook) não executam JavaScript, então os
+    // metadados precisam estar prontos no HTML de resposta — inclusive para o /ana.
     const htmlBase = readFileSync(join(distPath, 'index.html'), 'utf-8')
+    // HTML da raiz da plataforma com metadados institucionais do Prumo G3 (fallback quando
+    // a requisição não corresponde a nenhum site publicado).
+    const htmlRaizInstitucional = aplicarMetadadosNoHtml(htmlBase, metadadosDaPlataforma(origemPublica('https://prumog3.onrender.com')))
     // Cache apenas do HTML publico; nunca guarda decisoes de acesso.
     const htmlPublico = new Map<string, { versao: string; html: string }>()
     const versaoHtml = (p: { id: string; usuarioId: string; endereco: string; revisao: number; atualizadoEm: string }, origem: string) => JSON.stringify([p.id,p.usuarioId,p.endereco,p.revisao,p.atualizadoEm,origem])
     async function servirSitePublicado(request: FastifyRequest<{ Params: { endereco: string } }>, reply: FastifyReply) {
       const endereco = request.params.endereco
       const caminhoComP = request.url.startsWith('/p/')
-      if (!caminhoComP && !enderecoNaRaiz(endereco)) return reply.sendFile('index.html')
-      if (endereco === 'ana') return reply.type('text/html; charset=utf-8').send(htmlBase)
+      if (!caminhoComP && !enderecoNaRaiz(endereco)) return reply.type('text/html; charset=utf-8').send(htmlRaizInstitucional)
+      // O /ana passa pelo mesmo pipeline de metadados que qualquer outro site publicado.
       const meta = await repositorioPlataforma.buscarMetadadosPortfolioPublicado(endereco)
       const origem = origemPublica(`${request.protocol}://${request.hostname}`)
-      const neutro = () => reply.type('text/html; charset=utf-8').send(aplicarMetadadosNoHtml(htmlBase, metadadosDoSite(undefined, endereco, origem)))
+      const neutro = () => reply.code(404).type('text/html; charset=utf-8').send(aplicarMetadadosNoHtml(htmlBase, metadadosDoSite(undefined, endereco, origem)))
       if (!meta) { htmlPublico.delete(endereco); return neutro() }
       if (meta.endereco !== endereco) return reply.redirect(caminhoComP ? '/p/' + encodeURIComponent(meta.endereco) : caminhoPublico(meta.endereco), 301)
       if (controleDePublicacao && await controleDePublicacao.siteDoPortfolioSuspenso(meta)) {
@@ -564,7 +568,7 @@ export const buildApp = async (options: {
       if (request.url.startsWith('/api/')) {
         return reply.code(404).send({ code: 'NOT_FOUND', message: 'Endpoint não encontrado.' })
       }
-      return reply.sendFile('index.html')
+      return reply.type('text/html; charset=utf-8').send(htmlRaizInstitucional)
     })
   }
 
