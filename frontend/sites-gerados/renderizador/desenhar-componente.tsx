@@ -236,12 +236,14 @@ export function renderizarComponente({
   }
   if (componente.tipo === 'tabela') {
     if (!linhas.length && !titulo && !modoEdicao) return null
+    // Conta as colunas da primeira linha para o CSS ajustar o grid (2 ou 3 colunas).
+    const colunas = linhas.length > 0 ? linhas[0].texto.split('|').length : 2
     return (
-      <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
+      <div className={classe} style={estilo} data-colunas={colunas} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
         {(titulo || modoEdicao) && <h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Título da tabela" /></h3>}
         <table>
           <tbody>{linhas.length === 0
-            ? modoEdicao ? <tr><td>Use “Itens” no painel para adicionar linhas</td></tr> : null
+            ? modoEdicao ? <tr><td>Use "Itens" no painel para adicionar linhas</td></tr> : null
             : linhas.map((linha) => (
               <tr key={linha.indice} data-item-edicao={modoEdicao ? linha.indice : undefined}>
                 {linha.texto.split('|').map((celula, coluna) => (
@@ -296,13 +298,13 @@ export function renderizarComponente({
     return <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
       {(titulo || modoEdicao) && <h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Título" /></h3>}
       <ol className="site-timeline">{linhas.length === 0
-        ? modoEdicao ? <li>Use “Itens” no painel para adicionar marcos</li> : null
+        ? modoEdicao ? <li>Use "Itens" no painel para adicionar marcos</li> : null
         : linhas.map((linha) => <li key={linha.indice} data-item-edicao={modoEdicao ? linha.indice : undefined}><Editavel valor={linha.texto} aoConfirmar={editar('item', linha.indice)} placeholder="Marco" /></li>)}</ol>
     </div>
   }
   if (componente.tipo === 'lista' || componente.tipo === 'grade' || componente.tipo === 'colunas') {
     if (!linhas.length && !titulo && !modoEdicao && !blocoDeFilhos) return null
-    const vazio = <p className="site-renderer__vazio">Use “Itens” no painel para adicionar itens</p>
+    const vazio = <p className="site-renderer__vazio">Use "Itens" no painel para adicionar itens</p>
     return (
       <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
         {(titulo || modoEdicao) && <h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Título" /></h3>}

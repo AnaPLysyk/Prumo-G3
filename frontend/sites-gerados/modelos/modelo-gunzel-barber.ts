@@ -8,6 +8,8 @@ import { criarComponente, criarSite, idNovo, type AparenciaDoSite, type Componen
 const WHATSAPP = '5551992044739'
 const ENDERECO = 'Rua Lopez Trovão, 302 · Bairro Industrial · Novo Hamburgo/RS · CEP 93320-500'
 const INSTAGRAM = 'https://www.instagram.com/gunzelbarber/'
+const FACEBOOK = 'https://www.facebook.com/gunzelbarber'
+const TIKTOK = 'https://www.tiktok.com/@gunzelbarber'
 const OURO = '#b8935a'
 
 type Tipo = 'cortes' | 'combos' | 'acabamento' | 'coloracao'
@@ -243,6 +245,30 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
       componente('equipe', { titulo: 'Conheça a equipe', formato: 'retrato', itens: itensDaEquipe(midias) }),
     ]),
     ...secoesDeMidiaDaGunzel(midias),
+    secao('Avaliações', 'gunzel-avaliacoes', [
+      componente('titulo', {
+        titulo: 'O QUE DIZEM DE NÓS',
+        estilo: { tamanhoDoTexto: 140, alinhamento: 'centro' },
+      }),
+      componente('depoimento', {
+        titulo: 'Lucas M.',
+        subtitulo: 'Cliente há 2 anos',
+        texto: 'Melhor barbearia da região. O atendimento é impecável e o resultado sempre supera a expectativa.',
+        nota: 5,
+      }),
+      componente('depoimento', {
+        titulo: 'Rafael S.',
+        subtitulo: 'Cliente frequente',
+        texto: 'Ambiente top, profissionais qualificados e o agendamento online facilita muito a vida.',
+        nota: 5,
+      }),
+      componente('depoimento', {
+        titulo: 'Thiago R.',
+        subtitulo: 'Cliente desde 2020',
+        texto: 'Já tentei várias barbearias e nenhuma chega perto da Gunzel. Corte perfeito e preço justo.',
+        nota: 5,
+      }),
+    ]),
     secao('Agendamento', 'gunzel-agenda', [
       componente('titulo', { titulo: 'NO SEU TEMPO.' }),
       componente('formulario', {
@@ -257,6 +283,11 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
           servicos: SERVICOS.map(([id, nome, preco, duracao]) => ({ id, nome, precoCentavos: Math.round((preco ?? 0) * 100), duracao })),
           profissionais: EQUIPE.map((nome) => ({ id: nome.toLowerCase(), nome })),
         },
+      }),
+      componente('cta-fixo', {
+        titulo: 'Agendar horário',
+        texto: '',
+        link: '#gunzel-agenda',
       }),
     ]),
     secao('Localização e contato', 'gunzel-local', [
@@ -277,7 +308,7 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
       }),
       componente('lista', { 
         titulo: 'Formas de pagamento', 
-        itens: ['Dinheiro', 'Cartão de Crédito', 'Cartão de Débito'],
+        itens: ['Dinheiro', 'Cartão de Crédito', 'Cartão de Débito', 'PIX'],
         formato: 'grade'
       }),
       componente('contato', { 
@@ -288,6 +319,14 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
       componente('link', { 
         titulo: 'Seguir no Instagram', 
         link: INSTAGRAM 
+      }),
+      componente('link', { 
+        titulo: 'Facebook', 
+        link: FACEBOOK 
+      }),
+      componente('link', { 
+        titulo: 'TikTok', 
+        link: TIKTOK 
       }),
     ]),
   ]

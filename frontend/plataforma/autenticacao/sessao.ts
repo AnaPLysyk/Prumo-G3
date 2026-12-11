@@ -7,6 +7,7 @@ import { enderecoComFormatoValido } from '../../../backend/sites-gerados/publica
 export { api }
 
 export interface MeuPortfolio {
+  id: string
   endereco: string
   publicado: boolean
   emExemplos: boolean
@@ -435,6 +436,7 @@ export async function buscarMeuPortfolio(endereco?: string): Promise<MeuPortfoli
   if (!resposta.ok) return null
   const portfolio = await resposta.json()
   return {
+    id: portfolio.id,
     endereco: portfolio.endereco,
     publicado: portfolio.publicado,
     emExemplos: portfolio.emExemplos !== false,
@@ -483,6 +485,7 @@ export async function buscarPortfolioPublicado(endereco: string): Promise<MeuPor
     if (!resposta.ok) return null
     const portfolio = await resposta.json()
     return {
+      id: portfolio.id,
       endereco: portfolio.endereco,
       publicado: portfolio.publicado,
       emExemplos: portfolio.emExemplos !== false,
@@ -535,6 +538,7 @@ export async function salvarMeuPortfolio(portfolio: MeuPortfolio, website: Websi
   if (!resposta.ok) throw new Error(await mensagemDeErro(resposta))
   const salvo = await resposta.json()
   return {
+    id: salvo.id,
     endereco: salvo.endereco,
     publicado: salvo.publicado,
     emExemplos: salvo.emExemplos !== false,
@@ -562,6 +566,7 @@ export async function alterarEnderecoPublico(portfolio: MeuPortfolio, novoEndere
   if (!resposta.ok) throw new Error(await mensagemDeErro(resposta))
   const salvo = await resposta.json()
   return {
+    id: salvo.id,
     endereco: salvo.endereco,
     publicado: salvo.publicado,
     emExemplos: salvo.emExemplos !== false,

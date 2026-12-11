@@ -870,11 +870,14 @@ h1.site-componente--titulo { margin-block: 0; }
 .site-componente--tabela td { padding: 14px 18px; border: 0; border-bottom: 0; vertical-align: middle; }
 /* Cada linha vira um cartão individual (ref. .sv2 do protótipo Gunzel): borda, raio, hover. */
 .site-componente--tabela tr {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px;
+  display: grid; align-items: center; gap: 14px;
   border: 1px solid color-mix(in srgb, currentColor 10%, transparent); border-radius: 14px;
   background: color-mix(in srgb, currentColor 2.5%, transparent);
   transition: border-color .2s, background .2s;
 }
+/* Grid adapta às colunas reais dos dados (2 ou 3); a última coluna sempre destaca o valor. */
+.site-componente--tabela tr { grid-template-columns: minmax(0, 1fr) auto; }
+.site-componente--tabela[data-colunas="3"] tr { grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto; }
 .site-componente--tabela tr:hover { border-color: color-mix(in srgb, var(--site-accent, currentColor) 40%, transparent); background: color-mix(in srgb, var(--site-accent, currentColor) 5%, transparent); }
 .site-componente--tabela td:first-child { font-weight: 600; font-size: .95rem; }
 .site-componente--tabela td:last-child { font-weight: 700; color: var(--site-accent, currentColor); text-align: right; white-space: nowrap; font-size: 1.05rem; padding-right: 18px; }
