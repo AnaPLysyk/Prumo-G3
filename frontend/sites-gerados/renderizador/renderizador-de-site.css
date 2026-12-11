@@ -4510,3 +4510,46 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
   }
 }
 
+
+/* ===== Tabela em formato de abas ===== */
+.site-tabela-abas {
+  width: 100%;
+}
+.site-tabela-abas__navegacao {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--site-borda, #2a2621);
+  margin-bottom: 16px;
+}
+.site-tabela-abas__navegacao button {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 10px 16px;
+  font: inherit;
+  color: var(--site-texto, #efe6d6);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s, border-color 0.2s;
+}
+.site-tabela-abas__navegacao button:hover {
+  opacity: 1;
+}
+.site-tabela-abas__navegacao button.ativo {
+  opacity: 1;
+  border-bottom-color: var(--site-destaque, #b8935a);
+  color: var(--site-destaque, #b8935a);
+}
+.site-tabela-abas__painel table {
+  width: 100%;
+}
+@media (max-width: 700px) {
+  .site-tabela-abas__navegacao {
+    gap: 2px;
+  }
+  .site-tabela-abas__navegacao button {
+    padding: 8px 12px;
+    font-size: 0.9em;
+  }
+}

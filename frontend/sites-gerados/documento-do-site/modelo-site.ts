@@ -98,7 +98,7 @@ export type TipoDeFundo =
   | 'malha' | 'pontos' | 'grade' | 'ondas' | 'papel' | 'granulado' | 'aurora' | 'mesh' | 'fluido'
 export type IntensidadeDaSombra = 'nenhuma' | 'suave' | 'forte'
 export type Composicao = 'editorial' | 'centralizada' | 'dividida' | 'panoramica' | 'minimalista' | 'grade'
-export type FormatoDeLista = 'grade' | 'lista' | 'destaque' | 'carrossel' | 'bento' | 'quebra-cabeca' | 'retrato'
+export type FormatoDeLista = 'grade' | 'lista' | 'destaque' | 'carrossel' | 'bento' | 'quebra-cabeca' | 'retrato' | 'abas'
 export type AnimacaoDeEntrada = 'nenhuma' | 'suave' | 'deslizar' | 'zoom' | 'esquerda' | 'direita' | 'perspectiva'
 export type EfeitoAoPassar = 'nenhum' | 'elevar' | 'ampliar' | 'brilho'
 export type ChaveDeFonte = 'sans' | 'serif' | 'arredondada' | 'moderna' | 'condensada' | 'mono' | (typeof FONTES_EXTRAS)[number]['chave']
@@ -340,6 +340,8 @@ export interface ComponenteDoSite {
   whatsapp?: ConfigDoWhatsapp
   // Só para 'fluxo': cascata contínua ou mídia animada que atravessa o site inteiro.
   fluxo?: Partial<ConfigDoFluxo>
+  // Só para 'tabela' com formato 'abas': dados das abas (título e itens de cada aba).
+  abas?: Array<{ titulo: string; itens: string[] }>
   // Só para cartao, container, colunas e grade: elementos desenhados DENTRO deste. Ausente = sem filhos.
   filhos?: ComponenteDoSite[]
 }

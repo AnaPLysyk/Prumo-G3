@@ -4,6 +4,7 @@ import FotoAmpliavel from './FotoAmpliavel'
 import { ehMidiaDaBiblioteca } from '../midia/endereco-de-midia'
 import { idSugerido, lerPessoa } from '../documento-do-site/equipe-e-agenda'
 import type { CSSProperties, FormEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react'
+import { useState } from 'react'
 import { marcaComPadraoDaG3 } from '../../compartilhado/visual/marca-fragmentavel'
 import JornadaDeMissoes from '../componentes/missoes/JornadaDeMissoes'
 import Cena3D from '../componentes/efeitos-visuais/Cena3D'
@@ -235,8 +236,49 @@ export function renderizarComponente({
       : <div className={`${classe} site-midia-vazia`} onClick={selecionar} onKeyDown={selecionarPorTeclado}>Adicionar vídeo</div>
   }
   if (componente.tipo === 'tabela') {
-    if (!linhas.length && !titulo && !modoEdicao) return null
-    // Conta as colunas da primeira linha para o CSS ajustar o grid (2 ou 3 colunas).
+    if (!linhas.length && !titulo && !modoEdicao && !componente.abas?.length) return null
+    // Formato de abas: cada aba tem seu próprio conjunto de itens.
+    if (componente.formato === 'abas' && componente.abas?.length) {
+      const [abaAtiva, setAbaAtiva] = useState(0)
+      const abaAtual = componente.abas[abaAtiva]
+      const linhasDaAba = abaAtual.itens.map((texto, indice) => ({ texto, indice }))
+      const colunas = linhasDaAba.length > 0 ? linhasDaAba[0].texto.split('|').length : 2
+      return (
+        <div className={classe} style={estilo} data-colunas={colunas} data-formato="abas" onClick={selecionar} onKeyDown={selecionarPorTeclado}>
+          {(titulo || modoEdicao) && <h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Título da tabela" /></h3>}
+          <div className="site-tabela-abas">
+            <div className="site-tabela-abas__navegacao" role="tablist">
+              {componente.abas.map((aba, indice) => (
+                <button
+                  key={indice}
+                  type="button"
+                  role="tab"
+                  aria-selected={indice === abaAtiva}
+                  className={indice === abaAtiva ? 'ativo' : ''}
+                  onClick={() => setAbaAtiva(indice)}
+                >
+                  {aba.titulo}
+                </button>
+              ))}
+            </div>
+            <div className="site-tabela-abas__painel" role="tabpanel">
+              <table>
+                <tbody>{linhasDaAba.length === 0
+                  ? modoEdicao ? <tr><td>Use "Itens" no painel para adicionar linhas</td></tr> : null
+                  : linhasDaAba.map((linha) => (
+                    <tr key={linha.indice} data-item-edicao={modoEdicao ? linha.indice : undefined}>
+                      {linha.texto.split('|').map((celula, coluna) => (
+                        <td key={coluna}><Editavel valor={celula.trim()} aoConfirmar={editarCelula(linha.indice, coluna)} placeholder="—" semBarra /></td>
+                      ))}
+                    </tr>
+                  ))}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )
+    }
+    // Formato tradicional: tabela única.
     const colunas = linhas.length > 0 ? linhas[0].texto.split('|').length : 2
     return (
       <div className={classe} style={estilo} data-colunas={colunas} onClick={selecionar} onKeyDown={selecionarPorTeclado}>

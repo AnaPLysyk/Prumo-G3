@@ -9,7 +9,10 @@ test('o site do Gunzel nasce com os 23 serviços reais, a equipe e o endereço, 
   const todos = componentes(site)
   assert.equal(site.nome, 'Gunzel Barber')
   assert.ok(todos.every((item) => item.exemplo === false), 'nada de texto de modelo para trocar')
-  const itens = todos.filter((item) => item.tipo === 'tabela').flatMap((item) => item.itens)
+  // Serviços agora vêm em formato de abas: cada aba tem seus itens.
+  const tabelaComAbas = todos.find((item) => item.tipo === 'tabela' && item.formato === 'abas')
+  assert.ok(tabelaComAbas, 'deve haver uma tabela em formato de abas')
+  const itens = tabelaComAbas.abas.flatMap((aba) => aba.itens)
   assert.equal(itens.length, 23)
   assert.ok(itens.includes('Corte Degradê · 45 min · a partir de | R$ 45,00'))
   assert.ok(itens.includes('Corte Degradê + Sobrancelha · 45 min | Consultar'))

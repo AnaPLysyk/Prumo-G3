@@ -221,12 +221,15 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
         titulo: 'Serviços',
         estilo: { tamanhoDoTexto: 140, alinhamento: 'centro' }
       }),
-      ...CATEGORIAS.map(([chave, nome]) =>
-        componente('tabela', { 
-          titulo: nome, 
+      componente('tabela', {
+        titulo: '',
+        formato: 'abas',
+        abas: CATEGORIAS.map(([chave, nome]) => ({
+          titulo: nome,
           itens: SERVICOS.filter((servico) => servico[5] === chave).map(linhaDoServico),
-          estilo: { estiloDosCards: 'borda' }
         })),
+        estilo: { estiloDosCards: 'borda' }
+      }),
     ]),
     secao('Equipe', 'gunzel-equipe', [
       componente('titulo', {
