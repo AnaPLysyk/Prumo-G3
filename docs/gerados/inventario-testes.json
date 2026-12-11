@@ -1,13 +1,13 @@
 {
-  "geradoEm": "2026-12-11T13:36:02.980Z",
+  "geradoEm": "2026-12-11T23:02:03.304Z",
   "medido": {
-    "arquivos": 173,
-    "casos": 910,
-    "assercoes": 6905,
-    "linhas": 26942,
-    "rotasCitadas": 99,
-    "caminhosRegistrados": 100,
-    "operacoesRegistradas": 115,
+    "arquivos": 179,
+    "casos": 990,
+    "assercoes": 7186,
+    "linhas": 28428,
+    "rotasCitadas": 103,
+    "caminhosRegistrados": 109,
+    "operacoesRegistradas": 125,
     "citacoesInconclusivas": 29,
     "citacoesEsperandoAusencia": 3,
     "arquivosComRotasCondicionais": 8,
@@ -20,7 +20,7 @@
       "arquivos": 2,
       "casos": 0,
       "assercoes": 0,
-      "linhas": 164
+      "linhas": 177
     },
     "carga": {
       "arquivos": 1,
@@ -41,10 +41,10 @@
       "linhas": 37
     },
     "playwright": {
-      "arquivos": 63,
-      "casos": 295,
-      "assercoes": 2932,
-      "linhas": 12206
+      "arquivos": 64,
+      "casos": 300,
+      "assercoes": 3045,
+      "linhas": 12666
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -53,16 +53,16 @@
       "linhas": 268
     },
     "unit-http": {
-      "arquivos": 29,
-      "casos": 319,
-      "assercoes": 2300,
-      "linhas": 8414
+      "arquivos": 31,
+      "casos": 334,
+      "assercoes": 2343,
+      "linhas": 8827
     },
     "unit-unidade": {
-      "arquivos": 72,
-      "casos": 296,
-      "assercoes": 1564,
-      "linhas": 5387
+      "arquivos": 75,
+      "casos": 356,
+      "assercoes": 1689,
+      "linhas": 5987
     }
   },
   "problemas": {
@@ -71,15 +71,15 @@
     "withOnly": 0
   },
   "lacunas": {
-    "operacoesSemTeste": 0,
-    "escritasSemTeste": 0,
+    "operacoesSemTeste": 2,
+    "escritasSemTeste": 3,
     "escritaSemReconsulta": 1,
     "assercaoRala": 0,
     "skips": 20,
     "retries": 0,
     "mocks": 27,
     "rotasSoComMock": 0,
-    "duplicidade": 32
+    "duplicidade": 33
   },
   "hashes": {
     "tests/config/servidor-teste.ts": "eaceb01b829f2eab",
@@ -87,8 +87,8 @@
     "tests/steps/api/plataforma/autenticacao/carga-da-sessao-http.steps.ts": "f329aee02767f4f6",
     "tests/steps/carga/sites-gerados/publicacao/leitura-publica.mjs": "e923df17754a3cbe",
     "tests/steps/e2e/backend/compartilhado/api/swagger-ui.spec.ts": "d9e6fe2c614b6299",
-    "tests/steps/e2e/backend/compartilhado/banco/contrato-migrations.mjs": "d64c6bbf7ae5e693",
-    "tests/steps/e2e/backend/compartilhado/banco/migrations-postgres-ci.mjs": "f0f60ad8dca27dab",
+    "tests/steps/e2e/backend/compartilhado/banco/contrato-migrations.mjs": "fa650115eeae5ba3",
+    "tests/steps/e2e/backend/compartilhado/banco/migrations-postgres-ci.mjs": "82e21f7fc979788a",
     "tests/steps/e2e/backend/sites-gerados/agendamento/agenda-neon-piloto.mjs": "fd4bbe5abf04bdb3",
     "tests/steps/e2e/backend/sites-gerados/agendamento/agenda-piloto-local.mjs": "fdd3c3b63f936b4b",
     "tests/steps/e2e/backend/sites-gerados/agendamento/chamada-piloto-local.mjs": "0c6b9404b6002cac",
@@ -129,7 +129,7 @@
     "tests/steps/e2e/frontend/plataforma/editor/rascunho-e-publicacao.spec.ts": "ed667f98733a81f6",
     "tests/steps/e2e/frontend/plataforma/editor/recursos-do-editor-para-todas-as-contas.spec.ts": "180f78471b831f37",
     "tests/steps/e2e/frontend/plataforma/editor/selecao-em-lote.spec.ts": "6925636d55619a99",
-    "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts": "52cdd1ce2e6838b7",
+    "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts": "3f3d28db1a2438a5",
     "tests/steps/e2e/frontend/plataforma/editor/textos-do-cabecalho-e-rodape.spec.ts": "2e0e2f4682166ee8",
     "tests/steps/e2e/frontend/plataforma/editor/troca-de-sites.spec.ts": "9c25328b8e642d81",
     "tests/steps/e2e/frontend/plataforma/paginas-publicas/exemplos-de-sites.steps.ts": "0a58dcb56120d3c9",
@@ -139,6 +139,7 @@
     "tests/steps/e2e/frontend/sites-gerados/componentes/agendamento/barbearia-demo-agenda.spec.ts": "ea9f822b8dce3113",
     "tests/steps/e2e/frontend/sites-gerados/componentes/agendamento/encaixe-barbearia.spec.ts": "72c0ba02a4a1a991",
     "tests/steps/e2e/frontend/sites-gerados/componentes/agendamento/jornada-gunzel.spec.ts": "ed8018dee84faba2",
+    "tests/steps/e2e/frontend/sites-gerados/componentes/anuncio-de-entrada/anuncio-de-entrada.spec.ts": "3910c9c6ef7e39d0",
     "tests/steps/e2e/frontend/sites-gerados/componentes/assistente-do-site/assistente-do-acai.spec.ts": "1786d614c62e8d1b",
     "tests/steps/e2e/frontend/sites-gerados/componentes/assistente-do-site/assistente-funcional.spec.ts": "cf94b41f30a90e1d",
     "tests/steps/e2e/frontend/sites-gerados/componentes/cardapio-e-pedido/cardapio-pedido-whatsapp.spec.ts": "272be8a5cee4e091",
@@ -159,15 +160,15 @@
     "tests/steps/e2e/frontend/sites-gerados/monitoramento/desempenho-acesso.spec.ts": "dca951833ff87279",
     "tests/steps/e2e/frontend/sites-gerados/monitoramento/desempenho-site.spec.ts": "7b0e1c171a270557",
     "tests/steps/e2e/frontend/sites-gerados/monitoramento/monitoramento-navegador.spec.ts": "9391308ba82e0fd0",
-    "tests/steps/e2e/frontend/sites-gerados/renderizador/galeria-quebra-cabeca.spec.ts": "68992d8f3d918309",
+    "tests/steps/e2e/frontend/sites-gerados/renderizador/galeria-quebra-cabeca.spec.ts": "37c75325aa372958",
     "tests/steps/e2e/frontend/sites-gerados/renderizador/geometria-do-portfolio-publicado.spec.ts": "5bb7d96e75a951df",
     "tests/steps/e2e/frontend/sites-gerados/renderizador/largura-e-rolagem-do-site.spec.ts": "9cbe602af5f1e0dc",
-    "tests/steps/e2e/frontend/sites-gerados/renderizador/portfolio.spec.ts": "82eafd58389fde54",
+    "tests/steps/e2e/frontend/sites-gerados/renderizador/portfolio.spec.ts": "fe69f1be978c8636",
     "tests/steps/e2e/frontend/sites-gerados/renderizador/projeto-do-portfolio.spec.ts": "e414938d9657a265",
-    "tests/steps/e2e/frontend/sites-gerados/renderizador/qualidade-site-publicado.spec.ts": "983405fe99c57b64",
-    "tests/steps/integracao/compartilhado/api/platform.test.mjs": "a8f86c547fb37bff",
-    "tests/steps/integracao/compartilhado/validacao/contratos-de-corpo.test.mjs": "4d8e5558e150875c",
-    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "a642c47510d385a9",
+    "tests/steps/e2e/frontend/sites-gerados/renderizador/qualidade-site-publicado.spec.ts": "192a82624ee576e7",
+    "tests/steps/integracao/compartilhado/api/platform.test.mjs": "0dfa8694ab092f72",
+    "tests/steps/integracao/compartilhado/validacao/contratos-de-corpo.test.mjs": "1e6e075485b23b41",
+    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "9765b79b1fd24b96",
     "tests/steps/integracao/plataforma/assinaturas/planos.test.mjs": "5eeb9292c2dc116c",
     "tests/steps/integracao/plataforma/editor/elementos-aninhados.test.mjs": "b09b465d8f688010",
     "tests/steps/integracao/plataforma/editor/geracao-ia.test.mjs": "b992062231737b00",
@@ -213,9 +214,14 @@
     "tests/steps/unitario/backend/sites-gerados/modelos-e-exemplos/prototipos-vesta.test.mjs": "3367406fd408c9ab",
     "tests/steps/unitario/backend/sites-gerados/modelos-e-exemplos/studio-prumo.test.mjs": "3f8036aeaba7e39f",
     "tests/steps/unitario/backend/sites-gerados/monitoramento/desempenho-resumos.test.mjs": "ce8238b650303f6c",
+    "tests/steps/unitario/backend/sites-gerados/publicacao/dominios/controlador-dominios.test.mjs": "7e2d834ce627d198",
+    "tests/steps/unitario/backend/sites-gerados/publicacao/dominios/servico-dominios.test.mjs": "f649c51cf8b4f37c",
+    "tests/steps/unitario/backend/sites-gerados/publicacao/dominios/validacao-dominio.test.mjs": "24408cf49f5eff5f",
     "tests/steps/unitario/backend/sites-gerados/publicacao/enderecos.test.mjs": "71944fe2415512ea",
     "tests/steps/unitario/backend/sites-gerados/publicacao/fluxos-do-portfolio.test.mjs": "e8a040caa4b5c914",
+    "tests/steps/unitario/backend/sites-gerados/publicacao/metadados-da-pagina.test.mjs": "b0fa3a817ef53b5c",
     "tests/steps/unitario/backend/sites-gerados/publicacao/publicacao-atomica.test.mjs": "783b0c2933e35890",
+    "tests/steps/unitario/backend/sites-gerados/publicacao/rotas-seo.test.mjs": "71c18873451a2e19",
     "tests/steps/unitario/backend/sites-gerados/publicacao/sanitizar-estado-visual.test.mjs": "cebdeb15e29263be",
     "tests/steps/unitario/frontend/plataforma/administracao/graficos-de-desempenho.test.mjs": "ed441ca70a598af3",
     "tests/steps/unitario/frontend/plataforma/administracao/qualidade-dos-testes.test.mjs": "0bf72ca38c0f4882",
@@ -249,7 +255,7 @@
     "tests/steps/unitario/frontend/sites-gerados/demonstracoes/prumo-qa/narracao-demonstracao.test.mjs": "a6ed33245e4e4a02",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/equipe-e-agenda.test.mjs": "6dde9f99d5f185b7",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/ideias-de-layout.test.mjs": "ffee290c04a7d393",
-    "tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs": "d187385b33093a87",
+    "tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs": "b828becdfd894508",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/site-document.test.mjs": "7fac98612c42e9cd",
     "tests/steps/unitario/frontend/sites-gerados/midia/endereco-de-midia.test.mjs": "03697e2d0e554415",
     "tests/steps/unitario/frontend/sites-gerados/renderizador/carga-publica-sem-repeticao.test.mjs": "62f29571c5c9fa34",
@@ -419,7 +425,7 @@
         "natureza": "apoio",
         "casos": 0,
         "assercoes": 0,
-        "linhas": 123,
+        "linhas": 136,
         "metodos": [],
         "status": [],
         "rotas": [],
@@ -1668,9 +1674,9 @@
       {
         "arquivo": "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts",
         "natureza": "playwright",
-        "casos": 26,
-        "assercoes": 267,
-        "linhas": 1294,
+        "casos": 29,
+        "assercoes": 314,
+        "linhas": 1487,
         "metodos": [
           "GET"
         ],
@@ -1678,6 +1684,7 @@
           "200"
         ],
         "rotas": [
+          "/api/v1/midias/{id}",
           "/p/{endereco}"
         ],
         "citacoesFora": [],
@@ -1690,7 +1697,7 @@
         "skipsEmTexto": 0,
         "onlyEmTexto": 0,
         "retries": 0,
-        "mocks": 8,
+        "mocks": 9,
         "reconsulta": false,
         "getImplicito": 0
       },
@@ -1955,6 +1962,43 @@
           "/api/v1/auth/register",
           "/api/v1/auth/register/verify",
           "/api/v1/me/sites/rascunho",
+          "/p/{endereco}"
+        ],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": true,
+        "getImplicito": 0
+      },
+      {
+        "arquivo": "tests/steps/e2e/frontend/sites-gerados/componentes/anuncio-de-entrada/anuncio-de-entrada.spec.ts",
+        "natureza": "playwright",
+        "casos": 1,
+        "assercoes": 42,
+        "linhas": 167,
+        "metodos": [
+          "GET",
+          "POST"
+        ],
+        "status": [
+          "202"
+        ],
+        "rotas": [
+          "/api/v1/auth/register",
+          "/api/v1/auth/register/verify",
+          "/api/v1/me/midias",
+          "/api/v1/me/sites",
+          "/api/v1/me/sites/rascunho",
+          "/api/v1/midias/{id}",
+          "/api/v1/sites/{endereco}",
           "/p/{endereco}"
         ],
         "citacoesFora": [],
@@ -2614,9 +2658,9 @@
       {
         "arquivo": "tests/steps/e2e/frontend/sites-gerados/renderizador/galeria-quebra-cabeca.spec.ts",
         "natureza": "playwright",
-        "casos": 1,
-        "assercoes": 10,
-        "linhas": 65,
+        "casos": 2,
+        "assercoes": 25,
+        "linhas": 153,
         "metodos": [
           "GET",
           "POST",
@@ -2703,7 +2747,7 @@
         "natureza": "playwright",
         "casos": 21,
         "assercoes": 121,
-        "linhas": 444,
+        "linhas": 446,
         "metodos": [
           "GET",
           "POST"
@@ -2768,8 +2812,8 @@
         "arquivo": "tests/steps/e2e/frontend/sites-gerados/renderizador/qualidade-site-publicado.spec.ts",
         "natureza": "playwright",
         "casos": 3,
-        "assercoes": 15,
-        "linhas": 92,
+        "assercoes": 24,
+        "linhas": 102,
         "metodos": [
           "GET"
         ],
@@ -2795,8 +2839,8 @@
         "arquivo": "tests/steps/integracao/compartilhado/api/platform.test.mjs",
         "natureza": "unit-http",
         "casos": 32,
-        "assercoes": 303,
-        "linhas": 1245,
+        "assercoes": 302,
+        "linhas": 1246,
         "metodos": [
           "DELETE",
           "GET",
@@ -2853,7 +2897,7 @@
         "natureza": "unit-http",
         "casos": 18,
         "assercoes": 149,
-        "linhas": 695,
+        "linhas": 696,
         "metodos": [
           "GET",
           "PATCH",
@@ -2924,8 +2968,8 @@
         "arquivo": "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs",
         "natureza": "unit-http",
         "casos": 14,
-        "assercoes": 91,
-        "linhas": 284,
+        "assercoes": 92,
+        "linhas": 285,
         "metodos": [
           "GET",
           "POST",
@@ -4436,6 +4480,85 @@
         "getImplicito": 0
       },
       {
+        "arquivo": "tests/steps/unitario/backend/sites-gerados/publicacao/dominios/controlador-dominios.test.mjs",
+        "natureza": "unit-http",
+        "casos": 8,
+        "assercoes": 16,
+        "linhas": 272,
+        "metodos": [
+          "DELETE",
+          "GET",
+          "POST"
+        ],
+        "status": [
+          "403",
+          "404"
+        ],
+        "rotas": [
+          "/api/v1/me/dominios",
+          "/api/v1/me/dominios/{id}"
+        ],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": true,
+        "getImplicito": 0
+      },
+      {
+        "arquivo": "tests/steps/unitario/backend/sites-gerados/publicacao/dominios/servico-dominios.test.mjs",
+        "natureza": "unit-unidade",
+        "casos": 14,
+        "assercoes": 20,
+        "linhas": 234,
+        "metodos": [],
+        "status": [],
+        "rotas": [],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": false,
+        "getImplicito": 0
+      },
+      {
+        "arquivo": "tests/steps/unitario/backend/sites-gerados/publicacao/dominios/validacao-dominio.test.mjs",
+        "natureza": "unit-unidade",
+        "casos": 16,
+        "assercoes": 32,
+        "linhas": 105,
+        "metodos": [],
+        "status": [],
+        "rotas": [],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": false,
+        "getImplicito": 0
+      },
+      {
         "arquivo": "tests/steps/unitario/backend/sites-gerados/publicacao/enderecos.test.mjs",
         "natureza": "unit-http",
         "casos": 11,
@@ -4502,6 +4625,31 @@
         "getImplicito": 0
       },
       {
+        "arquivo": "tests/steps/unitario/backend/sites-gerados/publicacao/metadados-da-pagina.test.mjs",
+        "natureza": "unit-unidade",
+        "casos": 30,
+        "assercoes": 73,
+        "linhas": 260,
+        "metodos": [],
+        "status": [],
+        "rotas": [
+          "/api/v1/midias/{id}"
+        ],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": false,
+        "getImplicito": 0
+      },
+      {
         "arquivo": "tests/steps/unitario/backend/sites-gerados/publicacao/publicacao-atomica.test.mjs",
         "natureza": "unit-http",
         "casos": 3,
@@ -4531,6 +4679,34 @@
         "retries": 0,
         "mocks": 0,
         "reconsulta": true,
+        "getImplicito": 0
+      },
+      {
+        "arquivo": "tests/steps/unitario/backend/sites-gerados/publicacao/rotas-seo.test.mjs",
+        "natureza": "unit-http",
+        "casos": 7,
+        "assercoes": 27,
+        "linhas": 138,
+        "metodos": [
+          "GET"
+        ],
+        "status": [],
+        "rotas": [
+          "/{endereco}/robots.txt",
+          "/{endereco}/sitemap.xml"
+        ],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": false,
         "getImplicito": 0
       },
       {
@@ -5306,7 +5482,7 @@
         "natureza": "unit-unidade",
         "casos": 5,
         "assercoes": 20,
-        "linhas": 66,
+        "linhas": 67,
         "metodos": [],
         "status": [],
         "rotas": [
@@ -5454,9 +5630,16 @@
         "getImplicito": 0
       }
     ],
-    "operacoesSemTeste": [],
+    "operacoesSemTeste": [
+      "GET /api/v1/me/dominios/{id}/diagnostico",
+      "GET /api/v1/me/dominios/{id}/instrucoes"
+    ],
     "rotasSoComMock": [],
-    "escritasSemTeste": [],
+    "escritasSemTeste": [
+      "POST /api/v1/me/dominios/{id}/verificar",
+      "PUT /api/v1/me/dominios/{id}/principal",
+      "PUT /api/v1/me/dominios/{id}/redirecionamento"
+    ],
     "escritaSemReconsulta": [
       "tests/steps/e2e/frontend/plataforma/editor/modelo-no-editor.ts"
     ],
@@ -5500,8 +5683,8 @@
       "/api/v1/auth/login em 28 arquivos",
       "/api/v1/auth/logout em 5 arquivos",
       "/api/v1/auth/me em 15 arquivos",
-      "/api/v1/auth/register em 60 arquivos",
-      "/api/v1/auth/register/verify em 60 arquivos",
+      "/api/v1/auth/register em 61 arquivos",
+      "/api/v1/auth/register/verify em 61 arquivos",
       "/api/v1/exemplos em 10 arquivos",
       "/api/v1/health em 6 arquivos",
       "/api/v1/me/assinatura em 10 arquivos",
@@ -5509,16 +5692,17 @@
       "/api/v1/me/assinatura/pagamentos/{id}/informar em 10 arquivos",
       "/api/v1/me/assistant em 5 arquivos",
       "/api/v1/me/desempenho em 5 arquivos",
-      "/api/v1/me/sites em 20 arquivos",
+      "/api/v1/me/midias em 4 arquivos",
+      "/api/v1/me/sites em 21 arquivos",
       "/api/v1/me/sites/{endereco} em 7 arquivos",
       "/api/v1/me/sites/exemplo em 6 arquivos",
-      "/api/v1/me/sites/rascunho em 64 arquivos",
-      "/api/v1/midias/{id} em 6 arquivos",
+      "/api/v1/me/sites/rascunho em 65 arquivos",
+      "/api/v1/midias/{id} em 9 arquivos",
       "/api/v1/planos em 4 arquivos",
-      "/api/v1/sites/{endereco} em 20 arquivos",
+      "/api/v1/sites/{endereco} em 21 arquivos",
       "/api/v1/sites/{endereco}/assistant/messages em 5 arquivos",
       "/api/v1/sites/{endereco}/contato em 4 arquivos",
-      "/p/{endereco} em 25 arquivos"
+      "/p/{endereco} em 26 arquivos"
     ]
   }
 }

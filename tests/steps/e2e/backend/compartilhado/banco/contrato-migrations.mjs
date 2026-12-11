@@ -113,16 +113,16 @@ export function compararComInventario(inventario, catalogo) {
   }
 
   // PostgreSQL normaliza expressões de índice (ex.: LOWER(col) → lower((col)::text)).
-  // Para comparar o inventário estático com o catálogo real, normalizamos ambos os lados.
+  // O inventário estático guarda só o primeiro token da expressão (ex.: LOWER).
+  // Para comparar, normalizamos ambos os lados ao primeiro token em lowercase.
   const normalizarExpressao = (expr) => {
     let e = expr.trim()
     // Remove casts explícitos do PostgreSQL: ::text, ::varchar, etc.
-    e = e.replace(/::[\w\s()[\]]+/g, '')
-    // Remove parênteses extras ao redor de referências de coluna: (col) → col
-    e = e.replace(/\((\w+)\)/g, '$1')
-    // Lowercase em nomes de função: LOWER → lower
-    e = e.replace(/([A-Za-z_]\w*)\s*\(/g, (match, fn) => fn.toLowerCase() + '(')
-    return e.trim()
+    e = e.replace(/::[\w]+/g, '')
+    // Remove todos os parênteses
+    e = e.replace(/[()]/g, ' ')
+    // Pega só o primeiro token e lowercases
+    return e.trim().split(/\s+/)[0]?.toLowerCase() ?? ''
   }
 
   const assinar = (i) => `${i.nome}|${i.tabela}|${ordenar(i.colunas.map(normalizarExpressao)).join(',')}|${i.unico ? 'único' : 'comum'}|${i.parcial ? 'parcial' : 'cheio'}`
