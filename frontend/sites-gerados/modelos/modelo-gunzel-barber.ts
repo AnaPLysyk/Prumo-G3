@@ -182,26 +182,64 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
     fimDoDegrade: '#0a0a0a',
     corSobreposta: '#000000',
     opacidadeSobreposta: 0,
-    varianteDoHero: 'centralizado',
-    varianteDoCabecalho: 'solido',
+    varianteDoHero: 'fundo-cheio',
+    varianteDoCabecalho: 'transparente',
     divisorDeSecao: 'reto',
     estiloDosCards: 'borda',
-    estiloDosBotoes: 'quadrado',
+    estiloDosBotoes: 'cheio',
     larguraDaPagina: 'total',
     larguraMaxima: 2000,
     fundoUniforme: true,
+    escalaDeTexto: 'grande',
+    pesoDosTitulos: 700,
+    alturaDaLinha: 120,
   }
   const secoes: SecaoDoSite[] = [
     secao('Início', 'gunzel-inicio', [
-      componente('titulo', { titulo: 'GUNZEL BARBER' }),
       ...(mosaicoDaAbertura ? [mosaicoDaAbertura] : []),
-      componente('texto', { texto: 'Experiência que vai além do horário marcado. Barbearia em Novo Hamburgo desde 2018.' }),
-      componente('botao', { titulo: 'Agendar horário', link: '#gunzel-agenda' }),
+      componente('titulo', { 
+        titulo: 'Experiência que vai além do horário marcado.',
+        estilo: { 
+          tamanhoDoTexto: 180, 
+          alinhamento: 'esquerda',
+          posicaoLivre: true,
+          deslocamentoX: -400,
+          deslocamentoY: 200,
+          larguraPercentual: 50,
+        }
+      }),
+      componente('botao', { 
+        titulo: 'ATENDER AGORA', 
+        link: '#gunzel-agenda',
+        estilo: {
+          posicaoLivre: true,
+          deslocamentoX: -400,
+          deslocamentoY: 350,
+        }
+      }),
+      componente('botao', { 
+        titulo: 'AGENDAR HORÁRIO', 
+        link: '#gunzel-agenda',
+        estilo: {
+          posicaoLivre: true,
+          deslocamentoX: -200,
+          deslocamentoY: 350,
+          corDeFundo: '#ffffff',
+          corDoTexto: '#0a0a0a',
+        }
+      }),
     ]),
     secao('Serviços e valores', 'gunzel-servicos', [
-      componente('titulo', { titulo: 'SERVIÇOS E VALORES' }),
+      componente('titulo', { 
+        titulo: 'SERVIÇOS E VALORES',
+        estilo: { tamanhoDoTexto: 140, alinhamento: 'centro' }
+      }),
       ...CATEGORIAS.map(([chave, nome]) =>
-        componente('tabela', { titulo: nome, itens: SERVICOS.filter((servico) => servico[5] === chave).map(linhaDoServico) })),
+        componente('tabela', { 
+          titulo: nome, 
+          itens: SERVICOS.filter((servico) => servico[5] === chave).map(linhaDoServico),
+          estilo: { estiloDosCards: 'borda' }
+        })),
     ]),
     secao('Profissionais', 'gunzel-equipe', [
       componente('equipe', { titulo: 'Conheça a equipe', itens: itensDaEquipe(midias) }),
@@ -224,11 +262,35 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
       }),
     ]),
     secao('Localização e contato', 'gunzel-local', [
-      componente('mapa', { titulo: 'Como chegar', texto: ENDERECO, subtitulo: 'Horário de funcionamento a confirmar com a barbearia' }),
-      componente('lista', { titulo: 'Comodidades', itens: ['Wi-fi', 'Estacionamento', 'Acessibilidade', 'Atende crianças'] }),
-      componente('lista', { titulo: 'Formas de pagamento', itens: ['Dinheiro', 'Cartão de Crédito', 'Cartão de Débito'] }),
-      componente('contato', { titulo: 'Fale com a Gunzel', texto: '(51) 99204-4739', link: `https://wa.me/${WHATSAPP}` }),
-      componente('link', { titulo: 'Seguir', link: INSTAGRAM }),
+      componente('titulo', { 
+        titulo: 'LOCALIZAÇÃO E CONTATO',
+        estilo: { tamanhoDoTexto: 140, alinhamento: 'centro' }
+      }),
+      componente('mapa', { 
+        titulo: 'Como chegar', 
+        texto: ENDERECO, 
+        subtitulo: 'Horário de funcionamento a confirmar com a barbearia',
+        estilo: { altura: 400 }
+      }),
+      componente('lista', { 
+        titulo: 'Comodidades', 
+        itens: ['Wi-fi', 'Estacionamento', 'Acessibilidade', 'Atende crianças'],
+        formato: 'grade'
+      }),
+      componente('lista', { 
+        titulo: 'Formas de pagamento', 
+        itens: ['Dinheiro', 'Cartão de Crédito', 'Cartão de Débito'],
+        formato: 'grade'
+      }),
+      componente('contato', { 
+        titulo: 'Fale com a Gunzel', 
+        texto: '(51) 99204-4739', 
+        link: `https://wa.me/${WHATSAPP}` 
+      }),
+      componente('link', { 
+        titulo: 'Seguir no Instagram', 
+        link: INSTAGRAM 
+      }),
     ]),
   ]
   return {
@@ -236,5 +298,12 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
     nome: 'Gunzel Barber',
     paginas: [{ id: idNovo('pagina'), titulo: 'Início', slug: '/', secoes }],
     aparencia,
+    logo: '',
+    whatsapp: WHATSAPP,
+    rodape: {
+      esquerda: 'Gunzel Barber · Novo Hamburgo/RS',
+      direita: '© 2018–2026',
+      lema: 'Experiência que vai além do horário marcado.',
+    },
   }
 }
