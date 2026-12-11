@@ -202,28 +202,16 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
         estilo: { 
           tamanhoDoTexto: 180, 
           alinhamento: 'esquerda',
-          posicaoLivre: true,
-          deslocamentoX: -400,
-          deslocamentoY: 200,
-          larguraPercentual: 50,
         }
       }),
       componente('botao', { 
         titulo: 'ATENDER AGORA', 
         link: '#gunzel-agenda',
-        estilo: {
-          posicaoLivre: true,
-          deslocamentoX: -400,
-          deslocamentoY: 350,
-        }
       }),
       componente('botao', { 
         titulo: 'AGENDAR HORÁRIO', 
         link: '#gunzel-agenda',
         estilo: {
-          posicaoLivre: true,
-          deslocamentoX: -200,
-          deslocamentoY: 350,
           corDeFundo: '#ffffff',
           corDoTexto: '#0a0a0a',
         }
