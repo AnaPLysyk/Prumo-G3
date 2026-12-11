@@ -5,6 +5,7 @@
 .site-renderer {
   position: relative;
   isolation: isolate;
+  container: site-renderer / inline-size;
   font-size: 1rem;
   min-height: 100%;
   overflow: clip;
@@ -3954,6 +3955,26 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
     justify-content: flex-start;
   }
   .site-renderer[data-estrutura='institucional-em-colunas']:not(#a) .site-renderer__topo nav a:nth-child(4) { display: inline-block; }
+}
+
+/* O painel do editor reduz o canvas sem alterar a largura da janela. A prévia deve
+   responder ao espaço que realmente recebeu; o site público continua inalterado. */
+@container site-renderer (max-width: 1040px) {
+  .site-renderer--edicao .site-renderer__topo {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-block: 12px;
+  }
+  .site-renderer--edicao .site-renderer__marca,
+  .site-renderer--edicao .site-renderer__topo nav {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .site-renderer--edicao .site-renderer__topo nav {
+    justify-content: flex-start;
+    gap: 4px clamp(10px, 2vw, 22px);
+  }
 }
 
 .cardapio__etapas { list-style:none; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; padding:0; margin:16px 0 24px; }

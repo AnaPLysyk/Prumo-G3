@@ -151,6 +151,7 @@ Funcionalidade: O criador de sites monta qualquer tipo de negócio sem herdar da
   Cenário: Site do Gunzel Barber abre no editor com os dados reais
     Quando o editor abre o rascunho do Gunzel Barber
     Então a prévia mostra o título, os serviços, a equipe, a agenda e o endereço
+    E o cabeçalho se reorganiza dentro do canvas sem sobreposição nem rolagem horizontal
 
   # prova: tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts :: modelo pronto, logotipo e WhatsApp: o site já nasce preenchido e o botão leva ao WhatsApp
   # por quê: ao escolher "Cardápio" em "Modelos prontos" o site nasce preenchido e o bloco de

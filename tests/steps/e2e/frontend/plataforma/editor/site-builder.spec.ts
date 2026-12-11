@@ -584,6 +584,16 @@ test('site do Gunzel Barber ocupa a tela e cada componente pode ser selecionado 
   await expect(previa.getByText('GUNZEL BARBER').first()).toBeVisible()
   await expect(previa.locator('#gunzel-inicio .site-formato--quebra-cabeca')).toBeVisible()
   await expect(previa).toHaveAttribute('data-largura', 'total')
+  await page.evaluate(() => document.fonts.ready)
+  await page.waitForFunction(() => {
+    const cabecalho = document.querySelector('.site-renderer__topo')
+    const marca = cabecalho?.querySelector('.site-renderer__marca')
+    const navegacao = cabecalho?.querySelector('nav')
+    if (!(cabecalho instanceof HTMLElement) || !(marca instanceof HTMLElement) || !(navegacao instanceof HTMLElement)) return false
+    const caixaDaMarca = marca.getBoundingClientRect()
+    const caixaDaNavegacao = navegacao.getBoundingClientRect()
+    return caixaDaNavegacao.top >= caixaDaMarca.bottom - 1 && cabecalho.scrollWidth <= cabecalho.clientWidth
+  })
   await expect(previa.locator('#gunzel-servicos').getByText('Corte Degradê Navalhado + Freestyle + Barba')).toBeVisible()
   await expect(previa.locator('#gunzel-equipe').getByText('Jonathan')).toBeVisible()
   await expect(previa.locator('#gunzel-agenda').getByText('Escolha seu atendimento')).toBeVisible()
