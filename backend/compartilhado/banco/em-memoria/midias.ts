@@ -55,7 +55,7 @@ export function midiasEmMemoria(armazem: EstadoEmMemoria) {
     },
 
     async salvarMidiaDeModelo(midia: MidiaDeModelo) {
-      armazem.midiasDeModelo.set(`${midia.modelo}:${midia.sha256}`, { ...midia, conteudo: Buffer.from(midia.conteudo) })
+      armazem.midiasDeModelo.set(`${midia.modelo}:${midia.arquivo}`, { ...midia, conteudo: Buffer.from(midia.conteudo) })
     },
 
     async listarMidiasDeModelo(modelo: string) {

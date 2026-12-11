@@ -84,10 +84,11 @@ export function midiasPostgres(pool: Pool) {
       await pool.query(
         `INSERT INTO midias_de_modelo (modelo, ordem, arquivo, grupo, nome, descricao, fonte, formato, categoria, bytes, largura, altura, duracao_ms, sha256, conteudo)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
-         ON CONFLICT (modelo, sha256) DO UPDATE SET
-           ordem = EXCLUDED.ordem, arquivo = EXCLUDED.arquivo, grupo = EXCLUDED.grupo, nome = EXCLUDED.nome,
+         ON CONFLICT (modelo, arquivo) DO UPDATE SET
+           ordem = EXCLUDED.ordem, grupo = EXCLUDED.grupo, nome = EXCLUDED.nome,
            descricao = EXCLUDED.descricao, fonte = EXCLUDED.fonte, formato = EXCLUDED.formato, categoria = EXCLUDED.categoria,
-           bytes = EXCLUDED.bytes, largura = EXCLUDED.largura, altura = EXCLUDED.altura, duracao_ms = EXCLUDED.duracao_ms, conteudo = EXCLUDED.conteudo`,
+           bytes = EXCLUDED.bytes, largura = EXCLUDED.largura, altura = EXCLUDED.altura, duracao_ms = EXCLUDED.duracao_ms,
+           sha256 = EXCLUDED.sha256, conteudo = EXCLUDED.conteudo`,
         [midia.modelo, midia.ordem, midia.arquivo, midia.grupo, midia.nome, midia.descricao, midia.fonte, midia.formato, midia.categoria, midia.bytes, midia.largura ?? null, midia.altura ?? null, midia.duracaoMs ?? null, midia.sha256, midia.conteudo],
       )
     },

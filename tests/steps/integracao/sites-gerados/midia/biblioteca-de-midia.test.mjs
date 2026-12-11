@@ -47,6 +47,21 @@ before(async () => {
 
 after(async () => { await app.close() })
 
+test('substituir o conteúdo de um arquivo do modelo atualiza a posição sem conservar a versão antiga', async () => {
+  const base = {
+    modelo: 'modelo-de-teste', ordem: 0, arquivo: 'reels-001.mp4', grupo: 'reels', nome: 'Reel',
+    descricao: '', fonte: 'https://www.instagram.com/reel/teste/', formato: 'video/mp4', categoria: 'video',
+    largura: 720, altura: 1280, duracaoMs: 1000,
+  }
+  await repositorio.salvarMidiaDeModelo({ ...base, bytes: 3, sha256: 'a'.repeat(64), conteudo: Buffer.from('old') })
+  await repositorio.salvarMidiaDeModelo({ ...base, bytes: 4, sha256: 'b'.repeat(64), conteudo: Buffer.from('novo') })
+
+  const colecao = await repositorio.listarMidiasDeModelo(base.modelo)
+  assert.equal(colecao.length, 1)
+  assert.equal(colecao[0].sha256, 'b'.repeat(64))
+  assert.deepEqual(colecao[0].conteudo, Buffer.from('novo'))
+})
+
 test('foto enviada fica no banco e qualquer visitante a vê pelo endereço público', async () => {
   const envio = await enviar(dona, JPG, 'image/jpeg', '?nome=Corte%20degrad%C3%AA')
   assert.equal(envio.statusCode, 201, envio.body)

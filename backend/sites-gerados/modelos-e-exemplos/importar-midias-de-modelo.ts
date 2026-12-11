@@ -1,7 +1,7 @@
 // Importação da coleção de mídia de um modelo para o banco: lê uma pasta com catalogo.json e os arquivos,
 // mede cada mídia pelo conteúdo e grava em midias_de_modelo. É a fonte canônica que o seed do cliente copia
 // para a biblioteca da conta — nada pessoal de cliente fica versionado no repositório.
-// Idempotente: o mesmo arquivo (mesmo SHA-256) no mesmo modelo atualiza a linha, nunca duplica.
+// Idempotente: o mesmo nome de arquivo no mesmo modelo atualiza a linha, mesmo quando o conteúdo mudou.
 //
 //   DATABASE_URL_UNPOOLED=<url> npm run importar:midias-de-modelo -- --pasta=<caminho da pasta> --modelo=gunzel
 //

@@ -17,7 +17,8 @@ services:
     branch: dev
     autoDeployTrigger: checksPass
     buildCommand: npm ci --include=dev && npm run build
-    # O seed:cliente cadastra o primeiro cliente (CLIENTE_EMAIL/CLIENTE_NOME/CLIENTE_SENHA) e é inofensivo sem essas variáveis;
+    # O seed:cliente sincroniza a coleção do modelo e cadastra o primeiro cliente
+    # (CLIENTE_EMAIL/CLIENTE_NOME/CLIENTE_SENHA); é inofensivo sem essas variáveis;
     # uma falha dele não impede o serviço de subir.
     startCommand: npm run db:migrate && (npm run seed:cliente || true) && npm start
     healthCheckPath: /api/v1/health

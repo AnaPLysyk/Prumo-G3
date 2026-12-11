@@ -1,19 +1,19 @@
 {
-  "geradoEm": "2026-12-11T02:55:23.684Z",
-  "migrations": 40,
-  "intervalo": "001-plataforma.sql .. 045-midias-de-modelo.sql",
+  "geradoEm": "2026-12-11T13:35:07.393Z",
+  "migrations": 41,
+  "intervalo": "001-plataforma.sql .. 046-midia-de-modelo-por-arquivo.sql",
   "lacunasDeNumeracao": [
     "35 a 39"
   ],
   "medido": {
-    "arquivos": 40,
-    "sentencas": 230,
-    "statementsDeDados": 115,
+    "arquivos": 41,
+    "sentencas": 236,
+    "statementsDeDados": 117,
     "tabelas": 35,
     "colunas": 263,
     "fks": 39,
     "checks": 40,
-    "unicos": 6,
+    "unicos": 7,
     "indices": 30,
     "checagens": 40,
     "fksSemIndice": 18,
@@ -75,7 +75,8 @@
     "042-dicionario-de-dados.sql": "be3c507789690fea",
     "043-demonstracao-comercial.sql": "eb4290b86823c043",
     "044-midias-do-site.sql": "a22f3d146a8d16a8",
-    "045-midias-de-modelo.sql": "29f6c759a7927450"
+    "045-midias-de-modelo.sql": "29f6c759a7927450",
+    "046-midia-de-modelo-por-arquivo.sql": "bdd2fb9fe6eafc4f"
   },
   "detalhes": {
     "fkSemTabelaDestino": [],
@@ -1450,10 +1451,14 @@
         ],
         "primarias": [
           "modelo",
-          "sha256"
+          "sha256",
+          "modelo",
+          "arquivo"
         ],
         "estrangeiras": [],
-        "unicas": [],
+        "unicas": [
+          "midias_de_modelo_conteudo_unico(modelo,sha256)"
+        ],
         "checks": 2,
         "indices": [
           "midias_de_modelo_ordem_idx"

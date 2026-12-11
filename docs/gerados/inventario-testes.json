@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-11T01:18:28.754Z",
+  "geradoEm": "2026-12-11T13:36:02.980Z",
   "medido": {
     "arquivos": 173,
-    "casos": 907,
-    "assercoes": 6887,
-    "linhas": 26863,
+    "casos": 910,
+    "assercoes": 6905,
+    "linhas": 26942,
     "rotasCitadas": 99,
     "caminhosRegistrados": 100,
     "operacoesRegistradas": 115,
@@ -43,8 +43,8 @@
     "playwright": {
       "arquivos": 63,
       "casos": 295,
-      "assercoes": 2928,
-      "linhas": 12185
+      "assercoes": 2932,
+      "linhas": 12206
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -54,15 +54,15 @@
     },
     "unit-http": {
       "arquivos": 29,
-      "casos": 318,
-      "assercoes": 2289,
-      "linhas": 8384
+      "casos": 319,
+      "assercoes": 2300,
+      "linhas": 8414
     },
     "unit-unidade": {
       "arquivos": 72,
-      "casos": 294,
-      "assercoes": 1561,
-      "linhas": 5359
+      "casos": 296,
+      "assercoes": 1564,
+      "linhas": 5387
     }
   },
   "problemas": {
@@ -102,13 +102,13 @@
     "tests/steps/e2e/frontend/plataforma/administracao/desempenho-gestao-por-modulo.spec.ts": "ed60b1d6a1f153cb",
     "tests/steps/e2e/frontend/plataforma/assinaturas/comercial-g3.spec.ts": "27f179499ecd2598",
     "tests/steps/e2e/frontend/plataforma/autenticacao/autenticacao.steps.ts": "af261b195f2ac539",
-    "tests/steps/e2e/frontend/plataforma/autenticacao/barra-da-conta.steps.ts": "535a257231024738",
+    "tests/steps/e2e/frontend/plataforma/autenticacao/barra-da-conta.steps.ts": "2850191506edc5ca",
     "tests/steps/e2e/frontend/plataforma/autenticacao/configuracoes-da-conta.steps.ts": "a864aef3542b03ad",
     "tests/steps/e2e/frontend/plataforma/autenticacao/exposicao-no-navegador.spec.ts": "9ca6b638f5633383",
     "tests/steps/e2e/frontend/plataforma/autenticacao/segundo-fator-administrativo.steps.ts": "fedbc56830d4640f",
     "tests/steps/e2e/frontend/plataforma/autenticacao/sessao-http.steps.ts": "23bb1e9499b8fcc5",
     "tests/steps/e2e/frontend/plataforma/editor/auditoria-componentes.spec.ts": "42df4d998ea8c0dd",
-    "tests/steps/e2e/frontend/plataforma/editor/biblioteca-de-midia.spec.ts": "4aa5e2da5bfebe32",
+    "tests/steps/e2e/frontend/plataforma/editor/biblioteca-de-midia.spec.ts": "4143668a5ea4eb3c",
     "tests/steps/e2e/frontend/plataforma/editor/biblioteca-entre-projetos.spec.ts": "7e70c373f4050eff",
     "tests/steps/e2e/frontend/plataforma/editor/busca-global.spec.ts": "0709dec521fe1f5d",
     "tests/steps/e2e/frontend/plataforma/editor/canvas-integral.spec.ts": "e80b11c61c5c035c",
@@ -117,7 +117,7 @@
     "tests/steps/e2e/frontend/plataforma/editor/editor-leve.spec.ts": "36da4d39665bb9d8",
     "tests/steps/e2e/frontend/plataforma/editor/emulador-responsivo.spec.ts": "abb74e24ed3c7f9f",
     "tests/steps/e2e/frontend/plataforma/editor/endereco-do-site.spec.ts": "ace89db47cd39e12",
-    "tests/steps/e2e/frontend/plataforma/editor/equipe-e-agenda.spec.ts": "c4b94430aea2669e",
+    "tests/steps/e2e/frontend/plataforma/editor/equipe-e-agenda.spec.ts": "7c73e769b6b4351f",
     "tests/steps/e2e/frontend/plataforma/editor/estabilidade-do-editor.spec.ts": "eb84059e4c8407c0",
     "tests/steps/e2e/frontend/plataforma/editor/fidelidade-previa-publicacao.spec.ts": "211a24008594a282",
     "tests/steps/e2e/frontend/plataforma/editor/fluxos-da-ia.spec.ts": "296f6ad5dd8e5c75",
@@ -129,7 +129,7 @@
     "tests/steps/e2e/frontend/plataforma/editor/rascunho-e-publicacao.spec.ts": "ed667f98733a81f6",
     "tests/steps/e2e/frontend/plataforma/editor/recursos-do-editor-para-todas-as-contas.spec.ts": "180f78471b831f37",
     "tests/steps/e2e/frontend/plataforma/editor/selecao-em-lote.spec.ts": "6925636d55619a99",
-    "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts": "fd9dff01f48c84cf",
+    "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts": "52cdd1ce2e6838b7",
     "tests/steps/e2e/frontend/plataforma/editor/textos-do-cabecalho-e-rodape.spec.ts": "2e0e2f4682166ee8",
     "tests/steps/e2e/frontend/plataforma/editor/troca-de-sites.spec.ts": "9c25328b8e642d81",
     "tests/steps/e2e/frontend/plataforma/paginas-publicas/exemplos-de-sites.steps.ts": "0a58dcb56120d3c9",
@@ -159,7 +159,7 @@
     "tests/steps/e2e/frontend/sites-gerados/monitoramento/desempenho-acesso.spec.ts": "dca951833ff87279",
     "tests/steps/e2e/frontend/sites-gerados/monitoramento/desempenho-site.spec.ts": "7b0e1c171a270557",
     "tests/steps/e2e/frontend/sites-gerados/monitoramento/monitoramento-navegador.spec.ts": "9391308ba82e0fd0",
-    "tests/steps/e2e/frontend/sites-gerados/renderizador/galeria-quebra-cabeca.spec.ts": "33012dcc3d269e19",
+    "tests/steps/e2e/frontend/sites-gerados/renderizador/galeria-quebra-cabeca.spec.ts": "68992d8f3d918309",
     "tests/steps/e2e/frontend/sites-gerados/renderizador/geometria-do-portfolio-publicado.spec.ts": "5bb7d96e75a951df",
     "tests/steps/e2e/frontend/sites-gerados/renderizador/largura-e-rolagem-do-site.spec.ts": "9cbe602af5f1e0dc",
     "tests/steps/e2e/frontend/sites-gerados/renderizador/portfolio.spec.ts": "82eafd58389fde54",
@@ -167,14 +167,14 @@
     "tests/steps/e2e/frontend/sites-gerados/renderizador/qualidade-site-publicado.spec.ts": "983405fe99c57b64",
     "tests/steps/integracao/compartilhado/api/platform.test.mjs": "a8f86c547fb37bff",
     "tests/steps/integracao/compartilhado/validacao/contratos-de-corpo.test.mjs": "4d8e5558e150875c",
-    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "69f0086ebc3b1d3e",
+    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "a642c47510d385a9",
     "tests/steps/integracao/plataforma/assinaturas/planos.test.mjs": "5eeb9292c2dc116c",
     "tests/steps/integracao/plataforma/editor/elementos-aninhados.test.mjs": "b09b465d8f688010",
     "tests/steps/integracao/plataforma/editor/geracao-ia.test.mjs": "b992062231737b00",
     "tests/steps/integracao/sites-gerados/assistente-do-site/assistente-do-acai.test.mjs": "52aa032e7155b656",
     "tests/steps/integracao/sites-gerados/componentes/efeitos-visuais/contrato-particulas.test.mjs": "01ddf339da608937",
-    "tests/steps/integracao/sites-gerados/midia/biblioteca-de-midia.test.mjs": "df344ecda55b0271",
-    "tests/steps/integracao/sites-gerados/modelos/barbearia-editor.test.mjs": "d7bd0a2d78f5d8c2",
+    "tests/steps/integracao/sites-gerados/midia/biblioteca-de-midia.test.mjs": "614f0a8a789fb33e",
+    "tests/steps/integracao/sites-gerados/modelos/barbearia-editor.test.mjs": "a0333e412536bcd9",
     "tests/steps/integracao/sites-gerados/modelos/modelos-completos-do-editor.test.mjs": "b12893d1895b6377",
     "tests/steps/integracao/sites-gerados/monitoramento/desempenho-site.test.mjs": "9c81c537afbcf93b",
     "tests/steps/integracao/sites-gerados/monitoramento/monitoramento-componentes.test.mjs": "56fa80b199302952",
@@ -249,7 +249,7 @@
     "tests/steps/unitario/frontend/sites-gerados/demonstracoes/prumo-qa/narracao-demonstracao.test.mjs": "a6ed33245e4e4a02",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/equipe-e-agenda.test.mjs": "6dde9f99d5f185b7",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/ideias-de-layout.test.mjs": "ffee290c04a7d393",
-    "tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs": "577ab4ce2f29f6a5",
+    "tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs": "d187385b33093a87",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/site-document.test.mjs": "7fac98612c42e9cd",
     "tests/steps/unitario/frontend/sites-gerados/midia/endereco-de-midia.test.mjs": "03697e2d0e554415",
     "tests/steps/unitario/frontend/sites-gerados/renderizador/carga-publica-sem-repeticao.test.mjs": "62f29571c5c9fa34",
@@ -879,7 +879,7 @@
         "natureza": "unit-unidade",
         "casos": 0,
         "assercoes": 24,
-        "linhas": 118,
+        "linhas": 120,
         "metodos": [],
         "status": [],
         "rotas": [
@@ -1050,7 +1050,7 @@
         "natureza": "playwright",
         "casos": 2,
         "assercoes": 31,
-        "linhas": 158,
+        "linhas": 167,
         "metodos": [
           "GET",
           "POST",
@@ -1315,7 +1315,7 @@
         "natureza": "playwright",
         "casos": 2,
         "assercoes": 11,
-        "linhas": 101,
+        "linhas": 102,
         "metodos": [
           "GET",
           "POST",
@@ -1669,8 +1669,8 @@
         "arquivo": "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts",
         "natureza": "playwright",
         "casos": 26,
-        "assercoes": 263,
-        "linhas": 1284,
+        "assercoes": 267,
+        "linhas": 1294,
         "metodos": [
           "GET"
         ],
@@ -2616,7 +2616,7 @@
         "natureza": "playwright",
         "casos": 1,
         "assercoes": 10,
-        "linhas": 64,
+        "linhas": 65,
         "metodos": [
           "GET",
           "POST",
@@ -2924,8 +2924,8 @@
         "arquivo": "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs",
         "natureza": "unit-http",
         "casos": 14,
-        "assercoes": 85,
-        "linhas": 272,
+        "assercoes": 91,
+        "linhas": 284,
         "metodos": [
           "GET",
           "POST",
@@ -3113,9 +3113,9 @@
       {
         "arquivo": "tests/steps/integracao/sites-gerados/midia/biblioteca-de-midia.test.mjs",
         "natureza": "unit-http",
-        "casos": 10,
-        "assercoes": 72,
-        "linhas": 188,
+        "casos": 11,
+        "assercoes": 75,
+        "linhas": 203,
         "metodos": [
           "DELETE",
           "GET",
@@ -3151,8 +3151,8 @@
         "arquivo": "tests/steps/integracao/sites-gerados/modelos/barbearia-editor.test.mjs",
         "natureza": "unit-http",
         "casos": 4,
-        "assercoes": 20,
-        "linhas": 81,
+        "assercoes": 22,
+        "linhas": 84,
         "metodos": [
           "GET",
           "POST",
@@ -5304,12 +5304,14 @@
       {
         "arquivo": "tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs",
         "natureza": "unit-unidade",
-        "casos": 3,
-        "assercoes": 17,
-        "linhas": 40,
+        "casos": 5,
+        "assercoes": 20,
+        "linhas": 66,
         "metodos": [],
         "status": [],
-        "rotas": [],
+        "rotas": [
+          "/api/v1/midias/{id}"
+        ],
         "citacoesFora": [],
         "inconclusivas": [],
         "esperaAusencia": 0,
@@ -5511,7 +5513,7 @@
       "/api/v1/me/sites/{endereco} em 7 arquivos",
       "/api/v1/me/sites/exemplo em 6 arquivos",
       "/api/v1/me/sites/rascunho em 64 arquivos",
-      "/api/v1/midias/{id} em 5 arquivos",
+      "/api/v1/midias/{id} em 6 arquivos",
       "/api/v1/planos em 4 arquivos",
       "/api/v1/sites/{endereco} em 20 arquivos",
       "/api/v1/sites/{endereco}/assistant/messages em 5 arquivos",

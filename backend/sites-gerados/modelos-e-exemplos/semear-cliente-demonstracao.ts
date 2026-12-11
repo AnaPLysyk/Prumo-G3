@@ -12,7 +12,7 @@
 // No deploy da homologação o e-mail e o nome também podem vir de CLIENTE_EMAIL e CLIENTE_NOME (sem CLIENTE_EMAIL
 // e sem --email, o script não faz nada e termina com sucesso). Depois da primeira criação, CLIENTE_SENHA pode sair.
 import { randomUUID } from 'node:crypto'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { criarHashSenha } from '../../plataforma/autenticacao/servico-autenticacao.js'
 import { criarPortfolioInicial, RepositorioPlataformaPostgres, type RepositorioPlataforma } from '../../compartilhado/banco/repositorio-plataforma.js'
 import { criarPortfolioInicialEmBranco } from './semente-portfolio.js'
@@ -21,6 +21,7 @@ import { LIMITE_DE_SITES_POR_CONTA } from '../publicacao/servico-usuario.js'
 import { criarSiteDaIdeia, ideiasDeLayout } from '../../../frontend/sites-gerados/documento-do-site/ideias-de-layout.js'
 import { criarSiteGunzelBarber, incluirMidiasNoSiteGunzel } from '../../../frontend/sites-gerados/modelos/modelo-gunzel-barber.js'
 import { importarMidiasDoModelo } from '../midia/importar-midias-do-modelo.js'
+import { importarMidiasDeModelo } from './importar-midias-de-modelo.js'
 
 export interface ClienteEmDemonstracao {
   email: string
@@ -28,7 +29,7 @@ export interface ClienteEmDemonstracao {
   demonstracaoIniciada: boolean
   // O rascunho do site foi montado com a ideia de layout da barbearia (só quando estava vazio; nunca publica).
   siteMontado: boolean
-  // O segundo site, que apresenta a identidade da v36 em componentes nativos, foi criado agora.
+  // O segundo site, que apresenta a identidade da v36 em componentes nativos, foi criado ou atualizado agora.
   prototipoCriado: boolean
   // Fotos e vídeos do modelo guardados agora na biblioteca de mídia da conta (já existindo, não são repetidos).
   midiasImportadas: number
@@ -56,11 +57,16 @@ function ehSiteDoPrototipoAntigo(website: { paginas?: Array<{ secoes?: Array<{ i
   return soBotao || somenteIncorporado
 }
 
-async function semearSiteDoPrototipo(repositorio: RepositorioPlataforma, usuarioId: string, midias: Parameters<typeof criarSiteGunzelBarber>[0]) {
+async function semearSiteDoPrototipo(repositorio: RepositorioPlataforma, usuarioId: string, midias: Parameters<typeof criarSiteGunzelBarber>[0], idsDeReelsAntigos: ReadonlySet<string>) {
   const sites = await repositorio.listarPortfoliosDoUsuario(usuarioId)
   const existente = sites.find((site) => site.conteudo.website?.nome === NOME_DO_SITE_DO_PROTOTIPO)
   if (existente) {
-    if (!ehSiteDoPrototipoAntigo(existente.conteudo.website)) return false
+    if (!ehSiteDoPrototipoAntigo(existente.conteudo.website)) {
+      const atualizado = existente.conteudo.website && incluirMidiasNoSiteGunzel(existente.conteudo.website, midias, idsDeReelsAntigos)
+      if (!atualizado) return false
+      await repositorio.salvarPortfolio(usuarioId, existente.revisao, { ...existente.conteudo, website: atualizado }, 'rascunho', existente.endereco)
+      return true
+    }
     // Site que já estava no ar mas ficou sem nenhuma seção (página em branco para o público): a correção também volta ao ar,
     // porque o visitante não pode continuar vendo uma página vazia. Site que não estava publicado fica só em rascunho.
     const publicadoVazio = existente.publicado && !(existente.conteudoPublicado?.website?.paginas ?? []).some((pagina) => (pagina.secoes?.length ?? 0) > 0)
@@ -127,10 +133,12 @@ export async function semearClienteEmDemonstracao(
   // As fotos e os vídeos do modelo ficam no banco (midias_de_modelo) e são copiados para a biblioteca da conta antes do site: ele guarda só a referência de cada um.
   let midiasImportadas = 0
   let referencias: Awaited<ReturnType<typeof importarMidiasDoModelo>>['referencias'] = []
+  let idsDeReelsAntigos = new Set<string>()
   if (modelo === 'gunzel') {
     const importacao = await importarMidiasDoModelo(repositorio, usuario.id)
     midiasImportadas = importacao.importadas
     referencias = importacao.referencias
+    idsDeReelsAntigos = new Set((await repositorio.listarMidias(usuario.id)).filter((midia) => /^Reel [1-4]$/.test(midia.nome)).map((midia) => midia.id))
     if (importacao.falhas.length) console.warn(`Mídias do modelo que não entraram (${importacao.falhas.length}): ${importacao.falhas.slice(0, 3).join(' | ')}`)
     if (!referencias.length) console.warn('A coleção de mídia do modelo gunzel não está neste banco: rode npm run importar:midias-de-modelo antes do seed.')
   }
@@ -144,14 +152,14 @@ export async function semearClienteEmDemonstracao(
   // Site da Gunzel que já existia e ainda não usa a biblioteca: só acrescenta fotos da equipe e as seções de mídia (rascunho).
   let midiasNoSite = siteMontado && referencias.length > 0
   if (modelo === 'gunzel' && portfolio && !siteMontado && portfolio.conteudo.website) {
-    const completo = incluirMidiasNoSiteGunzel(portfolio.conteudo.website, referencias)
+    const completo = incluirMidiasNoSiteGunzel(portfolio.conteudo.website, referencias, idsDeReelsAntigos)
     if (completo) {
       await repositorio.salvarPortfolio(usuario.id, portfolio.revisao, { ...portfolio.conteudo, website: completo }, 'rascunho')
       midiasNoSite = true
     }
   }
   // Com o site do Gunzel, a conta também ganha um segundo site editável baseado na identidade da v36.
-  const prototipoCriado = modelo === 'gunzel' ? await semearSiteDoPrototipo(repositorio, usuario.id, referencias) : false
+  const prototipoCriado = modelo === 'gunzel' ? await semearSiteDoPrototipo(repositorio, usuario.id, referencias, idsDeReelsAntigos) : false
   return { email: enderecoDeEmail, contaCriada, demonstracaoIniciada, siteMontado, prototipoCriado, midiasImportadas, midiasNoSite }
 }
 
@@ -180,6 +188,11 @@ async function executarPelaLinhaDeComando() {
   console.log(`Gravando no banco ${new URL(urlDoBanco).host} ...`)
   const repositorio = new RepositorioPlataformaPostgres(urlDoBanco)
   try {
+    if (modelo === 'gunzel') {
+      const pastaDaColecao = fileURLToPath(new URL('./midias-gunzel/', import.meta.url))
+      const colecao = await importarMidiasDeModelo(pastaDaColecao, 'gunzel', repositorio)
+      console.log(`Coleção gunzel: ${colecao.gravadas} de ${colecao.total} mídias sincronizadas.`)
+    }
     const resultado = await semearClienteEmDemonstracao(repositorio, { email, nome, modelo, senha: process.env.CLIENTE_SENHA })
     console.log(`${resultado.email}: conta ${resultado.contaCriada ? 'criada' : 'já existia'}; demonstração comercial ${resultado.demonstracaoIniciada ? 'iniciada' : 'já estava definida'}; rascunho do site ${resultado.siteMontado ? 'montado' : 'mantido como estava'}${resultado.prototipoCriado ? '; site do protótipo criado' : ''}${resultado.midiasImportadas ? `; ${resultado.midiasImportadas} fotos e vídeos do modelo guardados na biblioteca` : ''}${resultado.midiasNoSite ? '; fotos, reels e destaques incluídos no rascunho do site' : ''}.`)
   } catch (erro) {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { criarSiteGunzelBarber } from '../../../../../../frontend/sites-gerados/modelos/modelo-gunzel-barber.ts'
+import { criarSiteGunzelBarber, incluirMidiasNoSiteGunzel, secoesDeMidiaDaGunzel } from '../../../../../../frontend/sites-gerados/modelos/modelo-gunzel-barber.ts'
 
 const componentes = (site) => site.paginas[0].secoes.flatMap((secao) => secao.componentes)
 
@@ -36,4 +36,30 @@ test('a identidade é preto, branco e dourado e cada seção tem âncora própri
   const ids = site.paginas[0].secoes.map((secao) => secao.id)
   assert.equal(new Set(ids).size, ids.length)
   assert.ok(componentes(site).some((item) => item.link === '#gunzel-agenda' && ids.includes('gunzel-agenda')))
+})
+
+test('a galeria de reels não repete a mesma mídia recebida mais de uma vez', () => {
+  const midias = [
+    { grupo: 'reels', id: 'reel-a', nome: 'Reel A', descricao: '', categoria: 'video' },
+    { grupo: 'reels', id: 'reel-a', nome: 'Reel A repetido', descricao: '', categoria: 'video' },
+    { grupo: 'reels', id: 'reel-b', nome: 'Reel B', descricao: '', categoria: 'video' },
+  ]
+  const [secao] = secoesDeMidiaDaGunzel(midias)
+  const galeria = secao.componentes.find((item) => item.tipo === 'galeria')
+  assert.deepEqual([galeria.midia, ...galeria.itens], ['/api/v1/midias/reel-a?c=video', '/api/v1/midias/reel-b?c=video'])
+})
+
+test('a atualização troca somente a galeria padrão de reels antigos e preserva uma galeria personalizada', () => {
+  const antigas = [1, 2, 3, 4].map((numero) => ({ grupo: 'reels', id: `antigo-${numero}`, nome: `Reel ${numero}`, descricao: '', categoria: 'video' }))
+  const novas = ['a', 'b', 'c', 'd'].map((letra) => ({ grupo: 'reels', id: `novo-${letra}`, nome: `Reel ${letra}`, descricao: '', categoria: 'video' }))
+  const idsAntigos = new Set(antigas.map((midia) => midia.id))
+  const site = criarSiteGunzelBarber(antigas)
+
+  const atualizado = incluirMidiasNoSiteGunzel(site, novas, idsAntigos)
+  const galeriaAtualizada = componentes(atualizado).find((item) => item.tipo === 'galeria')
+  assert.deepEqual([galeriaAtualizada.midia, ...galeriaAtualizada.itens], novas.map((midia) => `/api/v1/midias/${midia.id}?c=video`))
+
+  const galeriaDoSite = componentes(site).find((item) => item.tipo === 'galeria')
+  galeriaDoSite.itens = ['/api/v1/midias/escolhido-pela-pessoa?c=video']
+  assert.equal(incluirMidiasNoSiteGunzel(site, novas, idsAntigos), undefined, 'não substitui escolha feita no editor')
 })

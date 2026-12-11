@@ -113,10 +113,41 @@ const itensDaEquipe = (midias: readonly MidiaDaGunzel[]) => EQUIPE.map((nome) =>
 
 const temMidiaDaBiblioteca = (website: WebsiteDocument) => JSON.stringify(website.paginas).includes('/api/v1/midias/')
 
+const idDaReferencia = (referencia: string) => referencia.match(/^\/api\/v1\/midias\/([^?]+)/)?.[1]
+
+function atualizarReelsAntigos(website: WebsiteDocument, midias: readonly MidiaDaGunzel[], idsDeReelsAntigos: ReadonlySet<string>) {
+  if (!idsDeReelsAntigos.size) return undefined
+  const novosReels = doGrupo(midias, 'reels')
+  if (!novosReels.length) return undefined
+  const novaGaleria = galeriaDe('Reels da Gunzel', novosReels)
+  let mudou = false
+  const paginas = website.paginas.map((pagina) => ({
+    ...pagina,
+    secoes: pagina.secoes.map((secaoAtual) => {
+      if (secaoAtual.id !== 'gunzel-reels') return secaoAtual
+      let mudouNaSecao = false
+      const componentes = secaoAtual.componentes.map((item) => {
+        if (item.tipo !== 'galeria') return item
+        const referencias = [item.midia, ...item.itens].filter(Boolean)
+        const ids = referencias.map(idDaReferencia)
+        if (!ids.length || ids.some((id) => !id || !idsDeReelsAntigos.has(id))) return item
+        const novasReferencias = [novaGaleria.midia, ...novaGaleria.itens]
+        if (referencias.length === novasReferencias.length && referencias.every((valor, indice) => valor === novasReferencias[indice])) return item
+        mudou = true
+        mudouNaSecao = true
+        return { ...item, midia: novaGaleria.midia, itens: novaGaleria.itens }
+      })
+      return mudouNaSecao ? { ...secaoAtual, componentes } : secaoAtual
+    }),
+  }))
+  return mudou ? { ...website, paginas } : undefined
+}
+
 // Site da Gunzel que ainda não usa a biblioteca: ganha as fotos da equipe e as seções de cortes, reels, destaques e dia a dia,
 // depois da equipe. Só acrescenta; nada do que a pessoa escreveu é trocado ou apagado. Devolve undefined quando não há o que fazer.
-export function incluirMidiasNoSiteGunzel(website: WebsiteDocument, midias: readonly MidiaDaGunzel[]): WebsiteDocument | undefined {
-  if (temMidiaDaBiblioteca(website) || !midias.length) return undefined
+export function incluirMidiasNoSiteGunzel(website: WebsiteDocument, midias: readonly MidiaDaGunzel[], idsDeReelsAntigos: ReadonlySet<string> = new Set()): WebsiteDocument | undefined {
+  if (!midias.length) return undefined
+  if (temMidiaDaBiblioteca(website)) return atualizarReelsAntigos(website, midias, idsDeReelsAntigos)
   const pagina = website.paginas.find((item) => item.secoes.some((candidata) => candidata.id === 'gunzel-equipe'))
   if (!pagina) return undefined
   const novas = secoesDeMidiaDaGunzel(midias)

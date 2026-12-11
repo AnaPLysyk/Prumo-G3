@@ -166,6 +166,7 @@ export interface MidiaDoSite extends ResumoDeMidia {
 }
 
 /** Mídia de modelo de site: a fonte canônica fica no banco (nada pessoal de cliente fica versionado no repositório).
+ * O arquivo identifica uma posição estável do catálogo, mesmo quando seu conteúdo é substituído.
  * O seed copia a coleção para a biblioteca da conta; a ordem é a do catálogo original. */
 export interface MidiaDeModelo {
   modelo: string
