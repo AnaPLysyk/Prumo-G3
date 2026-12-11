@@ -417,7 +417,9 @@ test('exemplos: cada site publicado ganha o próprio quadrado e ocultar um tira 
   for (const quadrado of await quadrados.all()) await expect(quadrado.locator('a.exemplo-cartao')).toHaveCount(1)
 
   // Ocultar o site aberto (Carla Dois) tira só o quadrado dele; o outro continua.
+  await page.getByRole('button', { name: /Meus sites/ }).click()
   await page.getByLabel('Publicar em exemplos de sites').uncheck()
+  await page.getByRole('button', { name: /Meus sites/ }).click()
   await visitante.goto('/exemplos')
   await expect(quadrados.filter({ hasText: 'Carla Um' })).toHaveCount(1)
   await expect(quadrados.filter({ hasText: 'Carla Dois' })).toHaveCount(0)
