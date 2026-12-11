@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-11T23:20:17.784Z",
+  "geradoEm": "2026-12-11T23:39:16.365Z",
   "medido": {
     "arquivos": 179,
     "casos": 990,
-    "assercoes": 7186,
-    "linhas": 28432,
+    "assercoes": 7187,
+    "linhas": 28435,
     "rotasCitadas": 103,
     "caminhosRegistrados": 109,
     "operacoesRegistradas": 125,
@@ -61,8 +61,8 @@
     "unit-unidade": {
       "arquivos": 75,
       "casos": 356,
-      "assercoes": 1689,
-      "linhas": 5987
+      "assercoes": 1690,
+      "linhas": 5990
     }
   },
   "problemas": {
@@ -255,7 +255,7 @@
     "tests/steps/unitario/frontend/sites-gerados/demonstracoes/prumo-qa/narracao-demonstracao.test.mjs": "a6ed33245e4e4a02",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/equipe-e-agenda.test.mjs": "6dde9f99d5f185b7",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/ideias-de-layout.test.mjs": "ffee290c04a7d393",
-    "tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs": "b828becdfd894508",
+    "tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs": "df49d32096f372a7",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/site-document.test.mjs": "7fac98612c42e9cd",
     "tests/steps/unitario/frontend/sites-gerados/midia/endereco-de-midia.test.mjs": "03697e2d0e554415",
     "tests/steps/unitario/frontend/sites-gerados/renderizador/carga-publica-sem-repeticao.test.mjs": "62f29571c5c9fa34",
@@ -5481,8 +5481,8 @@
         "arquivo": "tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs",
         "natureza": "unit-unidade",
         "casos": 5,
-        "assercoes": 20,
-        "linhas": 67,
+        "assercoes": 21,
+        "linhas": 70,
         "metodos": [],
         "status": [],
         "rotas": [
