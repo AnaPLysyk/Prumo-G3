@@ -1,4 +1,4 @@
-import type { MidiaDoSite, ResumoDeMidia } from '../../contratos.js'
+import type { MidiaDeModelo, MidiaDoSite, ResumoDeMidia } from '../../contratos.js'
 import type { EstadoEmMemoria } from './estado.js'
 
 const resumir = ({ conteudo: _conteudo, ...resumo }: MidiaDoSite): ResumoDeMidia => ({ ...resumo })
@@ -52,6 +52,17 @@ export function midiasEmMemoria(armazem: EstadoEmMemoria) {
       const atual = armazem.midias.get(id)
       if (!atual || atual.usuarioId !== usuarioId) return false
       return armazem.midias.delete(id)
+    },
+
+    async salvarMidiaDeModelo(midia: MidiaDeModelo) {
+      armazem.midiasDeModelo.set(`${midia.modelo}:${midia.sha256}`, { ...midia, conteudo: Buffer.from(midia.conteudo) })
+    },
+
+    async listarMidiasDeModelo(modelo: string) {
+      return [...armazem.midiasDeModelo.values()]
+        .filter((midia) => midia.modelo === modelo)
+        .sort((a, b) => a.ordem - b.ordem)
+        .map((midia) => ({ ...midia, conteudo: Buffer.from(midia.conteudo) }))
     },
   }
 }

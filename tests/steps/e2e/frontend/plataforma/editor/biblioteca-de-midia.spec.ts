@@ -9,8 +9,11 @@ import { criarSiteGunzelBarber } from '../../../../../../frontend/sites-gerados/
 test.use({ viewport: { width: 1440, height: 900 } })
 test.setTimeout(120_000)
 
-const PASTA = 'backend/sites-gerados/modelos-e-exemplos/midias-gunzel/'
-const foto = (nome: string) => ({ name: nome, mimeType: 'image/jpeg', buffer: readFileSync(`${PASTA}${nome}`) })
+// Fixtures não pessoais: PNGs do produto e clipes CC-BY (Big Buck Bunny © Blender Foundation e Jellyfish,
+// via test-videos.co.uk). A mídia pessoal da Gunzel vive no banco (midias_de_modelo), não no repositório.
+const PASTA_FOTOS = 'frontend/sites-gerados/demonstracoes/prumo-qa/midia/'
+const PASTA_VIDEOS = 'tests/fixtures/midias/'
+const foto = (nome: string) => ({ name: nome, mimeType: 'image/png', buffer: readFileSync(`${PASTA_FOTOS}${nome}`) })
 
 async function abrirEditor(page: Page) {
   await page.goto('/')
@@ -42,7 +45,7 @@ test('envia foto e vídeo direto no campo da galeria e, no site publicado, abrem
   const campo = page.locator('.campo', { hasText: 'Imagens' }).filter({ has: page.locator('.campo__miniaturas') })
   // O painel de edição já é o lugar de trocar foto: o envio é direto no campo, guardado no banco sem reduzir a qualidade.
   await expect(page.getByRole('dialog', { name: 'Biblioteca de mídia' })).toHaveCount(0)
-  await campo.locator('input[type=file]').setInputFiles([foto('cortes-001.jpg'), foto('cortes-002.jpg'), { name: 'reel.mp4', mimeType: 'video/mp4', buffer: readFileSync(`${PASTA}reels-001.mp4`) }])
+  await campo.locator('input[type=file]').setInputFiles([foto('captura-inicio.png'), foto('captura-projetos.png'), { name: 'reel.mp4', mimeType: 'video/mp4', buffer: readFileSync(`${PASTA_VIDEOS}video-1.mp4`) }])
   await expect(campo.locator('.campo__miniaturas li')).toHaveCount(3, { timeout: 30_000 })
   await expect(campo.locator('.campo__miniaturas img').first()).toHaveAttribute('src', /\/api\/v1\/midias\/[0-9a-f-]{36}$/)
   await expect(campo.locator('.campo__miniaturas video')).toHaveCount(1)
@@ -96,12 +99,17 @@ test('envia foto e vídeo direto no campo da galeria e, no site publicado, abrem
 test('site nativo da Gunzel: fotos e reels do banco abrem ao clique e os botões levam ao WhatsApp e ao mapa', async ({ page, request, browser }) => {
   const { token } = await abrirEditor(page)
   const headers = { Authorization: `Bearer ${token}` }
-  const catalogo = JSON.parse(readFileSync(`${PASTA}catalogo.json`, 'utf8')) as Array<{ arquivo: string; grupo: string; nome: string; descricao: string }>
-  const escolhidos = [...catalogo.filter((item) => item.grupo === 'equipe'), ...catalogo.filter((item) => item.grupo === 'cortes').slice(0, 6), ...catalogo.filter((item) => item.grupo === 'destaques').slice(0, 3), ...catalogo.filter((item) => item.grupo === 'reels').slice(0, 2)]
+  // Mesma forma do catálogo real (3 equipe, 6 cortes, 3 destaques, 2 reels), com mídia não pessoal de fixture.
+  const escolhidos = [
+    ...[['agente.png', 'Equipe · Gustavo'], ['captura-inicio.png', 'Equipe · Jonathan'], ['captura-run.png', 'Equipe · Yuri']].map(([arquivo, nome]) => ({ arquivo, grupo: 'equipe', nome, descricao: 'Foto de fixture da equipe' })),
+    ...['captura-agentes.png', 'captura-inicio.png', 'captura-projetos.png', 'captura-run.png', 'captura-testes.png', 'agente.png'].map((arquivo, i) => ({ arquivo, grupo: 'cortes', nome: `Corte ${i + 1}`, descricao: 'Foto de fixture de corte' })),
+    ...['prumo.png', 'captura-inicio.png', 'captura-run.png'].map((arquivo, i) => ({ arquivo, grupo: 'destaques', nome: `Destaque ${i + 1}`, descricao: 'Foto de fixture de destaque' })),
+    ...['video-1.mp4', 'video-2.mp4'].map((arquivo, i) => ({ arquivo, grupo: 'reels', nome: `Reel ${i + 1}`, descricao: 'Clipe CC-BY de fixture' })),
+  ]
   const midias = [] as Array<{ grupo: string; id: string; nome: string; descricao: string; categoria: 'foto' | 'video' }>
   for (const item of escolhidos) {
     const video = item.arquivo.endsWith('.mp4')
-    const resposta = await request.post(`/api/v1/me/midias?nome=${encodeURIComponent(item.nome)}`, { headers: { ...headers, 'Content-Type': video ? 'video/mp4' : item.arquivo.endsWith('.webp') ? 'image/webp' : 'image/jpeg' }, data: readFileSync(`${PASTA}${item.arquivo}`) })
+    const resposta = await request.post(`/api/v1/me/midias?nome=${encodeURIComponent(item.nome)}`, { headers: { ...headers, 'Content-Type': video ? 'video/mp4' : 'image/png' }, data: readFileSync(`${video ? PASTA_VIDEOS : PASTA_FOTOS}${item.arquivo}`) })
     expect(resposta.status(), `${item.arquivo}: ${await resposta.text()}`).toBeLessThan(300)
     const { midia } = await resposta.json()
     midias.push({ grupo: item.grupo, id: midia.id, nome: midia.nome, descricao: item.descricao, categoria: midia.categoria })
@@ -120,7 +128,8 @@ test('site nativo da Gunzel: fotos e reels do banco abrem ao clique e os botões
     const site = publica.frameLocator('iframe.prototype-frame')
     await expect(site.locator('#gunzel-cortes')).toBeAttached({ timeout: 20_000 })
 
-    // Equipe com a foto de cada profissional, vinda do banco.
+    // Equipe com a foto de cada profissional, vinda do banco. As imagens são lazy: entra na viewport antes de medir o decode.
+    await site.locator('#gunzel-equipe').scrollIntoViewIfNeeded()
     const fotosDaEquipe = site.locator('#gunzel-equipe .site-equipe img')
     await expect(fotosDaEquipe).toHaveCount(3)
     await expect.poll(() => fotosDaEquipe.first().evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)

@@ -1,7 +1,7 @@
 import type { ResumoDeSitePersistido } from '../../sites-gerados/publicacao/resumo-de-site.js'
 import type { IntervaloSite } from '../../sites-gerados/monitoramento/desempenho-periodo.js'
 import type { EventoSite, ResumoEventoSite } from '../../sites-gerados/monitoramento/desempenho-tipos.js'
-import type { Assinatura, ConfiguracaoPix, CampanhaComercial, CupomComercial, RegraComunicacaoComercial, ConfiguracaoInfraestrutura, ContagemDeSites, Cortesia, DestinoDoSalvamento, EventoDeAuditoriaComercial, PapelUsuario, Pagamento, Plano, StatusDoPagamento, LinhaDeExemplo, LinhaDeSiteAdministrativo, SuspensaoDeSite, PortfolioUsuario, DesafioCodigoAutenticacao, EstadoOAuthGoogle, EventoEnvioEmail, FiltroContatos, FiltroEventosEnvioEmail, MensagemContato, MidiaDoSite, ResumoDeMidia, PeriodoGratuito, ResultadoCodigoAutenticacao, SessaoUsuario, SolicitacaoServico, AutorizacaoEdicao, StatusUsuario, SuspensaoAdministrativa, TicketLoginGoogle, TipoCodigoAutenticacao, Usuario } from '../contratos.js'
+import type { Assinatura, ConfiguracaoPix, CampanhaComercial, CupomComercial, RegraComunicacaoComercial, ConfiguracaoInfraestrutura, ContagemDeSites, Cortesia, DestinoDoSalvamento, EventoDeAuditoriaComercial, PapelUsuario, Pagamento, Plano, StatusDoPagamento, LinhaDeExemplo, LinhaDeSiteAdministrativo, SuspensaoDeSite, PortfolioUsuario, DesafioCodigoAutenticacao, EstadoOAuthGoogle, EventoEnvioEmail, FiltroContatos, FiltroEventosEnvioEmail, MensagemContato, MidiaDeModelo, MidiaDoSite, ResumoDeMidia, PeriodoGratuito, ResultadoCodigoAutenticacao, SessaoUsuario, SolicitacaoServico, AutorizacaoEdicao, StatusUsuario, SuspensaoAdministrativa, TicketLoginGoogle, TipoCodigoAutenticacao, Usuario } from '../contratos.js'
 import type { PortfolioDocument } from '../tipos.js'
 
 export interface SaudeDoBanco {
@@ -101,6 +101,10 @@ export interface RepositorioPlataforma {
   substituirMidia(id: string, usuarioId: string, novo: MidiaDoSite): Promise<ResumoDeMidia | undefined>
   atualizarDadosDaMidia(id: string, usuarioId: string, dados: { nome?: string; descricao?: string }): Promise<ResumoDeMidia | undefined>
   excluirMidia(id: string, usuarioId: string): Promise<boolean>
+  /** Coleção de mídia de modelo no banco: grava ou atualiza pelo par (modelo, sha256). */
+  salvarMidiaDeModelo(midia: MidiaDeModelo): Promise<void>
+  /** Na ordem do catálogo, com o conteúdo: é o que o seed copia para a biblioteca da conta. */
+  listarMidiasDeModelo(modelo: string): Promise<MidiaDeModelo[]>
   /** Planos, assinaturas, pagamentos e cortesias (módulo comercial). Valores em centavos. */
   listarPlanos(): Promise<Plano[]>
   buscarPlano(id: string): Promise<Plano | undefined>

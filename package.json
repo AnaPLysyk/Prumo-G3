@@ -41,7 +41,8 @@
     "docs:testes": "tsx backend/compartilhado/validacao/gerar-documentacao-de-testes.ts",
     "docs:testes:check": "tsx backend/compartilhado/validacao/gerar-documentacao-de-testes.ts --check",
     "test:security": "node --import tsx --test tests/steps/seguranca/plataforma/autenticacao/seguranca-adversarial.test.mjs tests/steps/unitario/backend/plataforma/autenticacao/auth-login-invalido.test.mjs tests/steps/unitario/backend/plataforma/autenticacao/auth-flows.test.mjs tests/steps/unitario/backend/plataforma/autenticacao/alterar-senha-recuperacao.test.mjs tests/steps/unitario/backend/plataforma/autenticacao/mfa-administrativa.test.mjs tests/steps/unitario/backend/plataforma/administracao/administracao-de-contas.test.mjs tests/steps/unitario/backend/plataforma/administracao/papel-de-administrador.test.mjs tests/steps/unitario/backend/plataforma/servicos/autorizacao-edicao.test.mjs tests/steps/integracao/compartilhado/api/platform.test.mjs tests/steps/unitario/backend/sites-gerados/publicacao/sanitizar-estado-visual.test.mjs tests/steps/unitario/backend/compartilhado/api/estabilidade-da-api.test.mjs tests/steps/unitario/backend/plataforma/assinaturas/pix-semiautomatico.test.mjs tests/steps/integracao/plataforma/assinaturas/planos.test.mjs tests/steps/integracao/plataforma/editor/geracao-ia.test.mjs",
-    "docs:operacoes": "tsx backend/compartilhado/validacao/auditoria-de-operacoes.ts"
+    "docs:operacoes": "tsx backend/compartilhado/validacao/auditoria-de-operacoes.ts",
+    "importar:midias-de-modelo": "tsx backend/sites-gerados/modelos-e-exemplos/importar-midias-de-modelo.ts"
   },
   "dependencies": {
     "@fastify/cors": "^10.0.0",

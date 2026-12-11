@@ -1,24 +1,24 @@
 {
-  "geradoEm": "2026-12-10T22:07:16.472Z",
-  "migrations": 39,
-  "intervalo": "001-plataforma.sql .. 044-midias-do-site.sql",
+  "geradoEm": "2026-12-11T02:55:23.684Z",
+  "migrations": 40,
+  "intervalo": "001-plataforma.sql .. 045-midias-de-modelo.sql",
   "lacunasDeNumeracao": [
     "35 a 39"
   ],
   "medido": {
-    "arquivos": 39,
-    "sentencas": 212,
-    "statementsDeDados": 99,
-    "tabelas": 34,
-    "colunas": 248,
+    "arquivos": 40,
+    "sentencas": 230,
+    "statementsDeDados": 115,
+    "tabelas": 35,
+    "colunas": 263,
     "fks": 39,
-    "checks": 38,
+    "checks": 40,
     "unicos": 6,
-    "indices": 29,
-    "checagens": 38,
+    "indices": 30,
+    "checagens": 40,
     "fksSemIndice": 18,
     "tabelasSemSql": 1,
-    "tabelasSemPoda": 24
+    "tabelasSemPoda": 25
   },
   "problemas": {
     "fkSemTabelaDestino": 0,
@@ -74,7 +74,8 @@
     "041-agenda-persistente.sql": "28188ccdffbf65b3",
     "042-dicionario-de-dados.sql": "be3c507789690fea",
     "043-demonstracao-comercial.sql": "eb4290b86823c043",
-    "044-midias-do-site.sql": "a22f3d146a8d16a8"
+    "044-midias-do-site.sql": "a22f3d146a8d16a8",
+    "045-midias-de-modelo.sql": "29f6c759a7927450"
   },
   "detalhes": {
     "fkSemTabelaDestino": [],
@@ -142,6 +143,7 @@
       "mensagens_contato",
       "mfa_administrativa",
       "mfa_recuperacao_consumida",
+      "midias_de_modelo",
       "notificacoes_vencimento",
       "pagamentos",
       "periodo_gratuito",
@@ -423,6 +425,16 @@
         "colunas": [
           "usuario_id",
           "sha256"
+        ],
+        "unico": false,
+        "parcial": false
+      },
+      {
+        "nome": "midias_de_modelo_ordem_idx",
+        "tabela": "midias_de_modelo",
+        "colunas": [
+          "modelo",
+          "ordem"
         ],
         "unico": false,
         "parcial": false
@@ -1402,6 +1414,49 @@
         "indices": [
           "midias_do_site_usuario_idx",
           "midias_do_site_hash_idx"
+        ]
+      },
+      {
+        "nome": "midias_de_modelo",
+        "criadaEm": "045-midias-de-modelo.sql",
+        "colunas": [
+          "altura",
+          "arquivo",
+          "bytes",
+          "categoria",
+          "conteudo",
+          "descricao",
+          "duracao_ms",
+          "fonte",
+          "formato",
+          "grupo",
+          "largura",
+          "modelo",
+          "nome",
+          "ordem",
+          "sha256"
+        ],
+        "obrigatorias": [
+          "arquivo",
+          "bytes",
+          "categoria",
+          "conteudo",
+          "formato",
+          "grupo",
+          "modelo",
+          "nome",
+          "ordem",
+          "sha256"
+        ],
+        "primarias": [
+          "modelo",
+          "sha256"
+        ],
+        "estrangeiras": [],
+        "unicas": [],
+        "checks": 2,
+        "indices": [
+          "midias_de_modelo_ordem_idx"
         ]
       }
     ]

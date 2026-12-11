@@ -10,8 +10,9 @@ import { ITENS_PADRAO_DO_PROTOTIPO } from '../../../../../../frontend/sites-gera
 test.use({ viewport: { width: 1440, height: 900 } })
 test.setTimeout(150_000)
 
-const PASTA = 'backend/sites-gerados/modelos-e-exemplos/midias-gunzel/'
-const FOTO = { name: 'gustavo.jpg', mimeType: 'image/jpeg', buffer: readFileSync(`${PASTA}cortes-001.jpg`) }
+// Foto não pessoal de fixture (a mídia pessoal dos clientes vive no banco, não no repositório).
+const PASTA = 'frontend/sites-gerados/demonstracoes/prumo-qa/midia/'
+const FOTO = { name: 'equipe.png', mimeType: 'image/png', buffer: readFileSync(`${PASTA}prumo.png`) }
 // PNG 1x1 vermelho: foto mínima já embutida, para o Desempenho (protótipo isolado, sem rede).
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 

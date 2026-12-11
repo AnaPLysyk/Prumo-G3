@@ -9,7 +9,8 @@ import { criarComponente, criarSite } from '../../../../../../frontend/sites-ger
 test.use({ viewport: { width: 1280, height: 900 } })
 test.setTimeout(120_000)
 
-const PASTA = 'backend/sites-gerados/modelos-e-exemplos/midias-gunzel/'
+// Imagens não pessoais de fixture (capturas do produto); a mídia pessoal dos clientes vive no banco, não no repositório.
+const PASTA = 'frontend/sites-gerados/demonstracoes/prumo-qa/midia/'
 
 test('galeria em formato quebra-cabeça: imagens enviadas pela dona, mosaico no site publicado e fotos que trocam de lugar', async ({ page, request, browser }) => {
   await page.goto('/')
@@ -21,8 +22,8 @@ test('galeria em formato quebra-cabeça: imagens enviadas pela dona, mosaico no 
 
   // As imagens vão pelo envio de mídia do próprio editor (aqui via API, igual ao campo do painel).
   const ids: string[] = []
-  for (const nome of ['cortes-001.jpg', 'cortes-002.jpg', 'cortes-003.jpg', 'capas-001.jpg', 'capas-002.jpg', 'capas-003.jpg']) {
-    const resposta = await request.post(`/api/v1/me/midias?nome=${encodeURIComponent(nome)}`, { headers: { ...headers, 'Content-Type': 'image/jpeg' }, data: readFileSync(`${PASTA}${nome}`) })
+  for (const nome of ['captura-agentes.png', 'captura-inicio.png', 'captura-projetos.png', 'captura-run.png', 'captura-testes.png', 'agente.png']) {
+    const resposta = await request.post(`/api/v1/me/midias?nome=${encodeURIComponent(nome)}`, { headers: { ...headers, 'Content-Type': 'image/png' }, data: readFileSync(`${PASTA}${nome}`) })
     expect(resposta.ok(), await resposta.text()).toBeTruthy()
     ids.push((await resposta.json()).midia.id as string)
   }

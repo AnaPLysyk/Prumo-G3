@@ -165,6 +165,27 @@ export interface MidiaDoSite extends ResumoDeMidia {
   conteudo: Buffer
 }
 
+/** Mídia de modelo de site: a fonte canônica fica no banco (nada pessoal de cliente fica versionado no repositório).
+ * O seed copia a coleção para a biblioteca da conta; a ordem é a do catálogo original. */
+export interface MidiaDeModelo {
+  modelo: string
+  ordem: number
+  arquivo: string
+  grupo: string
+  nome: string
+  descricao: string
+  /** De onde a mídia veio (ex.: endereço público do reel no Instagram). */
+  fonte: string
+  formato: string
+  categoria: CategoriaDeMidia
+  bytes: number
+  largura?: number
+  altura?: number
+  duracaoMs?: number
+  sha256: string
+  conteudo: Buffer
+}
+
 export interface MensagemContato {
   id: string
   portfolioId: string

@@ -20,7 +20,7 @@ import { ServicoAssinaturas } from '../../plataforma/assinaturas/servico-assinat
 import { LIMITE_DE_SITES_POR_CONTA } from '../publicacao/servico-usuario.js'
 import { criarSiteDaIdeia, ideiasDeLayout } from '../../../frontend/sites-gerados/documento-do-site/ideias-de-layout.js'
 import { criarSiteGunzelBarber, incluirMidiasNoSiteGunzel } from '../../../frontend/sites-gerados/modelos/modelo-gunzel-barber.js'
-import { importarMidiasDoPrototipo } from '../midia/importar-midias-do-prototipo.js'
+import { importarMidiasDoModelo } from '../midia/importar-midias-do-modelo.js'
 
 export interface ClienteEmDemonstracao {
   email: string
@@ -30,7 +30,7 @@ export interface ClienteEmDemonstracao {
   siteMontado: boolean
   // O segundo site, que apresenta a identidade da v36 em componentes nativos, foi criado agora.
   prototipoCriado: boolean
-  // Fotos e vídeos do protótipo guardados agora na biblioteca de mídia da conta (já existindo, não são repetidos).
+  // Fotos e vídeos do modelo guardados agora na biblioteca de mídia da conta (já existindo, não são repetidos).
   midiasImportadas: number
   /** O site da Gunzel (rascunho) ganhou as seções de fotos e vídeos da biblioteca. */
   midiasNoSite: boolean
@@ -124,14 +124,15 @@ export async function semearClienteEmDemonstracao(
   // Só texto de modelo (nada editado pela pessoa): pode ser trocado pelo site do cliente sem perder trabalho.
   const apenasModelo = componentes.length > 0 && componentes.every((item) => item.exemplo === true)
   const ideia = ideiasDeLayout('servicos', 'barbearia')[0]
-  // As fotos e os vídeos do protótipo ficam no banco, na biblioteca da conta, antes do site: ele guarda só a referência de cada um.
+  // As fotos e os vídeos do modelo ficam no banco (midias_de_modelo) e são copiados para a biblioteca da conta antes do site: ele guarda só a referência de cada um.
   let midiasImportadas = 0
-  let referencias: Awaited<ReturnType<typeof importarMidiasDoPrototipo>>['referencias'] = []
+  let referencias: Awaited<ReturnType<typeof importarMidiasDoModelo>>['referencias'] = []
   if (modelo === 'gunzel') {
-    const importacao = await importarMidiasDoPrototipo(repositorio, usuario.id)
+    const importacao = await importarMidiasDoModelo(repositorio, usuario.id)
     midiasImportadas = importacao.importadas
     referencias = importacao.referencias
-    if (importacao.falhas.length) console.warn(`Mídias do protótipo que não entraram (${importacao.falhas.length}): ${importacao.falhas.slice(0, 3).join(' | ')}`)
+    if (importacao.falhas.length) console.warn(`Mídias do modelo que não entraram (${importacao.falhas.length}): ${importacao.falhas.slice(0, 3).join(' | ')}`)
+    if (!referencias.length) console.warn('A coleção de mídia do modelo gunzel não está neste banco: rode npm run importar:midias-de-modelo antes do seed.')
   }
   const site = modelo === 'gunzel'
     ? (vazio || apenasModelo ? criarSiteGunzelBarber(referencias) : undefined)
@@ -180,7 +181,7 @@ async function executarPelaLinhaDeComando() {
   const repositorio = new RepositorioPlataformaPostgres(urlDoBanco)
   try {
     const resultado = await semearClienteEmDemonstracao(repositorio, { email, nome, modelo, senha: process.env.CLIENTE_SENHA })
-    console.log(`${resultado.email}: conta ${resultado.contaCriada ? 'criada' : 'já existia'}; demonstração comercial ${resultado.demonstracaoIniciada ? 'iniciada' : 'já estava definida'}; rascunho do site ${resultado.siteMontado ? 'montado' : 'mantido como estava'}${resultado.prototipoCriado ? '; site do protótipo criado' : ''}${resultado.midiasImportadas ? `; ${resultado.midiasImportadas} fotos e vídeos do protótipo guardados na biblioteca` : ''}${resultado.midiasNoSite ? '; fotos, reels e destaques incluídos no rascunho do site' : ''}.`)
+    console.log(`${resultado.email}: conta ${resultado.contaCriada ? 'criada' : 'já existia'}; demonstração comercial ${resultado.demonstracaoIniciada ? 'iniciada' : 'já estava definida'}; rascunho do site ${resultado.siteMontado ? 'montado' : 'mantido como estava'}${resultado.prototipoCriado ? '; site do protótipo criado' : ''}${resultado.midiasImportadas ? `; ${resultado.midiasImportadas} fotos e vídeos do modelo guardados na biblioteca` : ''}${resultado.midiasNoSite ? '; fotos, reels e destaques incluídos no rascunho do site' : ''}.`)
   } catch (erro) {
     console.error(erro instanceof Error ? erro.message : erro)
     process.exitCode = 1

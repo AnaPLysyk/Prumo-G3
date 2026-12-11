@@ -10,6 +10,7 @@ process.env.AUTH_LIMITE_TENTATIVAS = '50'
 const { buildApp } = await import('../../../../../backend/compartilhado/aplicacao.ts')
 const { RepositorioPlataformaEmMemoria } = await import('../../../../../backend/compartilhado/banco/repositorio-plataforma.ts')
 const { semearClienteEmDemonstracao } = await import('../../../../../backend/sites-gerados/modelos-e-exemplos/semear-cliente-demonstracao.ts')
+const { semearColecaoGunzel } = await import('../../../../utils/midias-de-modelo.ts')
 
 const repositorio = new RepositorioPlataformaEmMemoria()
 const EMAIL = 'cliente-demo@teste.local'
@@ -29,6 +30,8 @@ before(async () => {
     autenticacao: { enviadorEmail: { estaConfigurado: () => true, enviar: async () => ({}) }, gerarCodigo: () => '123456' },
   })
   await app.ready()
+  // A coleção de mídia do modelo vive no banco; nos testes é a fixture sintética com a forma do catálogo real.
+  await semearColecaoGunzel(repositorio)
   const entrada = await app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { email: 'admin@teste.local', password: 'senha-forte-da-admin-local' } })
   tokenAdmin = entrada.json().accessToken
   const pix = await app.inject({ method: 'PUT', url: '/api/v1/admin/comercial/pix', headers: auth(tokenAdmin), payload: { chave: 'pix@teste.local', nomeRecebedor: 'Prumo G3 Teste', cidade: 'Sao Paulo' } })
@@ -191,7 +194,7 @@ test('site da v36 que estava no ar e vazio volta ao ar com componentes nativos',
   assert.equal(no_ar.conteudoPublicado.website.paginas[0].secoes.flatMap((secao) => secao.componentes).some((item) => item.tipo === 'incorporar'), false)
 })
 
-test('o Gunzel recebe no banco as 146 fotos e os 4 vídeos do protótipo, sem repetir ao semear de novo', async () => {
+test('o Gunzel recebe na biblioteca as 146 fotos e os 4 vídeos do modelo, copiados do banco sem repetir ao semear de novo', async () => {
   const email = 'gunzel-midias@teste.local'
   const primeira = await semearClienteEmDemonstracao(repositorio, { email, nome: 'Gunzel Midias', senha: SENHA, modelo: 'gunzel' })
   assert.equal(primeira.midiasImportadas, 150)
@@ -201,7 +204,9 @@ test('o Gunzel recebe no banco as 146 fotos e os 4 vídeos do protótipo, sem re
   assert.equal(biblioteca.filter((midia) => midia.categoria === 'video').length, 4)
   assert.equal(biblioteca.filter((midia) => midia.categoria === 'foto').length, 146)
   assert.ok(biblioteca.every((midia) => midia.procedencia === 'prototipo' && midia.largura > 0 && midia.altura > 0 && midia.descricao))
-  assert.ok(biblioteca.filter((midia) => midia.categoria === 'video').every((midia) => midia.formato === 'video/mp4' && midia.duracaoMs > 3000 && midia.largura === 288 && midia.altura === 512))
+  const videos = biblioteca.filter((midia) => midia.categoria === 'video')
+  assert.ok(videos.every((midia) => midia.formato === 'video/mp4' && midia.duracaoMs > 3000 && midia.largura === 720 && midia.altura === 1280))
+  assert.equal(new Set(videos.map((midia) => midia.sha256)).size, 4, 'os 4 reels são conteúdos distintos, sem vídeo repetido')
   assert.ok(biblioteca.some((midia) => midia.nome === 'Equipe · Gustavo') && biblioteca.some((midia) => midia.nome === 'Destaque · Kids'))
 
   // A pessoa troca o nome de uma mídia; rodar o seed de novo não repete nem desfaz.
