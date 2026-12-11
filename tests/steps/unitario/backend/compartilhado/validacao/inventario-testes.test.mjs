@@ -353,7 +353,7 @@ test('baseline commitado tem corpo: contagens positivas e nenhum problema aberto
   for (const a of baseline.detalhes.arquivos) {
     assert.ok(a.casos >= 0 && a.assercoes >= 0, a.arquivo)
     assert.equal(baseline.hashes[a.arquivo]?.length, 16, `${a.arquivo}: hash de 16 caracteres ausente`)
-    for (const rota of a.rotas) assert.ok(rota.startsWith('/api/v1/') || rota.startsWith('/p/'), `${a.arquivo}: ${rota} não é rota do Swagger`)
+    for (const rota of a.rotas) assert.ok(rota.startsWith('/api/v1/') || rota.startsWith('/p/') || rota.startsWith('/{endereco}/'), `${a.arquivo}: ${rota} não é rota do Swagger`)
   }
 })
 

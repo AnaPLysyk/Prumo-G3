@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-11T23:02:03.304Z",
+  "geradoEm": "2026-12-11T23:20:17.784Z",
   "medido": {
     "arquivos": 179,
     "casos": 990,
     "assercoes": 7186,
-    "linhas": 28428,
+    "linhas": 28432,
     "rotasCitadas": 103,
     "caminhosRegistrados": 109,
     "operacoesRegistradas": 125,
@@ -56,7 +56,7 @@
       "arquivos": 31,
       "casos": 334,
       "assercoes": 2343,
-      "linhas": 8827
+      "linhas": 8831
     },
     "unit-unidade": {
       "arquivos": 75,
@@ -168,7 +168,7 @@
     "tests/steps/e2e/frontend/sites-gerados/renderizador/qualidade-site-publicado.spec.ts": "192a82624ee576e7",
     "tests/steps/integracao/compartilhado/api/platform.test.mjs": "0dfa8694ab092f72",
     "tests/steps/integracao/compartilhado/validacao/contratos-de-corpo.test.mjs": "1e6e075485b23b41",
-    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "9765b79b1fd24b96",
+    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "94b08f5977e5d0b5",
     "tests/steps/integracao/plataforma/assinaturas/planos.test.mjs": "5eeb9292c2dc116c",
     "tests/steps/integracao/plataforma/editor/elementos-aninhados.test.mjs": "b09b465d8f688010",
     "tests/steps/integracao/plataforma/editor/geracao-ia.test.mjs": "b992062231737b00",
@@ -185,7 +185,7 @@
     "tests/steps/unitario/backend/compartilhado/banco/migrations-postgres.test.mjs": "cba1c95b5768eae4",
     "tests/steps/unitario/backend/compartilhado/validacao/cobertura-auditada.test.mjs": "3ae925568855ab69",
     "tests/steps/unitario/backend/compartilhado/validacao/documentacao-de-testes.test.mjs": "b4a462acc6a6c015",
-    "tests/steps/unitario/backend/compartilhado/validacao/inventario-testes.test.mjs": "f048ff3ccc7bcc5a",
+    "tests/steps/unitario/backend/compartilhado/validacao/inventario-testes.test.mjs": "d637b2ffbce4cb24",
     "tests/steps/unitario/backend/plataforma/administracao/administracao-de-contas.test.mjs": "282710c5451886aa",
     "tests/steps/unitario/backend/plataforma/administracao/comercial-reflexo-nos-usuarios.test.mjs": "5e2c2568557b5bc0",
     "tests/steps/unitario/backend/plataforma/administracao/papel-de-administrador.test.mjs": "19070e81ef5eadb3",
@@ -2969,7 +2969,7 @@
         "natureza": "unit-http",
         "casos": 14,
         "assercoes": 92,
-        "linhas": 285,
+        "linhas": 289,
         "metodos": [
           "GET",
           "POST",
