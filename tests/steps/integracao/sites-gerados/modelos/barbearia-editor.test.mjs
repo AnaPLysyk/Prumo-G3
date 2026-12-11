@@ -28,7 +28,7 @@ test('barbearia oferece seções editáveis sem reservar horários fictícios', 
 
 test('modelo tem acesso direto na biblioteca de sites vazios', () => {
   const painel = readFileSync(new URL('../../../../../frontend/plataforma/editor/paineis/PainelDeConteudo.tsx', import.meta.url), 'utf8')
-  assert.ok(painel.includes("aplicarModelo('servicos', '', 'barbearia')"))
+  assert.ok(painel.includes("definirIdeiasDe('barbearia')"))
 })
 test('segmento não altera modelo padrão de serviços', () => {
   const site = criarSite('servicos', 'consultoria')

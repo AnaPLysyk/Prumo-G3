@@ -22129,6 +22129,7 @@ paths:
             application/json:
               schema:
                 type: object
+                additionalProperties: false
                 required:
                   - itens
                   - usadoBytes
@@ -22138,6 +22139,7 @@ paths:
                     type: array
                     items:
                       type: object
+                      additionalProperties: false
                       required:
                         - id
                         - nome
@@ -22311,12 +22313,14 @@ paths:
             application/json:
               schema:
                 type: object
+                additionalProperties: false
                 required:
                   - midia
                   - repetida
                 properties:
                   midia:
                     type: object
+                    additionalProperties: false
                     required:
                       - id
                       - nome
@@ -22376,12 +22380,14 @@ paths:
             application/json:
               schema:
                 type: object
+                additionalProperties: false
                 required:
                   - midia
                   - repetida
                 properties:
                   midia:
                     type: object
+                    additionalProperties: false
                     required:
                       - id
                       - nome
@@ -22571,6 +22577,7 @@ paths:
             application/json:
               schema:
                 type: object
+                additionalProperties: false
                 required:
                   - id
                   - nome
@@ -24436,6 +24443,7 @@ paths:
             application/json:
               schema:
                 type: object
+                additionalProperties: false
                 required:
                   - id
                   - nome
@@ -24557,6 +24565,64 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+  /p/{endereco}:
+    get:
+      summary: Página HTML de um site publicado
+      tags:
+        - Sites
+      description: >-
+        🔓 Não exige login. Devolve a página do site com título, descrição, Open
+        Graph e URL canônica do próprio site, para buscadores e prévias de
+        compartilhamento. Endereço antigo (alias de uma troca de endereço)
+        redireciona com 301 para o endereço atual. Endereço inexistente ou não
+        publicado recebe metadados neutros com `noindex`. O conteúdo do site é
+        carregado depois por `GET /api/v1/sites/{endereco}`.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `GET /p/{endereco}`
+
+
+        **Parâmetros:**
+
+        - `endereco` (parte da URL, obrigatório): Endereço público do site, por
+        exemplo `ana`.
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 301.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      parameters:
+        - schema:
+            type: string
+            minLength: 1
+            maxLength: 80
+          in: path
+          name: endereco
+          required: true
+          description: Endereço público do site, por exemplo `ana`.
+      responses:
+        "200":
+          description: Página HTML.
+          content:
+            application/json:
+              schema:
+                description: Página HTML.
+                type: string
+        "301":
+          description: "Alias: redireciona para o endereço atual do site."
       externalDocs:
         description: Abrir o arquivo responsável no GitHub (dev)
         url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts

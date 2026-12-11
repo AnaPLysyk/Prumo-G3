@@ -16,7 +16,7 @@ const TIPOS_ACEITOS = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'vi
 const ID = { type: 'string', format: 'uuid' } as const
 
 const resumoDeMidia = {
-  type: 'object',
+  type: 'object', additionalProperties: false,
   required: ['id', 'nome', 'formato', 'categoria', 'bytes', 'url', 'descricao', 'procedencia', 'criadaEm', 'atualizadaEm'],
   properties: {
     id: ID,
@@ -116,7 +116,7 @@ export const registerMidiaRoutes = async (app: FastifyInstance, repositorio: Rep
         security: secured,
         response: {
           200: {
-            type: 'object',
+            type: 'object', additionalProperties: false,
             required: ['itens', 'usadoBytes', 'limiteBytes'],
             properties: { itens: { type: 'array', items: resumoDeMidia }, usadoBytes: { type: 'integer' }, limiteBytes: { type: 'integer' } },
           },
@@ -156,8 +156,8 @@ export const registerMidiaRoutes = async (app: FastifyInstance, repositorio: Rep
             },
           },
           response: {
-            200: { type: 'object', required: ['midia', 'repetida'], properties: { midia: resumoDeMidia, repetida: { type: 'boolean' } } },
-            201: { type: 'object', required: ['midia', 'repetida'], properties: { midia: resumoDeMidia, repetida: { type: 'boolean' } } },
+            200: { type: 'object', additionalProperties: false, required: ['midia', 'repetida'], properties: { midia: resumoDeMidia, repetida: { type: 'boolean' } } },
+            201: { type: 'object', additionalProperties: false, required: ['midia', 'repetida'], properties: { midia: resumoDeMidia, repetida: { type: 'boolean' } } },
             400: err400,
             401: err401,
             409: { $ref: 'ErrorResponse#' },
