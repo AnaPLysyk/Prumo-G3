@@ -2,6 +2,8 @@
 
 Levantado em 10/12/2026 lendo o próprio protótipo (tela "Editor · componentes e configuração", `SECN`, `MODS`, `CFGT`, `OWNNAV`, `BARNAV`) e o código da plataforma na `dev`.
 
+Em 10/12/2026, o site chamado **Gunzel Barber · Protótipo v36** deixou de usar o protótipo inteiro dentro de um iframe. A semeadura converte automaticamente a versão que ainda contém somente esse iframe para o documento nativo da Gunzel, preservando o endereço. A abertura em quebra-cabeça, textos, serviços, equipe, galerias, agenda, endereço e contatos passam a ser componentes selecionáveis em Conteúdo e Aparência. Se a pessoa já acrescentou componentes próprios, a semeadura não sobrescreve o trabalho. O HTML estático continua apenas como referência visual e demonstração dos módulos ainda não reproduzidos pela plataforma.
+
 Regra do pedido: tudo o que está no protótipo deve ser editável.
 
 - **Conteúdo**: cada card/componente do site e seus textos, fotos, links e itens.

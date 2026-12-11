@@ -562,10 +562,6 @@ function AreaDoUsuario({ aoSair }: { aoSair: () => void }) {
         <button type="button" className="barra-icone" onClick={compartilhar} aria-label="Compartilhar" title="Copiar link personalizado do site">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6" /><circle cx="6" cy="12" r="2.6" /><circle cx="18" cy="19" r="2.6" /><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3" /></svg>
         </button>
-        <label className="barra-exemplos" title="Seu site aparece em Exemplos de sites; desmarque para ocultá-lo">
-          <input type="checkbox" checked={meu.emExemplos} onChange={alternarEmExemplos} />
-          Publicar em exemplos de sites
-        </label>
         {ehAdministradora && (
           <button type="button" onClick={() => { setPainelSites(false); setPainelSeguranca(false); setPainelComercial(!painelComercial) }} aria-expanded={painelComercial}>
             Administrador
@@ -587,6 +583,10 @@ function AreaDoUsuario({ aoSair }: { aoSair: () => void }) {
             <h2>Meus sites</h2>
             <button type="button" onClick={() => setPainelSites(false)} aria-label="Fechar meus sites">×</button>
           </div>
+          <label className="barra-sites-exemplos" title="Seu site aparece em Exemplos de sites; desmarque para ocultá-lo">
+            <input type="checkbox" checked={meu.emExemplos} onChange={alternarEmExemplos} />
+            Publicar em exemplos de sites
+          </label>
           <ul>
             {sites.map((site, posicao) => {
               const nome = site.nome || `Site ${posicao + 1}`

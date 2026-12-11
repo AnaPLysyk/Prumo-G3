@@ -81,6 +81,12 @@ const galeriaDe = (titulo: string, lista: readonly MidiaDaGunzel[]) => {
   return componente('galeria', { titulo, midia: primeira ?? '', itens: resto })
 }
 
+const aberturaEmQuebraCabeca = (midias: readonly MidiaDaGunzel[]) => {
+  const fotos = [...doGrupo(midias, 'feed'), ...doGrupo(midias, 'cortes')].slice(0, 30)
+  if (!fotos.length) return undefined
+  return { ...galeriaDe('Fotos da Gunzel', fotos), formato: 'quebra-cabeca' as const, decorativa: true }
+}
+
 // Seções de fotos e vídeos, na ordem em que aparecem no site. Só entra o grupo que tem mídia.
 export function secoesDeMidiaDaGunzel(midias: readonly MidiaDaGunzel[]): SecaoDoSite[] {
   const grupos: Array<[string, string, string, string, string]> = [
@@ -125,6 +131,7 @@ export function incluirMidiasNoSiteGunzel(website: WebsiteDocument, midias: read
 
 export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): WebsiteDocument {
   const base = criarSite('servicos', 'barbearia', 'Gunzel Barber')
+  const mosaicoDaAbertura = aberturaEmQuebraCabeca(midias)
   const aparencia: AparenciaDoSite = {
     ...base.aparencia,
     tipoDeFundo: 'solido',
@@ -149,10 +156,14 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
     divisorDeSecao: 'reto',
     estiloDosCards: 'borda',
     estiloDosBotoes: 'quadrado',
+    larguraDaPagina: 'total',
+    larguraMaxima: 2000,
+    fundoUniforme: true,
   }
   const secoes: SecaoDoSite[] = [
     secao('Início', 'gunzel-inicio', [
       componente('titulo', { titulo: 'GUNZEL BARBER' }),
+      ...(mosaicoDaAbertura ? [mosaicoDaAbertura] : []),
       componente('texto', { texto: 'Experiência que vai além do horário marcado. Barbearia em Novo Hamburgo desde 2018.' }),
       componente('botao', { titulo: 'Agendar horário', link: '#gunzel-agenda' }),
     ]),

@@ -38,11 +38,13 @@ Entao('a barra não tem "Visitar", e Compartilhar e Minha conta são só ícones
   }
 })
 
-Entao('a caixa {string} aparece marcada e o botão Meus sites está visível', async ({ page }, rotulo: string) => {
+Entao('a caixa {string} aparece marcada dentro de Meus sites e o botão Meus sites está visível', async ({ page }, rotulo: string) => {
   const barra = new BarraDoEditor(page)
-  await expect(barra.barra().getByLabel(rotulo)).toBeChecked()
   await expect(barra.botao(/Meus sites/)).toBeVisible()
+  await barra.abrirMeusSites()
+  await expect(barra.painelMeusSites().getByLabel(rotulo)).toBeChecked()
   await page.screenshot({ path: `${PASTA_DE_EVIDENCIAS}/barra-rascunho.png` })
+  await barra.painelMeusSites().getByRole('button', { name: 'Fechar meus sites' }).click()
 })
 
 Quando('ela escolhe o modelo {string} e clica em Publicar', async ({ page }, modelo: string) => {

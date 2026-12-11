@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
-// Barra de baixo do editor: situação do site, Compartilhar, Meus sites e Minha conta.
+// Atalhos flutuantes do editor: situação do site, Compartilhar, Meus sites e Minha conta.
 export class BarraDoEditor {
   constructor(readonly pagina: Page) {}
 

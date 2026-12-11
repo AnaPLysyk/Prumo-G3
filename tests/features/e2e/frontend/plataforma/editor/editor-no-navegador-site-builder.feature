@@ -143,7 +143,7 @@ Funcionalidade: O criador de sites monta qualquer tipo de negócio sem herdar da
     Quando escolhe "Direto ao ponto", desmarca "Localização e contato" e usa o layout
     Então o site tem 3 seções e a região "Modelos prontos" desaparece
 
-  # prova: tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts :: site do Gunzel Barber abre no editor com serviços, equipe, agenda e endereço reais
+  # prova: tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts :: site do Gunzel Barber ocupa a tela e cada componente pode ser selecionado e removido
   # por quê: o site do primeiro cliente comercial abre no editor, em preto e dourado, com serviços, equipe, agenda e endereço reais.
   # origem: pedido do primeiro cliente comercial (Gunzel Barber): protótipo v36 levado para o editor
 

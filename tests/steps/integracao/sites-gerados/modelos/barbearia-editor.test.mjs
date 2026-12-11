@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { criarSite, obterSite, MODELOS_DE_SITE } from '../../../../../frontend/sites-gerados/documento-do-site/modelo-site.ts'
-import { camposDoComponente } from '../../../../../frontend/plataforma/editor/biblioteca/catalogo-de-componentes.ts'
+import { camposDoComponente, SECOES_PRONTAS } from '../../../../../frontend/plataforma/editor/biblioteca/catalogo-de-componentes.ts'
 
 test('barbearia oferece seções editáveis sem reservar horários fictícios', () => {
   assert.ok(MODELOS_DE_SITE.servicos.segmentos.some(s => s.valor === 'barbearia'))
@@ -29,6 +29,9 @@ test('barbearia oferece seções editáveis sem reservar horários fictícios', 
 test('modelo tem acesso direto na biblioteca de sites vazios', () => {
   const painel = readFileSync(new URL('../../../../../frontend/plataforma/editor/paineis/PainelDeConteudo.tsx', import.meta.url), 'utf8')
   assert.ok(painel.includes("definirIdeiasDe('barbearia')"))
+  const abertura = SECOES_PRONTAS.find((secao) => secao.chave === 'abertura-mosaico')
+  assert.ok(abertura, 'a composição visual também fica disponível para sites criados do zero')
+  assert.ok(abertura.componentes.some((componente) => componente.tipo === 'galeria' && componente.formato === 'quebra-cabeca'))
 })
 test('segmento não altera modelo padrão de serviços', () => {
   const site = criarSite('servicos', 'consultoria')

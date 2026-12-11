@@ -1301,6 +1301,17 @@ html.modo-previa-publicacao .barra-conta { display: none; }
 
 .barra-sites ul { gap: 2px; }
 
+.barra-sites-exemplos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 10px;
+  border-bottom: 1px solid rgba(155, 176, 219, 0.12);
+  color: #dbe6ff;
+  cursor: pointer;
+}
+.barra-sites-exemplos input { width: 15px; height: 15px; padding: 0; accent-color: #6ea8ff; }
+
 .barra-sites .barra-site {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

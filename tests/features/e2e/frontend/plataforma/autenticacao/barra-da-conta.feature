@@ -1,13 +1,13 @@
 # language: pt
 @executavel @e2e @frontend @aut @FEAT-AUT-08 @autenticacao
-Funcionalidade: Barra de baixo do editor
+Funcionalidade: Atalhos flutuantes do editor
   # Identificador: FEAT-AUT-08
   # Módulo: plataforma/autenticacao
   # Tipo de teste: e2e · Camada: frontend
   # Objetivo: ter os atalhos à mão sem poluir a edição
   # Execução: playwright-bdd (npm run test:e2e:features); os passos estão em tests/steps/e2e/frontend/plataforma/autenticacao/
   Como pessoa que edita o próprio site
-  Quero uma barra enxuta, com a situação do site em bolinha, Compartilhar e Minha conta como ícones
+  Quero atalhos discretos, sem uma barra ocupando ou cobrindo o site
   Para ter os atalhos à mão sem poluir a edição
 
   @CT-AUT-041
@@ -17,7 +17,7 @@ Funcionalidade: Barra de baixo do editor
     Quando ela abre o editor com a sessão dessa conta
     Então a barra não mostra bolinha nem escreve a situação, que só existe para leitor de tela e vale "Rascunho"
     E a barra não tem "Visitar", e Compartilhar e Minha conta são só ícones com nome para leitor de tela
-    E a caixa "Publicar em exemplos de sites" aparece marcada e o botão Meus sites está visível
+    E a caixa "Publicar em exemplos de sites" aparece marcada dentro de Meus sites e o botão Meus sites está visível
     Quando ela escolhe o modelo "Cardápio" e clica em Publicar
     Então a barra informa que as alterações foram salvas e publicadas e a situação passa a "Publicado"
     E a lista Meus sites mostra a bolinha verde e o "Visitar" que saiu da barra

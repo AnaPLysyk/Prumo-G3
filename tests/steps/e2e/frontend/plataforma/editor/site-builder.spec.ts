@@ -576,15 +576,25 @@ test('CT08: tipos e segmentos diferentes produzem composições realmente difere
   expect(composicoes.size).toBeGreaterThanOrEqual(4)
 })
 
-test('site do Gunzel Barber abre no editor com serviços, equipe, agenda e endereço reais', async ({ page }) => {
+test('site do Gunzel Barber ocupa a tela e cada componente pode ser selecionado e removido', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 2600 })
-  await abrirEditor(page, { ...criarSiteGunzelBarber(), nome: 'Site de teste' } as unknown as ReturnType<typeof criarSiteEmBranco>)
+  const midias = Array.from({ length: 12 }, (_, indice) => ({ grupo: 'feed', id: `foto-${indice}`, nome: `Foto ${indice}`, descricao: 'Foto da Gunzel', categoria: 'foto' as const }))
+  await abrirEditor(page, { ...criarSiteGunzelBarber(midias), nome: 'Site de teste' } as unknown as ReturnType<typeof criarSiteEmBranco>)
   const previa = page.locator('.site-renderer')
   await expect(previa.getByText('GUNZEL BARBER').first()).toBeVisible()
+  await expect(previa.locator('#gunzel-inicio .site-formato--quebra-cabeca')).toBeVisible()
+  await expect(previa).toHaveAttribute('data-largura', 'total')
   await expect(previa.locator('#gunzel-servicos').getByText('Corte Degradê Navalhado + Freestyle + Barba')).toBeVisible()
   await expect(previa.locator('#gunzel-equipe').getByText('Jonathan')).toBeVisible()
   await expect(previa.locator('#gunzel-agenda').getByText('Escolha seu atendimento')).toBeVisible()
   await expect(previa.locator('#gunzel-local').getByText(/Rua Lopez Trovão, 302/)).toBeVisible()
+  const tabelas = previa.locator('#gunzel-servicos .site-componente--tabela')
+  const quantidadeAntes = await tabelas.count()
+  await tabelas.first().click()
+  const conteudoSelecionado = page.getByRole('region', { name: 'Conteúdo do elemento selecionado' })
+  await expect(conteudoSelecionado).toContainText('Tabela')
+  await conteudoSelecionado.getByRole('button', { name: 'Remover elemento' }).click()
+  await expect(tabelas).toHaveCount(quantidadeAntes - 1)
   await page.screenshot({ path: 'test-results/evidencias/gunzel-no-editor.png', fullPage: true })
 })
 

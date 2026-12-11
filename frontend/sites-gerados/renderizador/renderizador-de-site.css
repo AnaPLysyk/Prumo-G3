@@ -4387,3 +4387,55 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
 .site-formato--quebra-cabeca .site-midia-adicionar { grid-column: 1 / -1; }
 @media (prefers-reduced-motion: reduce) { .site-formato--quebra-cabeca figure { transition: none !important; transform: none !important; } }
 
+/* Abertura em mosaico: a galeria continua sendo um componente comum, selecionÃ¡vel e removÃ­vel.
+   Quando divide um hero com tÃ­tulo, texto e botÃ£o, ela ocupa o fundo sem criar um tipo especial. */
+.site-renderer__secao--hero:has(> .site-renderer__componentes > .site-formato--quebra-cabeca) {
+  min-height: 100svh;
+  padding: 0;
+  overflow: hidden;
+  background: #080808;
+}
+.site-renderer__secao--hero:has(> .site-renderer__componentes > .site-formato--quebra-cabeca) > .site-renderer__componentes {
+  width: 100%;
+  max-width: none;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(24px, .65fr) minmax(260px, 640px) minmax(24px, 1.35fr);
+  grid-template-rows: minmax(80px, 1fr) auto auto auto minmax(80px, 1fr);
+  gap: 12px;
+  padding: 0;
+}
+.site-renderer__secao--hero:has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-formato--quebra-cabeca {
+  grid-area: 1 / 1 / -1 / -1;
+  align-self: stretch;
+  width: 100%;
+  height: 100%;
+  min-height: 100svh;
+  z-index: 0;
+  opacity: .68;
+  position: relative;
+  overflow: hidden;
+}
+.site-renderer__secao--hero:has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-formato--quebra-cabeca::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0,0,0,.92), rgba(0,0,0,.45) 56%, rgba(0,0,0,.12));
+}
+.site-renderer__secao--hero:has(> .site-renderer__componentes > .site-formato--quebra-cabeca) > .site-renderer__componentes > :not(.site-formato--quebra-cabeca) {
+  grid-column: 2;
+  z-index: 1;
+  justify-self: start;
+  max-width: 620px;
+  margin-inline: 0;
+}
+.site-renderer__secao--hero:has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--titulo { grid-row: 2; }
+.site-renderer__secao--hero:has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--texto { grid-row: 3; }
+.site-renderer__secao--hero:has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--botao { grid-row: 4; }
+@media (max-width: 700px) {
+  .site-renderer__secao--hero:has(> .site-renderer__componentes > .site-formato--quebra-cabeca) > .site-renderer__componentes {
+    grid-template-columns: 20px minmax(0, 1fr) 20px;
+  }
+}
+

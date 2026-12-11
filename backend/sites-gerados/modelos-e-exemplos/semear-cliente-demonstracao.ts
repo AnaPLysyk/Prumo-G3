@@ -19,7 +19,6 @@ import { criarPortfolioInicialEmBranco } from './semente-portfolio.js'
 import { ServicoAssinaturas } from '../../plataforma/assinaturas/servico-assinaturas.js'
 import { LIMITE_DE_SITES_POR_CONTA } from '../publicacao/servico-usuario.js'
 import { criarSiteDaIdeia, ideiasDeLayout } from '../../../frontend/sites-gerados/documento-do-site/ideias-de-layout.js'
-import { criarComponente, criarSite } from '../../../frontend/sites-gerados/documento-do-site/modelo-site.js'
 import { criarSiteGunzelBarber, incluirMidiasNoSiteGunzel } from '../../../frontend/sites-gerados/modelos/modelo-gunzel-barber.js'
 import { importarMidiasDoPrototipo } from '../midia/importar-midias-do-prototipo.js'
 
@@ -29,7 +28,7 @@ export interface ClienteEmDemonstracao {
   demonstracaoIniciada: boolean
   // O rascunho do site foi montado com a ideia de layout da barbearia (só quando estava vazio; nunca publica).
   siteMontado: boolean
-  // O segundo site, que abre o protótipo v36, foi criado agora (já existindo, não é recriado).
+  // O segundo site, que apresenta a identidade da v36 em componentes nativos, foi criado agora.
   prototipoCriado: boolean
   // Fotos e vídeos do protótipo guardados agora na biblioteca de mídia da conta (já existindo, não são repetidos).
   midiasImportadas: number
@@ -37,36 +36,27 @@ export interface ClienteEmDemonstracao {
   midiasNoSite: boolean
 }
 
-// O protótipo é um arquivo estático do próprio serviço (frontend/prototipos/gunzel-barber.html, copiado no build).
-const URL_DO_PROTOTIPO = 'https://prumog3.onrender.com/prototipos/gunzel-barber.html'
 const NOME_DO_SITE_DO_PROTOTIPO = 'Gunzel Barber · Protótipo v36'
 
-// Segundo site da conta: o próprio protótipo v36 incorporado na página (componente "Protótipo incorporado"), em rascunho,
-// para abrir, publicar e testar. Cria uma única vez; se o site ainda é a versão antiga (só um botão que abria o protótipo),
-// troca por esta. Site que a pessoa já mexeu além disso nunca é tocado.
-function montarSiteDoPrototipo(url: string) {
-  const base = criarSite('servicos', 'barbearia', NOME_DO_SITE_DO_PROTOTIPO)
-  let caminho = url
-  try { caminho = new URL(url).pathname } catch { /* já é um caminho */ }
-  // "?vista=site": só o site público do protótipo, sem a barra de simulação; os ajustes vêm do editor (Conteúdo, Aparência, Desempenho).
-  const incorporado = { ...criarComponente('incorporar'), exemplo: false, titulo: 'Protótipo Gunzel Barber v36', link: `${caminho}?vista=site` }
-  const secao = { id: 'gunzel-prototipo', titulo: '', visivel: true, componentes: [incorporado] }
-  return { ...base, paginas: [{ ...base.paginas[0], secoes: [secao] }] }
+// O segundo site conserva o nome e o endereço usados para apresentar a v36, mas agora é um documento nativo:
+// cada parte aparece em Conteúdo/Aparência e pode ser selecionada, movida, duplicada ou removida.
+function montarSiteDoPrototipo(midias: Parameters<typeof criarSiteGunzelBarber>[0]) {
+  return { ...criarSiteGunzelBarber(midias), nome: NOME_DO_SITE_DO_PROTOTIPO }
 }
 
-// Versões anteriores do site do protótipo que ainda não foram mexidas: só um botão, ou o protótipo incorporado inteiro (com a barra de simulação).
+// Versões anteriores que ainda não foram mexidas: só um botão, ou o protótipo incorporado inteiro (com a barra de simulação).
 function ehSiteDoPrototipoAntigo(website: { paginas?: Array<{ secoes?: Array<{ id?: string; componentes?: Array<{ tipo: string; link?: string; itens?: string[] }> }> }> } | undefined) {
   const secoes = website?.paginas?.flatMap((pagina) => pagina.secoes ?? []) ?? []
-  // Site sem nenhuma seção (apagada por engano ao editar): não há o que perder, volta a incorporar o protótipo.
+  // Site sem nenhuma seção (apagada por engano ao editar): não há o que perder, volta ao modelo nativo.
   if (secoes.length === 0) return true
   if (secoes.length !== 1 || secoes[0].id !== 'gunzel-prototipo') return false
   const componentes = secoes[0].componentes ?? []
   const soBotao = componentes.every((c) => ['titulo', 'texto', 'botao'].includes(c.tipo))
-  const incorporadoSemAjustes = componentes.length === 1 && componentes[0].tipo === 'incorporar' && !componentes[0].link?.includes('vista=site') && !(componentes[0].itens?.length)
-  return soBotao || incorporadoSemAjustes
+  const somenteIncorporado = componentes.length === 1 && componentes[0].tipo === 'incorporar'
+  return soBotao || somenteIncorporado
 }
 
-async function semearSiteDoPrototipo(repositorio: RepositorioPlataforma, usuarioId: string, url: string) {
+async function semearSiteDoPrototipo(repositorio: RepositorioPlataforma, usuarioId: string, midias: Parameters<typeof criarSiteGunzelBarber>[0]) {
   const sites = await repositorio.listarPortfoliosDoUsuario(usuarioId)
   const existente = sites.find((site) => site.conteudo.website?.nome === NOME_DO_SITE_DO_PROTOTIPO)
   if (existente) {
@@ -74,13 +64,13 @@ async function semearSiteDoPrototipo(repositorio: RepositorioPlataforma, usuario
     // Site que já estava no ar mas ficou sem nenhuma seção (página em branco para o público): a correção também volta ao ar,
     // porque o visitante não pode continuar vendo uma página vazia. Site que não estava publicado fica só em rascunho.
     const publicadoVazio = existente.publicado && !(existente.conteudoPublicado?.website?.paginas ?? []).some((pagina) => (pagina.secoes?.length ?? 0) > 0)
-    await repositorio.salvarPortfolio(usuarioId, existente.revisao, { ...existente.conteudo, website: montarSiteDoPrototipo(url) }, publicadoVazio ? 'publicar' : 'rascunho', existente.endereco)
+    await repositorio.salvarPortfolio(usuarioId, existente.revisao, { ...existente.conteudo, website: montarSiteDoPrototipo(midias) }, publicadoVazio ? 'publicar' : 'rascunho', existente.endereco)
     return true
   }
   if (sites.length >= LIMITE_DE_SITES_POR_CONTA) throw new Error(`A conta já tem ${LIMITE_DE_SITES_POR_CONTA} sites (o limite): não deu para criar o site do protótipo.`)
   const novo = criarPortfolioInicial(usuarioId, `gunzel-prototipo-${randomUUID().slice(0, 8)}`, criarPortfolioInicialEmBranco())
   await repositorio.criarPortfolio(novo)
-  await repositorio.salvarPortfolio(usuarioId, novo.revisao, { ...novo.conteudo, website: montarSiteDoPrototipo(url) }, 'rascunho', novo.endereco)
+  await repositorio.salvarPortfolio(usuarioId, novo.revisao, { ...novo.conteudo, website: montarSiteDoPrototipo(midias) }, 'rascunho', novo.endereco)
   return true
 }
 
@@ -89,7 +79,7 @@ const SENHA_MINIMA = 8
 
 export async function semearClienteEmDemonstracao(
   repositorio: RepositorioPlataforma,
-  { email, nome, senha, modelo = 'gunzel', urlDoPrototipo = URL_DO_PROTOTIPO, justificativa = 'Primeiro cliente comercial: demonstração antes da compra' }: { email: string; nome: string; senha?: string; modelo?: string; urlDoPrototipo?: string; justificativa?: string },
+  { email, nome, senha, modelo = 'gunzel', justificativa = 'Primeiro cliente comercial: demonstração antes da compra' }: { email: string; nome: string; senha?: string; modelo?: string; urlDoPrototipo?: string; justificativa?: string },
 ): Promise<ClienteEmDemonstracao> {
   const enderecoDeEmail = email.trim().toLowerCase()
   if (!EMAIL_VALIDO.test(enderecoDeEmail)) throw new Error('Informe um e-mail válido em --email=.')
@@ -159,8 +149,8 @@ export async function semearClienteEmDemonstracao(
       midiasNoSite = true
     }
   }
-  // Com o site do Gunzel, a conta também ganha um segundo site (rascunho) que leva ao protótipo v36 completo.
-  const prototipoCriado = modelo === 'gunzel' ? await semearSiteDoPrototipo(repositorio, usuario.id, urlDoPrototipo) : false
+  // Com o site do Gunzel, a conta também ganha um segundo site editável baseado na identidade da v36.
+  const prototipoCriado = modelo === 'gunzel' ? await semearSiteDoPrototipo(repositorio, usuario.id, referencias) : false
   return { email: enderecoDeEmail, contaCriada, demonstracaoIniciada, siteMontado, prototipoCriado, midiasImportadas, midiasNoSite }
 }
 

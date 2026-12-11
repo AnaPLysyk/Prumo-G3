@@ -294,6 +294,11 @@ export function PropriedadesDoElemento({ edicao, componente, aoErrar, compacto=f
   }
   const mudarEstilo = (parcial: Partial<EstiloDoSite>) =>
     edicao.atualizarComponente(componente.id, (atual) => ({ ...atual, estilo: { ...atual.estilo, ...parcial } }))
+  const remover = () => {
+    if (!edicao.secao) return
+    edicao.atualizarSecao(edicao.secao.id, (atual) => ({ ...atual, componentes: removerComponenteDaArvore(atual.componentes, componente.id) }))
+    edicao.selecionar(edicao.secao.id, '')
+  }
   const temImagem = ['imagem', 'gif', 'galeria', 'carrossel', 'produto', 'projeto', 'cartao', 'container', 'depoimento', 'marca-animada'].includes(componente.tipo)
   const estiloAtual = componente.estilo
 
@@ -371,6 +376,7 @@ export function PropriedadesDoElemento({ edicao, componente, aoErrar, compacto=f
       {componente.exemplo&&<p className="dica dica--exemplo">Exemplo: edite o conteúdo para incluí-lo na publicação.</p>}
       {!opcoes.length&&!filhos.length&&<p className="dica">Use os ajustes específicos do elemento ou a aba Aparência.</p>}
       <button type="button" className="composicao-acao" onClick={()=>edicao.abrirAjusteVisual?.(edicao.secao?.id??'',componente.id,'Este elemento')}>Ajustar aparência</button>
+      <button type="button" className="composicao-acao composicao-acao--perigo" onClick={remover}>Remover elemento</button>
     </section>
   }
   return (

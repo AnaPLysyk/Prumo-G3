@@ -127,30 +127,34 @@ test('com CLIENTE_SITE=gunzel o rascunho só de modelo vira o site do Gunzel, e 
   assert.equal(mista.siteMontado, false, 'rascunho com trabalho da pessoa não é trocado')
 })
 
-test('o segundo site da conta traz o protótipo incorporado, fica em rascunho e não é recriado nas semeaduras seguintes', async () => {
+test('o segundo site conserva o endereço da v36, mas usa componentes nativos editáveis', async () => {
   const usuario = await repositorio.buscarUsuarioPorEmail(EMAIL)
   const sites = await repositorio.listarPortfoliosDoUsuario(usuario.id)
   const proto = sites.filter((site) => site.conteudo.website?.nome === 'Gunzel Barber · Protótipo v36')
   assert.equal(proto.length, 1, 'um único site do protótipo, criado na primeira semeadura')
-  const incorporado = proto[0].conteudo.website.paginas[0].secoes[0].componentes.find((item) => item.tipo === 'incorporar')
-  assert.equal(incorporado.link, '/prototipos/gunzel-barber.html?vista=site')
-  assert.ok(incorporado.itens.includes('nome | Gunzel Barber') && incorporado.itens.includes('modulo.fidelidade | sim'), 'os ajustes do protótipo já vêm preenchidos em Conteúdo')
-  assert.equal(incorporado.exemplo, false)
+  const pagina = proto[0].conteudo.website.paginas[0]
+  const componentes = pagina.secoes.flatMap((secao) => secao.componentes)
+  assert.equal(componentes.some((item) => item.tipo === 'incorporar'), false, 'nenhum iframe esconde as partes do site')
+  assert.ok(pagina.secoes.some((secao) => secao.id === 'gunzel-servicos'))
+  assert.ok(pagina.secoes.some((secao) => secao.id === 'gunzel-agenda'))
+  assert.ok(componentes.some((item) => item.tipo === 'galeria' && item.formato === 'quebra-cabeca'), 'a abertura visual também é um componente')
+  assert.equal(proto[0].conteudo.website.aparencia.larguraDaPagina, 'total')
   const repetido = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', modelo: 'gunzel' })
   assert.equal(repetido.prototipoCriado, false)
   assert.equal((await repositorio.listarPortfoliosDoUsuario(usuario.id)).length, sites.length)
 })
 
-test('o site do protótipo que ainda é só o botão antigo passa a incorporar o protótipo; o que foi mexido não é tocado', async () => {
+test('o site que ainda é só o botão ou iframe antigo vira nativo; componentes próprios não são tocados', async () => {
   const usuario = await repositorio.buscarUsuarioPorEmail(EMAIL)
   const [proto] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber · Protótipo v36')
   const antigo = structuredClone(proto.conteudo.website)
-  antigo.paginas[0].secoes[0].componentes = [{ ...antigo.paginas[0].secoes[0].componentes[0], tipo: 'botao', titulo: 'Abrir o protótipo', link: 'https://prumog3.onrender.com/prototipos/gunzel-barber.html' }]
+  antigo.paginas[0].secoes = [{ id: 'gunzel-prototipo', titulo: '', visivel: true, componentes: [{ ...antigo.paginas[0].secoes[0].componentes[0], tipo: 'botao', titulo: 'Abrir o protótipo', link: 'https://prumog3.onrender.com/prototipos/gunzel-barber.html' }] }]
   await repositorio.salvarPortfolio(usuario.id, proto.revisao, { ...proto.conteudo, website: antigo }, 'rascunho', proto.endereco)
   const trocado = await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', modelo: 'gunzel' })
-  assert.equal(trocado.prototipoCriado, true, 'a versão antiga (só botão) é trocada pela que incorpora o protótipo')
+  assert.equal(trocado.prototipoCriado, true, 'a versão antiga (só botão) é trocada pela editável')
   const [depois] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber · Protótipo v36')
-  assert.ok(depois.conteudo.website.paginas[0].secoes[0].componentes.some((item) => item.tipo === 'incorporar'))
+  assert.equal(depois.conteudo.website.paginas[0].secoes.flatMap((secao) => secao.componentes).some((item) => item.tipo === 'incorporar'), false)
+  assert.equal(depois.conteudo.website.paginas[0].secoes[0].id, 'gunzel-inicio')
   assert.equal(depois.endereco, proto.endereco, 'continua o mesmo site, no mesmo endereço')
   const mexido = structuredClone(depois.conteudo.website)
   mexido.paginas[0].secoes[0].componentes.push({ ...mexido.paginas[0].secoes[0].componentes[0], id: 'extra', tipo: 'texto', texto: 'Anotação da dona' })
@@ -159,7 +163,7 @@ test('o site do protótipo que ainda é só o botão antigo passa a incorporar o
   assert.equal(intacto.prototipoCriado, false)
 })
 
-test('o site do protótipo que ficou sem nenhuma seção volta a incorporar o protótipo', async () => {
+test('o site da v36 que ficou sem nenhuma seção volta como documento nativo', async () => {
   const usuario = await repositorio.buscarUsuarioPorEmail(EMAIL)
   const [proto] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber · Protótipo v36')
   const vazio = structuredClone(proto.conteudo.website)
@@ -169,10 +173,11 @@ test('o site do protótipo que ficou sem nenhuma seção volta a incorporar o pr
   assert.equal(refeito.prototipoCriado, true)
   const [depois] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber · Protótipo v36')
   assert.equal(depois.endereco, proto.endereco)
-  assert.deepEqual(depois.conteudo.website.paginas[0].secoes[0].componentes.map((item) => item.tipo), ['incorporar'])
+  assert.equal(depois.conteudo.website.paginas[0].secoes[0].id, 'gunzel-inicio')
+  assert.equal(depois.conteudo.website.paginas[0].secoes.flatMap((secao) => secao.componentes).some((item) => item.tipo === 'incorporar'), false)
 })
 
-test('site do protótipo que estava no ar e vazio volta ao ar com o protótipo; o que não estava publicado fica em rascunho', async () => {
+test('site da v36 que estava no ar e vazio volta ao ar com componentes nativos', async () => {
   const usuario = await repositorio.buscarUsuarioPorEmail(EMAIL)
   const [proto] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber · Protótipo v36')
   const vazio = structuredClone(proto.conteudo.website)
@@ -182,7 +187,8 @@ test('site do protótipo que estava no ar e vazio volta ao ar com o protótipo; 
   await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', modelo: 'gunzel' })
   const [no_ar] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber · Protótipo v36')
   assert.equal(no_ar.publicado, true)
-  assert.deepEqual(no_ar.conteudoPublicado.website.paginas[0].secoes[0].componentes.map((item) => item.tipo), ['incorporar'], 'o visitante volta a ver o protótipo')
+  assert.equal(no_ar.conteudoPublicado.website.paginas[0].secoes[0].id, 'gunzel-inicio')
+  assert.equal(no_ar.conteudoPublicado.website.paginas[0].secoes.flatMap((secao) => secao.componentes).some((item) => item.tipo === 'incorporar'), false)
 })
 
 test('o Gunzel recebe no banco as 146 fotos e os 4 vídeos do protótipo, sem repetir ao semear de novo', async () => {
@@ -251,8 +257,9 @@ test('site da Gunzel que já existia sem fotos só ganha as seções de mídia; 
   const antigo = structuredClone(principal.conteudo.website)
   const pagina = antigo.paginas[0]
   pagina.secoes = pagina.secoes.filter((secao) => !['gunzel-cortes', 'gunzel-reels', 'gunzel-destaques', 'gunzel-dia-a-dia'].includes(secao.id))
+  pagina.secoes.find((secao) => secao.id === 'gunzel-inicio').componentes = pagina.secoes.find((secao) => secao.id === 'gunzel-inicio').componentes.filter((item) => item.tipo !== 'galeria')
   pagina.secoes.find((secao) => secao.id === 'gunzel-equipe').componentes.find((item) => item.tipo === 'equipe').itens = ['Gustavo | Barbeiro', 'Jonathan | Barbeiro', 'Yuri | Barbeiro']
-  pagina.secoes.find((secao) => secao.id === 'gunzel-inicio').componentes[1].texto = 'Texto que a dona escreveu'
+  pagina.secoes.find((secao) => secao.id === 'gunzel-inicio').componentes.find((item) => item.tipo === 'texto').texto = 'Texto que a dona escreveu'
   await repositorio.salvarPortfolio(usuario.id, principal.revisao, { ...principal.conteudo, website: antigo }, 'rascunho', principal.endereco)
 
   const refeito = await semearClienteEmDemonstracao(repositorio, { email, nome: 'Gunzel Antigo', senha: SENHA, modelo: 'gunzel' })
@@ -261,7 +268,7 @@ test('site da Gunzel que já existia sem fotos só ganha as seções de mídia; 
   const [depois] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber')
   const secoes = secoesDoSite(depois)
   assert.deepEqual(secoes.map((secao) => secao.id), ['gunzel-inicio', 'gunzel-servicos', 'gunzel-equipe', 'gunzel-cortes', 'gunzel-reels', 'gunzel-destaques', 'gunzel-dia-a-dia', 'gunzel-agenda', 'gunzel-local'])
-  assert.equal(secoes[0].componentes[1].texto, 'Texto que a dona escreveu', 'o texto da dona não é trocado')
+  assert.equal(secoes[0].componentes.find((item) => item.tipo === 'texto').texto, 'Texto que a dona escreveu', 'o texto da dona não é trocado')
 
   // rodar de novo não repete as seções
   const terceira = await semearClienteEmDemonstracao(repositorio, { email, nome: 'Gunzel Antigo', senha: SENHA, modelo: 'gunzel' })
