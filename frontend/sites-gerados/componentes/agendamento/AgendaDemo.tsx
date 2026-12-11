@@ -33,6 +33,7 @@ export default function AgendaDemo({config:c,id,edicao}:{config:ConfigAgendament
   return()=>w.cancelAnimationFrame(frame)
  },[etapa,edicao])
  useEffect(()=>{if(edicao)return;const atualizar=()=>setReservas(ler());window.addEventListener('storage',atualizar);return()=>window.removeEventListener('storage',atualizar)},[chave,edicao])
+ useEffect(()=>{if(edicao)return;const escolher=(e:Event)=>{const id=(e as CustomEvent<{id?:string}>).detail?.id;if(id&&c.profissionais.some(x=>x.id===id)){setProfissional(id);setHora('');setEtapa(1)}};window.addEventListener('prumo-escolher-profissional',escolher);return()=>window.removeEventListener('prumo-escolher-profissional',escolher)},[c.profissionais,edicao])
  const horarios=horariosDisponiveis(c,data,profissional,servico,reservas.filter(r=>r.id!==reagendar))
  const s=c.servicos.find(x=>x.id===servico),p=c.profissionais.find(x=>x.id===profissional)
  const salvar=(r:ReservaDemo[])=>{try{localStorage.setItem(chave,JSON.stringify(r));setReservas(r);return true}catch{setAviso('Não foi possível guardar a simulação neste navegador.');return false}}

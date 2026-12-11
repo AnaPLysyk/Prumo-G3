@@ -29,6 +29,9 @@ const ContratarParaPublicar = lazy(()=>import('../assinaturas/ContratarParaPubli
 import PainelDeConteudo, {PropriedadesDoElemento,ConteudoDaSecao,ConteudoGlobal} from './paineis/PainelDeConteudo'
 import InspetorVisual from './paineis/InspetorVisual'
 import PreviaInterativa, { type AcaoDoElemento, type AlvoDeImagem } from './paineis/PreviaInterativa'
+import { escreverPessoa, lerPessoa, sincronizarAgendaComEquipe } from '../../sites-gerados/documento-do-site/equipe-e-agenda'
+import { enviarMidia } from './midia/api-de-midia'
+import { referenciaDaMidia } from '../../sites-gerados/midia/endereco-de-midia'
 import { importarImagem } from './ferramentas/importar-imagem'
 import { idNovo, type EstiloDoSite } from '../../sites-gerados/documento-do-site/modelo-site'
 import { obterSiteDoPortfolio } from '../../sites-gerados/modelos/modelo-portfolio-profissional'
@@ -620,7 +623,7 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
 
   function atualizarSite(alterar: (atual: WebsiteDocument) => WebsiteDocument, alternandoBloqueio?:string) {
     setHistorico((estado) => {
-      const proximo = sincronizarColecoes(estado.atual,sincronizarVinculos(estado.atual, alterar(estado.atual)))
+      const proximo = sincronizarAgendaComEquipe(sincronizarColecoes(estado.atual,sincronizarVinculos(estado.atual, alterar(estado.atual))))
       if (proximo === estado.atual || !preservaBloqueios(estado.atual,proximo,alternandoBloqueio)) return estado
       return { anterior: [...estado.anterior.slice(-(LIMITE_DO_HISTORICO - 1)), estado.atual], atual: proximo, futuro: [] }
     })
@@ -940,7 +943,9 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
     let endereco = ''
     if (arquivo) {
       try {
-        endereco = await importarImagem(arquivo)
+        // Foto de pessoa da equipe vai inteira para o banco (a linha da equipe guarda só o endereço); o resto segue reduzido.
+        const daEquipe = alvo.campo === 'midia' && alvo.indice >= 0 && site.paginas.some((p) => p.secoes.some((sec) => todosOsComponentes(sec.componentes).some((c) => c.id === alvo.componenteId && c.tipo === 'equipe')))
+        endereco = daEquipe ? referenciaDaMidia((await enviarMidia(arquivo)).midia) : await importarImagem(arquivo)
         setErro('')
       } catch (falha) {
         setErro(falha instanceof Error ? falha.message : 'Não foi possível importar a imagem.')
@@ -991,6 +996,10 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
             if (alvo.acao === 'adicionar') {
               if (!endereco) return filho
               return atualizarConteudoDoComponente(filho, { itens: [...filho.itens, endereco] })
+            }
+            if (filho.tipo === 'equipe' && alvo.indice >= 0) {
+              // Foto de uma pessoa da equipe: só a 4ª coluna da linha dela muda.
+              return atualizarConteudoDoComponente(filho, { itens: filho.itens.map((valor, posicao) => posicao === alvo.indice ? escreverPessoa({ ...lerPessoa(valor), foto: alvo.acao === 'remover' ? '' : endereco }) : valor) })
             }
             if (alvo.acao === 'remover') {
               return alvo.indice >= 0

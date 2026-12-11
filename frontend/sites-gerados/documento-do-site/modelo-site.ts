@@ -98,7 +98,7 @@ export type TipoDeFundo =
   | 'malha' | 'pontos' | 'grade' | 'ondas' | 'papel' | 'granulado' | 'aurora' | 'mesh' | 'fluido'
 export type IntensidadeDaSombra = 'nenhuma' | 'suave' | 'forte'
 export type Composicao = 'editorial' | 'centralizada' | 'dividida' | 'panoramica' | 'minimalista' | 'grade'
-export type FormatoDeLista = 'grade' | 'lista' | 'destaque' | 'carrossel' | 'bento'
+export type FormatoDeLista = 'grade' | 'lista' | 'destaque' | 'carrossel' | 'bento' | 'quebra-cabeca'
 export type AnimacaoDeEntrada = 'nenhuma' | 'suave' | 'deslizar' | 'zoom' | 'esquerda' | 'direita' | 'perspectiva'
 export type EfeitoAoPassar = 'nenhum' | 'elevar' | 'ampliar' | 'brilho'
 export type ChaveDeFonte = 'sans' | 'serif' | 'arredondada' | 'moderna' | 'condensada' | 'mono' | (typeof FONTES_EXTRAS)[number]['chave']

@@ -21,12 +21,12 @@ Funcionalidade: Ajustes do protótipo incorporado
 
   @unitario @frontend @CT-INC-003
   Cenário: Ajustes iniciais trazem os dados reais da Gunzel
-    # prova: tests/steps/unitario/frontend/sites-gerados/componentes/incorporar-configuracao.test.mjs :: os ajustes iniciais trazem os dados reais da Gunzel e os nove módulos ligados
-    # por quê: o componente já nasce preenchido com endereço, CEP e os nove módulos ligados, sem inventar dados
+    # prova: tests/steps/unitario/frontend/sites-gerados/componentes/incorporar-configuracao.test.mjs :: os ajustes iniciais trazem os dados reais da Gunzel e os dez módulos ligados
+    # por quê: o componente já nasce preenchido com endereço, CEP e os dez módulos ligados, sem inventar dados
     # origem: pedido do cliente: o site deve respeitar o que o protótipo tem
     Dado o componente recém-criado
     Quando a configuração é montada
-    Então o endereço e o CEP são os da Gunzel, os nove módulos estão ligados e as regras são 5, 5 e 30 minutos
+    Então o endereço e o CEP são os da Gunzel, os dez módulos estão ligados e as regras são 5, 5 e 30 minutos
 
   @unitario @frontend @CT-INC-004
   Cenário: Só páginas do próprio serviço são aceitas
@@ -45,4 +45,13 @@ Funcionalidade: Ajustes do protótipo incorporado
     Dado as linhas de Conteúdo com módulo do anúncio desligado, duração 90 e vídeos "0, 2, x, -1, 5"
     Quando a configuração do protótipo é montada
     Então o módulo do anúncio fica desligado, a duração fica em 60 segundos e os vídeos válidos são 0, 2 e 5
+
+  @unitario @frontend @CT-INC-009
+  Cenário: As pessoas da equipe viram profissionais do protótipo
+    # prova: tests/steps/unitario/frontend/sites-gerados/componentes/incorporar-configuracao.test.mjs :: as pessoas da equipe viram profissionais do protótipo (nome, função, foto e id), sem nome sem pessoa
+    # por quê: o nome e a foto escritos no editor precisam chegar à agenda e ao Desempenho; linha sem nome não cria profissional
+    # origem: pedido do cliente: clicar na pessoa da equipe e poder trocar foto e nome, refletindo no Desempenho
+    Dado as linhas de Conteúdo com uma pessoa completa, uma sem nome e uma linha de outro tipo
+    Quando a configuração do protótipo é montada
+    Então só a pessoa com nome vira profissional, com função, foto e id
 

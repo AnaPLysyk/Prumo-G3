@@ -1,3 +1,4 @@
+import PainelDaEquipe from './PainelDaEquipe'
 import { MODULOS_DO_PROTOTIPO, type ModuloDoPrototipo } from '../../../sites-gerados/componentes/incorporar/configuracao-do-prototipo'
 
 // Ajustes do "Protótipo incorporado", cada um no seu lugar: o que o site diz (Conteúdo), como funciona e as regras
@@ -11,7 +12,7 @@ const IDENTIDADE: Array<{ chave: string; rotulo: string; dica?: string }> = [
 ]
 const MODULOS: Record<ModuloDoPrototipo, string> = {
   agenda: 'Agendamento online', instant: 'Encaixe “agora”', equipe: 'Equipe e profissionais', fidelidade: 'Cartão fidelidade',
-  descontos: 'Descontos e cupons', campanhas: 'Campanhas', whatsapp: 'Mensagens no WhatsApp', avisos: 'Avisos aos clientes', anuncio: 'Anúncio de entrada (só no site publicado)',
+  descontos: 'Descontos e cupons', campanhas: 'Campanhas', whatsapp: 'Mensagens no WhatsApp', avisos: 'Avisos aos clientes', anuncio: 'Anúncio de entrada (só no site publicado)', avaliacoes: 'Avaliações dos clientes',
 }
 const REGRAS: Array<{ chave: string; rotulo: string; unidade: string; min: number; max: number }> = [
   { chave: 'regra.prazo-profissional', rotulo: 'Prazo para o profissional responder', unidade: 'min', min: 1, max: 240 },
@@ -21,6 +22,7 @@ const REGRAS: Array<{ chave: string; rotulo: string; unidade: string; min: numbe
   { chave: 'regra.fidelidade-validade', rotulo: 'Fidelidade: validade do cartão', unidade: 'dias', min: 30, max: 730 },
 ]
 
+const ehProfissional = (linha: string) => linha.includes('|') && linha.slice(0, linha.indexOf('|')).trim().toLowerCase() === 'profissional'
 const lerValor = (itens: readonly string[], chave: string) => {
   const linha = itens.find((item) => item.slice(0, Math.max(item.indexOf('|'), 0)).trim().toLowerCase() === chave && item.includes('|'))
   return linha ? linha.slice(linha.indexOf('|') + 1).trim() : ''
@@ -32,7 +34,9 @@ function gravar(itens: readonly string[], chave: string, valor: string): string[
   return limpo ? [...resto, `${chave} | ${limpo}`] : [...resto]
 }
 
-export default function PainelDoPrototipo({ itens, aoMudar, aoAbrirAparencia }: { itens: readonly string[]; aoMudar: (itens: string[]) => void; aoAbrirAparencia?: () => void }) {
+export default function PainelDoPrototipo({ itens, aoMudar, aoAbrirAparencia, aoErrar }: { itens: readonly string[]; aoMudar: (itens: string[]) => void; aoAbrirAparencia?: () => void; aoErrar?: (mensagem: string) => void }) {
+  const pessoas = itens.filter(ehProfissional).map((linha) => linha.slice(linha.indexOf('|') + 1).trim())
+  const mudarEquipe = (linhas: string[]) => aoMudar([...itens.filter((linha) => !ehProfissional(linha)), ...linhas.map((linha) => `profissional | ${linha}`)])
   const definir = (chave: string, valor: string) => aoMudar(gravar(itens, chave, valor))
   return (
     <div className="prototipo-painel">
@@ -43,6 +47,10 @@ export default function PainelDoPrototipo({ itens, aoMudar, aoAbrirAparencia }: 
             <input type="text" maxLength={200} placeholder={dica} value={lerValor(itens, chave)} onChange={(evento) => definir(chave, evento.target.value)} />
           </label>
         ))}
+      </details>
+      <details className="detalhes" open>
+        <summary>Equipe e agenda</summary>
+        <PainelDaEquipe itens={pessoas} aoMudar={mudarEquipe} aoErrar={aoErrar ?? (() => undefined)} />
       </details>
       <details className="detalhes" open>
         <summary>Desempenho: o que fica ligado e as regras</summary>

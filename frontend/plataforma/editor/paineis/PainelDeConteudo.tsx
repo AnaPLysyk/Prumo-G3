@@ -60,6 +60,7 @@ import { importarImagem, type PerfilDeImagem } from '../ferramentas/importar-ima
 import { FormularioNovoWhatsapp, PainelDeRecursos } from './PainelDeRecursos'
 import PainelAgenda from '../componentes-do-site/agendamento/PainelAgenda'
 import PainelDoPrototipo from './PainelDoPrototipo'
+import PainelDaEquipe from './PainelDaEquipe'
 import { enviarMidia } from '../midia/api-de-midia'
 import { comOrigemDaApi, ehMidiaDaBiblioteca, ehVideo, referenciaDaMidia } from '../../../sites-gerados/midia/endereco-de-midia'
 import { origemApi } from '../../../compartilhado/chamadas-ao-servidor/origem-da-api'
@@ -256,6 +257,7 @@ const FORMATOS: ReadonlyArray<{ valor: FormatoDeLista; rotulo: string }> = [
   { valor: 'destaque', rotulo: 'Destaque editorial' },
   { valor: 'carrossel', rotulo: 'Carrossel' },
   { valor: 'bento', rotulo: 'Bento assimétrico' },
+  { valor: 'quebra-cabeca', rotulo: 'Quebra-cabeça animado' },
 ]
 
 // Coloca o novo elemento no fim dos filhos do recipiente (cartão, container, colunas, grade) e o seleciona.
@@ -307,7 +309,10 @@ export function PropriedadesDoElemento({ edicao, componente, aoErrar, compacto=f
       return <CampoDeImagens key={chave} valor={componente.itens} aoMudar={(itens) => mudar({ itens })} aoErrar={aoErrar} />
     }
     if (forma === 'itens' && componente.tipo === 'incorporar') {
-      return <PainelDoPrototipo key={chave} itens={componente.itens} aoMudar={(itens) => mudar({ itens })} aoAbrirAparencia={() => edicao.abrirAjusteVisual?.(edicao.secao?.id ?? '', componente.id, 'Este elemento')} />
+      return <PainelDoPrototipo key={chave} itens={componente.itens} aoMudar={(itens) => mudar({ itens })} aoErrar={aoErrar} aoAbrirAparencia={() => edicao.abrirAjusteVisual?.(edicao.secao?.id ?? '', componente.id, 'Este elemento')} />
+    }
+    if (forma === 'itens' && componente.tipo === 'equipe') {
+      return <PainelDaEquipe key={chave} itens={componente.itens} aoMudar={(itens) => mudar({ itens })} aoErrar={aoErrar} />
     }
     if (forma === 'itens') {
       return (
@@ -422,7 +427,7 @@ export function PropriedadesDoElemento({ edicao, componente, aoErrar, compacto=f
       {TIPOS_COM_FORMATO.has(componente.tipo) && (
         <fieldset className="formatos">
           <legend>Formato de apresentação</legend><TrilhoVisual grade rotulo="Formatos do elemento" classe="formatos-trilho">
-          {FORMATOS.filter(f => f.valor !== 'bento' || componente.tipo === 'grade').map((formato) => (
+          {FORMATOS.filter(f => (f.valor !== 'bento' || componente.tipo === 'grade') && (f.valor !== 'quebra-cabeca' || componente.tipo === 'galeria')).map((formato) => (
             <button
               key={formato.valor}
               type="button"

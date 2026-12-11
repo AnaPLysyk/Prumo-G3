@@ -5,7 +5,7 @@ Funcionalidade: Documento do site (o modelo de dados de qualquer site criado no 
   # Módulo: sites-gerados/documento-do-site
   # Tipo de teste: unitario · Camada: frontend
   # Objetivo: que o mesmo JSON sirva ao editor, à API e ao site publicado sem surpresas
-  # Cenários: 12 (identificados como CT-DOC-NNN; cada um lista em "# prova:" o teste que o executa)
+  # Cenários: 14 (identificados como CT-DOC-NNN; cada um lista em "# prova:" o teste que o executa)
   # Origem desta feature: dividida do documento documento-do-site.feature por tipo de teste e camada
   Como dona de um site (e como o editor e o renderizador que leem o documento)
   Quero que o documento do site nasça coerente, aceite edição sem inventar conteúdo e abra sites antigos sem mudá-los
@@ -128,6 +128,24 @@ Funcionalidade: Documento do site (o modelo de dados de qualquer site criado no 
     Então tem 23 serviços, 3 profissionais, endereço e agenda demonstrativa, sem texto de exemplo
     E a aparência é preto, branco e dourado
 
+  @unitario @frontend @CT-DOC-013
+  Cenário: Cada pessoa da equipe tem um id que não muda quando o nome muda
+    # prova: tests/steps/unitario/frontend/sites-gerados/documento-do-site/equipe-e-agenda.test.mjs :: cada pessoa da equipe ganha um id estável que sobrevive à troca de nome
+    # por quê: o agendamento é guardado pelo id; se o id mudasse com o nome, a agenda da pessoa se perderia
+    # origem: pedido do cliente: editar nome e foto da equipe refletindo na agenda
+    Dado uma equipe com duas pessoas de mesmo nome e uma já com id
+    Quando os ids são garantidos e depois um nome é trocado
+    Então cada pessoa tem id único e o id da pessoa renomeada continua o mesmo
+
+  @unitario @frontend @CT-DOC-014
+  Cenário: Equipe e agenda do site são a mesma lista de pessoas
+    # prova: tests/steps/unitario/frontend/sites-gerados/documento-do-site/equipe-e-agenda.test.mjs :: nome, ordem e foto da equipe viram os profissionais da agenda, sem perder os dados deles
+    # por quê: quem edita Equipe não deve ter que repetir nomes na agenda, nem deixar a agenda com pessoas desatualizadas
+    # origem: pedido do cliente: o nome e a foto da pessoa refletem na agenda dela
+    Dado o site da Gunzel com equipe e agenda
+    Quando uma pessoa é renomeada, a ordem muda e alguém entra
+    Então os profissionais da agenda seguem nome e ordem da equipe, mantendo o id e os dados de cada um
+
   Cenário: Os modelos G3 e Açaí carregam o acabamento nos próprios campos
     # prova: tests/steps/unitario/frontend/sites-gerados/documento-do-site/site-document.test.mjs :: os modelos G3 e Açaí preenchem os campos de acabamento sem depender dos identificadores antigos
     # por quê: etapa seguinte ao teste anterior; prova que mudar o id da seção não muda o acabamento (G3 com 5 seções e rótulo "01 / A EMPRESA"; Açaí com abertura de loja e último título destacado, mas um site antigo sem o campo continua destacando).
@@ -157,4 +175,3 @@ Funcionalidade: Documento do site (o modelo de dados de qualquer site criado no 
   #     teste de que todo TIPO_DE_COMPONENTE tem campos editáveis (isso só é provado em tests/unitario/integracao/.../barbearia-editor para 'contato').
   #   - Sem teste de documento corrompido/parcial (campos ausentes, tipos errados) em obterSite além do legado de protótipo.
   #   - Sem teste do limite de tamanho do documento nem de unicidade de ids de componentes gerados.
-

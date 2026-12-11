@@ -5,7 +5,7 @@ Funcionalidade: Gestão do negócio em abas por módulo no Desempenho
   # Módulo: plataforma/administracao/desempenho
   # Tipo de teste: e2e · Camada: frontend
   # Objetivo: a gestão da barbearia fica no Desempenho, uma aba por módulo ligado em Conteúdo, e o site público mostra só o site
-  # Cenários: 1 (identificado como CT-GES-001; lista em "# prova:" o teste que o executa)
+  # Cenários: 2 (identificados como CT-GES-001 e CT-GES-002; lista em "# prova:" o teste que o executa)
   Como dono do site
   Quero ver agenda, mensagens, fidelidade e demais áreas cada uma no seu módulo
   Para gerir o negócio de acordo com o que eu liguei no site
@@ -23,3 +23,13 @@ Funcionalidade: Gestão do negócio em abas por módulo no Desempenho
     E na edição do site o anúncio de entrada não toca
     E a aba Anúncio permite mudar a duração e salvar só no rascunho, sem alterar o site publicado
     E ao ligar a fidelidade em Conteúdo a aba Fidelidade aparece
+
+  @e2e @frontend @CT-GES-002
+  Cenário: Avaliações é um módulo próprio, com aba de gestão separada
+    # prova: tests/steps/e2e/frontend/plataforma/administracao/desempenho-gestao-por-modulo.spec.ts :: módulo Avaliações desligado some do Desempenho e do site; ligado, a aba Avaliações abre só a gestão delas
+    # por quê: a gestão das avaliações (publicar, ocultar, responder) precisa de lugar e controle próprios, separados do resto
+    # origem: pedido do cliente: avaliação tem que aparecer em Desempenho, com gestão separada
+    Dado um site publicado com o protótipo incorporado e o módulo Avaliações desligado
+    Quando o dono abre o Desempenho
+    Então existe a aba Agenda e não existe a aba Avaliações
+

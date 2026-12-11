@@ -49,7 +49,7 @@ test('abas de gestão seguem os módulos ligados e cada uma abre só a sua tela,
 
   // A aba "Gestão" única não existe mais; cada módulo ligado tem a sua, e o desligado (fidelidade) não aparece.
   await expect(painel.getByRole('navigation', { name: 'Indicadores' }).getByRole('button', { name: 'Gestão', exact: true })).toHaveCount(0)
-  for (const nome of ['Agenda', 'Mensagens', 'Profissionais', 'Clientes', 'Cupons', 'Campanhas', 'Comunicados', 'Anúncio', 'Configurações']) {
+  for (const nome of ['Agenda', 'Mensagens', 'Profissionais', 'Clientes', 'Avaliações', 'Cupons', 'Campanhas', 'Comunicados', 'Anúncio', 'Configurações']) {
     await expect(gestao.getByRole('button', { name: nome, exact: true })).toBeVisible()
   }
   await expect(gestao.getByRole('button', { name: 'Fidelidade', exact: true })).toHaveCount(0)
@@ -96,4 +96,24 @@ test('abas de gestão seguem os módulos ligados e cada uma abre só a sua tela,
   await page.getByRole('button', { name: /^Meus sites/ }).click()
   await page.getByRole('button', { name: 'Desempenho', exact: true }).click()
   await expect(painel.getByRole('navigation', { name: 'Gestão do negócio' }).getByRole('button', { name: 'Fidelidade', exact: true })).toBeVisible({ timeout: 20_000 })
+})
+
+test('módulo Avaliações desligado some do Desempenho e do site; ligado, a aba Avaliações abre só a gestão delas', async ({ page, request }) => {
+  const dono = await conta(request)
+  const url = `/api/v1/me/sites/rascunho?endereco=${encodeURIComponent(dono.endereco)}`
+  const atual = await (await request.get(url, { headers: dono.headers })).json()
+  const website = criarSite('branco', '', 'Barbearia de teste')
+  const incorporado = { ...criarComponente('incorporar'), exemplo: false, itens: ITENS_PADRAO_DO_PROTOTIPO.map((linha) => (linha.startsWith('modulo.avaliacoes') ? 'modulo.avaliacoes | nao' : linha)) }
+  website.paginas[0].secoes = [{ id: 's1', titulo: 'Gestão', visivel: true, componentes: [incorporado] }]
+  const salvo = await request.put(url, { headers: dono.headers, data: { revisaoEsperada: atual.revisao, conteudo: { ...atual.conteudo, website }, publicado: true } })
+  expect(salvo.status(), await salvo.text()).toBe(200)
+  await page.goto('/')
+  await page.evaluate(({ token, endereco }) => { sessionStorage.setItem('portfolio_access_token', token); sessionStorage.setItem('prumo_site_atual', endereco) }, { token: dono.token, endereco: dono.endereco })
+  await page.reload()
+  await page.getByRole('button', { name: /^Meus sites/ }).click()
+  await page.getByRole('button', { name: 'Desempenho', exact: true }).click()
+  const painel = page.getByRole('region', { name: 'Desempenho do site' })
+  const gestao = painel.getByRole('navigation', { name: 'Gestão do negócio' })
+  await expect(gestao.getByRole('button', { name: 'Agenda', exact: true })).toBeVisible({ timeout: 20_000 })
+  await expect(gestao.getByRole('button', { name: 'Avaliações', exact: true })).toHaveCount(0)
 })

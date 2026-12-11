@@ -24,7 +24,7 @@ export const registrarSchemasDeComponente = (app: FastifyInstance) => {
     texto: { type: 'string', maxLength: 10000 },
     link: { type: 'string', maxLength: 2048 },
     midia: { type: 'string', maxLength: 700000, description: 'Endereço https ou imagem importada (data:image) já reduzida pelo editor.' },
-    formato: { type: 'string', enum: ['grade', 'lista', 'destaque', 'carrossel', 'bento'] },
+    formato: { type: 'string', enum: ['grade', 'lista', 'destaque', 'carrossel', 'bento', 'quebra-cabeca'] },
     marca: {
       type: 'object',
       description: 'Só para marca-animada: efeito visual, abertura, ruptura e repulsão.',

@@ -4360,3 +4360,30 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
 .site-incorporado-moldura{display:block;width:100%;line-height:0}
 .site-renderer--incorporado .site-incorporado-moldura{width:100vw;max-width:100vw}
 .site-incorporado.site-incorporado--entrada,.site-renderer--incorporado .site-incorporado.site-incorporado--entrada{position:fixed;inset:0;width:100%;height:100%;min-height:0;max-height:none;z-index:2147483000;background:#0b0a09}
+/* Espera do site incorporado: uma linha dourada que corre no topo, para a tela não parecer travada enquanto o protótipo chega. */
+.site-incorporado__carregando{position:absolute;left:0;right:0;top:0;height:3px;overflow:hidden;z-index:2}
+.site-incorporado__carregando::after{content:'';display:block;height:100%;width:35%;background:linear-gradient(90deg,transparent,#e9c58a,transparent);animation:site-incorporado-corre 1.1s ease-in-out infinite}
+@keyframes site-incorporado-corre{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+@media (prefers-reduced-motion:reduce){.site-incorporado__carregando::after{animation:none;width:100%;opacity:.5}}
+/* Equipe: foto trocável na edição e botão de agendar no site publicado */
+.site-equipe__foto{position:relative;display:inline-grid;place-items:center}
+.site-equipe__trocar{position:absolute;inset:auto 0 0 0;margin:0 auto;width:max-content;max-width:100%;padding:3px 9px;border:0;border-radius:99px;background:rgba(0,0,0,.72);color:#fff;font:600 11px/1.3 inherit;cursor:pointer;opacity:0;transition:opacity .15s}
+.site-equipe li:hover .site-equipe__trocar,.site-equipe__trocar:focus-visible{opacity:1}
+.site-equipe__agendar{margin-top:6px;padding:7px 14px;border:1px solid currentColor;border-radius:99px;background:transparent;color:inherit;font:600 .8rem/1.2 inherit;cursor:pointer;opacity:.85}
+.site-equipe__agendar:hover,.site-equipe__agendar:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
+
+/* Galeria em formato quebra-cabeça: mosaico de quadrados colados; no site publicado as fotos trocam de lugar. */
+.site-componente--galeria.site-formato--quebra-cabeca {
+  grid-template-columns: repeat(auto-fill, minmax(clamp(110px, 17vw, 210px), 1fr));
+  gap: 3px;
+  padding: 3px;
+  background: #0b0a09;
+}
+.site-formato--quebra-cabeca figure { aspect-ratio: 1; overflow: hidden; position: relative; will-change: transform; }
+.site-formato--quebra-cabeca .site-foto-quadro,
+.site-formato--quebra-cabeca .site-foto-quadro img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.site-formato--quebra-cabeca .site-foto-quadro img { filter: grayscale(1) contrast(1.1) brightness(.7); transition: filter .5s; }
+.site-formato--quebra-cabeca figure:hover img { filter: none; }
+.site-formato--quebra-cabeca .site-midia-adicionar { grid-column: 1 / -1; }
+@media (prefers-reduced-motion: reduce) { .site-formato--quebra-cabeca figure { transition: none !important; transform: none !important; } }
+

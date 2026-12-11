@@ -19,6 +19,7 @@ export default function AgendaReal({config:c,endereco,edicao}:{config:ConfigAgen
  const [modo,setModo]=useState<'agendar'|'agora'>('agendar'),[espera,setEspera]=useState(60)
  const [servico,setServico]=useState(c.servicos[0]?.id??''),[profissional,setProfissional]=useState(c.profissionais[0]?.id??'')
  const [data,setData]=useState(diaLocal),[hora,setHora]=useState(''),[nome,setNome]=useState(''),[telefone,setTelefone]=useState(''),[consentimento,setConsentimento]=useState(false)
+ useEffect(()=>{if(edicao)return;const escolher=(e:Event)=>{const id=(e as CustomEvent<{id?:string}>).detail?.id;if(id&&c.profissionais.some(x=>x.id===id))setProfissional(id)};window.addEventListener('prumo-escolher-profissional',escolher);return()=>window.removeEventListener('prumo-escolher-profissional',escolher)},[c.profissionais,edicao])
  const [horarios,setHorarios]=useState<{inicio:number;disponivel:boolean}[]>([])
  const [acesso,setAcesso]=useState<Acesso|undefined>(()=>edicao?undefined:lerAcesso()),[atendimento,setAtendimento]=useState<Atendimento>()
  const [aviso,setAviso]=useState(''),[ocupado,setOcupado]=useState(false),[mensagem,setMensagem]=useState(''),[minutos,setMinutos]=useState(10)

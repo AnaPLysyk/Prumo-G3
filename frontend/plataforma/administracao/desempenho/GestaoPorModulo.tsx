@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { montarConfiguracaoDoPrototipo, type TemaDoPrototipo } from '../../../sites-gerados/componentes/incorporar/configuracao-do-prototipo'
+import { comFotosEmMiniatura } from '../../../sites-gerados/componentes/incorporar/fotos-para-o-prototipo'
 import { gravarItensDoIncorporado, itensComAnuncio, type AjusteDoAnuncio, type AreaDeGestao } from './gestao-por-modulo'
 
 interface Props { area: AreaDeGestao; itens: readonly string[]; tema: TemaDoPrototipo; endereco: string; aoGravar: (itens: string[]) => void }
@@ -14,9 +15,10 @@ export default function GestaoPorModulo({ area, itens, tema, endereco, aoGravar 
   const [situacao, definirSituacao] = useState<'' | 'gravando' | 'gravado' | 'erro'>('')
   const [mensagemDeErro, definirMensagemDeErro] = useState('')
   const configuracao = JSON.stringify(montarConfiguracaoDoPrototipo(itens, tema))
+  const enviarComFotos = () => { void comFotosEmMiniatura(JSON.parse(configuracao)).then((mensagem) => enviar(mensagem)) }
   const enviar = (mensagem: unknown) => { try { quadro.current?.contentWindow?.postMessage(mensagem, '*') } catch { /* ainda carregando */ } }
   const aplicar = () => {
-    enviar(JSON.parse(configuracao))
+    enviarComFotos()
     if (area.vista) enviar({ tipo: 'prumo-gestao', vista: area.vista })
   }
   useEffect(() => {

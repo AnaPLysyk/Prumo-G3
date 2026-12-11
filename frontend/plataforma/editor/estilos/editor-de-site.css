@@ -1790,3 +1790,15 @@
 
 .site-editor.bib-portal { display: block; padding: 0; gap: 0; overflow: visible; background: none; z-index: 2147483600; pointer-events: none; }
 .site-editor.bib-portal .bib-fundo { pointer-events: auto; }
+/* Pessoas da equipe no painel de conteúdo */
+.site-editor .equipe-painel{border:1px solid var(--ds-linha,#27375f);border-radius:10px;padding:10px;display:grid;gap:8px}
+.site-editor .equipe-painel__lista{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.site-editor .equipe-painel__pessoa{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px;border:1px solid var(--ds-linha,#27375f);border-radius:8px}
+.site-editor .equipe-painel__foto{display:grid;gap:4px;justify-items:center;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
+.site-editor .equipe-painel__foto img,.site-editor .equipe-painel__foto>span{width:64px;height:64px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:rgba(127,127,127,.2);font-weight:700;font-size:1.3rem}
+.site-editor .equipe-painel__foto small{font-size:.68rem;opacity:.8}
+.site-editor .equipe-painel__dados{display:grid;gap:6px}
+.site-editor .equipe-painel__dados label{display:grid;gap:2px;font-size:.75rem}
+.site-editor .equipe-painel__acoes{display:grid;gap:4px}
+.site-editor .equipe-painel__acoes button,.site-editor .equipe-painel__nova{min-height:32px;min-width:32px;cursor:pointer}
+

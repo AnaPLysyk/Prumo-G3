@@ -2,6 +2,8 @@ import TrilhoVisual from './TrilhoVisual'
 import { useEffect, useRef, useState } from 'react'
 import type { Edicao } from '../EditorDeSite'
 import { CampoDeImagem } from './PainelDeConteudo'
+import PainelDaEquipe from './PainelDaEquipe'
+import PainelDoPrototipo from './PainelDoPrototipo'
 import { camposDoComponente,ROTULO_COMPONENTE } from '../biblioteca/catalogo-de-componentes'
 import MiniaturaDeComponente from '../biblioteca/MiniaturaDeComponente'
 
@@ -15,6 +17,9 @@ export default function PainelDeItens({edicao,aoErrar}:{edicao:Edicao;aoErrar:(m
   if(!c)return null
   const campo=camposDoComponente(c.tipo,edicao.site.tipo).find(x=>x.chave==='itens')
   if(!campo)return null
+  // Equipe e Protótipo incorporado têm formulário próprio: foto, nome e função de cada pessoa (e módulos, regras e conteúdo do protótipo).
+  if(c.tipo==='equipe')return <section className="editor-itens" aria-label="Itens do elemento selecionado"><PainelDaEquipe itens={c.itens} aoMudar={itens=>edicao.atualizarComponente(c.id,atual=>({...atual,exemplo:false,itens}))} aoErrar={aoErrar}/></section>
+  if(c.tipo==='incorporar')return <section className="editor-itens" aria-label="Itens do elemento selecionado"><PainelDoPrototipo itens={c.itens} aoMudar={itens=>edicao.atualizarComponente(c.id,atual=>({...atual,exemplo:false,itens}))} aoErrar={aoErrar} aoAbrirAparencia={()=>edicao.abrirAjusteVisual?.(edicao.secao?.id??'',c.id,'Este elemento')}/></section>
   const fotos=campo.forma==='imagens'
   const principal=fotos&&Boolean(c.midia)
   const valores=principal?[c.midia,...c.itens]:c.itens

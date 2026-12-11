@@ -1877,6 +1877,7 @@ components:
             - destaque
             - carrossel
             - bento
+            - quebra-cabeca
         marca:
           type: object
           description: "Só para marca-animada: efeito visual, abertura, ruptura e repulsão."

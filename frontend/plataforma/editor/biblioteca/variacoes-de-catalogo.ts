@@ -24,6 +24,7 @@ export const VARIANTES_ADICIONAIS:VarianteDeElemento[]=[
  elemento('foto-sepia','Fotografia vintage','Fotografia','imagem',{filtroDaImagem:'sepia',proporcaoDaImagem:'4/3'}),
  elemento('galeria-editorial','Galeria editorial','Fotografia','galeria',{raioDaBorda:0},{formato:'lista'}),
  elemento('galeria-bento','Galeria bento','Fotografia','galeria',{raioDaBorda:12},{formato:'bento'}),
+ elemento('galeria-quebra-cabeca','Galeria quebra-cabeça','Fotografia','galeria',{raioDaBorda:0},{formato:'quebra-cabeca'}),
  elemento('galeria-deslizante','Galeria deslizante','Fotografia','galeria',{raioDaBorda:16},{formato:'carrossel'}),
  elemento('card-vidro','Card de vidro','Cards e blocos','cartao',{estiloDosCards:'vidro',raioDaBorda:20}),
  elemento('card-sombra','Card elevado','Cards e blocos','cartao',{estiloDosCards:'sombra',sombra:'forte',raioDaBorda:16}),

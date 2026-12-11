@@ -1,14 +1,14 @@
 {
-  "geradoEm": "2026-12-10T23:57:45.723Z",
+  "geradoEm": "2026-12-11T01:07:11.788Z",
   "medido": {
-    "arquivos": 170,
-    "casos": 900,
-    "assercoes": 6849,
-    "linhas": 26615,
+    "arquivos": 173,
+    "casos": 907,
+    "assercoes": 6887,
+    "linhas": 26863,
     "rotasCitadas": 98,
     "caminhosRegistrados": 99,
     "operacoesRegistradas": 114,
-    "citacoesInconclusivas": 27,
+    "citacoesInconclusivas": 29,
     "citacoesEsperandoAusencia": 3,
     "arquivosComRotasCondicionais": 8,
     "arquivosFixtureDoAuditor": 3,
@@ -41,10 +41,10 @@
       "linhas": 37
     },
     "playwright": {
-      "arquivos": 61,
-      "casos": 291,
-      "assercoes": 2900,
-      "linhas": 11983
+      "arquivos": 63,
+      "casos": 295,
+      "assercoes": 2928,
+      "linhas": 12185
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -59,10 +59,10 @@
       "linhas": 8384
     },
     "unit-unidade": {
-      "arquivos": 71,
-      "casos": 291,
-      "assercoes": 1551,
-      "linhas": 5313
+      "arquivos": 72,
+      "casos": 294,
+      "assercoes": 1561,
+      "linhas": 5359
     }
   },
   "problemas": {
@@ -79,7 +79,7 @@
     "retries": 0,
     "mocks": 27,
     "rotasSoComMock": 0,
-    "duplicidade": 30
+    "duplicidade": 31
   },
   "hashes": {
     "tests/config/servidor-teste.ts": "eaceb01b829f2eab",
@@ -99,7 +99,7 @@
     "tests/steps/e2e/frontend/compartilhado/visual/sistema-de-design.spec.ts": "ba85fd21a2714dc4",
     "tests/steps/e2e/frontend/plataforma/administracao/administradores.spec.ts": "7cc874e7c42876b0",
     "tests/steps/e2e/frontend/plataforma/administracao/central-administrativa.spec.ts": "a4c213445a944215",
-    "tests/steps/e2e/frontend/plataforma/administracao/desempenho-gestao-por-modulo.spec.ts": "8ed55a3902121eba",
+    "tests/steps/e2e/frontend/plataforma/administracao/desempenho-gestao-por-modulo.spec.ts": "ed60b1d6a1f153cb",
     "tests/steps/e2e/frontend/plataforma/assinaturas/comercial-g3.spec.ts": "27f179499ecd2598",
     "tests/steps/e2e/frontend/plataforma/autenticacao/autenticacao.steps.ts": "af261b195f2ac539",
     "tests/steps/e2e/frontend/plataforma/autenticacao/barra-da-conta.steps.ts": "535a257231024738",
@@ -107,7 +107,7 @@
     "tests/steps/e2e/frontend/plataforma/autenticacao/exposicao-no-navegador.spec.ts": "9ca6b638f5633383",
     "tests/steps/e2e/frontend/plataforma/autenticacao/segundo-fator-administrativo.steps.ts": "fedbc56830d4640f",
     "tests/steps/e2e/frontend/plataforma/autenticacao/sessao-http.steps.ts": "23bb1e9499b8fcc5",
-    "tests/steps/e2e/frontend/plataforma/editor/auditoria-componentes.spec.ts": "bf5c70bde11f1b21",
+    "tests/steps/e2e/frontend/plataforma/editor/auditoria-componentes.spec.ts": "42df4d998ea8c0dd",
     "tests/steps/e2e/frontend/plataforma/editor/biblioteca-de-midia.spec.ts": "4aa5e2da5bfebe32",
     "tests/steps/e2e/frontend/plataforma/editor/biblioteca-entre-projetos.spec.ts": "7e70c373f4050eff",
     "tests/steps/e2e/frontend/plataforma/editor/busca-global.spec.ts": "0709dec521fe1f5d",
@@ -117,6 +117,7 @@
     "tests/steps/e2e/frontend/plataforma/editor/editor-leve.spec.ts": "36da4d39665bb9d8",
     "tests/steps/e2e/frontend/plataforma/editor/emulador-responsivo.spec.ts": "abb74e24ed3c7f9f",
     "tests/steps/e2e/frontend/plataforma/editor/endereco-do-site.spec.ts": "ace89db47cd39e12",
+    "tests/steps/e2e/frontend/plataforma/editor/equipe-e-agenda.spec.ts": "c4b94430aea2669e",
     "tests/steps/e2e/frontend/plataforma/editor/estabilidade-do-editor.spec.ts": "eb84059e4c8407c0",
     "tests/steps/e2e/frontend/plataforma/editor/fidelidade-previa-publicacao.spec.ts": "211a24008594a282",
     "tests/steps/e2e/frontend/plataforma/editor/fluxos-da-ia.spec.ts": "296f6ad5dd8e5c75",
@@ -158,6 +159,7 @@
     "tests/steps/e2e/frontend/sites-gerados/monitoramento/desempenho-acesso.spec.ts": "dca951833ff87279",
     "tests/steps/e2e/frontend/sites-gerados/monitoramento/desempenho-site.spec.ts": "7b0e1c171a270557",
     "tests/steps/e2e/frontend/sites-gerados/monitoramento/monitoramento-navegador.spec.ts": "9391308ba82e0fd0",
+    "tests/steps/e2e/frontend/sites-gerados/renderizador/galeria-quebra-cabeca.spec.ts": "33012dcc3d269e19",
     "tests/steps/e2e/frontend/sites-gerados/renderizador/geometria-do-portfolio-publicado.spec.ts": "5bb7d96e75a951df",
     "tests/steps/e2e/frontend/sites-gerados/renderizador/largura-e-rolagem-do-site.spec.ts": "9cbe602af5f1e0dc",
     "tests/steps/e2e/frontend/sites-gerados/renderizador/portfolio.spec.ts": "82eafd58389fde54",
@@ -241,10 +243,11 @@
     "tests/steps/unitario/frontend/sites-gerados/componentes/efeitos-visuais/fragmentos-metalicos.test.mjs": "6d6df5e7acb71b3c",
     "tests/steps/unitario/frontend/sites-gerados/componentes/efeitos-visuais/particula-importada.test.mjs": "c22172a9fe56636f",
     "tests/steps/unitario/frontend/sites-gerados/componentes/efeitos-visuais/passarela-3d.test.mjs": "a1202555b18e0acb",
-    "tests/steps/unitario/frontend/sites-gerados/componentes/incorporar-configuracao.test.mjs": "3d0a301281729d07",
+    "tests/steps/unitario/frontend/sites-gerados/componentes/incorporar-configuracao.test.mjs": "23033b8b965f2ec9",
     "tests/steps/unitario/frontend/sites-gerados/componentes/missoes/missoes.test.mjs": "733a391a49e04db8",
     "tests/steps/unitario/frontend/sites-gerados/demonstracoes/prumo-qa/demonstracao-sem-dados-reais.test.mjs": "8ccc1843b3465424",
     "tests/steps/unitario/frontend/sites-gerados/demonstracoes/prumo-qa/narracao-demonstracao.test.mjs": "a6ed33245e4e4a02",
+    "tests/steps/unitario/frontend/sites-gerados/documento-do-site/equipe-e-agenda.test.mjs": "6dde9f99d5f185b7",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/ideias-de-layout.test.mjs": "ffee290c04a7d393",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs": "577ab4ce2f29f6a5",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/site-document.test.mjs": "7fac98612c42e9cd",
@@ -761,9 +764,9 @@
       {
         "arquivo": "tests/steps/e2e/frontend/plataforma/administracao/desempenho-gestao-por-modulo.spec.ts",
         "natureza": "playwright",
-        "casos": 1,
-        "assercoes": 27,
-        "linhas": 100,
+        "casos": 2,
+        "assercoes": 30,
+        "linhas": 120,
         "metodos": [
           "GET",
           "POST"
@@ -1009,8 +1012,8 @@
         "arquivo": "tests/steps/e2e/frontend/plataforma/editor/auditoria-componentes.spec.ts",
         "natureza": "playwright",
         "casos": 3,
-        "assercoes": 35,
-        "linhas": 171,
+        "assercoes": 39,
+        "linhas": 188,
         "metodos": [
           "GET",
           "POST",
@@ -1302,6 +1305,40 @@
         "retries": 0,
         "mocks": 0,
         "reconsulta": false,
+        "getImplicito": 0
+      },
+      {
+        "arquivo": "tests/steps/e2e/frontend/plataforma/editor/equipe-e-agenda.spec.ts",
+        "natureza": "playwright",
+        "casos": 2,
+        "assercoes": 11,
+        "linhas": 101,
+        "metodos": [
+          "GET",
+          "POST",
+          "PUT"
+        ],
+        "status": [],
+        "rotas": [
+          "/api/v1/auth/register",
+          "/api/v1/auth/register/verify",
+          "/api/v1/me/sites/rascunho"
+        ],
+        "citacoesFora": [],
+        "inconclusivas": [
+          "/api/v1\\/midias\\/[0-9a-f-]{36}",
+          "/api/v1${caminho}"
+        ],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": true,
         "getImplicito": 0
       },
       {
@@ -2550,6 +2587,41 @@
         "condicionais": [],
         "fixture": false,
         "skips": 1,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": true,
+        "getImplicito": 0
+      },
+      {
+        "arquivo": "tests/steps/e2e/frontend/sites-gerados/renderizador/galeria-quebra-cabeca.spec.ts",
+        "natureza": "playwright",
+        "casos": 1,
+        "assercoes": 10,
+        "linhas": 64,
+        "metodos": [
+          "GET",
+          "POST",
+          "PUT"
+        ],
+        "status": [
+          "202"
+        ],
+        "rotas": [
+          "/api/v1/auth/register",
+          "/api/v1/auth/register/verify",
+          "/api/v1/me/midias",
+          "/api/v1/me/sites/rascunho",
+          "/api/v1/midias/{id}"
+        ],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
         "only": 0,
         "skipsEmTexto": 0,
         "onlyEmTexto": 0,
@@ -5065,9 +5137,9 @@
       {
         "arquivo": "tests/steps/unitario/frontend/sites-gerados/componentes/incorporar-configuracao.test.mjs",
         "natureza": "unit-unidade",
-        "casos": 4,
-        "assercoes": 18,
-        "linhas": 42,
+        "casos": 5,
+        "assercoes": 20,
+        "linhas": 49,
         "metodos": [],
         "status": [],
         "rotas": [],
@@ -5140,6 +5212,31 @@
         "metodos": [],
         "status": [],
         "rotas": [],
+        "citacoesFora": [],
+        "inconclusivas": [],
+        "esperaAusencia": 0,
+        "condicionais": [],
+        "fixture": false,
+        "skips": 0,
+        "only": 0,
+        "skipsEmTexto": 0,
+        "onlyEmTexto": 0,
+        "retries": 0,
+        "mocks": 0,
+        "reconsulta": false,
+        "getImplicito": 0
+      },
+      {
+        "arquivo": "tests/steps/unitario/frontend/sites-gerados/documento-do-site/equipe-e-agenda.test.mjs",
+        "natureza": "unit-unidade",
+        "casos": 2,
+        "assercoes": 8,
+        "linhas": 39,
+        "metodos": [],
+        "status": [],
+        "rotas": [
+          "/api/v1/midias/{id}"
+        ],
         "citacoesFora": [],
         "inconclusivas": [],
         "esperaAusencia": 0,
@@ -5374,8 +5471,8 @@
       "/api/v1/auth/login em 28 arquivos",
       "/api/v1/auth/logout em 5 arquivos",
       "/api/v1/auth/me em 15 arquivos",
-      "/api/v1/auth/register em 58 arquivos",
-      "/api/v1/auth/register/verify em 58 arquivos",
+      "/api/v1/auth/register em 60 arquivos",
+      "/api/v1/auth/register/verify em 60 arquivos",
       "/api/v1/exemplos em 10 arquivos",
       "/api/v1/health em 6 arquivos",
       "/api/v1/me/assinatura em 10 arquivos",
@@ -5386,7 +5483,8 @@
       "/api/v1/me/sites em 20 arquivos",
       "/api/v1/me/sites/{endereco} em 7 arquivos",
       "/api/v1/me/sites/exemplo em 6 arquivos",
-      "/api/v1/me/sites/rascunho em 62 arquivos",
+      "/api/v1/me/sites/rascunho em 64 arquivos",
+      "/api/v1/midias/{id} em 5 arquivos",
       "/api/v1/planos em 4 arquivos",
       "/api/v1/sites/{endereco} em 20 arquivos",
       "/api/v1/sites/{endereco}/assistant/messages em 5 arquivos",

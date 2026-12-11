@@ -2,6 +2,7 @@ import AgendaReal from '../componentes/agendamento/AgendaReal'
 import GaleriaDeMidia from './GaleriaDeMidia'
 import FotoAmpliavel from './FotoAmpliavel'
 import { ehMidiaDaBiblioteca } from '../midia/endereco-de-midia'
+import { idSugerido, lerPessoa } from '../documento-do-site/equipe-e-agenda'
 import type { CSSProperties, FormEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { marcaComPadraoDaG3 } from '../../compartilhado/visual/marca-fragmentavel'
 import JornadaDeMissoes from '../componentes/missoes/JornadaDeMissoes'
@@ -225,7 +226,7 @@ export function renderizarComponente({
       ...componente.itens.map((item, indice) => ({ url: urlSegura(item), indice })).filter((foto) => foto.url),
     ]
     if (!fotos.length && !modoEdicao) return null
-    return <GaleriaDeMidia className={classe} style={estilo} rotulo={titulo || 'Galeria de imagens'} fotos={fotos} modoEdicao={Boolean(modoEdicao)} decorativa={componente.decorativa} textoAlternativo={componente.alt || titulo || 'Imagem'} selecionar={selecionar} selecionarPorTeclado={selecionarPorTeclado} />
+    return <GaleriaDeMidia className={classe} style={estilo} rotulo={titulo || 'Galeria de imagens'} fotos={fotos} modoEdicao={Boolean(modoEdicao)} decorativa={componente.decorativa} animada={componente.tipo === 'galeria' && componente.formato === 'quebra-cabeca'} textoAlternativo={componente.alt || titulo || 'Imagem'} selecionar={selecionar} selecionarPorTeclado={selecionarPorTeclado} />
   }
   if (componente.tipo === 'video') {
     if (!media && !modoEdicao) return null
@@ -321,8 +322,8 @@ export function renderizarComponente({
       </div>
     )
   }
-  if(componente.tipo==='formulario'&&componente.agendamento?.demonstrativo===false)return <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}><h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Agendamento"/></h3><AgendaReal config={componente.agendamento} endereco={enderecoPublico} edicao={modoEdicao}/></div>
-  if(componente.tipo==='formulario'&&componente.agendamento?.demonstrativo===true)return <div className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}><h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Agendamento"/></h3>{texto&&<p><Editavel valor={componente.texto} aoConfirmar={editar('texto')} placeholder="Descrição"/></p>}<AgendaDemo config={componente.agendamento} id={(enderecoPublico||'previa')+':'+componente.id} edicao={modoEdicao}/></div>
+  if(componente.tipo==='formulario'&&componente.agendamento?.demonstrativo===false)return <div className={classe} style={estilo} data-agenda-do-site="1" onClick={selecionar} onKeyDown={selecionarPorTeclado}><h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Agendamento"/></h3><AgendaReal config={componente.agendamento} endereco={enderecoPublico} edicao={modoEdicao}/></div>
+  if(componente.tipo==='formulario'&&componente.agendamento?.demonstrativo===true)return <div className={classe} style={estilo} data-agenda-do-site="1" onClick={selecionar} onKeyDown={selecionarPorTeclado}><h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Agendamento"/></h3>{texto&&<p><Editavel valor={componente.texto} aoConfirmar={editar('texto')} placeholder="Descrição"/></p>}<AgendaDemo config={componente.agendamento} id={(enderecoPublico||'previa')+':'+componente.id} edicao={modoEdicao}/></div>
   if (componente.tipo === 'formulario') {
     const campos = linhas.filter(l=>l.texto.trim()).length ? linhas.filter(l=>l.texto.trim()) : ['Nome', 'E-mail', 'Mensagem'].map((texto,indice)=>({texto,indice:-1-indice}))
     const nomeDoCampo = (campo:string,indice:number)=>campos.filter(c=>c.texto===campo).length>1?campo+'-'+indice:campo
@@ -382,12 +383,24 @@ export function renderizarComponente({
         {(titulo || modoEdicao) && <h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Título" /></h3>}
         <ul className="site-equipe">
           {linhas.map((linha) => {
-            const [nome = '', funcao = '', endereco = '', foto = ''] = linha.texto.split('|').map((parte) => parte.trim())
+            const { nome, funcao, link: endereco, foto, id: idDaPessoa } = lerPessoa(linha.texto)
             const fotoSegura = /^https:\/\//i.test(foto) || ehMidiaDaBiblioteca(foto) ? urlSegura(foto) : ''
             const perfil = urlSegura(endereco)
+            const idAgenda = idDaPessoa || idSugerido(nome)
+            // No site publicado, tocar na pessoa leva à agenda já com ela escolhida.
+            const escolherNaAgenda = () => {
+              if (modoEdicao || !nome) return
+              const alvo = document.querySelector('[data-agenda-do-site]')
+              window.dispatchEvent(new CustomEvent('prumo-escolher-profissional', { detail: { id: idAgenda } }))
+              alvo?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
             return (
-              <li key={linha.indice} data-item-edicao={modoEdicao ? linha.indice : undefined}>
-                {fotoSegura ? <img src={fotoSegura} alt={`Foto de ${nome}`} loading="lazy" /> : <span className="site-avatar" aria-hidden="true">{iniciais(nome)}</span>}
+              <li key={linha.indice} data-item-edicao={modoEdicao ? linha.indice : undefined} data-profissional={idAgenda}>
+                <span className="site-equipe__foto">
+                  {fotoSegura ? <img src={fotoSegura} alt={`Foto de ${nome}`} loading="lazy" /> : <span className="site-avatar" aria-hidden="true">{iniciais(nome)}</span>}
+                  {modoEdicao && <button type="button" className="site-equipe__trocar" data-acao-imagem="trocar" data-indice={linha.indice} aria-label={`Trocar foto de ${nome || 'pessoa'}`}>{fotoSegura ? 'Trocar foto' : 'Adicionar foto'}</button>}
+                </span>
+                {!modoEdicao && nome && <button type="button" className="site-equipe__agendar" onClick={escolherNaAgenda} aria-label={`Agendar com ${nome}`}>Agendar com {nome.split(' ')[0]}</button>}
                 <strong><Editavel valor={nome} aoConfirmar={editarCelula(linha.indice, 0)} placeholder="Nome" /></strong>
                 <span><Editavel valor={funcao} aoConfirmar={editarCelula(linha.indice, 1)} placeholder="Função" /></span>
                 {perfil && <a href={modoEdicao ? undefined : perfil} target="_blank" rel="noopener noreferrer" onClick={selecionar} onKeyDown={selecionarPorTeclado}>Perfil</a>}

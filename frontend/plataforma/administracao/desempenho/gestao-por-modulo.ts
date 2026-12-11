@@ -14,7 +14,7 @@ export const AREAS_DE_GESTAO: readonly AreaDeGestao[] = [
   { id: 'equipe', rotulo: 'Profissionais', modulo: 'equipe' },
   { id: 'barber', rotulo: 'Visão do profissional', modulo: 'equipe', vista: 'barber' },
   { id: 'clientes', rotulo: 'Clientes' },
-  { id: 'avaliacoes', rotulo: 'Avaliações' },
+  { id: 'avaliacoes', rotulo: 'Avaliações', modulo: 'avaliacoes' },
   { id: 'fidelidade', rotulo: 'Fidelidade', modulo: 'fidelidade' },
   { id: 'promo', rotulo: 'Cupons', modulo: 'descontos' },
   { id: 'campanhas', rotulo: 'Campanhas', modulo: 'campanhas' },

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { montarConfiguracaoDoPrototipo, type TemaDoPrototipo } from '../componentes/incorporar/configuracao-do-prototipo'
+import { comFotosEmMiniatura } from '../componentes/incorporar/fotos-para-o-prototipo'
 
 interface Props {
   destino: string
@@ -21,7 +22,9 @@ export function PrototipoIncorporado({ destino, titulo, itens, tema, edicao = fa
   const configuracao = JSON.stringify(montarConfiguracaoDoPrototipo(itens, tema))
   // O protótipo roda isolado (origem opaca): a mensagem só leva dados públicos do site, por isso o destino é '*'.
   const enviar = () => {
-    try { quadro.current?.contentWindow?.postMessage(JSON.parse(configuracao), '*') } catch { /* quadro ainda não existe */ }
+    void comFotosEmMiniatura(JSON.parse(configuracao)).then((mensagem) => {
+      try { quadro.current?.contentWindow?.postMessage(mensagem, '*') } catch { /* quadro ainda não existe */ }
+    })
   }
   useEffect(() => {
     const ouvir = (evento: MessageEvent) => {
@@ -52,7 +55,8 @@ export function PrototipoIncorporado({ destino, titulo, itens, tema, edicao = fa
     return () => window.clearTimeout(limite)
   }, [destino])
   return (
-    <div className="site-incorporado-moldura" style={{ background: tema.fundo || '#0b0a09', ...(entrada && altura ? { height: altura } : {}) }} data-pronto={pronto ? '1' : '0'} data-entrada={entrada ? '1' : '0'}>
+    <div className="site-incorporado-moldura" style={{ position: 'relative',  background: tema.fundo || '#0b0a09', ...(entrada && altura ? { height: altura } : {}) }} data-pronto={pronto ? '1' : '0'} data-entrada={entrada ? '1' : '0'}>
+      {!pronto && <span className="site-incorporado__carregando" role="status" aria-label="Carregando o site" />}
       <iframe ref={quadro} className={entrada ? 'site-incorporado site-incorporado--entrada' : 'site-incorporado'} src={edicao ? `${destino}${destino.includes('?') ? '&' : '?'}edicao=1` : destino} title={titulo} onLoad={enviar}
         style={{ opacity: pronto ? 1 : 0, transition: 'opacity .25s ease' }}
         allow="autoplay; fullscreen" allowFullScreen sandbox="allow-scripts allow-forms allow-popups allow-modals" />

@@ -42,6 +42,23 @@ for(const tipo of TIPOS_DE_COMPONENTE){
   for(const campo of camposDoComponente(tipo,'branco')){
    if(campo.forma==='itens'||campo.forma==='imagens'){
     const painel=page.getByRole('region',{name:'Itens do elemento selecionado'})
+    if(tipo==='equipe'){
+     // Equipe tem formulário próprio: foto, nome, função e link de cada pessoa.
+     await painel.getByRole('button',{name:'+ Adicionar pessoa',exact:true}).click()
+     const nome=painel.locator('.equipe-painel__pessoa').last().getByLabel('Nome')
+     await nome.fill('QA Pessoa')
+     await expect(nome).toHaveValue('QA Pessoa')
+     await expect(painel.getByRole('button',{name:/Adicionar foto de QA Pessoa/})).toBeVisible()
+     continue
+    }
+    if(tipo==='incorporar'){
+     // O protótipo incorporado edita conteúdo, equipe, módulos e regras por formulário.
+     const nome=painel.getByLabel('Nome',{exact:true}).first()
+     await nome.fill('QA Barbearia')
+     await expect(nome).toHaveValue('QA Barbearia')
+     await expect(painel.getByRole('button',{name:'+ Adicionar pessoa',exact:true})).toBeVisible()
+     continue
+    }
     if(campo.forma==='imagens'){
      await painel.getByRole('button',{name:'+ Adicionar imagem',exact:true}).click()
      await painel.getByRole('textbox',{name:/Nova imagem.*endere/}).fill('/favicon.ico?qa=1')
