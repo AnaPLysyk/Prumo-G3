@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react'
 import type { ComponenteDoSite, EstiloDoSite, SecaoDoSite } from '../documento-do-site/modelo-site'
 import { urlSegura } from './fundo-e-aparencia'
 
-export type CampoEditavel = 'legendaDoSite' | 'chamadaDoSite' | 'rodapeEsquerda' | 'rodapeDireita' | 'rodapeLema' | 'rodapeComplemento' | 'rodapeAviso' | 'rotuloDoMenu' | 'nomeDoSite' | 'tituloDaSecao' | 'sobretituloDaSecao' | 'chamadaDeRolagem' | 'rotuloNumerado' | 'rotuloSuperior' | 'barraInferior' | 'faixaEsquerda' | 'faixaDireita' | 'titulo' | 'texto' | 'preco' | 'item' | 'subtitulo'
+export type CampoEditavel = 'legendaDoSite' | 'chamadaDoSite' | 'rodapeEsquerda' | 'rodapeDireita' | 'rodapeLema' | 'rodapeComplemento' | 'rodapeAviso' | 'rotuloDoMenu' | 'nomeDoSite' | 'tituloDaSecao' | 'sobretituloDaSecao' | 'chamadaDeRolagem' | 'rotuloNumerado' | 'rotuloSuperior' | 'barraInferior' | 'faixaEsquerda' | 'faixaDireita' | 'titulo' | 'texto' | 'preco' | 'item' | 'subtitulo' | 'abas' | 'link'
 export interface AlvoDeTexto {
   secaoId: string
   componenteId: string | null

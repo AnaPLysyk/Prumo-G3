@@ -89,6 +89,7 @@ export const TIPOS_DE_COMPONENTE = [
   'missoes',
   'cena-3d',
   'incorporar',
+  'qr',
 ] as const
 
 export type TipoDeComponente = (typeof TIPOS_DE_COMPONENTE)[number]
@@ -464,7 +465,7 @@ export function copiaDoComponenteComIdsNovos(original: ComponenteDoSite): Compon
 
 type CamposDeConteudoDoComponente = Pick<
   ComponenteDoSite,
-  'titulo' | 'texto' | 'link' | 'midia' | 'itens' | 'preco' | 'subtitulo' | 'nota'
+  'titulo' | 'texto' | 'link' | 'midia' | 'itens' | 'preco' | 'subtitulo' | 'nota' | 'abas'
 >
 
 function itensEditados(originais: string[], novos: string[]) {
@@ -1150,6 +1151,7 @@ export function criarComponente(tipo: TipoDeComponente): ComponenteDoSite {
     missoes: 'Missões e conquistas',
     'cena-3d': 'Cena 3D',
     incorporar: 'Protótipo incorporado',
+    qr: 'QR Code',
   }
   // Todo elemento novo nasce como exemplo: o editor avisa e o site publicado não o mostra até ser editado.
   const novo: ComponenteDoSite = { id: idNovo('componente'), tipo, titulo: rotulos[tipo], texto: '', link: '', midia: '', itens: [], preco: '', exemplo: true }

@@ -189,6 +189,7 @@ export type TipoDeComponente =
   | 'missoes'
   | 'cena-3d'
   | 'incorporar'
+  | 'qr'
 
 export interface EstiloDoSite {
   corDeFundo?: string
@@ -305,7 +306,7 @@ export interface ComponenteDoSite {
   alt?: string
   decorativa?: boolean
   exemplo?: boolean
-  formato?: 'grade' | 'lista' | 'destaque' | 'carrossel' | 'bento' | 'quebra-cabeca'
+  formato?: 'grade' | 'lista' | 'destaque' | 'carrossel' | 'bento' | 'quebra-cabeca' | 'retrato' | 'abas'
   estilo?: EstiloDoSite
   marca?: { efeitoVisual?: 'fragmentacao' | 'flutuacao' | 'pulsacao' | 'revelacao'; abertura?: boolean; repulsao?: boolean; forca?: number; raio?: number; ruptura?: boolean; rupturaNaRolagem?: boolean; controlesFora?: boolean; malha?: number[]; malhaLargura?: number }
   cardapio?: ConfigDoCardapio

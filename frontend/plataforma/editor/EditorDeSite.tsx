@@ -814,6 +814,13 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
               if (alvo.campo === 'texto') return atualizarConteudoDoComponente(itemComponente, { texto: valor.slice(0, 10000) })
               if (alvo.campo === 'subtitulo') return atualizarConteudoDoComponente(itemComponente, { subtitulo: valor.slice(0, 300) })
               if (alvo.campo === 'preco') return atualizarConteudoDoComponente(itemComponente, { preco: valor.slice(0, 80) })
+              if (alvo.campo === 'abas') {
+                try {
+                  const novasAbas = JSON.parse(valor)
+                  if (Array.isArray(novasAbas)) return atualizarConteudoDoComponente(itemComponente, { abas: novasAbas })
+                } catch { /* JSON inválido, ignora */ }
+                return itemComponente
+              }
               const itens = [...itemComponente.itens]
               if (alvo.indice !== undefined && alvo.indice < itens.length) itens[alvo.indice] = valor.slice(0, 500)
               return atualizarConteudoDoComponente(itemComponente, { itens })

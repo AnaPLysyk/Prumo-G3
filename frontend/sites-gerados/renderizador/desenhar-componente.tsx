@@ -4,7 +4,7 @@ import FotoAmpliavel from './FotoAmpliavel'
 import { ehMidiaDaBiblioteca } from '../midia/endereco-de-midia'
 import { idSugerido, lerPessoa } from '../documento-do-site/equipe-e-agenda'
 import type { CSSProperties, FormEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react'
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { marcaComPadraoDaG3 } from '../../compartilhado/visual/marca-fragmentavel'
 import JornadaDeMissoes from '../componentes/missoes/JornadaDeMissoes'
 import Cena3D from '../componentes/efeitos-visuais/Cena3D'
@@ -17,6 +17,7 @@ import { fluxoNormalizado } from '../componentes/efeitos-visuais/movimento-conti
 import { BotaoWhatsapp, CardapioInterativo, focarDadosEntrega, type ContextoDoPedido } from '../componentes/cardapio-e-pedido/PedidoNoSite'
 import { urlSegura, estiloLocal, MarcaAnimada } from './fundo-e-aparencia'
 import { type CampoEditavel, SITUACOES_DO_PROJETO, partesDaDescricaoDoProjeto, Editavel, textoAlternativo, iniciais, trocarCelula } from './texto-editavel'
+import QRCode from 'qrcode'
 
 export type Entrada = NonNullable<EstiloDoSite['animacaoDeEntrada']>
 export type Efeito = NonNullable<EstiloDoSite['efeitoAoPassar']>
@@ -243,6 +244,17 @@ export function renderizarComponente({
       const abaAtual = componente.abas[abaAtiva]
       const linhasDaAba = abaAtual.itens.map((texto, indice) => ({ texto, indice }))
       const colunas = linhasDaAba.length > 0 ? linhasDaAba[0].texto.split('|').length : 2
+      // Edição de célula específica para abas: lê e escreve na aba ativa.
+      const editarCelulaDaAba = (indice: number, coluna: number) => aoEditar
+        ? (valor: string) => {
+            const novasAbas = componente.abas!.map((aba, i) => {
+              if (i !== abaAtiva) return aba
+              const novosItens = aba.itens.map((item, j) => j === indice ? trocarCelula(item, coluna, valor) : item)
+              return { ...aba, itens: novosItens }
+            })
+            aoEditar('abas', JSON.stringify(novasAbas))
+          }
+        : undefined
       return (
         <div className={classe} style={estilo} data-colunas={colunas} data-formato="abas" onClick={selecionar} onKeyDown={selecionarPorTeclado}>
           {(titulo || modoEdicao) && <h3><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Título da tabela" /></h3>}
@@ -257,18 +269,21 @@ export function renderizarComponente({
                   className={indice === abaAtiva ? 'ativo' : ''}
                   onClick={() => setAbaAtiva(indice)}
                 >
-                  {aba.titulo}
+                  {modoEdicao ? <Editavel valor={aba.titulo} aoConfirmar={aoEditar ? (valor) => {
+                    const novasAbas = componente.abas!.map((a, i) => i === indice ? { ...a, titulo: valor } : a)
+                    aoEditar('abas', JSON.stringify(novasAbas))
+                  } : undefined} placeholder="Título da aba" semBarra /> : aba.titulo}
                 </button>
               ))}
             </div>
             <div className="site-tabela-abas__painel" role="tabpanel">
               <table>
                 <tbody>{linhasDaAba.length === 0
-                  ? modoEdicao ? <tr><td>Use "Itens" no painel para adicionar linhas</td></tr> : null
+                  ? modoEdicao ? <tr><td>Use "Abas e conteúdo" no painel para adicionar itens</td></tr> : null
                   : linhasDaAba.map((linha) => (
                     <tr key={linha.indice} data-item-edicao={modoEdicao ? linha.indice : undefined}>
                       {linha.texto.split('|').map((celula, coluna) => (
-                        <td key={coluna}><Editavel valor={celula.trim()} aoConfirmar={editarCelula(linha.indice, coluna)} placeholder="—" semBarra /></td>
+                        <td key={coluna}><Editavel valor={celula.trim()} aoConfirmar={editarCelulaDaAba(linha.indice, coluna)} placeholder="—" semBarra /></td>
                       ))}
                     </tr>
                   ))}</tbody>
@@ -651,6 +666,39 @@ export function renderizarComponente({
           </div>
         )}
       </details>
+    )
+  }
+
+  // QR Code: gera um SVG com o código a partir do link informado.
+  if (componente.tipo === 'qr') {
+    const url = link || ''
+    if (!url && !modoEdicao) return null
+    const svgQr = useMemo(() => {
+      if (!url) return ''
+      try {
+        const qr = QRCode.create(url, { errorCorrectionLevel: 'M' })
+        const n = qr.modules.size
+        const m = 2 // margem
+        let path = ''
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (qr.modules.get(r, c)) {
+              path += `M${c + m} ${r + m}h1v1h-1z`
+            }
+          }
+        }
+        return `<svg viewBox="0 0 ${n + m * 2} ${n + m * 2}" shape-rendering="crispEdges" role="img" aria-label="QR Code para ${url}"><rect width="100%" height="100%" fill="currentColor" opacity="0.05"/><path d="${path}" fill="currentColor"/></svg>`
+      } catch {
+        return ''
+      }
+    }, [url])
+    return (
+      <figure className={classe} style={estilo} onClick={selecionar} onKeyDown={selecionarPorTeclado}>
+        <div className="site-qr__codigo" dangerouslySetInnerHTML={{ __html: svgQr }} />
+        {(titulo || modoEdicao) && <figcaption><small>ESCANEIE</small><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Rótulo" /></figcaption>}
+        {(texto || modoEdicao) && <p><Editavel valor={componente.texto} aoConfirmar={editar('texto')} placeholder="Descrição" /></p>}
+        {modoEdicao && <label className="site-qr__url"><span>Endereço do QR Code</span><input type="url" value={componente.link} onChange={(e) => editar('texto')?.(e.target.value)} placeholder="https://..." /></label>}
+      </figure>
     )
   }
 

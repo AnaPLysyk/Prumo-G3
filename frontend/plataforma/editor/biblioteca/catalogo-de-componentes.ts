@@ -13,7 +13,7 @@ export const ROTULO_COMPONENTE: Record<TipoDeComponente, string> = {
   'linha-do-tempo': 'Linha do tempo', contato: 'Contato',
   depoimento: 'Depoimento', equipe: 'Equipe', mapa: 'Mapa e horários', 'cta-fixo': 'CTA fixo',
   planos: 'Planos e preços', faq: 'Perguntas (FAQ)', indicadores: 'Indicadores', 'marca-animada': 'Marca animada',
-  cardapio: 'Cardápio com pedido', whatsapp: 'WhatsApp', fluxo: 'Movimento contínuo', missoes: 'Missões e conquistas', 'cena-3d':'Cena 3D', incorporar: 'Protótipo incorporado',
+  cardapio: 'Cardápio com pedido', whatsapp: 'WhatsApp', fluxo: 'Movimento contínuo', missoes: 'Missões e conquistas', 'cena-3d':'Cena 3D', incorporar: 'Protótipo incorporado', qr: 'QR Code',
 }
 
 export const SIMBOLO_COMPONENTE: Record<TipoDeComponente, string> = {
@@ -22,7 +22,7 @@ export const SIMBOLO_COMPONENTE: Record<TipoDeComponente, string> = {
   tabela: '▩', grafico: '▂', lista: '☰', divisor: '―', formulario: '✎', produto: '◈', preco: '$',
   catalogo: '❖', projeto: '◪', experiencia: '◩', 'linha-do-tempo': '⋮', contato: '✉',
   depoimento: '❝', equipe: '☻', mapa: '⌖', 'cta-fixo': '⬒', planos: '≣', faq: '?', indicadores: '#', 'marca-animada': '◈',
-  cardapio: '☷', whatsapp: '✆', fluxo: '≋', missoes: '◎', 'cena-3d':'⬡', incorporar: '⧉',
+  cardapio: '☷', whatsapp: '✆', fluxo: '≋', missoes: '◎', 'cena-3d':'⬡', incorporar: '⧉', qr: '⊞',
 }
 
 export const CATEGORIAS_DE_COMPONENTES: ReadonlyArray<{ rotulo: string; tipos: TipoDeComponente[] }> = [
@@ -35,7 +35,7 @@ export const CATEGORIAS_DE_COMPONENTES: ReadonlyArray<{ rotulo: string; tipos: T
   { rotulo: 'Profissional', tipos: ['projeto', 'experiencia'] },
   { rotulo: 'Gamificação', tipos: ['missoes'] },
   { rotulo: 'Estúdio 3D', tipos: ['cena-3d'] },
-  { rotulo: 'Contato', tipos: ['whatsapp', 'formulario', 'contato', 'mapa'] },
+  { rotulo: 'Contato', tipos: ['whatsapp', 'formulario', 'contato', 'mapa', 'qr'] },
 ]
 
 export interface CampoDoComponente {
@@ -92,6 +92,7 @@ export function camposDoComponente(tipo: TipoDeComponente, tipoDeSite: TipoDeSit
     case 'missoes': return [titulo('Título da jornada'), texto('Instruções'), itens('Missões', 'Nome | pontos (1 a 1000) | pergunta opcional | resposta correta | alternativas')]
     case 'faq': return [titulo('Título'), itens('Perguntas', 'Pergunta | Resposta')]
     case 'indicadores': return [titulo('Título'), itens('Números', '1.200+ | Clientes atendidos')]
+    case 'qr': return [titulo('Rótulo (ex.: Site, WhatsApp)'), link('Endereço para o QR Code', 'https://...'), texto('Descrição curta')]
   }
 }
 

@@ -4553,3 +4553,53 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
     font-size: 0.9em;
   }
 }
+
+/* QR Code */
+.site-qr {
+  text-align: center;
+  max-width: 200px;
+  margin: 0 auto;
+}
+.site-qr__codigo {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 12px;
+  background: var(--site-fundo, #fff);
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+.site-qr__codigo svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.site-qr figcaption {
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+.site-qr figcaption small {
+  display: block;
+  font-size: 0.7em;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  opacity: 0.6;
+}
+.site-qr__url {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.8em;
+}
+.site-qr__url input {
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--site-borda, #ccc);
+  border-radius: 4px;
+  font: inherit;
+}
+@media (max-width: 700px) {
+  .site-qr {
+    max-width: 160px;
+  }
+}

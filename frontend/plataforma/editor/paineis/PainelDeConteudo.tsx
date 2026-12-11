@@ -320,6 +320,39 @@ export function PropriedadesDoElemento({ edicao, componente, aoErrar, compacto=f
     if (forma === 'itens' && componente.tipo === 'equipe') {
       return <PainelDaEquipe key={chave} itens={componente.itens} aoMudar={(itens) => mudar({ itens })} aoErrar={aoErrar} />
     }
+    if (forma === 'itens' && componente.formato === 'abas') {
+      const abas = componente.abas ?? []
+      return (
+        <div key={chave} className="campo">
+          <strong>{rotulo}</strong>
+          {abas.map((aba, indice) => (
+            <details key={indice} className="detalhes" style={{ marginBottom: 8 }}>
+              <summary>{aba.titulo || `Aba ${indice + 1}`}</summary>
+              <label className="campo">Título da aba
+                <input type="text" value={aba.titulo} onChange={(evento) => {
+                  const novasAbas = abas.map((a, i) => i === indice ? { ...a, titulo: evento.target.value } : a)
+                  mudar({ abas: novasAbas })
+                }} />
+              </label>
+              <label className="campo">Itens (um por linha, colunas separadas por |)
+                <textarea rows={4} value={aba.itens.join('\n')} onChange={(evento) => {
+                  const novasAbas = abas.map((a, i) => i === indice ? { ...a, itens: evento.target.value.split('\n').slice(0, 100) } : a)
+                  mudar({ abas: novasAbas })
+                }} />
+              </label>
+              <button type="button" className="composicao-acao composicao-acao--perigo" style={{ marginTop: 4 }} onClick={() => {
+                const novasAbas = abas.filter((_, i) => i !== indice)
+                mudar({ abas: novasAbas })
+              }}>Remover esta aba</button>
+            </details>
+          ))}
+          <button type="button" className="composicao-acao" style={{ marginTop: 8 }} onClick={() => {
+            const novasAbas = [...abas, { titulo: 'Nova aba', itens: ['Item | Coluna 2'] }]
+            mudar({ abas: novasAbas })
+          }}>Adicionar aba</button>
+        </div>
+      )
+    }
     if (forma === 'itens') {
       return (
         <label key={chave} className="campo">{rotulo}
@@ -393,7 +426,7 @@ export function PropriedadesDoElemento({ edicao, componente, aoErrar, compacto=f
       {camposDeItens.length > 0 && componente.tipo === 'incorporar' && camposDeItens.map(campo)}
       {camposDeItens.length > 0 && componente.tipo !== 'incorporar' && (
         <details className="detalhes">
-          <summary>{componente.tipo === 'tabela' ? 'Linhas da tabela' : componente.tipo === 'projeto' ? 'Tecnologias usadas' : 'Adicionar ou remover itens'}</summary>
+          <summary>{componente.formato === 'abas' ? 'Abas e conteúdo' : componente.tipo === 'tabela' ? 'Linhas da tabela' : componente.tipo === 'projeto' ? 'Tecnologias usadas' : 'Adicionar ou remover itens'}</summary>
           {camposDeItens.map(campo)}
         </details>
       )}

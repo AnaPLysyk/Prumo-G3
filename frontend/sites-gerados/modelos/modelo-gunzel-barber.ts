@@ -272,6 +272,16 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
         texto: '(51) 99204-4739',
         link: `https://wa.me/${WHATSAPP}`,
       }),
+      componente('qr', {
+        titulo: 'Site',
+        texto: 'Agende pelo celular',
+        link: 'https://prumo.app/gunzel',
+      }),
+      componente('qr', {
+        titulo: 'WhatsApp',
+        texto: 'Chame direto',
+        link: `https://wa.me/${WHATSAPP}`,
+      }),
     ]),
     secao('Agendamento', 'gunzel-agenda', [
       componente('titulo', { titulo: 'NO SEU TEMPO.' }),
