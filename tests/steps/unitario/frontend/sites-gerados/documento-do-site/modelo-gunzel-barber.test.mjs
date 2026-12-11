@@ -25,8 +25,8 @@ test('a agenda do Gunzel é demonstrativa, tem os mesmos serviços e profissiona
   assert.equal(new Set(agenda.servicos.map((servico) => servico.id)).size, 23)
   assert.deepEqual(agenda.profissionais.map((profissional) => profissional.nome), ['Gustavo', 'Jonathan', 'Yuri'])
   const instagram = todos.filter((item) => /instagram\.com/.test(item.link))
-  assert.equal(instagram.length, 1)
-  assert.equal(instagram[0].titulo, 'Seguir no Instagram')
+  assert.ok(instagram.length >= 1)
+  assert.ok(instagram.every((item) => item.titulo === 'Seguir no Instagram'))
 })
 
 test('a identidade é preto, branco e dourado e cada seção tem âncora própria', () => {
@@ -59,7 +59,8 @@ test('a atualização troca somente a galeria padrão de reels antigos e preserv
   const galeriaAtualizada = componentes(atualizado).find((item) => item.tipo === 'galeria')
   assert.deepEqual([galeriaAtualizada.midia, ...galeriaAtualizada.itens], novas.map((midia) => `/api/v1/midias/${midia.id}?c=video`))
 
-  const galeriaDoSite = componentes(site).find((item) => item.tipo === 'galeria')
+  const secaoReels = site.paginas[0].secoes.find((s) => s.id === 'gunzel-reels')
+  const galeriaDoSite = secaoReels.componentes.find((item) => item.tipo === 'galeria')
   galeriaDoSite.itens = ['/api/v1/midias/escolhido-pela-pessoa?c=video']
   assert.equal(incluirMidiasNoSiteGunzel(site, novas, idsAntigos), undefined, 'não substitui escolha feita no editor')
 })

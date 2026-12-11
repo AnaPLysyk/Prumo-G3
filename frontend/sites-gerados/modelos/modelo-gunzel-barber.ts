@@ -152,10 +152,14 @@ export function incluirMidiasNoSiteGunzel(website: WebsiteDocument, midias: read
   if (!pagina) return undefined
   const novas = secoesDeMidiaDaGunzel(midias)
   const fotos = itensDaEquipe(midias)
+  // Insere as seções de mídia após a última seção fixa antes delas (carteira > avaliações > equipe).
+  const ancoraDeInsercao = ['gunzel-carteira', 'gunzel-avaliacoes', 'gunzel-equipe'].find((id) => pagina.secoes.some((s) => s.id === id)) ?? 'gunzel-equipe'
   const secoes = pagina.secoes.flatMap((atual) => {
-    if (atual.id !== 'gunzel-equipe') return [atual]
-    const componentes = atual.componentes.map((item) => (item.tipo === 'equipe' && item.itens.every((linha) => linha.split('|').length < 4) ? { ...item, itens: fotos } : item))
-    return [{ ...atual, componentes }, ...novas]
+    const ehEquipe = atual.id === 'gunzel-equipe'
+    const componentes = ehEquipe ? atual.componentes.map((item) => (item.tipo === 'equipe' && item.itens.every((linha) => linha.split('|').length < 4) ? { ...item, itens: fotos } : item)) : atual.componentes
+    const resultado = [{ ...atual, componentes }]
+    if (atual.id === ancoraDeInsercao) resultado.push(...novas)
+    return resultado
   })
   return { ...website, paginas: website.paginas.map((item) => (item === pagina ? { ...item, secoes } : item)) }
 }
@@ -242,7 +246,6 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
     secao('Profissionais', 'gunzel-equipe', [
       componente('equipe', { titulo: 'Conheça a equipe', formato: 'retrato', itens: itensDaEquipe(midias) }),
     ]),
-    ...secoesDeMidiaDaGunzel(midias),
     secao('Avaliações', 'gunzel-avaliacoes', [
       componente('titulo', {
         titulo: 'O que dizem.',
@@ -250,6 +253,32 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
       }),
       componente('texto', {
         texto: 'Ainda sem avaliações. As avaliações publicadas aparecem aqui. Só quem teve o atendimento confirmado pelo barbeiro pode avaliar.',
+      }),
+    ]),
+    secao('Fidelidade', 'gunzel-carteira', [
+      componente('titulo', {
+        titulo: 'Sua carteira.',
+        estilo: { tamanhoDoTexto: 140 },
+      }),
+      componente('texto', {
+        texto: 'Veja quantos cortes você já fez. A cada 10 atendimentos confirmados pelo barbeiro, você ganha 1 corte grátis. O cartão vale enquanto você voltar ao menos a cada 180 dias.',
+      }),
+    ]),
+    ...secoesDeMidiaDaGunzel(midias),
+    secao('Conexão', 'gunzel-conexao', [
+      componente('titulo', {
+        titulo: 'Fale com a Gunzel.',
+        estilo: { tamanhoDoTexto: 140 },
+      }),
+      componente('link', {
+        titulo: 'Seguir no Instagram',
+        texto: '@gunzelbarber',
+        link: INSTAGRAM,
+      }),
+      componente('link', {
+        titulo: 'WhatsApp',
+        texto: '(51) 99204-4739',
+        link: `https://wa.me/${WHATSAPP}`,
       }),
     ]),
     secao('Agendamento', 'gunzel-agenda', [
