@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-11T22:18:15.994Z",
+  "geradoEm": "2026-12-11T22:48:39.018Z",
   "migrations": 42,
   "intervalo": "001-plataforma.sql .. 047-dominios-personalizados.sql",
   "lacunasDeNumeracao": [
@@ -1490,8 +1490,6 @@
           "sha256"
         ],
         "primarias": [
-          "modelo",
-          "sha256",
           "modelo",
           "arquivo"
         ],

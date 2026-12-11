@@ -1878,6 +1878,7 @@ components:
             - carrossel
             - bento
             - quebra-cabeca
+            - retrato
         marca:
           type: object
           description: "Só para marca-animada: efeito visual, abertura, ruptura e repulsão."
@@ -4040,6 +4041,68 @@ components:
               maxLength: 5000000
               description: Cópia do conteúdo no formato original, guardada na conversão para o
                 modelo novo, para recuperar o que ele não mapeia.
+            anuncio:
+              type: object
+              description: "Anúncio de entrada do site publicado: abre por cima da página
+                conforme a frequência e devolve a composição ao fechar. Nunca
+                roda durante a edição; a prévia fica no Desempenho."
+              additionalProperties: false
+              required:
+                - ativo
+                - midia
+                - titulo
+                - texto
+                - duracaoSegundos
+                - fechamento
+                - frequencia
+                - momento
+              properties:
+                ativo:
+                  type: boolean
+                midia:
+                  type: string
+                  maxLength: 700000
+                  description: Foto ou vídeo da biblioteca (/api/v1/midias/<id>, vídeo com
+                    ?c=video) ou imagem importada (data:).
+                titulo:
+                  type: string
+                  maxLength: 120
+                texto:
+                  type: string
+                  maxLength: 400
+                botao:
+                  type: object
+                  additionalProperties: false
+                  required:
+                    - rotulo
+                    - link
+                  properties:
+                    rotulo:
+                      type: string
+                      maxLength: 60
+                    link:
+                      type: string
+                      maxLength: 2048
+                duracaoSegundos:
+                  type: integer
+                  minimum: 5
+                  maximum: 60
+                fechamento:
+                  type: string
+                  enum:
+                    - automatico
+                    - manual
+                    - ambos
+                frequencia:
+                  type: string
+                  enum:
+                    - sempre
+                    - sessao
+                    - dia
+                momento:
+                  type: string
+                  enum:
+                    - entrada
         prototypeState:
           type: object
           description: Estado visual consolidado do protótipo. O servidor é a fonte
@@ -11675,6 +11738,815 @@ paths:
       externalDocs:
         description: Abrir o arquivo responsável no GitHub (dev)
         url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+  /api/v1/me/dominios:
+    get:
+      summary: Lista domínios personalizados
+      tags:
+        - Domínios
+      description: >-
+        Lista todos os domínios personalizados da conta. Se portfolioId for
+        informado, filtra pelo site.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/me/dominios`
+
+
+        **Parâmetros:**
+
+        - `portfolioId` (depois do ?)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          in: query
+          name: portfolioId
+          required: false
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required:
+                    - id
+                    - portfolioId
+                    - nome
+                    - tipoDominio
+                    - statusVerificacao
+                    - statusCertificado
+                    - ehPrincipal
+                    - redirecionaPara
+                    - ultimaFalha
+                    - criadoEm
+                    - atualizadoEm
+                  properties:
+                    id:
+                      type: string
+                    portfolioId:
+                      type: string
+                    nome:
+                      type: string
+                    tipoDominio:
+                      type: string
+                      enum:
+                        - apex
+                        - subdomain
+                    statusVerificacao:
+                      type: string
+                      enum:
+                        - pendente
+                        - verificado
+                        - falhou
+                    statusCertificado:
+                      type: string
+                      enum:
+                        - pendente
+                        - em_emissao
+                        - ativo
+                        - falhou
+                    ehPrincipal:
+                      type: boolean
+                    redirecionaPara:
+                      type: string
+                      nullable: true
+                    ultimaFalha:
+                      type: string
+                      nullable: true
+                    criadoEm:
+                      type: string
+                    atualizadoEm:
+                      type: string
+        "401":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+    post:
+      summary: Conecta um domínio personalizado
+      tags:
+        - Domínios
+      description: >-
+        Adiciona um domínio personalizado ao site. O domínio deve ser válido e
+        não estar em uso por outra conta. Após adicionar, configure os registros
+        DNS conforme as instruções e verifique a propriedade.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/me/dominios`
+
+
+        Não há parâmetros de URL.
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `portfolioId` (obrigatório, string)
+
+        - `nome` (obrigatório, string)
+
+
+        **Respostas possíveis:** 201, 400, 401, 403, 409.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - portfolioId
+                - nome
+              properties:
+                portfolioId:
+                  type: string
+                  format: uuid
+                nome:
+                  type: string
+                  minLength: 3
+                  maxLength: 253
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - id
+                  - portfolioId
+                  - nome
+                  - tipoDominio
+                  - codigoVerificacao
+                  - statusVerificacao
+                  - statusCertificado
+                  - ehPrincipal
+                  - criadoEm
+                properties:
+                  id:
+                    type: string
+                  portfolioId:
+                    type: string
+                  nome:
+                    type: string
+                  tipoDominio:
+                    type: string
+                  codigoVerificacao:
+                    type: string
+                  statusVerificacao:
+                    type: string
+                  statusCertificado:
+                    type: string
+                  ehPrincipal:
+                    type: boolean
+                  criadoEm:
+                    type: string
+        "400":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "401":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "403":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "409":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+  /api/v1/me/dominios/{id}/verificar:
+    post:
+      summary: Verifica propriedade do domínio
+      tags:
+        - Domínios
+      description: >-
+        Verifica se o registro TXT de propriedade está configurado corretamente
+        no DNS. O código de verificação deve estar em _prumo-verify.<domínio>.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `POST /api/v1/me/dominios/{id}/verificar`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          in: path
+          name: id
+          required: true
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - verificado
+                properties:
+                  verificado:
+                    type: boolean
+                  motivo:
+                    type: string
+                    nullable: true
+        "401":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "404":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+  /api/v1/me/dominios/{id}/diagnostico:
+    get:
+      summary: Diagnóstico do domínio
+      tags:
+        - Domínios
+      description: >-
+        Retorna o diagnóstico completo do domínio: verificação de propriedade,
+        propagação DNS, status do certificado SSL e instruções de configuração.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/me/dominios/{id}/diagnostico`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          in: path
+          name: id
+          required: true
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - dominio
+                  - verificacao
+                  - dns
+                  - certificado
+                  - instrucoesDns
+                properties:
+                  dominio:
+                    type: object
+                    additionalProperties: true
+                  verificacao:
+                    type: object
+                    additionalProperties: true
+                  dns:
+                    type: object
+                    additionalProperties: true
+                  certificado:
+                    type: object
+                    additionalProperties: true
+                  instrucoesDns:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+        "401":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "404":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+  /api/v1/me/dominios/{id}/instrucoes:
+    get:
+      summary: Instruções de configuração DNS
+      tags:
+        - Domínios
+      description: >-
+        Retorna as instruções de DNS para o usuário configurar o domínio no
+        registrador.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `GET /api/v1/me/dominios/{id}/instrucoes`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          in: path
+          name: id
+          required: true
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - dominio
+                  - tipoDominio
+                  - registros
+                  - documentacaoUrl
+                properties:
+                  dominio:
+                    type: string
+                  tipoDominio:
+                    type: string
+                  registros:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                  documentacaoUrl:
+                    type: string
+        "401":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "404":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+  /api/v1/me/dominios/{id}/principal:
+    put:
+      summary: Define domínio principal
+      tags:
+        - Domínios
+      description: >-
+        Define o domínio como o principal do site. O domínio deve estar
+        verificado. O domínio principal é usado nos links públicos e canônicos.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `PUT /api/v1/me/dominios/{id}/principal`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 400, 401, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          in: path
+          name: id
+          required: true
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+        "400":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "401":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "404":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+  /api/v1/me/dominios/{id}/redirecionamento:
+    put:
+      summary: Configura redirecionamento do domínio
+      tags:
+        - Domínios
+      description: >-
+        Configura o domínio para redirecionar para outro domínio. Use null para
+        remover o redirecionamento.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `PUT /api/v1/me/dominios/{id}/redirecionamento`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        **Corpo (body):** JSON com `Content-Type: application/json`.
+
+        - `redirecionaPara` (obrigatório, string)
+
+
+        **Respostas possíveis:** 200, 400, 401, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - redirecionaPara
+              properties:
+                redirecionaPara:
+                  type: string
+                  nullable: true
+                  maxLength: 253
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          in: path
+          name: id
+          required: true
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - id
+                  - nome
+                  - redirecionaPara
+                properties:
+                  id:
+                    type: string
+                  nome:
+                    type: string
+                  redirecionaPara:
+                    type: string
+                    nullable: true
+        "400":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "401":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "404":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+  /api/v1/me/dominios/{id}:
+    delete:
+      summary: Remove um domínio personalizado
+      tags:
+        - Domínios
+      description: >-
+        Remove o domínio personalizado do site. O vínculo é removido do provedor
+        de hospedagem e do repositório local. Se o domínio era o principal,
+        outro domínio é promovido automaticamente.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Exige sessão: a identidade vem do token, nunca do
+        corpo.
+
+
+        **Requisição:** `DELETE /api/v1/me/dominios/{id}`
+
+
+        **Parâmetros:**
+
+        - `id` (parte da URL, obrigatório)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200, 401, 404.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          in: path
+          name: id
+          required: true
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Default Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+        "401":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+        "404":
+          description: Formato padrão de erro da API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/def-0"
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+  /{endereco}/sitemap.xml:
+    get:
+      summary: Sitemap XML de um site publicado
+      tags:
+        - SEO
+      description: >-
+        🔓 Não exige login. Gera o sitemap XML do site com as URLs públicas,
+        respeitando a configuração de indexação.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `GET /{endereco}/sitemap.xml`
+
+
+        **Parâmetros:**
+
+        - `endereco` (parte da URL, obrigatório)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      parameters:
+        - schema:
+            type: string
+            minLength: 1
+            maxLength: 80
+          in: path
+          name: endereco
+          required: true
+      responses:
+        "200":
+          description: Sitemap XML.
+          content:
+            application/json:
+              schema:
+                description: Sitemap XML.
+                type: string
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
+  /{endereco}/robots.txt:
+    get:
+      summary: Robots.txt de um site publicado
+      tags:
+        - SEO
+      description: >-
+        🔓 Não exige login. Gera o robots.txt do site, permitindo ou bloqueando
+        crawlers conforme a configuração de indexação.
+
+
+        ### Como usar esta operação
+
+
+        **Quem pode chamar:** Pública: não exige login.
+
+
+        **Requisição:** `GET /{endereco}/robots.txt`
+
+
+        **Parâmetros:**
+
+        - `endereco` (parte da URL, obrigatório)
+
+
+        Não envia corpo.
+
+
+        **Respostas possíveis:** 200.
+
+
+        **Arquivo responsável:** `backend/compartilhado/aplicacao.ts`
+      parameters:
+        - schema:
+            type: string
+            minLength: 1
+            maxLength: 80
+          in: path
+          name: endereco
+          required: true
+      responses:
+        "200":
+          description: Robots.txt.
+          content:
+            application/json:
+              schema:
+                description: Robots.txt.
+                type: string
+      externalDocs:
+        description: Abrir o arquivo responsável no GitHub (dev)
+        url: https://github.com/AnaPLysyk/G3/blob/dev/backend/compartilhado/aplicacao.ts
   /api/v1/sites/{endereco}/eventos:
     post:
       summary: Registra interação anônima de site publicado
@@ -13113,6 +13985,17 @@ paths:
                     disponivel:
                       type: boolean
                       description: Se novas pessoas podem contratar este plano.
+                    dominioProprioDisponivel:
+                      type: boolean
+                      description: Permite conectar domínios personalizados ao site.
+                    limiteDominiosPorSite:
+                      type: integer
+                      minimum: 0
+                      description: Máximo de domínios personalizados por site.
+                    limiteDominiosPorConta:
+                      type: integer
+                      minimum: 0
+                      description: Máximo de domínios personalizados por conta.
                     vitrine:
                       type: object
                       additionalProperties: false
@@ -14743,6 +15626,17 @@ paths:
                       disponivel:
                         type: boolean
                         description: Se novas pessoas podem contratar este plano.
+                      dominioProprioDisponivel:
+                        type: boolean
+                        description: Permite conectar domínios personalizados ao site.
+                      limiteDominiosPorSite:
+                        type: integer
+                        minimum: 0
+                        description: Máximo de domínios personalizados por site.
+                      limiteDominiosPorConta:
+                        type: integer
+                        minimum: 0
+                        description: Máximo de domínios personalizados por conta.
                       vitrine:
                         type: object
                         additionalProperties: false
@@ -14851,6 +15745,17 @@ paths:
                         disponivel:
                           type: boolean
                           description: Se novas pessoas podem contratar este plano.
+                        dominioProprioDisponivel:
+                          type: boolean
+                          description: Permite conectar domínios personalizados ao site.
+                        limiteDominiosPorSite:
+                          type: integer
+                          minimum: 0
+                          description: Máximo de domínios personalizados por site.
+                        limiteDominiosPorConta:
+                          type: integer
+                          minimum: 0
+                          description: Máximo de domínios personalizados por conta.
                         vitrine:
                           type: object
                           additionalProperties: false
@@ -15834,6 +16739,17 @@ paths:
                       disponivel:
                         type: boolean
                         description: Se novas pessoas podem contratar este plano.
+                      dominioProprioDisponivel:
+                        type: boolean
+                        description: Permite conectar domínios personalizados ao site.
+                      limiteDominiosPorSite:
+                        type: integer
+                        minimum: 0
+                        description: Máximo de domínios personalizados por site.
+                      limiteDominiosPorConta:
+                        type: integer
+                        minimum: 0
+                        description: Máximo de domínios personalizados por conta.
                       vitrine:
                         type: object
                         additionalProperties: false
@@ -15942,6 +16858,17 @@ paths:
                         disponivel:
                           type: boolean
                           description: Se novas pessoas podem contratar este plano.
+                        dominioProprioDisponivel:
+                          type: boolean
+                          description: Permite conectar domínios personalizados ao site.
+                        limiteDominiosPorSite:
+                          type: integer
+                          minimum: 0
+                          description: Máximo de domínios personalizados por site.
+                        limiteDominiosPorConta:
+                          type: integer
+                          minimum: 0
+                          description: Máximo de domínios personalizados por conta.
                         vitrine:
                           type: object
                           additionalProperties: false
@@ -18970,6 +19897,17 @@ paths:
                     disponivel:
                       type: boolean
                       description: Se novas pessoas podem contratar este plano.
+                    dominioProprioDisponivel:
+                      type: boolean
+                      description: Permite conectar domínios personalizados ao site.
+                    limiteDominiosPorSite:
+                      type: integer
+                      minimum: 0
+                      description: Máximo de domínios personalizados por site.
+                    limiteDominiosPorConta:
+                      type: integer
+                      minimum: 0
+                      description: Máximo de domínios personalizados por conta.
                     vitrine:
                       type: object
                       additionalProperties: false
@@ -19177,6 +20115,17 @@ paths:
                   disponivel:
                     type: boolean
                     description: Se novas pessoas podem contratar este plano.
+                  dominioProprioDisponivel:
+                    type: boolean
+                    description: Permite conectar domínios personalizados ao site.
+                  limiteDominiosPorSite:
+                    type: integer
+                    minimum: 0
+                    description: Máximo de domínios personalizados por site.
+                  limiteDominiosPorConta:
+                    type: integer
+                    minimum: 0
+                    description: Máximo de domínios personalizados por conta.
                   vitrine:
                     type: object
                     additionalProperties: false
@@ -19515,6 +20464,17 @@ paths:
                   disponivel:
                     type: boolean
                     description: Se novas pessoas podem contratar este plano.
+                  dominioProprioDisponivel:
+                    type: boolean
+                    description: Permite conectar domínios personalizados ao site.
+                  limiteDominiosPorSite:
+                    type: integer
+                    minimum: 0
+                    description: Máximo de domínios personalizados por site.
+                  limiteDominiosPorConta:
+                    type: integer
+                    minimum: 0
+                    description: Máximo de domínios personalizados por conta.
                   vitrine:
                     type: object
                     additionalProperties: false

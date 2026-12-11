@@ -112,7 +112,20 @@ export function compararComInventario(inventario, catalogo) {
     if ((t.checks ?? 0) !== r.checks) divergencias.push(`${nome}: ${t.checks ?? 0} CHECK no inventário vs ${r.checks} no banco`)
   }
 
-  const assinar = (i) => `${i.nome}|${i.tabela}|${ordenar(i.colunas).join(',')}|${i.unico ? 'único' : 'comum'}|${i.parcial ? 'parcial' : 'cheio'}`
+  // PostgreSQL normaliza expressões de índice (ex.: LOWER(col) → lower((col)::text)).
+  // Para comparar o inventário estático com o catálogo real, normalizamos ambos os lados.
+  const normalizarExpressao = (expr) => {
+    let e = expr.trim()
+    // Remove casts explícitos do PostgreSQL: ::text, ::varchar, etc.
+    e = e.replace(/::[\w\s()[\]]+/g, '')
+    // Remove parênteses extras ao redor de referências de coluna: (col) → col
+    e = e.replace(/\((\w+)\)/g, '$1')
+    // Lowercase em nomes de função: LOWER → lower
+    e = e.replace(/([A-Za-z_]\w*)\s*\(/g, (match, fn) => fn.toLowerCase() + '(')
+    return e.trim()
+  }
+
+  const assinar = (i) => `${i.nome}|${i.tabela}|${ordenar(i.colunas.map(normalizarExpressao)).join(',')}|${i.unico ? 'único' : 'comum'}|${i.parcial ? 'parcial' : 'cheio'}`
   const esperados = ordenar((inventario.detalhes.indices ?? []).map(assinar))
   const obtidos = ordenar(catalogo.indices.map(assinar))
   if (JSON.stringify(esperados) !== JSON.stringify(obtidos)) {

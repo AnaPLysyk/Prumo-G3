@@ -171,7 +171,7 @@ const parsearColuna = (def: string, tabela: Tabela, arquivo: string): void => {
 
 const parsearReplicacao = (clausula: string, tabela: Tabela, arquivo: string): void => {
   const pk = clausula.match(/\bPRIMARY\s+KEY\s*\(([^)]*)\)/i)
-  if (pk) { tabela.pks.push(...lerColunas(pk[1])); return }
+  if (pk) { tabela.pks = [...lerColunas(pk[1])]; return }
   const unica = clausula.match(/\bUNIQUE\s*\(([^)]*)\)/i)
   if (unica) {
     const cols = lerColunas(unica[1])
