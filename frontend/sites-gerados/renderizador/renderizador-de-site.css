@@ -4393,9 +4393,11 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
 .site-equipe__agendar{margin-top:6px;padding:7px 14px;border:1px solid currentColor;border-radius:99px;background:transparent;color:inherit;font:600 .8rem/1.2 inherit;cursor:pointer;opacity:.85}
 .site-equipe__agendar:hover,.site-equipe__agendar:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
 
-/* Galeria em formato quebra-cabeça: mosaico de quadrados colados; no site publicado as fotos trocam de lugar. */
+/* Galeria em formato quebra-cabeça: mosaico de quadrados colados; no site publicado as fotos trocam de lugar.
+   A coluna mínima usa cqw (largura real do renderizador), não vw: na edição a prévia é mais estreita que
+   o navegador e o mosaico tem que acompanhar a prévia, como acompanha a janela no site publicado. */
 .site-componente--galeria.site-formato--quebra-cabeca {
-  grid-template-columns: repeat(auto-fill, minmax(clamp(110px, 17vw, 210px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(clamp(110px, 17cqw, 210px), 1fr));
   gap: 3px;
   padding: 3px;
   background: #0b0a09;
@@ -4410,13 +4412,13 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
 
 /* Abertura em mosaico: a galeria continua sendo um componente comum, selecionÃ¡vel e removÃ­vel.
    Quando divide um hero com tÃ­tulo, texto e botÃ£o, ela ocupa o fundo sem criar um tipo especial. */
-.site-renderer__secao--hero:has(> .site-renderer__componentes > .site-formato--quebra-cabeca) {
+.site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) {
   min-height: 100svh;
   padding: 0;
   overflow: hidden;
   background: #080808;
 }
-.site-renderer__secao--hero:has(> .site-renderer__componentes > .site-formato--quebra-cabeca) > .site-renderer__componentes {
+.site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) > .site-renderer__componentes {
   width: 100%;
   max-width: none;
   min-height: 100svh;
@@ -4426,10 +4428,13 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
   gap: 12px;
   padding: 0;
 }
-.site-renderer__secao--hero:has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-formato--quebra-cabeca {
-  grid-area: 1 / 1 / -1 / -1;
+.site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-formato--quebra-cabeca {
+  grid-column: 1 / 4;
+  grid-row: 1 / 6;
   align-self: stretch;
+  justify-self: stretch;
   width: 100%;
+  max-width: none;
   height: 100%;
   min-height: 100svh;
   z-index: 0;
@@ -4437,25 +4442,34 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
   position: relative;
   overflow: hidden;
 }
-.site-renderer__secao--hero:has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-formato--quebra-cabeca::after {
+.site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-formato--quebra-cabeca::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: linear-gradient(90deg, rgba(0,0,0,.92), rgba(0,0,0,.45) 56%, rgba(0,0,0,.12));
 }
-.site-renderer__secao--hero:has(> .site-renderer__componentes > .site-formato--quebra-cabeca) > .site-renderer__componentes > :not(.site-formato--quebra-cabeca) {
+.site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) > .site-renderer__componentes > :not(.site-formato--quebra-cabeca) {
   grid-column: 2;
   z-index: 1;
   justify-self: start;
   max-width: 620px;
   margin-inline: 0;
 }
-.site-renderer__secao--hero:has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--titulo { grid-row: 2; }
-.site-renderer__secao--hero:has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--texto { grid-row: 3; }
-.site-renderer__secao--hero:has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--botao { grid-row: 4; }
+.site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--titulo { grid-row: 2; }
+.site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--texto { grid-row: 3; }
+.site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--botao { grid-row: 4; }
+.site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-formato--quebra-cabeca figure { aspect-ratio: auto; min-height: 0; }
+.site-renderer--edicao .site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-midia-adicionar {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 18px;
+  width: auto;
+  transform: translateX(-50%);
+}
 @media (max-width: 700px) {
-  .site-renderer__secao--hero:has(> .site-renderer__componentes > .site-formato--quebra-cabeca) > .site-renderer__componentes {
+  .site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) > .site-renderer__componentes {
     grid-template-columns: 20px minmax(0, 1fr) 20px;
   }
 }

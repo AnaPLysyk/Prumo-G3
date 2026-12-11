@@ -5,6 +5,7 @@ import { MODELOS_DE_SITE } from '../documento-do-site/modelo-site'
 import { obterSiteDoPortfolio } from '../modelos/modelo-portfolio-profissional'
 import RenderizadorDeSite from './RenderizadorDeSite'
 import AssistenteDoSite, { assistenteDeveAparecer, type AssistentePublicado } from '../componentes/assistente-do-site/AssistenteDoSite'
+import AnuncioDeEntrada from '../componentes/anuncio-de-entrada/AnuncioDeEntrada'
 
 // Quem visita o site publicado não baixa o editor: ele só carrega no modo de edição.
 const EditorDeSite = lazy(() => import('../../plataforma/editor/EditorDeSite'))
@@ -88,6 +89,7 @@ function SiteGenerico() {
     return (
       <>
         <RenderizadorDeSite site={site} enderecoPublico={endereco} />
+        {site.anuncio?.ativo && <AnuncioDeEntrada anuncio={site.anuncio} endereco={endereco} />}
         {assistenteDeveAparecer(assistente) && <AssistenteDoSite endereco={endereco} assistente={assistente!} />}
       </>
     )

@@ -31,6 +31,7 @@ type WebsiteFixture = {
         midia: string
         itens: string[]
         preco: string
+        formato?: string
       }>
     }>
   }>
@@ -577,12 +578,14 @@ test('CT08: tipos e segmentos diferentes produzem composições realmente difere
 })
 
 test('site do Gunzel Barber ocupa a tela e cada componente pode ser selecionado e removido', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 2600 })
+  await page.setViewportSize({ width: 1280, height: 900 })
   const midias = Array.from({ length: 12 }, (_, indice) => ({ grupo: 'feed', id: `foto-${indice}`, nome: `Foto ${indice}`, descricao: 'Foto da Gunzel', categoria: 'foto' as const }))
   await abrirEditor(page, { ...criarSiteGunzelBarber(midias), nome: 'Site de teste' } as unknown as ReturnType<typeof criarSiteEmBranco>)
   const previa = page.locator('.site-renderer')
   await expect(previa.getByText('GUNZEL BARBER').first()).toBeVisible()
-  await expect(previa.locator('#gunzel-inicio .site-formato--quebra-cabeca')).toBeVisible()
+  const abertura = previa.locator('#gunzel-inicio')
+  const quebraCabeca = abertura.locator('.site-formato--quebra-cabeca')
+  await expect(quebraCabeca).toBeVisible()
   await expect(previa).toHaveAttribute('data-largura', 'total')
   await page.evaluate(() => document.fonts.ready)
   await page.waitForFunction(() => {
@@ -594,6 +597,15 @@ test('site do Gunzel Barber ocupa a tela e cada componente pode ser selecionado 
     const caixaDaNavegacao = navegacao.getBoundingClientRect()
     return caixaDaNavegacao.top >= caixaDaMarca.bottom - 1 && cabecalho.scrollWidth <= cabecalho.clientWidth
   })
+  const geometriaDaEdicao = await abertura.evaluate((secao) => {
+    const galeria = secao.querySelector('.site-formato--quebra-cabeca') as HTMLElement
+    const caixaDaSecao = secao.getBoundingClientRect(), caixaDaGaleria = galeria.getBoundingClientRect()
+    return { larguraDaSecao: caixaDaSecao.width, larguraDaGaleria: caixaDaGaleria.width, topoDaSecao: caixaDaSecao.top, topoDaGaleria: caixaDaGaleria.top }
+  })
+  expect(Math.abs(geometriaDaEdicao.larguraDaGaleria - geometriaDaEdicao.larguraDaSecao)).toBeLessThanOrEqual(1)
+  expect(Math.abs(geometriaDaEdicao.topoDaGaleria - geometriaDaEdicao.topoDaSecao)).toBeLessThanOrEqual(1)
+  await expect(quebraCabeca.getByRole('button', { name: 'Trocar imagem 1', exact: true })).toBeVisible()
+  await expect(quebraCabeca.getByRole('button', { name: 'Remover imagem 1', exact: true })).toBeVisible()
   await expect(previa.locator('#gunzel-servicos').getByText('Corte Degradê Navalhado + Freestyle + Barba')).toBeVisible()
   await expect(previa.locator('#gunzel-equipe').getByText('Jonathan')).toBeVisible()
   await expect(previa.locator('#gunzel-agenda').getByText('Escolha seu atendimento')).toBeVisible()
@@ -606,6 +618,177 @@ test('site do Gunzel Barber ocupa a tela e cada componente pode ser selecionado 
   await conteudoSelecionado.getByRole('button', { name: 'Remover elemento' }).click()
   await expect(tabelas).toHaveCount(quantidadeAntes - 1)
   await page.screenshot({ path: 'test-results/evidencias/gunzel-no-editor.png', fullPage: true })
+})
+
+// A prévia da publicação usa o mesmo renderizador com modoEdicao=false: a composição do quebra-cabeça
+// (tamanho de cada quadro, preenchimento da seção, corte das fotos) tem que ser a mesma da edição.
+test('paridade: a prévia da publicação repete a composição do quebra-cabeça que a edição mostra', async ({ page }) => {
+  const errosDeJs: string[] = []
+  page.on('pageerror', (erro) => errosDeJs.push(erro.message))
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const midias = Array.from({ length: 12 }, (_, indice) => ({ grupo: 'feed', id: `foto-${indice}`, nome: `Foto ${indice}`, descricao: 'Foto da Gunzel', categoria: 'foto' as const }))
+  const site = {
+    ...criarSiteGunzelBarber(midias),
+    nome: 'Site de teste',
+    anuncio: { ativo: true, midia: '/api/v1/midias/foto-0', titulo: 'Bem-vindo', texto: 'Só abre no site publicado', duracaoSegundos: 5, fechamento: 'ambos', frequencia: 'sessao', momento: 'entrada' },
+  }
+  await abrirEditor(page, site as unknown as ReturnType<typeof criarSiteEmBranco>)
+  const previa = page.locator('.site-renderer')
+  await expect(previa.getByText('GUNZEL BARBER').first()).toBeVisible()
+  // Mesma largura de prévia nos dois lados da comparação: sem o painel, a prévia ocupa a janela inteira.
+  await page.getByRole('button', { name: 'Recolher painel' }).click()
+  await expect(page.locator('.site-editor')).toHaveAttribute('data-lateral', 'recolhida')
+  await page.evaluate(() => document.fonts.ready)
+
+  // Medidas normalizadas pela caixa da galeria: a composição é comparável mesmo se a largura da prévia mudar.
+  const medirComposicao = () => previa.locator('#gunzel-inicio').evaluate((secao) => {
+    const galeria = secao.querySelector('.site-formato--quebra-cabeca') as HTMLElement
+    const caixa = galeria.getBoundingClientRect()
+    const daSecao = secao.getBoundingClientRect()
+    const quadros = Array.from(galeria.querySelectorAll('figure[data-posicao]')).map((quadro) => {
+      const r = quadro.getBoundingClientRect()
+      return { largura: r.width / caixa.width, altura: r.height / caixa.height }
+    }).sort((a, b) => a.largura - b.largura || a.altura - b.altura)
+    const img = galeria.querySelector('img')
+    return {
+      preencheLargura: Math.abs(caixa.width - daSecao.width) <= 1,
+      preencheTopo: Math.abs(caixa.top - daSecao.top) <= 1,
+      quantidade: quadros.length,
+      quadros,
+      ajuste: img ? getComputedStyle(img).objectFit : '',
+    }
+  })
+
+  const naEdicao = await medirComposicao()
+  expect(naEdicao.preencheLargura).toBe(true)
+  expect(naEdicao.preencheTopo).toBe(true)
+  expect(naEdicao.quantidade).toBe(12)
+  // Anúncio ligado no documento não roda durante a edição normal.
+  await expect(page.locator('.anuncio-entrada')).toHaveCount(0)
+  await page.screenshot({ path: 'test-results/evidencias/paridade-edicao.png' })
+
+  await page.getByRole('button', { name: 'Ver prévia da publicação' }).click()
+  const quebraCabeca = previa.locator('#gunzel-inicio .site-formato--quebra-cabeca')
+  await expect(quebraCabeca.locator('figure').first()).toHaveAttribute('role', 'button')
+  await expect(quebraCabeca.locator('[data-acao-imagem]')).toHaveCount(0)
+  await page.evaluate(() => document.fonts.ready)
+  const naPublicacao = await medirComposicao()
+  expect(naPublicacao.preencheLargura).toBe(true)
+  expect(naPublicacao.preencheTopo).toBe(true)
+  expect(naPublicacao.quantidade).toBe(naEdicao.quantidade)
+  expect(naPublicacao.ajuste).toBe(naEdicao.ajuste)
+  naPublicacao.quadros.forEach((quadro, indice) => {
+    expect(Math.abs(quadro.largura - naEdicao.quadros[indice].largura)).toBeLessThanOrEqual(0.01)
+    expect(Math.abs(quadro.altura - naEdicao.quadros[indice].altura)).toBeLessThanOrEqual(0.01)
+  })
+  // Nem a prévia da publicação dentro do editor executa o anúncio: ele é da página pública.
+  await expect(page.locator('.anuncio-entrada')).toHaveCount(0)
+  // Ampliar foto funciona na prévia como no site publicado.
+  await quebraCabeca.locator('figure').first().click()
+  const ampliada = page.getByRole('dialog', { name: 'Foto ampliada' })
+  await expect(ampliada).toBeVisible()
+  await ampliada.getByRole('button', { name: 'Fechar' }).click()
+  await expect(ampliada).toHaveCount(0)
+  await page.screenshot({ path: 'test-results/evidencias/paridade-publicacao.png' })
+
+  await page.getByRole('button', { name: 'Voltar à edição' }).click()
+  await expect(quebraCabeca.getByRole('button', { name: 'Trocar imagem 1', exact: true })).toBeVisible()
+  expect(errosDeJs, 'erros de JavaScript durante a paridade').toEqual([])
+})
+
+test('quebra-cabeça: remover e trocar foto pela prévia, editar texto e botão sobrepostos e persistir no rascunho', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const midias = Array.from({ length: 12 }, (_, indice) => ({ grupo: 'feed', id: `foto-${indice}`, nome: `Foto ${indice}`, descricao: 'Foto da Gunzel', categoria: 'foto' as const }))
+  const estado = await abrirEditor(page, { ...criarSiteGunzelBarber(midias), nome: 'Site de teste' } as unknown as ReturnType<typeof criarSiteEmBranco>)
+  const abertura = page.locator('#gunzel-inicio')
+  const quebraCabeca = abertura.locator('.site-formato--quebra-cabeca')
+  await expect(quebraCabeca.locator('figure[data-posicao]')).toHaveCount(12)
+
+  // Remover a primeira foto direto na prévia.
+  await quebraCabeca.getByRole('button', { name: 'Remover imagem 1', exact: true }).click()
+  await expect(quebraCabeca.locator('figure[data-posicao]')).toHaveCount(11)
+
+  // Trocar a (nova) primeira foto por um arquivo do computador: vira data: pequeno salvo no documento.
+  const pngMinimo = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
+  const escolha = page.waitForEvent('filechooser')
+  await quebraCabeca.getByRole('button', { name: 'Trocar imagem 1', exact: true }).click()
+  await (await escolha).setFiles({ name: 'nova-foto.png', mimeType: 'image/png', buffer: pngMinimo })
+  await expect(quebraCabeca.locator('figure[data-posicao]')).toHaveCount(11)
+  await expect(quebraCabeca.locator('img[src^="data:image/"]').first()).toBeAttached()
+
+  // Texto sobreposto ao mosaico: edita direto na prévia.
+  const textoSobreposto = abertura.locator('.site-componente--texto .site-editavel').first()
+  await escreverNaPrevia(textoSobreposto, 'Barbearia com hora marcada desde 2018.')
+  await expect(abertura.locator('.site-componente--texto')).toContainText('Barbearia com hora marcada desde 2018.')
+
+  // Botão sobreposto ao mosaico: o rótulo também é digitável na prévia.
+  await escreverNaPrevia(abertura.locator('.site-componente--botao .site-editavel').first(), 'Reservar meu horário')
+  await expect(abertura.locator('.site-componente--botao')).toContainText('Reservar meu horário')
+
+  // Salvar o rascunho grava as três mudanças; recarregar o editor mostra o mesmo estado.
+  await page.getByRole('button', { name: 'Salvar rascunho' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Rascunho salvo' })).toBeVisible({ timeout: 30_000 })
+  const salvo = estado.obterUltimoConteudoSalvo()?.website as WebsiteFixture
+  const galeriaSalva = salvo.paginas[0].secoes.find((secao) => secao.id === 'gunzel-inicio')!
+    .componentes.find((componente) => componente.tipo === 'galeria')!
+  expect(galeriaSalva.midia).toBe('')
+  expect(galeriaSalva.itens).toHaveLength(11)
+  expect(galeriaSalva.itens[0]).toMatch(/^data:image\//)
+  const textoSalvo = salvo.paginas[0].secoes.find((secao) => secao.id === 'gunzel-inicio')!
+    .componentes.find((componente) => componente.tipo === 'texto')!
+  expect(textoSalvo.texto).toBe('Barbearia com hora marcada desde 2018.')
+  const botaoSalvo = salvo.paginas[0].secoes.find((secao) => secao.id === 'gunzel-inicio')!
+    .componentes.find((componente) => componente.tipo === 'botao')!
+  expect(botaoSalvo.titulo).toBe('Reservar meu horário')
+
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Site de teste' })).toBeVisible()
+  await expect(quebraCabeca.locator('figure[data-posicao]')).toHaveCount(11)
+  await expect(quebraCabeca.locator('img[src^="data:image/"]').first()).toBeAttached()
+  await expect(abertura.locator('.site-componente--texto')).toContainText('Barbearia com hora marcada desde 2018.')
+  await expect(abertura.locator('.site-componente--botao')).toContainText('Reservar meu horário')
+})
+
+test('novo site: a galeria vira quebra-cabeça pelo painel, recebe fotos e publica o mosaico', async ({ page }) => {
+  const estado = await abrirEditor(page)
+  await abrirEstrutura(page)
+  await page.getByRole('button', { name: '+ Seção' }).click()
+  await page.getByLabel('Nome da seção').fill('Mosaico')
+  await page.getByRole('button', { name: '+ Elemento' }).click()
+  const biblioteca = page.getByRole('group', { name: 'Biblioteca de elementos' })
+  await biblioteca.getByRole('searchbox', { name: 'Buscar na biblioteca' }).fill('Galeria')
+  await biblioteca.getByRole('button', { name: 'Galeria', exact: true }).click()
+
+  // O formato quebra-cabeca é opção do painel de Conteúdo, como qualquer outro formato de galeria.
+  const configuracoes = page.getByRole('dialog', { name: 'Configurações no site' })
+  await configuracoes.getByRole('button', { name: 'Quebra-cabeça animado', exact: true }).click()
+  const mosaico = page.locator('.site-componente--galeria.site-formato--quebra-cabeca')
+  await expect(mosaico).toBeVisible()
+  await fecharConfiguracoes(page)
+
+  // Fotos novas entram pelo ladrilho de adicionar, direto na prévia.
+  const pngMinimo = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
+  const escolha = page.waitForEvent('filechooser')
+  await mosaico.getByRole('button', { name: 'Clique para adicionar imagem' }).click()
+  await (await escolha).setFiles([1, 2, 3].map((n) => ({ name: `foto-${n}.png`, mimeType: 'image/png', buffer: pngMinimo })))
+  await expect(mosaico.locator('figure[data-posicao]')).toHaveCount(3)
+
+  await page.getByRole('button', { name: 'Publicar', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Alterações salvas' })).toBeVisible()
+  const galeriaSalva = (estado.obterUltimoConteudoSalvo()?.website as WebsiteFixture).paginas[0].secoes
+    .flatMap((secao) => secao.componentes)
+    .find((componente) => componente.tipo === 'galeria')!
+  expect(galeriaSalva.formato).toBe('quebra-cabeca')
+  expect(galeriaSalva.itens).toHaveLength(3)
+
+  // O site publicado mostra o mesmo mosaico, com as fotos ampliáveis.
+  await page.route('**/api/v1/sites/site-teste', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(estado.obterPortfolio()) })
+  })
+  await page.goto('/p/site-teste')
+  const mosaicoPublicado = page.frameLocator('iframe.prototype-frame').locator('.site-formato--quebra-cabeca')
+  await expect(mosaicoPublicado.locator('figure[data-posicao]')).toHaveCount(3)
+  await expect(mosaicoPublicado.locator('figure[data-posicao]').first()).toHaveAttribute('role', 'button')
 })
 
 test('barbearia mostra ideias de layout, deixa escolher as seções e só então monta o site', async ({ page }) => {

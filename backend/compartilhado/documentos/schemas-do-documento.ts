@@ -283,6 +283,31 @@ export const registrarSchemasDoDocumento = (app: FastifyInstance) => {
             },
           },
           legacyBackup: { type: 'string', maxLength: 5000000, description: 'Cópia do conteúdo no formato original, guardada na conversão para o modelo novo, para recuperar o que ele não mapeia.' },
+          anuncio: {
+            type: 'object',
+            description: 'Anúncio de entrada do site publicado: abre por cima da página conforme a frequência e devolve a composição ao fechar. Nunca roda durante a edição; a prévia fica no Desempenho.',
+            additionalProperties: false,
+            required: ['ativo', 'midia', 'titulo', 'texto', 'duracaoSegundos', 'fechamento', 'frequencia', 'momento'],
+            properties: {
+              ativo: { type: 'boolean' },
+              midia: { type: 'string', maxLength: 700000, description: 'Foto ou vídeo da biblioteca (/api/v1/midias/<id>, vídeo com ?c=video) ou imagem importada (data:).' },
+              titulo: { type: 'string', maxLength: 120 },
+              texto: { type: 'string', maxLength: 400 },
+              botao: {
+                type: 'object',
+                additionalProperties: false,
+                required: ['rotulo', 'link'],
+                properties: {
+                  rotulo: { type: 'string', maxLength: 60 },
+                  link: { type: 'string', maxLength: 2048 },
+                },
+              },
+              duracaoSegundos: { type: 'integer', minimum: 5, maximum: 60 },
+              fechamento: { type: 'string', enum: ['automatico', 'manual', 'ambos'] },
+              frequencia: { type: 'string', enum: ['sempre', 'sessao', 'dia'] },
+              momento: { type: 'string', enum: ['entrada'] },
+            },
+          },
         },
       },
       prototypeState: {

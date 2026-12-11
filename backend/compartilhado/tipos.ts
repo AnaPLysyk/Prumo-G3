@@ -465,6 +465,20 @@ export interface AparenciaDoSite {
   estruturaDoSite?: 'padrao' | 'institucional-em-colunas' | 'loja-de-cardapio'
 }
 
+// Anúncio de entrada do site publicado: configurado na aba Anúncio do Desempenho, abre por cima da
+// página conforme a frequência e nunca roda durante a edição. Espelha o contrato do schema do documento.
+export interface AnuncioDeEntrada {
+  ativo: boolean
+  midia: string
+  titulo: string
+  texto: string
+  botao?: { rotulo: string; link: string }
+  duracaoSegundos: number
+  fechamento: 'automatico' | 'manual' | 'ambos'
+  frequencia: 'sempre' | 'sessao' | 'dia'
+  momento: 'entrada'
+}
+
 export interface WebsiteDocument {
   colecoes?: {id:string;nome:string;itens:string[]}[]
   versao: 1
@@ -485,6 +499,7 @@ export interface WebsiteDocument {
     secoes: SecaoDoSite[]
   }>
   aparencia: AparenciaDoSite
+  anuncio?: AnuncioDeEntrada
   legacyBackup?: string
 }
 

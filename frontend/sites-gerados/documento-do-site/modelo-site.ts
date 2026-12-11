@@ -535,6 +535,36 @@ export interface PaginaDoSite {
   secoes: SecaoDoSite[]
 }
 
+// Anúncio de entrada do site nativo: abre por cima da página só para quem visita o site publicado,
+// nunca durante a edição. A configuração fica no documento (Conteúdo/Desempenho) e vale para qualquer site.
+export interface AnuncioDeEntrada {
+  ativo: boolean
+  // Imagem ou vídeo (URL ou referência da biblioteca /api/v1/midias/<id>).
+  midia: string
+  titulo: string
+  texto: string
+  botao?: { rotulo: string; link: string }
+  // Duração da exibição automática, em segundos (5 a 60).
+  duracaoSegundos: number
+  // automatico: fecha sozinho ao fim da duração; manual: só pelo botão; ambos: as duas formas.
+  fechamento: 'automatico' | 'manual' | 'ambos'
+  // sempre: a cada abertura; sessao: uma vez por visita (aba); dia: uma vez por dia.
+  frequencia: 'sempre' | 'sessao' | 'dia'
+  // Momento de exibição; por enquanto só na entrada do site.
+  momento: 'entrada'
+}
+
+export const ANUNCIO_PADRAO: AnuncioDeEntrada = {
+  ativo: false,
+  midia: '',
+  titulo: '',
+  texto: '',
+  duracaoSegundos: 8,
+  fechamento: 'ambos',
+  frequencia: 'sessao',
+  momento: 'entrada',
+}
+
 export interface WebsiteDocument {
   colecoes?: {id:string;nome:string;itens:string[]}[]
   versao: 1
@@ -555,6 +585,8 @@ export interface WebsiteDocument {
   segmento: string
   paginas: PaginaDoSite[]
   aparencia: AparenciaDoSite
+  // Anúncio de entrada (opcional): configurado no Desempenho, exibido só no site publicado.
+  anuncio?: AnuncioDeEntrada
   legacyBackup?: string
 }
 

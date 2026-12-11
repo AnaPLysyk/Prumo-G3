@@ -1,0 +1,96 @@
+/* Anúncio de entrada: tela cheia por cima do site publicado, com a mesma linguagem do lightbox de mídia. */
+.anuncio-entrada {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  background: #050608;
+  color: #fff;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.anuncio-entrada__midia { position: absolute; inset: 0; }
+.anuncio-entrada__midia img,
+.anuncio-entrada__midia video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.anuncio-entrada__veu {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5,6,8,.55), rgba(5,6,8,.35) 45%, rgba(5,6,8,.82));
+}
+.anuncio-entrada__conteudo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  padding: clamp(20px, 5vw, 56px);
+  max-width: min(680px, 92vw);
+}
+.anuncio-entrada__titulo {
+  margin: 0;
+  font: 700 clamp(1.8rem, 1.2rem + 3vw, 3.4rem)/1.1 system-ui, sans-serif;
+  letter-spacing: .01em;
+  text-shadow: 0 2px 24px rgba(0,0,0,.6);
+}
+.anuncio-entrada__texto {
+  margin: 0;
+  font: 400 clamp(1rem, .9rem + .6vw, 1.3rem)/1.5 system-ui, sans-serif;
+  color: rgba(255,255,255,.9);
+  text-shadow: 0 1px 12px rgba(0,0,0,.6);
+}
+.anuncio-entrada__botao {
+  margin-top: 8px;
+  padding: 13px 28px;
+  border-radius: 99px;
+  background: #e9c58a;
+  color: #1a1408;
+  font: 600 1rem/1.2 system-ui, sans-serif;
+  text-decoration: none;
+  box-shadow: 0 8px 30px rgba(0,0,0,.45);
+  transition: transform .15s ease, background .15s ease;
+}
+.anuncio-entrada__botao:hover { background: #f3d6a3; transform: translateY(-1px); }
+.anuncio-entrada__botao:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.anuncio-entrada__barra { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: rgba(255,255,255,.15); z-index: 2; }
+.anuncio-entrada__barra i { display: block; height: 100%; width: 100%; transform-origin: left; background: #e9c58a; animation: anuncio-entrada-corre linear forwards; }
+@keyframes anuncio-entrada-corre { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.anuncio-entrada__pular {
+  position: absolute;
+  z-index: 2;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  padding: 9px 18px;
+  border: 1px solid rgba(255,255,255,.4);
+  border-radius: 99px;
+  background: rgba(0,0,0,.5);
+  color: #fff;
+  font: 600 .9rem/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+.anuncio-entrada__pular:hover { background: rgba(255,255,255,.18); }
+.anuncio-entrada__pular:focus-visible { outline: 2px solid #e9c58a; outline-offset: 2px; }
+.anuncio-entrada__som {
+  position: absolute;
+  z-index: 2;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  right: max(16px, env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 50%;
+  background: rgba(0,0,0,.55);
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.anuncio-entrada__som:hover { background: rgba(255,255,255,.18); }
+.anuncio-entrada__som:focus-visible { outline: 2px solid #e9c58a; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .anuncio-entrada__barra i { animation: none; transform: scaleX(1); opacity: .5; }
+  .anuncio-entrada__botao { transition: none; }
+}
