@@ -235,7 +235,7 @@ test('o site da Gunzel nasce com cortes, reels, destaques e dia a dia vindos da 
   const biblioteca = await repositorio.listarMidias(usuario.id)
   const [principal] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber')
   const secoes = secoesDoSite(principal)
-  assert.deepEqual(secoes.map((secao) => secao.id), ['gunzel-inicio', 'gunzel-servicos', 'gunzel-equipe', 'gunzel-cortes', 'gunzel-reels', 'gunzel-destaques', 'gunzel-dia-a-dia', 'gunzel-agenda', 'gunzel-local'])
+  assert.deepEqual(secoes.map((secao) => secao.id), ['gunzel-inicio', 'gunzel-servicos', 'gunzel-equipe', 'gunzel-cortes', 'gunzel-reels', 'gunzel-destaques', 'gunzel-dia-a-dia', 'gunzel-avaliacoes', 'gunzel-agenda', 'gunzel-local'])
   const referencias = (id) => { const [galeria] = galeriasDe(secoes.find((secao) => secao.id === id)); return [galeria.midia, ...galeria.itens] }
   for (const id of ['gunzel-cortes', 'gunzel-reels', 'gunzel-destaques', 'gunzel-dia-a-dia']) assert.ok(referencias(id).every((url) => IDS_DA_BIBLIOTECA.test(url)), id)
   assert.equal(referencias('gunzel-reels').length, 4)
@@ -250,7 +250,7 @@ test('o site da Gunzel nasce com cortes, reels, destaques e dia a dia vindos da 
   assert.ok(equipe.itens.every((linha) => IDS_DA_BIBLIOTECA.test(linha.split('|')[3].trim())), 'cada profissional tem a foto da biblioteca')
   // nada de link de Instagram além do "Seguir" do local
   const links = secoes.flatMap((secao) => secao.componentes).filter((item) => /instagram/i.test(item.link ?? ''))
-  assert.deepEqual(links.map((item) => item.titulo), ['Seguir'])
+  assert.deepEqual(links.map((item) => item.titulo), ['Seguir no Instagram'])
 })
 
 test('site da Gunzel que já existia sem fotos só ganha as seções de mídia; o que foi escrito fica como está', async () => {
@@ -272,12 +272,12 @@ test('site da Gunzel que já existia sem fotos só ganha as seções de mídia; 
   assert.equal(refeito.midiasNoSite, true)
   const [depois] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber')
   const secoes = secoesDoSite(depois)
-  assert.deepEqual(secoes.map((secao) => secao.id), ['gunzel-inicio', 'gunzel-servicos', 'gunzel-equipe', 'gunzel-cortes', 'gunzel-reels', 'gunzel-destaques', 'gunzel-dia-a-dia', 'gunzel-agenda', 'gunzel-local'])
+  assert.deepEqual(secoes.map((secao) => secao.id), ['gunzel-inicio', 'gunzel-servicos', 'gunzel-equipe', 'gunzel-cortes', 'gunzel-reels', 'gunzel-destaques', 'gunzel-dia-a-dia', 'gunzel-avaliacoes', 'gunzel-agenda', 'gunzel-local'])
   assert.equal(secoes[0].componentes.find((item) => item.tipo === 'texto').texto, 'Texto que a dona escreveu', 'o texto da dona não é trocado')
 
   // rodar de novo não repete as seções
   const terceira = await semearClienteEmDemonstracao(repositorio, { email, nome: 'Gunzel Antigo', senha: SENHA, modelo: 'gunzel' })
   assert.equal(terceira.midiasNoSite, false)
   const [final] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber')
-  assert.equal(secoesDoSite(final).length, 9)
+  assert.equal(secoesDoSite(final).length, 10)
 })
