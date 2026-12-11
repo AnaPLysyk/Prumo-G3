@@ -1,8 +1,8 @@
 {
-  "total": 114,
+  "total": 125,
   "porClasse": {
-    "frontend": 55,
-    "sem-consumidor-comprovado": 11,
+    "frontend": 68,
+    "sem-consumidor-comprovado": 9,
     "integracao-externa": 1,
     "infraestrutura": 2,
     "administracao": 45
@@ -688,7 +688,9 @@
         "tests/steps/carga/sites-gerados/publicacao/leitura-publica.mjs",
         "tests/steps/e2e/frontend/compartilhado/homologacao/homologacao.spec.ts",
         "tests/steps/e2e/frontend/compartilhado/homologacao/jornada-do-publico.spec.ts",
+        "tests/steps/e2e/frontend/plataforma/administracao/desempenho-gestao-por-modulo.spec.ts",
         "tests/steps/e2e/frontend/plataforma/paginas-publicas/exemplos-de-sites.steps.ts",
+        "tests/steps/e2e/frontend/sites-gerados/componentes/anuncio-de-entrada/anuncio-de-entrada.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/componentes/cardapio-e-pedido/cardapio-pedido-whatsapp.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/componentes/efeitos-visuais/performance-avatar.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/renderizador/portfolio.spec.ts",
@@ -834,12 +836,15 @@
         "tests/steps/e2e/backend/compartilhado/api/swagger-ui.spec.ts",
         "tests/steps/e2e/frontend/compartilhado/homologacao/jornada-do-publico.spec.ts",
         "tests/steps/e2e/frontend/plataforma/administracao/central-administrativa.spec.ts",
+        "tests/steps/e2e/frontend/plataforma/administracao/desempenho-gestao-por-modulo.spec.ts",
         "tests/steps/e2e/frontend/plataforma/assinaturas/comercial-g3.spec.ts",
         "tests/steps/e2e/frontend/plataforma/autenticacao/sessao-http.steps.ts",
         "tests/steps/e2e/frontend/plataforma/editor/auditoria-componentes.spec.ts",
+        "tests/steps/e2e/frontend/plataforma/editor/biblioteca-de-midia.spec.ts",
         "tests/steps/e2e/frontend/plataforma/editor/biblioteca-entre-projetos.spec.ts",
         "tests/steps/e2e/frontend/plataforma/editor/colecoes-e-recursos.spec.ts",
         "tests/steps/e2e/frontend/plataforma/editor/emulador-responsivo.spec.ts",
+        "tests/steps/e2e/frontend/plataforma/editor/equipe-e-agenda.spec.ts",
         "tests/steps/e2e/frontend/plataforma/editor/estabilidade-do-editor.spec.ts",
         "tests/steps/e2e/frontend/plataforma/editor/fidelidade-previa-publicacao.spec.ts",
         "tests/steps/e2e/frontend/plataforma/editor/fluxos-da-ia.spec.ts",
@@ -849,6 +854,7 @@
         "tests/steps/e2e/frontend/sites-gerados/componentes/agendamento/auditoria-agenda-multicliente.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/componentes/agendamento/barbearia-demo-agenda.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/componentes/agendamento/jornada-gunzel.spec.ts",
+        "tests/steps/e2e/frontend/sites-gerados/componentes/anuncio-de-entrada/anuncio-de-entrada.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/componentes/assistente-do-site/assistente-do-acai.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/componentes/assistente-do-site/assistente-funcional.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/componentes/cardapio-e-pedido/cardapio-pedido-whatsapp.spec.ts",
@@ -862,6 +868,7 @@
         "tests/steps/e2e/frontend/sites-gerados/monitoramento/desempenho-acesso.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/monitoramento/desempenho-site.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/monitoramento/monitoramento-navegador.spec.ts",
+        "tests/steps/e2e/frontend/sites-gerados/renderizador/galeria-quebra-cabeca.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/renderizador/geometria-do-portfolio-publicado.spec.ts",
         "tests/steps/e2e/frontend/sites-gerados/renderizador/projeto-do-portfolio.spec.ts",
         "tests/steps/integracao/compartilhado/api/platform.test.mjs",
@@ -943,10 +950,12 @@
     },
     {
       "operacao": "POST /api/v1/me/sites/despublicar",
-      "classe": "sem-consumidor-comprovado",
-      "motivo": "Única forma de tirar um site do ar: PUT /me/sites/rascunho com publicado:false só grava o rascunho. Regra viva e testada (trial não reinicia, isolamento entre contas). Falta o botão no front. DECISÃO: manter; candidata ao backlog: botão Despublicar no editor.",
+      "classe": "frontend",
+      "motivo": "Chamada pelo código do front-end.",
       "controlador": "backend/sites-gerados/publicacao/controlador-usuario.ts",
-      "consumidoresFront": [],
+      "consumidoresFront": [
+        "frontend/plataforma/editor/paineis/PainelDePublicacao.tsx"
+      ],
       "consumidoresAutomacao": [],
       "citadaPeloFrontSemMetodo": [],
       "familiaDinamicaNoFront": [],
@@ -954,6 +963,142 @@
       "documentos": [
         "docs/API_ENDPOINTS.md"
       ]
+    },
+    {
+      "operacao": "GET /api/v1/me/dominios",
+      "classe": "frontend",
+      "motivo": "Chamada pelo código do front-end.",
+      "controlador": "backend/sites-gerados/publicacao/dominios/controlador-dominios.ts",
+      "consumidoresFront": [
+        "frontend/plataforma/editor/paineis/PainelDePublicacao.tsx"
+      ],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [
+        "tests/steps/unitario/backend/sites-gerados/publicacao/dominios/controlador-dominios.test.mjs"
+      ],
+      "documentos": []
+    },
+    {
+      "operacao": "POST /api/v1/me/dominios",
+      "classe": "frontend",
+      "motivo": "Chamada pelo código do front-end.",
+      "controlador": "backend/sites-gerados/publicacao/dominios/controlador-dominios.ts",
+      "consumidoresFront": [
+        "frontend/plataforma/editor/paineis/PainelDePublicacao.tsx"
+      ],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [],
+      "documentos": []
+    },
+    {
+      "operacao": "POST /api/v1/me/dominios/{id}/verificar",
+      "classe": "frontend",
+      "motivo": "Chamada pelo código do front-end.",
+      "controlador": "backend/sites-gerados/publicacao/dominios/controlador-dominios.ts",
+      "consumidoresFront": [
+        "frontend/plataforma/editor/paineis/PainelDePublicacao.tsx"
+      ],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [],
+      "documentos": []
+    },
+    {
+      "operacao": "GET /api/v1/me/dominios/{id}/diagnostico",
+      "classe": "sem-consumidor-comprovado",
+      "motivo": "Nenhuma citação em front, automação, teste ou documentação.",
+      "controlador": "backend/sites-gerados/publicacao/dominios/controlador-dominios.ts",
+      "consumidoresFront": [],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [],
+      "documentos": []
+    },
+    {
+      "operacao": "GET /api/v1/me/dominios/{id}/instrucoes",
+      "classe": "sem-consumidor-comprovado",
+      "motivo": "Nenhuma citação em front, automação, teste ou documentação.",
+      "controlador": "backend/sites-gerados/publicacao/dominios/controlador-dominios.ts",
+      "consumidoresFront": [],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [],
+      "documentos": []
+    },
+    {
+      "operacao": "PUT /api/v1/me/dominios/{id}/principal",
+      "classe": "frontend",
+      "motivo": "Chamada pelo código do front-end.",
+      "controlador": "backend/sites-gerados/publicacao/dominios/controlador-dominios.ts",
+      "consumidoresFront": [
+        "frontend/plataforma/editor/paineis/PainelDePublicacao.tsx"
+      ],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [],
+      "documentos": []
+    },
+    {
+      "operacao": "PUT /api/v1/me/dominios/{id}/redirecionamento",
+      "classe": "sem-consumidor-comprovado",
+      "motivo": "Nenhuma citação em front, automação, teste ou documentação.",
+      "controlador": "backend/sites-gerados/publicacao/dominios/controlador-dominios.ts",
+      "consumidoresFront": [],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [],
+      "documentos": []
+    },
+    {
+      "operacao": "DELETE /api/v1/me/dominios/{id}",
+      "classe": "frontend",
+      "motivo": "Chamada pelo código do front-end.",
+      "controlador": "backend/sites-gerados/publicacao/dominios/controlador-dominios.ts",
+      "consumidoresFront": [
+        "frontend/plataforma/editor/paineis/PainelDePublicacao.tsx"
+      ],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [],
+      "documentos": []
+    },
+    {
+      "operacao": "GET /{endereco}/sitemap.xml",
+      "classe": "sem-consumidor-comprovado",
+      "motivo": "Só testes e/ou documentação a citam; isso não é consumo funcional. Não remover sem confirmar com a dona do produto.",
+      "controlador": null,
+      "consumidoresFront": [],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [
+        "tests/steps/unitario/backend/sites-gerados/publicacao/rotas-seo.test.mjs"
+      ],
+      "documentos": []
+    },
+    {
+      "operacao": "GET /{endereco}/robots.txt",
+      "classe": "sem-consumidor-comprovado",
+      "motivo": "Só testes e/ou documentação a citam; isso não é consumo funcional. Não remover sem confirmar com a dona do produto.",
+      "controlador": null,
+      "consumidoresFront": [],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [
+        "tests/steps/unitario/backend/sites-gerados/publicacao/rotas-seo.test.mjs"
+      ],
+      "documentos": []
     },
     {
       "operacao": "POST /api/v1/sites/{endereco}/eventos",
@@ -1833,50 +1978,55 @@
     },
     {
       "operacao": "GET /api/v1/midias/{id}",
-      "classe": "sem-consumidor-comprovado",
-      "motivo": "Só testes e/ou documentação a citam; isso não é consumo funcional. Não remover sem confirmar com a dona do produto.",
+      "classe": "frontend",
+      "motivo": "Chamada pelo código do front-end.",
       "controlador": "backend/sites-gerados/midia/controlador-midia.ts",
-      "consumidoresFront": [],
+      "consumidoresFront": [
+        "frontend/sites-gerados/midia/endereco-de-midia.ts",
+        "frontend/sites-gerados/modelos/modelo-gunzel-barber.ts"
+      ],
       "consumidoresAutomacao": [],
       "citadaPeloFrontSemMetodo": [],
       "familiaDinamicaNoFront": [],
       "arquivosDeTeste": [
-        "tests/steps/integracao/sites-gerados/midia/biblioteca-de-midia.test.mjs"
+        "tests/steps/e2e/frontend/plataforma/editor/biblioteca-de-midia.spec.ts",
+        "tests/steps/e2e/frontend/sites-gerados/componentes/anuncio-de-entrada/anuncio-de-entrada.spec.ts",
+        "tests/steps/e2e/frontend/sites-gerados/renderizador/galeria-quebra-cabeca.spec.ts",
+        "tests/steps/integracao/sites-gerados/midia/biblioteca-de-midia.test.mjs",
+        "tests/steps/unitario/backend/sites-gerados/publicacao/metadados-da-pagina.test.mjs",
+        "tests/steps/unitario/frontend/sites-gerados/documento-do-site/equipe-e-agenda.test.mjs",
+        "tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs",
+        "tests/steps/unitario/frontend/sites-gerados/midia/endereco-de-midia.test.mjs"
       ],
       "documentos": []
     },
     {
       "operacao": "GET /api/v1/me/midias",
-      "classe": "sem-consumidor-comprovado",
-      "motivo": "Só testes e/ou documentação a citam; isso não é consumo funcional. Não remover sem confirmar com a dona do produto.",
+      "classe": "frontend",
+      "motivo": "Chamada pelo código do front-end.",
       "controlador": "backend/sites-gerados/midia/controlador-midia.ts",
-      "consumidoresFront": [],
+      "consumidoresFront": [
+        "frontend/plataforma/editor/midia/api-de-midia.ts"
+      ],
       "consumidoresAutomacao": [],
       "citadaPeloFrontSemMetodo": [],
       "familiaDinamicaNoFront": [],
       "arquivosDeTeste": [
+        "tests/steps/e2e/frontend/plataforma/editor/biblioteca-de-midia.spec.ts",
+        "tests/steps/e2e/frontend/sites-gerados/componentes/anuncio-de-entrada/anuncio-de-entrada.spec.ts",
+        "tests/steps/e2e/frontend/sites-gerados/renderizador/galeria-quebra-cabeca.spec.ts",
         "tests/steps/integracao/sites-gerados/midia/biblioteca-de-midia.test.mjs"
       ],
       "documentos": []
     },
     {
       "operacao": "POST /api/v1/me/midias",
-      "classe": "sem-consumidor-comprovado",
-      "motivo": "Nenhuma citação em front, automação, teste ou documentação.",
+      "classe": "frontend",
+      "motivo": "Chamada pelo código do front-end.",
       "controlador": null,
-      "consumidoresFront": [],
-      "consumidoresAutomacao": [],
-      "citadaPeloFrontSemMetodo": [],
-      "familiaDinamicaNoFront": [],
-      "arquivosDeTeste": [],
-      "documentos": []
-    },
-    {
-      "operacao": "PUT /api/v1/me/midias/{id}/arquivo",
-      "classe": "sem-consumidor-comprovado",
-      "motivo": "Nenhuma citação em front, automação, teste ou documentação.",
-      "controlador": null,
-      "consumidoresFront": [],
+      "consumidoresFront": [
+        "frontend/plataforma/editor/midia/api-de-midia.ts"
+      ],
       "consumidoresAutomacao": [],
       "citadaPeloFrontSemMetodo": [],
       "familiaDinamicaNoFront": [],
@@ -1885,10 +2035,12 @@
     },
     {
       "operacao": "DELETE /api/v1/me/midias/{id}",
-      "classe": "sem-consumidor-comprovado",
-      "motivo": "Nenhuma citação em front, automação, teste ou documentação.",
+      "classe": "frontend",
+      "motivo": "Chamada pelo código do front-end.",
       "controlador": "backend/sites-gerados/midia/controlador-midia.ts",
-      "consumidoresFront": [],
+      "consumidoresFront": [
+        "frontend/plataforma/editor/midia/api-de-midia.ts"
+      ],
       "consumidoresAutomacao": [],
       "citadaPeloFrontSemMetodo": [],
       "familiaDinamicaNoFront": [],
@@ -1897,10 +2049,12 @@
     },
     {
       "operacao": "PATCH /api/v1/me/midias/{id}",
-      "classe": "sem-consumidor-comprovado",
-      "motivo": "Nenhuma citação em front, automação, teste ou documentação.",
+      "classe": "frontend",
+      "motivo": "Chamada pelo código do front-end.",
       "controlador": "backend/sites-gerados/midia/controlador-midia.ts",
-      "consumidoresFront": [],
+      "consumidoresFront": [
+        "frontend/plataforma/editor/midia/api-de-midia.ts"
+      ],
       "consumidoresAutomacao": [],
       "citadaPeloFrontSemMetodo": [],
       "familiaDinamicaNoFront": [],
@@ -2068,6 +2222,62 @@
         "docs/API_ENDPOINTS.md",
         "docs/API_RULES.md",
         "docs/BACKEND_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "operacao": "PUT /api/v1/me/midias/{id}/arquivo",
+      "classe": "frontend",
+      "motivo": "Chamada pelo código do front-end.",
+      "controlador": null,
+      "consumidoresFront": [
+        "frontend/plataforma/editor/midia/api-de-midia.ts"
+      ],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [],
+      "documentos": []
+    },
+    {
+      "operacao": "GET /p/{endereco}",
+      "classe": "frontend",
+      "motivo": "Endereço público do site publicado: é o link que a dona compartilha e que os visitantes abrem no navegador.",
+      "controlador": null,
+      "consumidoresFront": [],
+      "consumidoresAutomacao": [],
+      "citadaPeloFrontSemMetodo": [],
+      "familiaDinamicaNoFront": [],
+      "arquivosDeTeste": [
+        "tests/steps/carga/sites-gerados/publicacao/leitura-publica.mjs",
+        "tests/steps/e2e/frontend/plataforma/assinaturas/comercial-g3.spec.ts",
+        "tests/steps/e2e/frontend/plataforma/editor/biblioteca-de-midia.spec.ts",
+        "tests/steps/e2e/frontend/plataforma/editor/fidelidade-previa-publicacao.spec.ts",
+        "tests/steps/e2e/frontend/plataforma/editor/fluxos-da-ia.spec.ts",
+        "tests/steps/e2e/frontend/plataforma/editor/prototipos-aprovados.spec.ts",
+        "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts",
+        "tests/steps/e2e/frontend/plataforma/editor/textos-do-cabecalho-e-rodape.spec.ts",
+        "tests/steps/e2e/frontend/plataforma/paginas-publicas/exemplos-de-sites.steps.ts",
+        "tests/steps/e2e/frontend/sites-gerados/componentes/agendamento/jornada-gunzel.spec.ts",
+        "tests/steps/e2e/frontend/sites-gerados/componentes/anuncio-de-entrada/anuncio-de-entrada.spec.ts",
+        "tests/steps/e2e/frontend/sites-gerados/componentes/assistente-do-site/assistente-do-acai.spec.ts",
+        "tests/steps/e2e/frontend/sites-gerados/componentes/assistente-do-site/assistente-funcional.spec.ts",
+        "tests/steps/e2e/frontend/sites-gerados/componentes/cardapio-e-pedido/cardapio-pedido-whatsapp.spec.ts",
+        "tests/steps/e2e/frontend/sites-gerados/componentes/incorporar/prototipo-incorporado.spec.ts",
+        "tests/steps/e2e/frontend/sites-gerados/renderizador/galeria-quebra-cabeca.spec.ts",
+        "tests/steps/e2e/frontend/sites-gerados/renderizador/geometria-do-portfolio-publicado.spec.ts",
+        "tests/steps/e2e/frontend/sites-gerados/renderizador/portfolio.spec.ts",
+        "tests/steps/e2e/frontend/sites-gerados/renderizador/qualidade-site-publicado.spec.ts",
+        "tests/steps/integracao/compartilhado/api/platform.test.mjs",
+        "tests/steps/integracao/sites-gerados/monitoramento/desempenho-site.test.mjs",
+        "tests/steps/unitario/backend/plataforma/assinaturas/periodo-gratuito.test.mjs",
+        "tests/steps/unitario/backend/plataforma/assinaturas/pix-semiautomatico.test.mjs",
+        "tests/steps/unitario/backend/sites-gerados/publicacao/enderecos.test.mjs",
+        "tests/steps/unitario/frontend/plataforma/autenticacao/editor-auth.test.mjs"
+      ],
+      "documentos": [
+        "docs/API_ENDPOINTS.md",
+        "docs/gerados/openapi.yaml",
+        "docs/INFRAESTRUTURA.md"
       ]
     }
   ]
