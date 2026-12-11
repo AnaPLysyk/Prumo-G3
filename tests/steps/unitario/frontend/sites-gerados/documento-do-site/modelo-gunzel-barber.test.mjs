@@ -26,13 +26,13 @@ test('a agenda do Gunzel é demonstrativa, tem os mesmos serviços e profissiona
   assert.deepEqual(agenda.profissionais.map((profissional) => profissional.nome), ['Gustavo', 'Jonathan', 'Yuri'])
   const instagram = todos.filter((item) => /instagram\.com/.test(item.link))
   assert.equal(instagram.length, 1)
-  assert.equal(instagram[0].titulo, 'Seguir')
+  assert.equal(instagram[0].titulo, 'Seguir no Instagram')
 })
 
 test('a identidade é preto, branco e dourado e cada seção tem âncora própria', () => {
   const site = criarSiteGunzelBarber()
-  assert.equal(site.aparencia.corDeFundo, '#0a0a0a')
-  assert.equal(site.aparencia.corDeDestaque, '#c9a46a')
+  assert.equal(site.aparencia.corDeFundo, '#0b0a09')
+  assert.equal(site.aparencia.corDeDestaque, '#b8935a')
   const ids = site.paginas[0].secoes.map((secao) => secao.id)
   assert.equal(new Set(ids).size, ids.length)
   assert.ok(componentes(site).some((item) => item.link === '#gunzel-agenda' && ids.includes('gunzel-agenda')))

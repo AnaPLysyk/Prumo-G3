@@ -258,6 +258,7 @@ const FORMATOS: ReadonlyArray<{ valor: FormatoDeLista; rotulo: string }> = [
   { valor: 'carrossel', rotulo: 'Carrossel' },
   { valor: 'bento', rotulo: 'Bento assimétrico' },
   { valor: 'quebra-cabeca', rotulo: 'Quebra-cabeça animado' },
+  { valor: 'retrato', rotulo: 'Retrato grande' },
 ]
 
 // Coloca o novo elemento no fim dos filhos do recipiente (cartão, container, colunas, grade) e o seleciona.

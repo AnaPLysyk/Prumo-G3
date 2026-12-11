@@ -234,7 +234,6 @@ h1.site-componente--titulo { margin-block: 0; }
 }
 
 .site-componente--lista,
-.site-componente--tabela,
 .site-componente--catalogo,
 .site-componente--grade,
 .site-componente--colunas,
@@ -253,6 +252,8 @@ h1.site-componente--titulo { margin-block: 0; }
   background: var(--site-card, color-mix(in srgb, currentColor 4%, transparent));
   box-shadow: var(--site-shadow, none);
 }
+/* Tabela: sem cartão externo — cada linha já é um cartão (ref. protótipo Gunzel .sv2). */
+.site-componente--tabela { padding: 4px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 
 .site-componente--tabela,
 .site-componente--catalogo {
@@ -865,9 +866,18 @@ h1.site-componente--titulo { margin-block: 0; }
 }
 
 /* Tabelas e listas mais leves */
-.site-componente--tabela td { padding: 12px 14px; border: 0; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
-.site-componente--tabela tr:last-child td { border-bottom: 0; }
-.site-componente--tabela td:last-child { font-weight: 700; color: var(--site-accent, currentColor); text-align: right; white-space: nowrap; }
+.site-componente--tabela table { border-spacing: 0 8px; }
+.site-componente--tabela td { padding: 14px 18px; border: 0; border-bottom: 0; vertical-align: middle; }
+/* Cada linha vira um cartão individual (ref. .sv2 do protótipo Gunzel): borda, raio, hover. */
+.site-componente--tabela tr {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px;
+  border: 1px solid color-mix(in srgb, currentColor 10%, transparent); border-radius: 14px;
+  background: color-mix(in srgb, currentColor 2.5%, transparent);
+  transition: border-color .2s, background .2s;
+}
+.site-componente--tabela tr:hover { border-color: color-mix(in srgb, var(--site-accent, currentColor) 40%, transparent); background: color-mix(in srgb, var(--site-accent, currentColor) 5%, transparent); }
+.site-componente--tabela td:first-child { font-weight: 600; font-size: .95rem; }
+.site-componente--tabela td:last-child { font-weight: 700; color: var(--site-accent, currentColor); text-align: right; white-space: nowrap; font-size: 1.05rem; padding-right: 18px; }
 .site-componente--lista ul { list-style: none; padding: 0; display: grid; gap: 10px; }
 .site-componente--lista li { position: relative; padding-left: 28px; margin: 0; }
 .site-componente--lista li::before { content: '✓'; position: absolute; left: 0; color: var(--site-accent, currentColor); font-weight: 800; }
@@ -1100,16 +1110,16 @@ h1.site-componente--titulo { margin-block: 0; }
 }
 
 /* ---------- Cards ---------- */
-.site-renderer__secao[data-cards] :is(.site-componente--lista, .site-componente--tabela, .site-componente--catalogo, .site-componente--grade, .site-componente--cartao, .site-componente--produto, .site-componente--projeto, .site-componente--experiencia, .site-componente--preco, .site-componente--container, .site-componente--grafico, .site-componente--formulario, .site-catalogo article, .site-grade article) {
+.site-renderer__secao[data-cards] :is(.site-componente--lista, .site-componente--catalogo, .site-componente--grade, .site-componente--cartao, .site-componente--produto, .site-componente--projeto, .site-componente--experiencia, .site-componente--preco, .site-componente--container, .site-componente--grafico, .site-componente--formulario, .site-catalogo article, .site-grade article) {
   border: 1px solid transparent; box-shadow: none; background: var(--site-card, #fff); backdrop-filter: none;
 }
-.site-renderer__secao[data-cards='borda'] :is(.site-componente--lista, .site-componente--tabela, .site-componente--catalogo, .site-componente--grade, .site-componente--cartao, .site-componente--produto, .site-componente--projeto, .site-componente--experiencia, .site-componente--preco, .site-componente--container, .site-componente--grafico, .site-componente--formulario, .site-catalogo article, .site-grade article) { border-color: var(--site-border, #ddd); }
-.site-renderer__secao[data-cards='sombra'] :is(.site-componente--lista, .site-componente--tabela, .site-componente--catalogo, .site-componente--grade, .site-componente--cartao, .site-componente--produto, .site-componente--projeto, .site-componente--experiencia, .site-componente--preco, .site-componente--container, .site-componente--grafico, .site-componente--formulario, .site-catalogo article, .site-grade article) { box-shadow: 0 18px 38px -18px rgb(0 0 0 / 32%); }
-.site-renderer__secao[data-cards='vidro'] :is(.site-componente--lista, .site-componente--tabela, .site-componente--catalogo, .site-componente--grade, .site-componente--cartao, .site-componente--produto, .site-componente--projeto, .site-componente--experiencia, .site-componente--preco, .site-componente--container, .site-componente--grafico, .site-componente--formulario, .site-catalogo article, .site-grade article) {
+.site-renderer__secao[data-cards='borda'] :is(.site-componente--lista, .site-componente--catalogo, .site-componente--grade, .site-componente--cartao, .site-componente--produto, .site-componente--projeto, .site-componente--experiencia, .site-componente--preco, .site-componente--container, .site-componente--grafico, .site-componente--formulario, .site-catalogo article, .site-grade article) { border-color: var(--site-border, #ddd); }
+.site-renderer__secao[data-cards='sombra'] :is(.site-componente--lista, .site-componente--catalogo, .site-componente--grade, .site-componente--cartao, .site-componente--produto, .site-componente--projeto, .site-componente--experiencia, .site-componente--preco, .site-componente--container, .site-componente--grafico, .site-componente--formulario, .site-catalogo article, .site-grade article) { box-shadow: 0 18px 38px -18px rgb(0 0 0 / 32%); }
+.site-renderer__secao[data-cards='vidro'] :is(.site-componente--lista, .site-componente--catalogo, .site-componente--grade, .site-componente--cartao, .site-componente--produto, .site-componente--projeto, .site-componente--experiencia, .site-componente--preco, .site-componente--container, .site-componente--grafico, .site-componente--formulario, .site-catalogo article, .site-grade article) {
   background: color-mix(in srgb, var(--site-card, #fff) 42%, transparent); border-color: color-mix(in srgb, #fff 38%, transparent); backdrop-filter: blur(14px) saturate(140%);
 }
-.site-renderer__secao[data-cards='plano'] :is(.site-componente--lista, .site-componente--tabela, .site-componente--catalogo, .site-componente--grade, .site-componente--cartao, .site-componente--produto, .site-componente--projeto, .site-componente--experiencia, .site-componente--preco, .site-componente--container, .site-componente--grafico, .site-componente--formulario, .site-catalogo article, .site-grade article) { background: color-mix(in srgb, var(--site-accent, #555) 9%, var(--site-bg, #fff)); }
-.site-renderer__secao[data-cards='contornado'] :is(.site-componente--lista, .site-componente--tabela, .site-componente--catalogo, .site-componente--grade, .site-componente--cartao, .site-componente--produto, .site-componente--projeto, .site-componente--experiencia, .site-componente--preco, .site-componente--container, .site-componente--grafico, .site-componente--formulario, .site-catalogo article, .site-grade article) { background: transparent; border: 2px solid var(--site-accent, #555); }
+.site-renderer__secao[data-cards='plano'] :is(.site-componente--lista, .site-componente--catalogo, .site-componente--grade, .site-componente--cartao, .site-componente--produto, .site-componente--projeto, .site-componente--experiencia, .site-componente--preco, .site-componente--container, .site-componente--grafico, .site-componente--formulario, .site-catalogo article, .site-grade article) { background: color-mix(in srgb, var(--site-accent, #555) 9%, var(--site-bg, #fff)); }
+.site-renderer__secao[data-cards='contornado'] :is(.site-componente--lista, .site-componente--catalogo, .site-componente--grade, .site-componente--cartao, .site-componente--produto, .site-componente--projeto, .site-componente--experiencia, .site-componente--preco, .site-componente--container, .site-componente--grafico, .site-componente--formulario, .site-catalogo article, .site-grade article) { background: transparent; border: 2px solid var(--site-accent, #555); }
 
 /* ---------- Hero ---------- */
 .site-renderer .site-renderer__secao--hero:is([data-hero='dividido'], [data-hero='centralizado'], [data-hero='fundo-cheio'], [data-hero='cartao']) {
@@ -4392,6 +4402,19 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
 .site-equipe li:hover .site-equipe__trocar,.site-equipe__trocar:focus-visible{opacity:1}
 .site-equipe__agendar{margin-top:6px;padding:7px 14px;border:1px solid currentColor;border-radius:99px;background:transparent;color:inherit;font:600 .8rem/1.2 inherit;cursor:pointer;opacity:.85}
 .site-equipe__agendar:hover,.site-equipe__agendar:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
+
+/* Equipe em formato retrato: cartões grandes com foto, nome sobreposto e efeito grayscale→cor (ref. protótipo Gunzel). */
+.site-renderer .site-formato--retrato > .site-equipe{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:clamp(12px,2vw,24px)}
+.site-renderer .site-formato--retrato > .site-equipe>li{position:relative;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;padding:0;aspect-ratio:4/4.6;transition:transform .3s,border-color .3s}
+.site-renderer .site-formato--retrato > .site-equipe>li:hover{transform:translateY(-4px);border-color:var(--site-accent,currentColor)}
+.site-renderer .site-formato--retrato > .site-equipe .site-equipe__foto{position:absolute;inset:0;width:100%;height:100%}
+.site-renderer .site-formato--retrato > .site-equipe .site-equipe__foto img,.site-renderer .site-formato--retrato > .site-equipe .site-avatar{width:100%;height:100%;border-radius:0;object-fit:cover;object-position:50% 20%;font-size:4rem;filter:grayscale(1) contrast(1.12) brightness(.9);transition:filter .6s,transform 1.2s cubic-bezier(.2,.8,.2,1);transform:scale(1.08)}
+.site-renderer .site-formato--retrato > .site-equipe>li:hover .site-equipe__foto img{filter:grayscale(0) contrast(1.05);transform:scale(1.02)}
+.site-renderer .site-formato--retrato > .site-equipe>li::after{content:"";position:absolute;inset:auto 0 0 0;height:60%;background:linear-gradient(0deg,#0b0a09 5%,transparent 55%);pointer-events:none;z-index:1}
+.site-renderer .site-formato--retrato > .site-equipe>li>strong{position:absolute;bottom:22px;left:22px;right:22px;z-index:2;font:800 clamp(28px,4vw,48px)/.9 var(--site-heading-font,inherit);text-transform:uppercase;color:var(--site-heading,#efe6d6)}
+.site-renderer .site-formato--retrato > .site-equipe>li>span:first-of-type{position:absolute;bottom:6px;left:22px;z-index:2;font:600 10px/1 monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--site-accent,#b8935a);opacity:1}
+.site-renderer .site-formato--retrato > .site-equipe .site-equipe__agendar,.site-renderer .site-formato--retrato > .site-equipe>li>a{position:absolute;z-index:2;bottom:22px;right:22px}
+.site-renderer .site-formato--retrato > .site-equipe .site-equipe__trocar{bottom:auto;top:12px}
 
 /* Galeria em formato quebra-cabeça: mosaico de quadrados colados; no site publicado as fotos trocam de lugar.
    A coluna mínima usa cqw (largura real do renderizador), não vw: na edição a prévia é mais estreita que

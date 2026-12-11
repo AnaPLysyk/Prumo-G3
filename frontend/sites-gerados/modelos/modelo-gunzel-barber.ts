@@ -8,7 +8,7 @@ import { criarComponente, criarSite, idNovo, type AparenciaDoSite, type Componen
 const WHATSAPP = '5551992044739'
 const ENDERECO = 'Rua Lopez Trovão, 302 · Bairro Industrial · Novo Hamburgo/RS · CEP 93320-500'
 const INSTAGRAM = 'https://www.instagram.com/gunzelbarber/'
-const OURO = '#c9a46a'
+const OURO = '#b8935a'
 
 type Tipo = 'cortes' | 'combos' | 'acabamento' | 'coloracao'
 // [id, nome, preço em reais (null = consultar), duração em minutos, "a partir de" ou valor fixo]
@@ -51,11 +51,11 @@ function componente(tipo: ComponenteDoSite['tipo'], campos: Partial<ComponenteDo
 // Cada seção fixa o preto, o branco e o dourado: o fundo da página não depende de variações do estilo inicial.
 const ESTILO_DA_SECAO = {
   tipoDeFundo: 'solido',
-  corDeFundo: '#0a0a0a',
-  corDoTexto: '#ececec',
-  corDosTitulos: '#ffffff',
-  corDoCard: '#141414',
-  corDaBorda: '#3a3226',
+  corDeFundo: '#0b0a09',
+  corDoTexto: '#efe6d6',
+  corDosTitulos: '#efe6d6',
+  corDoCard: '#141210',
+  corDaBorda: '#2a2621',
 } as const
 
 function secao(titulo: string, ancora: string, componentes: ComponenteDoSite[]): SecaoDoSite {
@@ -166,11 +166,11 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
   const aparencia: AparenciaDoSite = {
     ...base.aparencia,
     tipoDeFundo: 'solido',
-    corDeFundo: '#0a0a0a',
-    corDoCard: '#141414',
-    corDaBorda: '#3a3226',
-    corDoTexto: '#ececec',
-    corDosTitulos: '#ffffff',
+    corDeFundo: '#0b0a09',
+    corDoCard: '#141210',
+    corDaBorda: '#2a2621',
+    corDoTexto: '#efe6d6',
+    corDosTitulos: '#efe6d6',
     corDeDestaque: OURO,
     corDoBotao: OURO,
     corDoLink: OURO,
@@ -179,7 +179,7 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
     raioDaBorda: 4,
     // Preto de ponta a ponta: o destaque dourado só aparece em botões, links e detalhes.
     inicioDoDegrade: '#1a1710',
-    fimDoDegrade: '#0a0a0a',
+    fimDoDegrade: '#0b0a09',
     corSobreposta: '#000000',
     opacidadeSobreposta: 0,
     varianteDoHero: 'fundo-cheio',
@@ -240,7 +240,7 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
         })),
     ]),
     secao('Profissionais', 'gunzel-equipe', [
-      componente('equipe', { titulo: 'Conheça a equipe', itens: itensDaEquipe(midias) }),
+      componente('equipe', { titulo: 'Conheça a equipe', formato: 'retrato', itens: itensDaEquipe(midias) }),
     ]),
     ...secoesDeMidiaDaGunzel(midias),
     secao('Agendamento', 'gunzel-agenda', [
