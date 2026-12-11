@@ -212,28 +212,13 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
         titulo: 'Experiência que vai além do horário marcado.',
         estilo: { 
           tamanhoDoTexto: 180, 
-          alinhamento: 'esquerda',
-        }
-      }),
-      componente('texto', { 
-        texto: 'Barbearia artesanal no coração de Novo Hamburgo.',
-      }),
-      componente('botao', { 
-        titulo: 'ATENDER AGORA', 
-        link: '#gunzel-agenda',
-      }),
-      componente('botao', { 
-        titulo: 'AGENDAR HORÁRIO', 
-        link: '#gunzel-agenda',
-        estilo: {
-          corDeFundo: '#ffffff',
-          corDoTexto: '#0a0a0a',
+          alinhamento: 'centro',
         }
       }),
     ]),
-    secao('Serviços e valores', 'gunzel-servicos', [
+    secao('Serviços', 'gunzel-servicos', [
       componente('titulo', { 
-        titulo: 'SERVIÇOS E VALORES',
+        titulo: 'Serviços',
         estilo: { tamanhoDoTexto: 140, alinhamento: 'centro' }
       }),
       ...CATEGORIAS.map(([chave, nome]) =>
@@ -243,8 +228,12 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
           estilo: { estiloDosCards: 'borda' }
         })),
     ]),
-    secao('Profissionais', 'gunzel-equipe', [
-      componente('equipe', { titulo: 'Conheça a equipe', formato: 'retrato', itens: itensDaEquipe(midias) }),
+    secao('Equipe', 'gunzel-equipe', [
+      componente('titulo', {
+        titulo: 'A equipe.',
+        estilo: { tamanhoDoTexto: 140 },
+      }),
+      componente('equipe', { formato: 'retrato', itens: itensDaEquipe(midias) }),
     ]),
     secao('Avaliações', 'gunzel-avaliacoes', [
       componente('titulo', {
@@ -302,9 +291,9 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
         link: '#gunzel-agenda',
       }),
     ]),
-    secao('Localização e contato', 'gunzel-local', [
+    secao('Local', 'gunzel-local', [
       componente('titulo', { 
-        titulo: 'LOCALIZAÇÃO E CONTATO',
+        titulo: 'Venha nos visitar.',
         estilo: { tamanhoDoTexto: 140, alinhamento: 'centro' }
       }),
       componente('mapa', { 
@@ -342,9 +331,9 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
     logo: '',
     whatsapp: WHATSAPP,
     rodape: {
-      esquerda: 'Gunzel Barber · Novo Hamburgo/RS',
-      direita: '© 2018–2026',
-      lema: 'Experiência que vai além do horário marcado.',
+      esquerda: '© 2026 Gunzel Barber',
+      direita: 'Site e agenda por Prumo',
+      aviso: 'Política de privacidade · Termos de uso · Avisos por WhatsApp',
     },
   }
 }

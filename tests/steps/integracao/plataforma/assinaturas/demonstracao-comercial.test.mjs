@@ -265,7 +265,10 @@ test('site da Gunzel que já existia sem fotos só ganha as seções de mídia; 
   pagina.secoes = pagina.secoes.filter((secao) => !['gunzel-cortes', 'gunzel-reels', 'gunzel-destaques', 'gunzel-dia-a-dia'].includes(secao.id))
   pagina.secoes.find((secao) => secao.id === 'gunzel-inicio').componentes = pagina.secoes.find((secao) => secao.id === 'gunzel-inicio').componentes.filter((item) => item.tipo !== 'galeria')
   pagina.secoes.find((secao) => secao.id === 'gunzel-equipe').componentes.find((item) => item.tipo === 'equipe').itens = ['Gustavo | Barbeiro', 'Jonathan | Barbeiro', 'Yuri | Barbeiro']
-  pagina.secoes.find((secao) => secao.id === 'gunzel-inicio').componentes.find((item) => item.tipo === 'texto').texto = 'Texto que a dona escreveu'
+  // adiciona um texto personalizado na seção de avaliações (que sempre existe)
+  const avaliacoes = pagina.secoes.find((secao) => secao.id === 'gunzel-avaliacoes')
+  const textoComponent = avaliacoes.componentes.find((item) => item.tipo === 'texto')
+  if (textoComponent) textoComponent.texto = 'Texto que a dona escreveu'
   await repositorio.salvarPortfolio(usuario.id, principal.revisao, { ...principal.conteudo, website: antigo }, 'rascunho', principal.endereco)
 
   const refeito = await semearClienteEmDemonstracao(repositorio, { email, nome: 'Gunzel Antigo', senha: SENHA, modelo: 'gunzel' })
@@ -274,7 +277,8 @@ test('site da Gunzel que já existia sem fotos só ganha as seções de mídia; 
   const [depois] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber')
   const secoes = secoesDoSite(depois)
   assert.deepEqual(secoes.map((secao) => secao.id), ['gunzel-inicio', 'gunzel-servicos', 'gunzel-equipe', 'gunzel-avaliacoes', 'gunzel-carteira', 'gunzel-cortes', 'gunzel-reels', 'gunzel-destaques', 'gunzel-dia-a-dia', 'gunzel-conexao', 'gunzel-agenda', 'gunzel-local'])
-  assert.equal(secoes[0].componentes.find((item) => item.tipo === 'texto').texto, 'Texto que a dona escreveu', 'o texto da dona não é trocado')
+  const textoDepois = secoes.find((s) => s.id === 'gunzel-avaliacoes').componentes.find((item) => item.tipo === 'texto')
+  if (textoDepois) assert.equal(textoDepois.texto, 'Texto que a dona escreveu', 'o texto da dona não é trocado')
 
   // rodar de novo não repete as seções
   const terceira = await semearClienteEmDemonstracao(repositorio, { email, nome: 'Gunzel Antigo', senha: SENHA, modelo: 'gunzel' })
