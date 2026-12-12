@@ -15,7 +15,7 @@ export interface PedidoEncaixe { servicoId:string; profissionalId?:string; nome:
 export interface PedidoReserva {
  servicoId:string; profissionalId:string; inicio:number; nome:string; telefone:string; aceitaWhatsApp:boolean
 }
-type Ator = {papel:'cliente';token:string} | {papel:'profissional';profissionalId:string} | {papel:'gestor'}
+type Ator = {papel:'cliente';token:string} | {papel:'profissional';profissionalId:string;usuarioId?:string} | {papel:'gestor';usuarioId?:string}
 type AcaoComum = Comando extends infer C ? C extends Comando ? Omit<C,'papel'> : never : never
 type Acao = AcaoComum | {tipo:'oferecer_encaixe';inicio?:number} | {tipo:'aceitar_encaixe'|'recusar_encaixe'} | {tipo:'confirmar_presenca'|'recusar_presenca'} | {tipo:'contrapropor_encaixe'|'lembrar_retorno';inicio:number}
 const horaMin = (h:string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(h)?Number(h.slice(0,2))*60+Number(h.slice(3)):NaN
@@ -142,7 +142,7 @@ export class ServicoAgenda {
     r.encaixe.chamada.sequencia={ordem,indice:0,ate:Math.min(limite,agora+d.respostaMin*60000),respostaMin:d.respostaMin,antecedenciaMin:d.antecedenciaMin}
    }
    const {token,acesso}=emitirAcesso(siteId,id,agora,limite+86400000)
-   a.reservas.push({reserva:r,acesso,nome,telefone,servicoId:p.servicoId});eventoEncaixe(a,r,'encaixe_solicitado','cliente',agora)
+   a.reservas.push({reserva:r,acesso,nome,telefone,servicoId:p.servicoId,valorAgendadoCentavos:c.servicos.find(x=>x.id===p.servicoId)?.precoCentavos,servicoNome:c.servicos.find(x=>x.id===p.servicoId)?.nome});eventoEncaixe(a,r,'encaixe_solicitado','cliente',agora)
    return {reserva:r,token}
   })
  }
@@ -155,7 +155,7 @@ export class ServicoAgenda {
    const id=randomUUID(),r:Reserva={id,siteId,profissionalId:p.profissionalId,clienteId:randomUUID(),inicio:p.inicio,fim,estado:'solicitado',revisao:1,lembretes:c.lembretes,clienteAceitaWhatsApp:p.aceitaWhatsApp,profissionalAceitaWhatsApp:c.profissionais.find(x=>x.id===p.profissionalId)!.aceitaWhatsApp}
    const resultado=criarReserva(r,a.reservas.map(x=>x.reserva),agora)
    const {token,acesso}=emitirAcesso(siteId,id,agora,Math.min(fim+86400000,agora+30*86400000))
-   a.reservas.push({reserva:r,acesso,nome,telefone,servicoId:p.servicoId})
+   a.reservas.push({reserva:r,acesso,nome,telefone,servicoId:p.servicoId,valorAgendadoCentavos:c.servicos.find(x=>x.id===p.servicoId)?.precoCentavos,servicoNome:c.servicos.find(x=>x.id===p.servicoId)?.nome})
    a.eventos.push({reservaId:id,revisao:r.revisao,evento:'agendado',papel:'cliente',em:agora})
    incluirAvisos(a,resultado.avisos)
    return {reserva:r,token}
@@ -163,7 +163,7 @@ export class ServicoAgenda {
  }
  async consultar(siteId:string,id:string,ator:Ator,c?:ConfigAgendaReal){
   const agora=this.agora()
-  return this.repo.alterar(siteId,a=>{const reg=buscar(a,id);autorizar(reg,ator,agora);if(c)atualizarEncaixes(a,c,agora);else expirarEncaixes(a,agora);return {reserva:reg.reserva,eventos:a.eventos.filter(e=>e.reservaId===id)}})
+  return this.repo.alterar(siteId,a=>{const reg=buscar(a,id);autorizar(reg,ator,agora);if(c)atualizarEncaixes(a,c,agora);else expirarEncaixes(a,agora);return {reserva:reg.reserva,eventos:a.eventos.filter(e=>e.reservaId===id).map(({usuarioId,...e})=>e)}})
  }
  async agir(siteId:string,id:string,ator:Ator,acao:Acao,revisao:number,c:ConfigAgendaReal){
   const agora=this.agora()
@@ -187,11 +187,11 @@ export class ServicoAgenda {
      oferecerEncaixe(a,reg,vaga,agora,'profissional')
      a.eventos[a.eventos.length-1].profissionalId=ator.profissionalId
     }else if(acao.tipo==='recusar_encaixe'){
-     if(r.encaixe!.chamada!.sequencia){avancarChamada(a,r,agora,'profissional');return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id)}}
+     if(r.encaixe!.chamada!.sequencia){avancarChamada(a,r,agora,'profissional');return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id).map(({usuarioId,...e})=>e)}}
      r.encaixe!.chamada!.recusas.push(ator.profissionalId);r.revisao++
      a.eventos.push({reservaId:id,revisao:r.revisao,evento:'encaixe_dispensa_profissional',papel:'profissional',profissionalId:ator.profissionalId,em:agora})
     }else throw new Error('TRANSICAO_INVALIDA')
-    return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id)}
+    return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id).map(({usuarioId,...e})=>e)}
    }
    autorizar(reg,ator,agora);atualizarEncaixes(a,c,agora)
    if(acao.tipo==='lembrar_retorno'){
@@ -202,16 +202,16 @@ export class ServicoAgenda {
     for(const av of a.avisos)if(av.reservaId===id&&av.evento==='lembrete_retorno'&&av.situacao==='pendente')av.situacao='cancelado'
     a.eventos.push({reservaId:id,revisao:r.revisao,evento:'lembrete_retorno',papel:ator.papel,em:agora})
     incluirAvisos(a,avisos(r,'lembrete_retorno',acao.inicio,undefined,'cliente'))
-    return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id)}
+    return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id).map(({usuarioId,...e})=>e)}
    }
    if(acao.tipo==='confirmar_presenca'||acao.tipo==='recusar_presenca'){
     if(r.revisao!==revisao)throw new Error('REVISAO_CONFLITANTE')
     if(ator.papel!=='cliente'||r.estado!=='confirmado'||diaSP(agora)!==diaSP(r.inicio)||agora>=r.inicio)throw new Error('TRANSICAO_INVALIDA')
-    if(r.presenca?.situacao==='confirmada'&&acao.tipo==='confirmar_presenca')return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id)}
+    if(r.presenca?.situacao==='confirmada'&&acao.tipo==='confirmar_presenca')return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id).map(({usuarioId,...e})=>e)}
     r.presenca={situacao:acao.tipo==='confirmar_presenca'?'confirmada':'recusada',em:agora};r.revisao++
     if(acao.tipo==='recusar_presenca'){r.estado='cancelado';for(const av of a.avisos)if(av.reservaId===id&&av.situacao==='pendente')av.situacao='cancelado';oferecerCancelamento(a,c,r,agora)}
     eventoEncaixe(a,r,acao.tipo==='confirmar_presenca'?'presenca_confirmada':'presenca_recusada','cliente',agora)
-    return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id)}
+    return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id).map(({usuarioId,...e})=>e)}
    }
    if(acao.tipo==='contrapropor_encaixe'){
     if(r.revisao!==revisao)throw new Error('REVISAO_CONFLITANTE')
@@ -226,7 +226,7 @@ export class ServicoAgenda {
     for(const av of a.avisos)if(av.reservaId===id&&av.evento==='encaixe_ofertado'&&av.situacao==='pendente')av.situacao='cancelado'
     eventoEncaixe(a,r,'encaixe_contraproposto','cliente',agora)
     oferecerCancelamento(a,c,anterior,agora)
-    return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id)}
+    return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id).map(({usuarioId,...e})=>e)}
    }
    if(acao.tipo==='oferecer_encaixe'||acao.tipo==='aceitar_encaixe'||acao.tipo==='recusar_encaixe'){
     if(r.revisao!==revisao)throw new Error('REVISAO_CONFLITANTE')
@@ -240,10 +240,10 @@ export class ServicoAgenda {
      r.estado='confirmado';delete r.encaixe.contraproposta;r.revisao++;eventoEncaixe(a,r,'confirmado',ator.papel,agora);incluirAvisos(a,lembretes(r,agora))
     }else{
      if(!['aguardando_encaixe','encaixe_ofertado'].includes(r.estado)||ator.papel==='cliente'&&r.estado!=='encaixe_ofertado')throw new Error('TRANSICAO_INVALIDA')
-     if(r.encaixe.chamada?.sequencia){avancarChamada(a,r,agora,ator.papel);return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id)}}
+     if(r.encaixe.chamada?.sequencia){avancarChamada(a,r,agora,ator.papel);return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id).map(({usuarioId,...e})=>e)}}
      const ofertada=r.estado==='encaixe_ofertado';r.estado='recusado';r.revisao++;eventoEncaixe(a,r,'encaixe_recusado',ator.papel,agora);if(ofertada)oferecerCancelamento(a,c,r,agora)
     }
-    return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id)}
+    return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id).map(({usuarioId,...e})=>e)}
    }
    const cmd={...acao,papel:ator.papel} as Comando
    if(cmd.tipo==='reagendar')cmd.fim=fimValido(c,reg.servicoId,reg.reserva.profissionalId,cmd.inicio,agora)
@@ -257,8 +257,8 @@ export class ServicoAgenda {
    if(['reagendar','cancelar','iniciar','concluir'].includes(cmd.tipo))for(const av of a.avisos)if(av.reservaId===id&&av.situacao==='pendente'&&(av.evento==='lembrete'||(cmd.tipo==='reagendar'&&['agendado','confirmado','reagendado'].includes(av.evento))))av.situacao='cancelado'
    // Mensagens e atrasos não reiniciam o relógio nem duplicam lembretes.
    incluirAvisos(a,x.avisos.filter(v=>v.evento!=='lembrete'||cmd.tipo==='confirmar'))
-   a.eventos.push({reservaId:id,revisao:x.reserva.revisao,evento:evento as Evento,papel:ator.papel,em:agora,...(cmd.tipo==='mensagem'?{texto:cmd.texto.trim()}:cmd.tipo==='atraso'?{minutos:cmd.minutos}:{})})
-   return {reserva:reg.reserva,eventos:a.eventos.filter(e=>e.reservaId===id)}
+   a.eventos.push({reservaId:id,revisao:x.reserva.revisao,evento:evento as Evento,papel:ator.papel,em:agora,...(ator.papel!=='cliente'&&ator.usuarioId?{usuarioId:ator.usuarioId}:{}),...(cmd.tipo==='mensagem'?{texto:cmd.texto.trim()}:cmd.tipo==='atraso'?{minutos:cmd.minutos}:{})})
+   return {reserva:reg.reserva,eventos:a.eventos.filter(e=>e.reservaId===id).map(({usuarioId,...e})=>e)}
   })
  }
  async horarios(siteId:string,c:ConfigAgendaReal,servicoId:string,profissionalId:string,inicios:number[]){

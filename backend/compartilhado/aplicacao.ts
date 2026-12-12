@@ -420,6 +420,13 @@ export const buildApp = async (options: {
       return configurarAgenda(p)
      }catch{return undefined}
     },
+    inicioHistorico:async usuarioId=>{
+     const pagos=(await repositorioPlataforma.listarPagamentos(usuarioId)).filter(p=>p.pagoEm&&(p.status==='pago'||p.status==='estornado')).map(p=>Date.parse(p.pagoEm!)).filter(Number.isFinite)
+     if(pagos.length)return {em:Math.min(...pagos),origem:'compra'}
+     const u=await repositorioPlataforma.buscarUsuarioPorId(usuarioId)
+     const em=Date.parse(u?.criadoEm??'')
+     return Number.isFinite(em)?{em,origem:'cadastro'}:undefined
+    },
     servico:new ServicoAgenda(agendaRepo,options.agendaRelogioPiloto),
     gestao:new GestaoAgenda(agendaRepo,options.agendaRelogioPiloto),
     recebimentos:new RecebimentosAgenda(agendaRepo,options.agendaRelogioPiloto),

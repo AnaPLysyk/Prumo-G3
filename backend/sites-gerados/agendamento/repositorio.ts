@@ -8,11 +8,14 @@ export interface RegistroReserva {
  nome: string
  telefone: string
  servicoId: string
+ valorAgendadoCentavos?:number
+ servicoNome?:string
+ arquivamento?:{em:number;usuarioId:string;motivo:string}
  momentoPagamento?:'agora'|'atendimento'
  comprovantePix?:import('../../../frontend/sites-gerados/componentes/agendamento/agendamento.js').ComprovantePrivado
 }
 export interface RegistroEvento {
- reservaId:string; revisao:number; evento:Evento; papel:Papel; em:number; profissionalId?:string; texto?:string; minutos?:number
+ reservaId:string; revisao:number; evento:Evento; papel:Papel; em:number; profissionalId?:string; usuarioId?:string; texto?:string; minutos?:number
 }
 export interface AvisoPersistido extends Aviso {
  situacao:'pendente'|'enviando'|'bloqueado'|'aceito'|'falha'|'incerto'|'cancelado'

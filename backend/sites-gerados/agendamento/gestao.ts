@@ -15,10 +15,27 @@ export class GestaoAgenda{
  async listar(siteId:string,c?:ConfigAgendaReal){
   const a=await this.repo.alterar(siteId,a=>{if(c)atualizarEncaixes(a,c,this.agora());else expirarEncaixes(a,this.agora());return a})
   return {
-   reservas:a.reservas.map(({reserva,nome,servicoId})=>({reserva,nome,servicoId})).sort((x,y)=>x.reserva.inicio-y.reserva.inicio),
+   reservas:a.reservas.map(({reserva,nome,servicoId,servicoNome,valorAgendadoCentavos,arquivamento,comprovantePix})=>({reserva,nome,servicoId,servicoNome,valorAgendadoCentavos,arquivado:!!arquivamento,comprovanteEnviado:!!comprovantePix,pago:!!a.recebimentos?.some(r=>r.reservaId===reserva.id&&r.canceladoEm===undefined)})).sort((x,y)=>x.reserva.inicio-y.reserva.inicio),
    avisos:a.avisos.map(({chave,reservaId,evento,destinatario,enviarEm,situacao,motivo,entrega})=>({chave,reservaId,evento,destinatario,enviarEm,situacao,motivo,entrega})),
    config:a.configPrivada??configPrivadaVazia()
   }
+ }
+ async detalhes(siteId:string,id:string){
+  const a=await this.repo.ler(siteId),reg=a.reservas.find(x=>x.reserva.id===id)
+  if(!reg)throw new Error('NAO_ENCONTRADO')
+  return {reserva:reg.reserva,nome:reg.nome,servicoId:reg.servicoId,servicoNome:reg.servicoNome,valorAgendadoCentavos:reg.valorAgendadoCentavos??null,momentoPagamento:reg.momentoPagamento,comprovante:reg.comprovantePix??null,arquivamento:reg.arquivamento??null,recebimentos:(a.recebimentos??[]).filter(r=>r.reservaId===id),eventos:a.eventos.filter(e=>e.reservaId===id)}
+ }
+ async arquivar(siteId:string,id:string,usuarioId:string,motivo:string,revisao:number){
+  if(!usuarioId||!motivo.trim()||motivo.trim().length>300)throw new Error('DADOS_INVALIDOS')
+  await this.repo.alterar(siteId,a=>{
+   const reg=a.reservas.find(x=>x.reserva.id===id)
+   if(!reg)throw new Error('NAO_ENCONTRADO')
+   if(reg.arquivamento||reg.reserva.revisao!==revisao)throw new Error('REVISAO_CONFLITANTE')
+   if(!['concluido','cancelado','recusado','expirado'].includes(reg.reserva.estado))throw new Error('TRANSICAO_INVALIDA')
+   reg.arquivamento={em:this.agora(),usuarioId,motivo:motivo.trim()}
+   reg.reserva.revisao++
+  })
+  return this.detalhes(siteId,id)
  }
  async listarProfissional(siteId:string,profissionalId:string,c?:ConfigAgendaReal){
   const a=await this.repo.alterar(siteId,a=>{if(c)atualizarEncaixes(a,c,this.agora());else expirarEncaixes(a,this.agora());return a})
