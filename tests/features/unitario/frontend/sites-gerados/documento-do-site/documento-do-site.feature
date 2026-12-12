@@ -120,9 +120,9 @@ Funcionalidade: Documento do site (o modelo de dados de qualquer site criado no 
   @unitario @frontend @CT-DOC-012
   Cenário: O site do Gunzel Barber nasce com os dados reais e a identidade da marca
     # prova: tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs :: o site do Gunzel nasce com os 23 serviços reais, a equipe e o endereço, sem texto de exemplo
-    # prova: tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs :: a agenda do Gunzel é demonstrativa, tem os mesmos serviços e profissionais e só um link de Instagram: Seguir
+    # prova: tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs :: a agenda do Gunzel é demonstrativa, tem os mesmos serviços e profissionais e os dois links distintos do Instagram
     # prova: tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs :: a identidade é preto, branco e dourado e cada seção tem âncora própria
-    # por quê: o primeiro cliente comercial precisa abrir o site com os 23 serviços, a equipe e o endereço reais, agenda demonstrativa e só "Seguir" para o Instagram, em preto, branco e dourado, sem texto de modelo.
+    # por quê: o primeiro cliente comercial precisa abrir o site com os 23 serviços, a equipe e o endereço reais, agenda demonstrativa e dois links identificados para o Instagram, em preto, branco e dourado, sem texto de modelo.
     # origem: pedido do primeiro cliente comercial (Gunzel Barber): protótipo v36 levado para o editor
     Dado o modelo do Gunzel Barber
     Então tem 23 serviços, 3 profissionais, endereço e agenda demonstrativa, sem texto de exemplo
