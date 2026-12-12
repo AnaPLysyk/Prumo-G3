@@ -623,6 +623,39 @@ test('site do Gunzel Barber ocupa a tela e cada componente pode ser selecionado 
 
 // A prévia da publicação usa o mesmo renderizador com modoEdicao=false: a composição do quebra-cabeça
 // (tamanho de cada quadro, preenchimento da seção, corte das fotos) tem que ser a mesma da edição.
+test('todos os elementos publicados do modelo Gunzel abrem Conteúdo e Aparência com um clique', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const grupos = ['feed', 'cortes', 'reels', 'destaques'] as const
+  const midias = grupos.flatMap((grupo) => [
+    { grupo, id: `${grupo}-1`, nome: `${grupo} 1`, descricao: 'Mídia da Gunzel', categoria: grupo === 'reels' ? 'video' as const : 'foto' as const },
+    { grupo, id: `${grupo}-2`, nome: `${grupo} 2`, descricao: 'Mídia da Gunzel', categoria: 'foto' as const },
+  ]).concat([
+    { grupo: 'equipe', id: 'equipe-gustavo', nome: 'Gustavo', descricao: 'Gustavo', categoria: 'foto' as const },
+    { grupo: 'equipe', id: 'equipe-jonathan', nome: 'Jonathan', descricao: 'Jonathan', categoria: 'foto' as const },
+    { grupo: 'equipe', id: 'equipe-yuri', nome: 'Yuri', descricao: 'Yuri', categoria: 'foto' as const },
+  ])
+  const site = criarSiteGunzelBarber(midias)
+  const componentes = site.paginas.flatMap((pagina) => pagina.secoes.flatMap((secao) =>
+    secao.componentes.map((componente) => ({ secaoId: secao.id, componente })),
+  ))
+
+  await abrirEditor(page, { ...site, nome: 'Site de teste' } as unknown as ReturnType<typeof criarSiteEmBranco>)
+  const previa = page.locator('.site-renderer')
+  const conteudoSelecionado = page.getByRole('region', { name: 'Conteúdo do elemento selecionado' })
+  const inspetorVisual = page.getByRole('region', { name: 'Inspetor visual' })
+
+  for (const { secaoId, componente } of componentes) {
+    const elemento = previa.locator(`[data-sid="${secaoId}"][data-cid="${componente.id}"]`)
+    await elemento.scrollIntoViewIfNeeded()
+    await elemento.click({ position: { x: 8, y: 8 } })
+    await expect(conteudoSelecionado, `${componente.tipo} (${componente.id}) não abriu em Conteúdo`).toHaveAttribute('data-conteudo-cid', componente.id)
+    await conteudoSelecionado.getByRole('button', { name: 'Ajustar aparência' }).click()
+    await expect(inspetorVisual, `${componente.tipo} (${componente.id}) não abriu em Aparência`).toHaveAttribute('data-inspetor-cid', componente.id)
+  }
+
+  expect(componentes.length).toBeGreaterThan(30)
+})
+
 test('paridade: a prévia da publicação repete a composição do quebra-cabeça que a edição mostra', async ({ page }) => {
   const errosDeJs: string[] = []
   page.on('pageerror', (erro) => errosDeJs.push(erro.message))

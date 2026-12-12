@@ -277,19 +277,24 @@ export function renderizarComponente({
             </div>
             <div className="site-tabela-abas__painel" role="tabpanel">
               {componente.abas.map((aba, indice) => {
-                const linhasDaAba = aba.itens.map((texto, idx) => ({ texto, indice: idx }))
+                const linhasDaAba = aba.itens.map((texto, indice) => ({ texto, indice }))
+                // No site publicado, todas as abas ficam visíveis (SEO + acessibilidade). No editor, só a aba ativa.
+                const visivel = modoEdicao ? indice === abaAtiva : true
                 return (
-                  <table key={indice} style={{ display: indice === abaAtiva ? undefined : 'none' }}>
-                    <tbody>{linhasDaAba.length === 0
-                      ? indice === abaAtiva && modoEdicao ? <tr><td>Use "Abas e conteúdo" no painel para adicionar itens</td></tr> : null
-                      : linhasDaAba.map((linha) => (
-                        <tr key={linha.indice} data-item-edicao={modoEdicao ? linha.indice : undefined}>
-                          {linha.texto.split('|').map((celula, coluna) => (
-                            <td key={coluna}><Editavel valor={celula.trim()} aoConfirmar={indice === abaAtiva ? editarCelulaDaAba(linha.indice, coluna) : undefined} placeholder="—" semBarra /></td>
-                          ))}
-                        </tr>
-                      ))}</tbody>
-                  </table>
+                  <div key={indice} style={{ display: visivel ? undefined : 'none' }}>
+                    {!modoEdicao && <h4 style={{ margin: '1em 0 0.5em' }}>{aba.titulo}</h4>}
+                    <table>
+                      <tbody>{linhasDaAba.length === 0
+                        ? visivel && modoEdicao ? <tr><td>Use "Abas e conteúdo" no painel para adicionar itens</td></tr> : null
+                        : linhasDaAba.map((linha) => (
+                          <tr key={linha.indice} data-item-edicao={modoEdicao ? linha.indice : undefined}>
+                            {linha.texto.split('|').map((celula, coluna) => (
+                              <td key={coluna}><Editavel valor={celula.trim()} aoConfirmar={indice === abaAtiva ? editarCelulaDaAba(linha.indice, coluna) : undefined} placeholder="—" semBarra /></td>
+                            ))}
+                          </tr>
+                        ))}</tbody>
+                    </table>
+                  </div>
                 )
               })}
             </div>

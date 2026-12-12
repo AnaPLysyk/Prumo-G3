@@ -98,7 +98,7 @@ export default function InspetorVisual({edicao,aoAparencia,aoConteudo,aoDisposit
   if(c) edicao.atualizarComponente(c.id,atual=>({...atual,...(v.formato?{formato:v.formato}:{}),...(v.estilo?{estilo:{...atual.estilo,...v.estilo}}:{})}))
   else if(s) edicao.atualizarSecao(s.id,atual=>({...atual,estilo:{...atual.estilo,apresentacao:'comum',...v.estilo}}))
  }
- return <section className="inspetor-visual" aria-label="Inspetor visual">
+ return <section className="inspetor-visual" aria-label="Inspetor visual" data-inspetor-cid={c?.id} data-inspetor-sid={s.id}>
   <div className="inspetor-caminho"><button type="button" onClick={()=>edicao.selecionar('','')}>Site</button><span>›</span><button type="button" onClick={()=>edicao.selecionar(s.id,'')}>{s.titulo||'Seção'}</button>{c&&<><span>›</span><strong>{nome}</strong></>}</div>
   <div className="inspetor-identidade"><span className="inspetor-tipo">{nome}</span><strong>{c?(c.titulo||nome):(s.titulo||nome)}</strong><small>Selecionado na página</small></div>
   {(aoAparencia||aoConteudo)&&<div className="inspetor-atalhos">{aoConteudo&&<button type="button" onClick={aoConteudo}>Editar conteúdo</button>}{aoAparencia&&<button type="button" onClick={aoAparencia}>Ajustar aparência →</button>}</div>}
