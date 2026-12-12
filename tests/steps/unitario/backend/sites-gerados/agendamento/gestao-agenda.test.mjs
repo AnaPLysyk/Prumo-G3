@@ -56,6 +56,12 @@ test('recebimentos manuais: habilitação por site, autorização, modalidades, 
   const recusado=await put(comissao(valor));assert.equal(recusado.statusCode,400);assert.equal(await lerComissao(),null)
  }
  assert.equal((await put(dados)).statusCode,200)
+ const antesConfig=(await repo.ler('s1')).configRecebimentos
+ const semProfissionais=await put({...dados,profissionais:undefined})
+ assert.equal(semProfissionais.statusCode,400);assert.match(semProfissionais.json().message,/lista de profissionais/);assert.doesNotMatch(semProfissionais.json().message,/comissão/)
+ for(const chave of ['diretoAutorizado','antecipado','profissionalConfirma'])for(const valor of ['false','true',0,1,null,[],[false]]){
+  const recusado=await put({...dados,[chave]:valor});assert.equal(recusado.statusCode,400);assert.deepEqual((await repo.ler('s1')).configRecebimentos,antesConfig)
+ }
  assert.equal((await app.inject({url:base.replace('/s1/','/s2/'),headers:g})).statusCode,404)
  const r=await servico.solicitar('s1',c,{servicoId:'corte',profissionalId:'p1',inicio:agora+120*60000,nome:'Cliente QA',telefone:'51900000003',aceitaWhatsApp:false})
  const path='/api/v1/agenda/s1/reservas/'+r.reserva.id+'/recebimento-profissional',payload={modalidade:'credito',valorCentavos:7001,conferidoNoRecebedor:true,comprovanteId:null}
@@ -72,6 +78,14 @@ test('recebimentos manuais: habilitação por site, autorização, modalidades, 
  assert.equal((await confirmar(g)).statusCode,404)
  assert.equal((await app.inject({method:'POST',url:base+'/'+r.reserva.id+'/confirmar',headers:g,payload})).statusCode,403)
  assert.equal((await app.inject({method:'POST',url:path,headers:p,payload:{modalidade:'credito',valorCentavos:7001}})).statusCode,400)
+ for(const valor of [true,false,'1','7001',[7001],[],{},null,0,-1,1.5,10000001,undefined]){
+  const recusado=await app.inject({method:'POST',url:path,headers:p,payload:{...payload,valorCentavos:valor}})
+  assert.equal(recusado.statusCode,400);assert.equal((await repo.ler('s1')).recebimentos?.length??0,0)
+ }
+ for(const invalido of [{conferidoNoRecebedor:'true'},{conferidoNoRecebedor:1},{conferidoNoRecebedor:false},{comprovanteId:true},{comprovanteId:0},{comprovanteId:[]},{comprovanteId:undefined}]){
+  const recusado=await app.inject({method:'POST',url:path,headers:p,payload:{...payload,...invalido}})
+  assert.equal(recusado.statusCode,400);assert.equal((await repo.ler('s1')).recebimentos?.length??0,0)
+ }
  const dupla=await Promise.all([confirmar(),confirmar()])
  assert.deepEqual(dupla.map(x=>x.statusCode).sort(),[200,409])
  const pago=dupla.find(x=>x.statusCode===200).json()

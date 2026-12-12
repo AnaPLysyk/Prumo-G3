@@ -130,7 +130,7 @@ try{
  await gestor.bringToFront()
  await painel.getByRole('button',{name:'Notificações',exact:true}).click()
  await expect(painel.getByRole('button',{name:'Notificações',exact:true})).toHaveAttribute('aria-pressed','true')
- await expect(painel.locator('details').filter({has:painel.locator('summary').filter({hasText:/^Notificações \(/})})).toHaveAttribute('open','')
+ await expect(painel.locator('details').filter({has:gestor.locator('summary').filter({hasText:/^Notificações \(/})})).toHaveAttribute('open','')
  await expect(painel.getByText(/confirmado.*cliente.*Entregue/)).toBeVisible({timeout:15000})
  await abrir(p2)
  console.log('PASS: E2E cliente, gestor, profissional e worker simulado; atualização automática, link de notificação, resposta, cancelamento e recibo de entrega')
