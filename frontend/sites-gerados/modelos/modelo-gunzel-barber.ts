@@ -150,13 +150,20 @@ export function incluirMidiasNoSiteGunzel(website: WebsiteDocument, midias: read
   if (temMidiaDaBiblioteca(website)) return atualizarReelsAntigos(website, midias, idsDeReelsAntigos)
   const pagina = website.paginas.find((item) => item.secoes.some((candidata) => candidata.id === 'gunzel-equipe'))
   if (!pagina) return undefined
-  const novas = secoesDeMidiaDaGunzel(midias)
+  const idsExistentes = new Set(pagina.secoes.map((secao) => secao.id))
+  const novas = secoesDeMidiaDaGunzel(midias).filter((secao) => !idsExistentes.has(secao.id))
+  const mosaico = aberturaEmQuebraCabeca(midias)
   const fotos = itensDaEquipe(midias)
   // Insere as seções de mídia após a última seção fixa antes delas (carteira > avaliações > equipe).
   const ancoraDeInsercao = ['gunzel-carteira', 'gunzel-avaliacoes', 'gunzel-equipe'].find((id) => pagina.secoes.some((s) => s.id === id)) ?? 'gunzel-equipe'
   const secoes = pagina.secoes.flatMap((atual) => {
     const ehEquipe = atual.id === 'gunzel-equipe'
-    const componentes = ehEquipe ? atual.componentes.map((item) => (item.tipo === 'equipe' && item.itens.every((linha) => linha.split('|').length < 4) ? { ...item, itens: fotos } : item)) : atual.componentes
+    let componentes = ehEquipe ? atual.componentes.map((item) => (item.tipo === 'equipe' && item.itens.every((linha) => linha.split('|').length < 4) ? { ...item, itens: fotos } : item)) : atual.componentes
+    // Um rascunho criado antes da importação não tem o mosaico. Complete a abertura
+    // sem substituir os textos, estilos ou galerias que a pessoa já configurou.
+    if (atual.id === 'gunzel-inicio' && mosaico && !componentes.some((item) => item.tipo === 'galeria')) {
+      componentes = [mosaico, ...componentes]
+    }
     const resultado = [{ ...atual, componentes }]
     if (atual.id === ancoraDeInsercao) resultado.push(...novas)
     return resultado
