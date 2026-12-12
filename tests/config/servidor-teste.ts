@@ -46,9 +46,11 @@ if (process.env.NODE_ENV === 'test' && !process.env.DATABASE_URL) {
     const { criarPortfolioInicialEmBranco } = await import('../../backend/sites-gerados/modelos-e-exemplos/semente-portfolio.js')
     const { criarPortfolioInicial } = await import('../../backend/compartilhado/banco/repositorio-plataforma.js')
     const { semearClienteEmDemonstracao } = await import('../../backend/sites-gerados/modelos-e-exemplos/semear-cliente-demonstracao.js')
-    const { importarMidiasDeModelo } = await import('../../backend/sites-gerados/modelos-e-exemplos/importar-midias-de-modelo.js')
-    const pastaDaColecao = 'C:/Users/DELL/projetos-github/Prumo-G3/backend/sites-gerados/modelos-e-exemplos/midias-gunzel'
-    
+    const { readFile } = await import('node:fs/promises')
+    const { join } = await import('node:path')
+    const { createHash } = await import('node:crypto')
+    const { identificarMidia } = await import('../../backend/sites-gerados/midia/identificar-midia.js')
+
     // Cria a administradora padrão (ana@ana.com / dev123) se não existir.
     const adminEmail = config.adminEmail ?? 'ana@ana.com'
     const adminExistente = await repositorio.buscarUsuarioPorEmail(adminEmail)
@@ -66,12 +68,40 @@ if (process.env.NODE_ENV === 'test' && !process.env.DATABASE_URL) {
       await repositorio.criarUsuarioComPortfolio(admin, criarPortfolioInicial(admin.id, 'ana', criarPortfolioInicialEmBranco()))
       console.log('✅ Administradora criada (ana@ana.com / dev123)')
     }
-    
-    // Importa as mídias da pasta midias-gunzel/ para o repositório em memória.
-    console.log(`📁 Caminho da coleção: ${pastaDaColecao}`)
-    const colecao = await importarMidiasDeModelo(pastaDaColecao, 'gunzel', repositorio)
-    console.log(`✅ Coleção gunzel: ${colecao.gravadas} de ${colecao.total} mídias carregadas`)
-    
+
+    // Importa as mídias da pasta midias-gunzel/ diretamente (sem usar importarMidiasDeModelo).
+    const pastaDaColecao = join(process.cwd(), 'backend', 'sites-gerados', 'modelos-e-exemplos', 'midias-gunzel')
+    const catalogoPath = join(pastaDaColecao, 'catalogo.json')
+    console.log(`📁 Caminho do catálogo: ${catalogoPath}`)
+    const catalogo = JSON.parse(await readFile(catalogoPath, 'utf8')) as Array<{
+      arquivo: string; grupo: string; nome: string; descricao: string; origem?: string
+    }>
+    let gravadas = 0
+    for (const [ordem, item] of catalogo.entries()) {
+      const conteudo = await readFile(join(pastaDaColecao, item.arquivo))
+      const identificada = identificarMidia(conteudo)
+      if (!identificada) throw new Error(`${item.arquivo}: conteúdo não reconhecido como foto ou vídeo.`)
+      await repositorio.salvarMidiaDeModelo({
+        modelo: 'gunzel',
+        ordem,
+        arquivo: item.arquivo,
+        grupo: item.grupo,
+        nome: item.nome,
+        descricao: item.descricao ?? '',
+        fonte: item.origem ?? '',
+        formato: identificada.formato,
+        categoria: identificada.categoria,
+        bytes: conteudo.length,
+        largura: identificada.largura,
+        altura: identificada.altura,
+        duracaoMs: identificada.duracaoMs,
+        sha256: createHash('sha256').update(conteudo).digest('hex'),
+        conteudo,
+      })
+      gravadas += 1
+    }
+    console.log(`✅ Coleção gunzel: ${gravadas} de ${catalogo.length} mídias carregadas`)
+
     // Cria o usuário Gunzel e semeia o site com as mídias.
     await semearClienteEmDemonstracao(repositorio, {
       email: 'gunzel@exemplo.com',
