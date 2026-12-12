@@ -1,5 +1,6 @@
 export interface ConfigAgendamento {
   demonstrativo: boolean
+ recebimentos?: boolean
   abertura: string
   fechamento: string
   dias: number[]
@@ -32,3 +33,28 @@ export function mensagemReserva(r:ReservaDemo,c:ConfigAgendamento){
 }
 export function linkWhatsapp(c:ConfigAgendamento,r:ReservaDemo){const n=c.whatsapp?.replace(/\D/g,'');return n&&/^55\d{10,11}$/.test(n)?'https://wa.me/'+n+'?text='+encodeURIComponent(mensagemReserva(r,c)):undefined}
 export const agendaPadrao:ConfigAgendamento={demonstrativo:true,abertura:'09:00',fechamento:'19:00',dias:[1,2,3,4,5,6],intervalo:30,servicos:[{id:'corte',nome:'Corte clássico',precoCentavos:4500,duracao:30},{id:'degrade',nome:'Corte degradê',precoCentavos:5500,duracao:45},{id:'barba',nome:'Barba completa',precoCentavos:3500,duracao:30},{id:'combo',nome:'Corte + barba',precoCentavos:7500,duracao:60}],profissionais:[{id:'leo',nome:'Léo'},{id:'rafa',nome:'Rafael'}]}
+
+/** Registro manual do negócio, independente das assinaturas do Prumo. Valores em centavos. */
+export const modalidadesRecebimento = ['pix','credito','debito','dinheiro'] as const
+export type ModalidadeRecebimento = typeof modalidadesRecebimento[number]
+export const rotuloRecebimento: Record<ModalidadeRecebimento,string> = {pix:'Pix',credito:'Cartão de crédito',debito:'Cartão de débito',dinheiro:'Dinheiro'}
+export interface DestinoPix { titular:string; chave:string }
+export interface ConfigRecebimentos {
+ modalidades:ModalidadeRecebimento[]
+ destino:'estabelecimento'|'profissional'
+ diretoAutorizado:boolean
+ pix:DestinoPix
+ profissionais:{id:string;pix:DestinoPix;comissaoBps:number|null}[]
+}
+export interface RecebimentoConfirmado {
+ id:string; reservaId:string; profissionalId:string; servicoId:string
+ modalidade:ModalidadeRecebimento; valorCentavos:number; destino:ConfigRecebimentos['destino']
+ comissaoBps:number|null; profissionalCentavos:number|null; estabelecimentoCentavos:number|null
+ confirmadoEm:number; confirmadoPor:string
+ canceladoEm?:number; canceladoPor?:string; motivoCancelamento?:string
+}
+export interface RecebimentoPublico {
+ modalidades:ModalidadeRecebimento[]; pix?:DestinoPix
+ confirmado?:{modalidade:ModalidadeRecebimento;valorCentavos:number;confirmadoEm:number}
+}
+export const configRecebimentosVazia = ():ConfigRecebimentos => ({modalidades:[],destino:'estabelecimento',diretoAutorizado:false,pix:{titular:'',chave:''},profissionais:[]})

@@ -1,14 +1,17 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
+import type { RecebimentosAgenda } from './recebimentos.js'
+import type { ConfigRecebimentos, ModalidadeRecebimento } from '../../../frontend/sites-gerados/componentes/agendamento/agendamento.js'
 import type { ConfigPrivadaAgenda, GestaoAgenda } from './gestao.js'
 import type { ConfigAgendaReal, PedidoReserva, PedidoEncaixe, ServicoAgenda } from './servico.js'
 
 // Experimental: dependências de autorização e configuração devem ser resolvidas pelo servidor.
 // Não registra rotas na produção por padrão. Não aceita papel nem configuração vindos do cliente.
-type Equipe = {papel:'gestor'} | {papel:'profissional';profissionalId:string}
+type Equipe = {papel:'gestor';usuarioId?:string} | {papel:'profissional';profissionalId:string}
 type Site = {id:string;config:ConfigAgendaReal}
 export interface DependenciasAgenda {
  servico:ServicoAgenda
  gestao?:GestaoAgenda
+ recebimentos?:RecebimentosAgenda
  sitePublicado:(endereco:string)=>Promise<Site|undefined>
  equipe:(req:FastifyRequest,siteId:string)=>Promise<Equipe|undefined>
 }
@@ -35,6 +38,18 @@ export async function registrarAgenda(app:FastifyInstance,d:DependenciasAgenda){
   app.put<{Params:{endereco:string};Body:ConfigPrivadaAgenda}>(rota+'/gestao/configuracao',{
    ...semCache,schema:{params,body:{type:'object',additionalProperties:false,required:['comercial','profissionais','lembretes'],properties:{comercial:str(0,25),lembretes:{type:'array',maxItems:12,items:{type:'integer',minimum:5,maximum:1440}},profissionais:{type:'array',maxItems:20,items:{type:'object',additionalProperties:false,required:['id','telefone','aceitaWhatsApp'],properties:{id,telefone:str(0,25),aceitaWhatsApp:{type:'boolean'},emailConta:str(0,254)}}}}}}
   },async(q,r)=>{try{const s=await resolver(q.params.endereco);await exigirGestor(q,s.id);return await d.gestao!.configurar(s.id,q.body,s.config.profissionais.map(p=>p.id))}catch(e){return erro(r,e)}})
+ }
+ if(d.recebimentos){
+  const recebimentos=d.recebimentos
+  const gestor=async(q:FastifyRequest,siteId:string)=>{const e=await d.equipe(q,siteId);if(e?.papel!=='gestor'||!e.usuarioId)throw new Error('NAO_ENCONTRADO');return e.usuarioId}
+  const pix={type:'object',additionalProperties:false,required:['titular','chave'],properties:{titular:str(0,120),chave:str(0,254)}}
+  const modalidade={enum:['pix','credito','debito','dinheiro']}
+  const base=rota+'/gestao/recebimentos'
+  app.get<{Params:{endereco:string}}>(base,{...semCache,schema:{params}},async(q,r)=>{try{const s=await resolver(q.params.endereco);await gestor(q,s.id);return await recebimentos.listar(s.id,s.config)}catch(e){return erro(r,e)}})
+  app.put<{Params:{endereco:string};Body:ConfigRecebimentos}>(base,{...semCache,schema:{params,body:{type:'object',additionalProperties:false,required:['modalidades','destino','diretoAutorizado','pix','profissionais'],properties:{modalidades:{type:'array',maxItems:4,uniqueItems:true,items:modalidade},destino:{enum:['estabelecimento','profissional']},diretoAutorizado:{type:'boolean'},pix,profissionais:{type:'array',maxItems:20,items:{type:'object',additionalProperties:false,required:['id','pix','comissaoBps'],properties:{id,pix,comissaoBps:{anyOf:[{type:'integer',minimum:0,maximum:10000},{type:'null'}]}}}}}}}},async(q,r)=>{try{const s=await resolver(q.params.endereco);await gestor(q,s.id);return await recebimentos.configurar(s.id,s.config,q.body)}catch(e){return erro(r,e)}})
+  app.post<{Params:{endereco:string;id:string};Body:{modalidade:ModalidadeRecebimento;valorCentavos:number}}>(base+'/:id/confirmar',{...semCache,schema:{params:paramsReserva,body:{type:'object',additionalProperties:false,required:['modalidade','valorCentavos'],properties:{modalidade,valorCentavos:{type:'integer',minimum:1,maximum:10000000}}}}},async(q,r)=>{try{const s=await resolver(q.params.endereco);const usuario=await gestor(q,s.id);return await recebimentos.confirmar(s.id,s.config,q.params.id,usuario,q.body.modalidade,q.body.valorCentavos)}catch(e){return erro(r,e)}})
+  app.post<{Params:{endereco:string;id:string};Body:{motivo:string}}>(base+'/:id/cancelar',{...semCache,schema:{params:paramsReserva,body:{type:'object',additionalProperties:false,required:['motivo'],properties:{motivo:str(1,300)}}}},async(q,r)=>{try{const s=await resolver(q.params.endereco);const usuario=await gestor(q,s.id);return await recebimentos.cancelarRegistro(s.id,s.config,q.params.id,usuario,q.body.motivo)}catch(e){return erro(r,e)}})
+  app.get<{Params:{endereco:string;id:string}}>(rota+'/reservas/:id/recebimento',{...semCache,schema:{params:paramsReserva}},async(q,r)=>{try{const s=await resolver(q.params.endereco);const token=q.headers['x-agendamento-token'];if(typeof token!=='string')throw new Error('NAO_ENCONTRADO');return await recebimentos.consultarCliente(s.id,s.config,q.params.id,token)}catch(e){return erro(r,e)}})
  }
  app.post<{Params:{endereco:string};Body:{servicoId:string;profissionalId:string;inicios:number[]}}>(rota+'/horarios',{
   ...semCache,schema:{params,body:{type:'object',additionalProperties:false,required:['servicoId','profissionalId','inicios'],properties:{servicoId:id,profissionalId:id,inicios:{type:'array',minItems:1,maxItems:300,items:instante}}}}

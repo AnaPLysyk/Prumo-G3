@@ -5,6 +5,7 @@ import { avisos, lembretes, terminal, criarReserva, aplicarComando, semConflito,
 import type { RepositorioAgenda, EstadoAgenda, RegistroReserva } from './repositorio.js'
 
 export interface ConfigAgendaReal {
+ recebimentos?:boolean
  servicos: {id:string;duracao:number;nome?:string;precoCentavos?:number}[]
  profissionais: {id:string;aceitaWhatsApp:boolean}[]
  abertura:string; fechamento:string; dias:number[]; intervalo:number; lembretes:number[]

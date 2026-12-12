@@ -20,6 +20,8 @@ export interface AvisoPersistido extends Aviso {
 export interface EstadoAgenda {
  vagasLiberadas?: {profissionalId:string;inicio:number;fim:number}[]
  configPrivada?: import('./gestao.js').ConfigPrivadaAgenda
+ configRecebimentos?: import('../../../frontend/sites-gerados/componentes/agendamento/agendamento.js').ConfigRecebimentos
+ recebimentos?: import('../../../frontend/sites-gerados/componentes/agendamento/agendamento.js').RecebimentoConfirmado[]
  reservas:RegistroReserva[]
  eventos:RegistroEvento[]
  avisos:AvisoPersistido[]

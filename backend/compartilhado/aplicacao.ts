@@ -30,6 +30,7 @@ import { registerDesempenhoRoutes } from '../sites-gerados/monitoramento/control
 import { registerMidiaRoutes } from '../sites-gerados/midia/controlador-midia.js'
 import { registrarAgenda } from '../sites-gerados/agendamento/controlador.js'
 import { ServicoAgenda } from '../sites-gerados/agendamento/servico.js'
+import { RecebimentosAgenda } from '../sites-gerados/agendamento/recebimentos.js'
 import { AgendaMemoria } from '../sites-gerados/agendamento/repositorio.js'
 import { GestaoAgenda, preferenciasAgenda } from '../sites-gerados/agendamento/gestao.js'
 import { AgendadorAgenda } from '../sites-gerados/agendamento/agendador.js'
@@ -404,12 +405,13 @@ export const buildApp = async (options: {
    await registrarAgenda(app,{
     servico:new ServicoAgenda(agendaRepo,options.agendaRelogioPiloto),
     gestao:new GestaoAgenda(agendaRepo,options.agendaRelogioPiloto),
+    recebimentos:new RecebimentosAgenda(agendaRepo,options.agendaRelogioPiloto),
     sitePublicado,
     equipe:async(req,siteId)=>{
       try{
         const sessao=await req.jwtVerify<DadosSessao>()
         const sites=await repositorioPlataforma.listarPortfoliosDoUsuario(sessao.usuarioId)
-        if(sites.some(p=>p.id===siteId))return {papel:'gestor'}
+        if(sites.some(p=>p.id===siteId))return {papel:'gestor',usuarioId:sessao.usuarioId}
         const u=await repositorioPlataforma.buscarUsuarioPorId(sessao.usuarioId)
         if(!u||u.status!=='ativo'||!u.emailVerificado)return undefined
         const p=preferenciasAgenda(await agendaRepo.ler(siteId)).profissionais.find(p=>p.emailConta===u.email.toLowerCase())
