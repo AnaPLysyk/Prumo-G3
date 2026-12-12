@@ -145,3 +145,45 @@ test('comprovante privado: obrigatório ou opcional, revisão, confirmação e i
  await assert.rejects(revisar(atual.id),/REVISAO_CONFLITANTE/)
  assert.equal((await recebimentos.listar('s2',c)).registros.length,0)
 })
+
+test('gestor consulta histórico diário com comprovante privado e arquiva sem apagar caixa',async()=>{
+ const app=Fastify(),repo=new AgendaMemoria(),servico=new ServicoAgenda(repo,()=>agora),gestao=new GestaoAgenda(repo,()=>agora),recebimentos=new RecebimentosAgenda(repo,()=>agora)
+ const c={...config,recebimentos:true,servicos:[{id:'corte',nome:'Corte QA',duracao:30,precoCentavos:5000}]}
+ await registrarAgenda(app,{servico,gestao,recebimentos,sitePublicado:async e=>['s1','s2'].includes(e)?{id:e,config:c}:undefined,inicioHistorico:async()=>({em:agora-60*86400000,origem:'compra'}),equipe:async(q,s)=>q.headers.authorization==='Bearer gestor-qa'&&s==='s1'?{papel:'gestor',usuarioId:'gestor-qa'}:q.headers.authorization==='Bearer profissional-qa'&&s==='s1'?{papel:'profissional',profissionalId:'p1',usuarioId:'profissional-qa'}:undefined})
+ try{
+ const cfg={antecipado:true,comprovantePix:'obrigatorio',modalidades:['pix'],destino:'estabelecimento',diretoAutorizado:false,pix:{titular:'Estabelecimento QA',chave:'qa@example.com'},profissionais:[{id:'p1',pix:{titular:'',chave:''},comissaoBps:5000}]}
+ await recebimentos.configurar('s1',c,cfg)
+ const req=await servico.solicitar('s1',c,{servicoId:'corte',profissionalId:'p1',inicio:agora+120*60000,nome:'Cliente QA',telefone:'51900000003',aceitaWhatsApp:false})
+ const id=req.reserva.id,prof={papel:'profissional',profissionalId:'p1',usuarioId:'profissional-qa'}
+ const g={authorization:'Bearer gestor-qa'},p={authorization:'Bearer profissional-qa'},cliente={'x-agendamento-token':req.token}
+ const base='/api/v1/agenda/s1/gestao',detalhes=base+'/reservas/'+id
+ const arquivar=(revisao,headers=g)=>app.inject({method:'POST',url:detalhes+'/arquivar',headers,payload:{revisao,motivo:'Organização do histórico'}})
+ assert.equal((await app.inject({url:base+'/inicio-historico',headers:g})).json().inicio.origem,'compra')
+ assert.equal((await app.inject({url:detalhes,headers:cliente})).statusCode,404)
+ assert.equal((await app.inject({url:detalhes,headers:p})).statusCode,404)
+ assert.equal((await app.inject({url:detalhes.replace('/s1/','/s2/'),headers:g})).statusCode,404)
+ assert.equal((await arquivar(1)).statusCode,403)
+ await servico.agir('s1',id,prof,{tipo:'confirmar'},1,c)
+ await recebimentos.escolherMomento('s1',c,id,req.token,'agora')
+ const png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1sAAAAASUVORK5CYII='
+ await recebimentos.anexarComprovante('s1',c,id,req.token,png)
+ const antes=(await app.inject({url:detalhes,headers:g})).json()
+ assert.equal(antes.comprovante.conteudo,png);assert.equal(antes.valorAgendadoCentavos,5000)
+ assert.equal(antes.eventos.find(x=>x.evento==='confirmado').usuarioId,'profissional-qa')
+ assert.ok(!(await app.inject({url:base,headers:g})).body.includes(png))
+ assert.ok(!(await app.inject({url:'/api/v1/agenda/s1/reservas/'+id,headers:cliente})).body.includes('profissional-qa'))
+ await recebimentos.confirmar('s1',c,id,'profissional-qa','pix',5000,'p1',{conferidoNoRecebedor:true,comprovanteId:antes.comprovante.id})
+ await servico.agir('s1',id,prof,{tipo:'iniciar'},2,c)
+ await servico.agir('s1',id,prof,{tipo:'concluir'},3,c)
+ assert.equal((await arquivar(4,p)).statusCode,404)
+ assert.equal((await arquivar(3)).statusCode,409)
+ const a=await arquivar(4);assert.equal(a.statusCode,200)
+ const doc=a.json();assert.equal(doc.arquivamento.usuarioId,'gestor-qa');assert.equal(doc.arquivamento.em,agora)
+ assert.equal(doc.comprovante.conteudo,png);assert.equal(doc.recebimentos.length,1)
+ assert.equal(doc.recebimentos[0].valorCentavos,5000)
+ assert.equal((await arquivar(5)).statusCode,409)
+ const lista=(await app.inject({url:base,headers:g})).json()
+ assert.equal(lista.reservas[0].arquivado,true);assert.equal(lista.reservas[0].pago,true)
+ assert.equal((await recebimentos.listar('s1',c)).registros[0].canceladoEm,undefined)
+ }finally{await app.close()}
+})
