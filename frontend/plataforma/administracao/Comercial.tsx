@@ -1,5 +1,5 @@
 import Desempenho from './desempenho/Desempenho'
-import { useCallback, useEffect, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import {
   buscarConfiguracaoPix, buscarModalidadesPagamento, buscarVisaoGeral, editarSiteAutorizado, formatarData, formatarReais, type ModalidadesPagamento,
   lerSiteAutorizado, listarAutorizacoesComerciais, listarPlanosComerciais, listarServicosComerciais, listarUsuarios,
@@ -36,6 +36,9 @@ const ABAS: Array<{ id: Aba; rotulo: string }> = [
 
 export default function Comercial({ aoFechar }: { aoFechar: () => void }) {
   const [aba, setAba] = useState<Aba>('visao-geral')
+  const [menuAberto, setMenuAberto] = useState(false)
+  const botaoMenu = useRef<HTMLButtonElement>(null)
+  const abaAtual = ABAS.find(item => item.id === aba)?.rotulo ?? 'Visão geral'
   const [configurarPix,setConfigurarPix]=useState(false)
   const pagamentos = usePagamentosComerciais()
   const pendentes = pagamentos.clientes?.filter(p => p.status === 'informado' || p.status === 'pendente').length ?? 0
@@ -48,11 +51,17 @@ export default function Comercial({ aoFechar }: { aoFechar: () => void }) {
     setConfigurarPix(false)
     setAba(id)
   }
+  function fecharMenu() {
+    setMenuAberto(false)
+    if (window.matchMedia('(max-width: 900px)').matches) botaoMenu.current?.focus()
+  }
   function navegarAbas(evento: KeyboardEvent<HTMLDivElement>) {
     const atual = ABAS.findIndex(item => item.id === aba)
     let proximo: number
     switch (evento.key) {
+      case 'ArrowDown':
       case 'ArrowRight': proximo = (atual + 1) % ABAS.length; break
+      case 'ArrowUp':
       case 'ArrowLeft': proximo = (atual + ABAS.length - 1) % ABAS.length; break
       case 'Home': proximo = 0; break
       case 'End': proximo = ABAS.length - 1; break
@@ -66,11 +75,22 @@ export default function Comercial({ aoFechar }: { aoFechar: () => void }) {
 
   return (
     <section className="comercial" data-tema={tema} aria-label="Administrador">
-      <header className="comercial__cabecalho">
+      <header className="comercial__cabecalho" onKeyDown={(evento) => {
+        if (evento.key === 'Escape' && menuAberto && window.matchMedia('(max-width: 900px)').matches) {
+          evento.preventDefault()
+          evento.stopPropagation()
+          fecharMenu()
+        }
+      }}>
         <h2>Administrador</h2>
-        <div className="comercial__abas" role="tablist" onKeyDown={navegarAbas} aria-label="Seções do comercial">
+        <button ref={botaoMenu} type="button" className="comercial__menu" aria-label={menuAberto ? 'Fechar menu de seções' : 'Abrir menu de seções'} aria-expanded={menuAberto} aria-controls="comercial-menu-secoes" onClick={() => setMenuAberto(aberto => !aberto)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <span>{abaAtual}</span>
+          {pendentes > 0 && <span className="comercial__contador" title={`${pendentes} cobranças em aberto`}>{pendentes}</span>}
+        </button>
+        <div className="comercial__abas" id="comercial-menu-secoes" data-aberto={menuAberto} role="tablist" onKeyDown={navegarAbas} aria-label="Seções do comercial">
           {ABAS.map((item) => (
-            <button key={item.id} type="button" role="tab" id={'comercial-aba-'+item.id} data-aba={item.id} aria-selected={aba === item.id} tabIndex={aba === item.id ? 0 : -1} aria-controls="comercial-painel" onClick={() => selecionarAba(item.id)}>{item.rotulo}{item.id === 'pagamentos' && pendentes > 0 && <span className="comercial__contador" title={`${pendentes} cobranças em aberto`}>{pendentes}</span>}</button>
+            <button key={item.id} type="button" role="tab" id={'comercial-aba-'+item.id} data-aba={item.id} aria-selected={aba === item.id} tabIndex={aba === item.id ? 0 : -1} aria-controls="comercial-painel" onClick={() => { selecionarAba(item.id); fecharMenu() }}>{item.rotulo}{item.id === 'pagamentos' && pendentes > 0 && <span className="comercial__contador" title={`${pendentes} cobranças em aberto`}>{pendentes}</span>}</button>
           ))}
         </div>
         <button type="button" className="comercial__fechar" onClick={aoFechar} aria-label="Fechar administrador">×</button>
