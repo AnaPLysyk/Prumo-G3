@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto'
 import type {RepositorioAgenda, EstadoAgenda} from './repositorio.js'
 import type {ConfigAgendaReal} from './servico.js'
 import {validarAcesso} from './acesso-conversa.js'
-import {configRecebimentosVazia,modalidadesRecebimento,type ConfigRecebimentos,type DestinoPix,type ModalidadeRecebimento,type RecebimentoConfirmado,type RecebimentoPublico} from '../../../frontend/sites-gerados/componentes/agendamento/agendamento.js'
+import {configRecebimentosVazia,modalidadesRecebimento,type ConfigRecebimentos,type DestinoPix,type ModalidadeRecebimento,type RecebimentoConfirmado,type RecebimentoPublico} from './contrato-recebimentos.js'
 
 const invalido=()=>{throw new Error('DADOS_INVALIDOS')}
 const ausente=()=>{throw new Error('NAO_ENCONTRADO')}

@@ -12,7 +12,7 @@ export interface RegistroReserva {
  servicoNome?:string
  arquivamento?:{em:number;usuarioId:string;motivo:string}
  momentoPagamento?:'agora'|'atendimento'
- comprovantePix?:import('../../../frontend/sites-gerados/componentes/agendamento/agendamento.js').ComprovantePrivado
+ comprovantePix?:import('./contrato-recebimentos.js').ComprovantePrivado
 }
 export interface RegistroEvento {
  reservaId:string; revisao:number; evento:Evento; papel:Papel; em:number; profissionalId?:string; usuarioId?:string; texto?:string; minutos?:number
@@ -25,8 +25,8 @@ export interface AvisoPersistido extends Aviso {
 export interface EstadoAgenda {
  vagasLiberadas?: {profissionalId:string;inicio:number;fim:number}[]
  configPrivada?: import('./gestao.js').ConfigPrivadaAgenda
- configRecebimentos?: import('../../../frontend/sites-gerados/componentes/agendamento/agendamento.js').ConfigRecebimentos
- recebimentos?: import('../../../frontend/sites-gerados/componentes/agendamento/agendamento.js').RecebimentoConfirmado[]
+ configRecebimentos?: import('./contrato-recebimentos.js').ConfigRecebimentos
+ recebimentos?: import('./contrato-recebimentos.js').RecebimentoConfirmado[]
  reservas:RegistroReserva[]
  eventos:RegistroEvento[]
  avisos:AvisoPersistido[]

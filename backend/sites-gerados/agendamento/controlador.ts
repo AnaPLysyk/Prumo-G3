@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
 import type { RecebimentosAgenda } from './recebimentos.js'
-import type { ConfigRecebimentos, ModalidadeRecebimento } from '../../../frontend/sites-gerados/componentes/agendamento/agendamento.js'
+import type { ConfigRecebimentos, ModalidadeRecebimento } from './contrato-recebimentos.js'
 import type { ConfigPrivadaAgenda, GestaoAgenda } from './gestao.js'
 import type { ConfigAgendaReal, PedidoReserva, PedidoEncaixe, ServicoAgenda } from './servico.js'
 
