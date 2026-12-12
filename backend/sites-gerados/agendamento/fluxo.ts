@@ -1,11 +1,12 @@
 // Núcleo de domínio: sem transporte, sem envio externo e sem estado global.
 export type Estado = 'solicitado' | 'confirmado' | 'em_atendimento' | 'concluido' | 'cancelado' | 'aguardando_encaixe' | 'encaixe_ofertado' | 'expirado' | 'recusado'
 export type Papel = 'cliente' | 'profissional' | 'gestor'
-export type Evento = 'agendado' | 'confirmado' | 'reagendado' | 'cancelado' | 'atraso' | 'mensagem' | 'lembrete' | 'inicio' | 'concluido' | 'encaixe_solicitado' | 'encaixe_ofertado' | 'encaixe_recusado' | 'encaixe_expirado' | 'encaixe_dispensa_profissional'
+export type Evento = 'agendado' | 'confirmado' | 'reagendado' | 'cancelado' | 'atraso' | 'mensagem' | 'lembrete' | 'inicio' | 'concluido' | 'encaixe_solicitado' | 'encaixe_ofertado' | 'encaixe_recusado' | 'encaixe_expirado' | 'encaixe_dispensa_profissional' | 'encaixe_repassado' | 'presenca_confirmada' | 'presenca_recusada'
 export interface Reserva {
  id: string; siteId: string; profissionalId: string; clienteId: string
  inicio: number; fim: number; estado: Estado; revisao: number
- encaixe?: { solicitadoEm:number; limite:number; ofertaAte?:number; chamada?:{ recusas:string[]; precoCentavos:number; servicoNome:string } }; lembretes: number[]; clienteAceitaWhatsApp: boolean; profissionalAceitaWhatsApp: boolean
+ presenca?: {situacao:'confirmada'|'recusada';em:number};
+ encaixe?: { solicitadoEm:number; limite:number; ofertaAte?:number; chamada?:{ recusas:string[]; precoCentavos:number; servicoNome:string; sequencia?:{ordem:string[];indice:number;ate:number;respostaMin:number;antecedenciaMin:number} } }; lembretes: number[]; clienteAceitaWhatsApp: boolean; profissionalAceitaWhatsApp: boolean
 }
 export interface Aviso {
  chave: string; siteId: string; reservaId: string; revisao: number
@@ -31,7 +32,7 @@ export function avisos(r: Reserva, evento: Evento, agora: number, antecedencia?:
 }
 export function lembretes(r: Reserva, agora: number): Aviso[] {
  if(r.estado!=='confirmado')return []
- return [...new Set(r.lembretes)].filter(m=>Number.isInteger(m)&&m>=5&&m<=1440&&r.inicio-m*60000>agora)
+ return [...new Set(r.lembretes)].filter(m=>Number.isInteger(m)&&m>=5&&m<=10080&&r.inicio-m*60000>agora)
   .flatMap(m=>avisos(r,'lembrete',r.inicio-m*60000,m))
 }
 export function criarReserva(r: Reserva, existentes: readonly Reserva[], agora: number) {
@@ -50,7 +51,7 @@ export function aplicarComando(r: Reserva, cmd: Comando, existentes: readonly Re
   case 'cancelar':n.estado='cancelado';evento='cancelado';break
   case 'iniciar':if(!equipe||r.estado!=='confirmado')throw new Error('TRANSICAO_INVALIDA');n.estado='em_atendimento';evento='inicio';break
   case 'concluir':if(!equipe||r.estado!=='em_atendimento')throw new Error('TRANSICAO_INVALIDA');n.estado='concluido';evento='concluido';break
-  case 'reagendar':if(r.estado==='em_atendimento'||!intervaloValido(cmd.inicio,cmd.fim,agora))throw new Error('TRANSICAO_INVALIDA');n.inicio=cmd.inicio;n.fim=cmd.fim;n.estado='solicitado';if(!semConflito(n,existentes))throw new Error('HORARIO_OCUPADO');evento='reagendado';break
+  case 'reagendar':if(r.estado==='em_atendimento'||!intervaloValido(cmd.inicio,cmd.fim,agora))throw new Error('TRANSICAO_INVALIDA');n.inicio=cmd.inicio;n.fim=cmd.fim;n.estado='solicitado';delete n.presenca;if(!semConflito(n,existentes))throw new Error('HORARIO_OCUPADO');evento='reagendado';break
   case 'atraso':if(!Number.isInteger(cmd.minutos)||cmd.minutos<1||cmd.minutos>180||r.estado==='em_atendimento')throw new Error('ATRASO_INVALIDO');evento='atraso';alvo=cmd.papel==='cliente'?'profissional':'cliente';break
   case 'mensagem':if(!cmd.texto.trim()||cmd.texto.length>1000)throw new Error('MENSAGEM_INVALIDA');evento='mensagem';alvo=cmd.papel==='cliente'?'profissional':'cliente';break
  }

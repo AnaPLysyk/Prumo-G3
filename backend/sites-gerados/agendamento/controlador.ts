@@ -39,7 +39,7 @@ export async function registrarAgenda(app:FastifyInstance,d:DependenciasAgenda){
   app.get<{Params:{endereco:string}}>(rota+'/profissional',{...semCache,schema:{params}},async(q,r)=>{try{const s=await resolver(q.params.endereco);const e=await d.equipe(q,s.id);if(e?.papel!=='profissional')throw new Error('NAO_ENCONTRADO');return await d.gestao!.listarProfissional(s.id,e.profissionalId,s.config)}catch(e){return erro(r,e)}})
   app.get<{Params:{endereco:string}}>(rota+'/gestao',{...semCache,schema:{params}},async(q,r)=>{try{const s=await resolverGestao(q,q.params.endereco);await exigirGestor(q,s.id);return await d.gestao!.listar(s.id,s.config)}catch(e){return erro(r,e)}})
   app.put<{Params:{endereco:string};Body:ConfigPrivadaAgenda}>(rota+'/gestao/configuracao',{
-   ...semCache,schema:{params,body:{type:'object',additionalProperties:false,required:['comercial','profissionais','lembretes'],properties:{comercial:str(0,25),lembretes:{type:'array',maxItems:12,items:{type:'integer',minimum:5,maximum:1440}},profissionais:{type:'array',maxItems:20,items:{type:'object',additionalProperties:false,required:['id','telefone','aceitaWhatsApp'],properties:{id,telefone:str(0,25),aceitaWhatsApp:{type:'boolean'},emailConta:str(0,254)}}}}}}
+   ...semCache,schema:{params,body:{type:'object',additionalProperties:false,required:['comercial','profissionais','lembretes'],properties:{comercial:str(0,25),lembretes:{type:'array',maxItems:12,items:{type:'integer',minimum:5,maximum:10080}},distribuicao:{type:'object',additionalProperties:false,required:['modo','ordem','respostaMin','antecedenciaMin'],properties:{modo:{enum:['automatico','manual']},ordem:{type:'array',maxItems:20,uniqueItems:true,items:id},respostaMin:{type:'integer',minimum:1,maximum:15},antecedenciaMin:{enum:[5,10,15,30]}}},profissionais:{type:'array',maxItems:20,items:{type:'object',additionalProperties:false,required:['id','telefone','aceitaWhatsApp'],properties:{id,telefone:str(0,25),aceitaWhatsApp:{type:'boolean'},emailConta:str(0,254)}}}}}}
   },async(q,r)=>{try{const s=await resolverGestao(q,q.params.endereco);await exigirGestor(q,s.id);return await d.gestao!.configurar(s.id,q.body,s.config.profissionais.map(p=>p.id))}catch(e){return erro(r,e)}})
  }
  if(d.recebimentos){
@@ -67,14 +67,15 @@ export async function registrarAgenda(app:FastifyInstance,d:DependenciasAgenda){
  app.get<{Params:{endereco:string;id:string}}>(rota+'/reservas/:id',{...semCache,schema:{params:paramsReserva}},
  async(q,r)=>{try{const s=await resolver(q.params.endereco);return await d.servico.consultar(s.id,q.params.id,await ator(q,s.id),s.config)}catch(e){return erro(r,e)}})
  app.post<{Params:{endereco:string;id:string};Body:{revisao:number;tipo:string;inicio?:number;minutos?:number;texto?:string}}>(rota+'/reservas/:id/acoes',{
-  ...semCache,schema:{params:paramsReserva,body:{type:'object',additionalProperties:false,required:['tipo','revisao'],properties:{tipo:{enum:['confirmar','cancelar','iniciar','concluir','reagendar','atraso','mensagem','oferecer_encaixe','aceitar_encaixe','recusar_encaixe']},revisao:{type:'integer',minimum:1},inicio:instante,minutos:{type:'integer',minimum:1,maximum:180},texto:str(1,1000)}}}
+  ...semCache,schema:{params:paramsReserva,body:{type:'object',additionalProperties:false,required:['tipo','revisao'],properties:{tipo:{enum:['confirmar','cancelar','iniciar','concluir','reagendar','atraso','mensagem','oferecer_encaixe','aceitar_encaixe','recusar_encaixe','confirmar_presenca','recusar_presenca']},revisao:{type:'integer',minimum:1},inicio:instante,minutos:{type:'integer',minimum:1,maximum:180},texto:str(1,1000)}}}
  },async(q,r)=>{
   try{
    const s=await resolver(q.params.endereco),a=await ator(q,s.id),b=q.body
    if(b.tipo==='reagendar'&&b.inicio!==undefined)return await d.servico.agir(s.id,q.params.id,a,{tipo:'reagendar',inicio:b.inicio,fim:0},b.revisao,s.config)
    if(b.tipo==='atraso'&&b.minutos!==undefined)return await d.servico.agir(s.id,q.params.id,a,{tipo:'atraso',minutos:b.minutos},b.revisao,s.config)
    if(b.tipo==='mensagem'&&b.texto!==undefined)return await d.servico.agir(s.id,q.params.id,a,{tipo:'mensagem',texto:b.texto},b.revisao,s.config)
-   if(b.tipo==='oferecer_encaixe'||b.tipo==='aceitar_encaixe'||b.tipo==='recusar_encaixe')return await d.servico.agir(s.id,q.params.id,a,{tipo:b.tipo},b.revisao,s.config)
+   if(b.tipo==='oferecer_encaixe')return await d.servico.agir(s.id,q.params.id,a,{tipo:b.tipo,inicio:b.inicio},b.revisao,s.config)
+   if(b.tipo==='aceitar_encaixe'||b.tipo==='recusar_encaixe'||b.tipo==='confirmar_presenca'||b.tipo==='recusar_presenca')return await d.servico.agir(s.id,q.params.id,a,{tipo:b.tipo},b.revisao,s.config)
    if(b.tipo==='confirmar'||b.tipo==='cancelar'||b.tipo==='iniciar'||b.tipo==='concluir')return await d.servico.agir(s.id,q.params.id,a,{tipo:b.tipo},b.revisao,s.config)
    return r.code(400).send({code:'DADOS_INVALIDOS'})
   }catch(e){return erro(r,e)}

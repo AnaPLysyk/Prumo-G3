@@ -402,7 +402,7 @@ export const buildApp = async (options: {
       if(agendas.length!==1)return undefined
       const c=agendas[0].agendamento!
       const privada=preferenciasAgenda(await agendaRepo.ler(p.id))
-      return {id:p.id,config:{...c,profissionais:c.profissionais.map(x=>({id:x.id,aceitaWhatsApp:privada.profissionais.some(y=>y.id===x.id&&y.aceitaWhatsApp)})),lembretes:privada.lembretes}}
+      return {id:p.id,config:{...c,profissionais:c.profissionais.map(x=>({id:x.id,aceitaWhatsApp:privada.profissionais.some(y=>y.id===x.id&&y.aceitaWhatsApp)})),lembretes:privada.lembretes,distribuicao:privada.distribuicao}}
     }
    const sitePublicado=async(endereco:string)=>{
     const p=await repositorioPlataforma.buscarPortfolioPublicado(endereco)
