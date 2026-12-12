@@ -234,8 +234,20 @@ function AreaDoUsuario({ aoSair }: { aoSair: () => void }) {
   useLayoutEffect(() => {
     if (!painelSeguranca) return
     const alinharAoIcone = () => {
+      // No celular, o CSS posiciona o painel entre as duas margens da tela.
+      if (window.matchMedia('(max-width: 520px)').matches) {
+        setDireitaDoPainelDaConta(undefined)
+        return
+      }
       const caixa = botaoDaConta.current?.getBoundingClientRect()
-      if (caixa) setDireitaDoPainelDaConta(Math.max(16, Math.round(window.innerWidth - caixa.right)))
+      if (!caixa) return
+      // O ícone pode ficar perto da borda esquerda: alinhar pela direita sem
+      // limitar a posição coloca parte do painel de 340px fora do viewport.
+      const larguraDisponivel = document.documentElement.clientWidth
+      const margem = 16
+      const larguraPainel = Math.min(340, larguraDisponivel - 2 * margem)
+      const direitaMaxima = larguraDisponivel - larguraPainel - margem
+      setDireitaDoPainelDaConta(Math.min(direitaMaxima, Math.max(margem, Math.round(larguraDisponivel - caixa.right))))
     }
     alinharAoIcone()
     window.addEventListener('resize', alinharAoIcone)
