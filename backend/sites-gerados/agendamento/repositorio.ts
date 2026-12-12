@@ -8,6 +8,7 @@ export interface RegistroReserva {
  nome: string
  telefone: string
  servicoId: string
+ momentoPagamento?:'agora'|'atendimento'
 }
 export interface RegistroEvento {
  reservaId:string; revisao:number; evento:Evento; papel:Papel; em:number; profissionalId?:string; texto?:string; minutos?:number

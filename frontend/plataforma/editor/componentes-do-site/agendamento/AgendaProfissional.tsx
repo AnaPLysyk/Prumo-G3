@@ -1,4 +1,5 @@
-import {useState} from 'react'
+import {useEffect,useState} from 'react'
+import {moeda,rotuloRecebimento,type ModalidadeRecebimento} from '../../../../sites-gerados/componentes/agendamento/agendamento'
 import './agenda-profissional.css'
 import {api,cabecalho} from '../../../autenticacao/sessao'
 import {useAtualizacaoAgenda} from '../../../../sites-gerados/componentes/agendamento/atualizacao-agenda'
@@ -37,6 +38,9 @@ export default function AgendaProfissional({aoFechar}:{aoFechar:()=>void}){
   }catch(e){if(!signal.aborted){setEndereco('');setItens([]);setChamadas([]);setAtendimento(undefined);setErro((e as Error).message)}}
  })
  const r=atendimento?.reserva
+ const [pagamento,setPagamento]=useState<{modalidades:ModalidadeRecebimento[];valorSugerido:number;momento?:string;confirmado?:{modalidade:ModalidadeRecebimento;valorCentavos:number}}>(),[modalidade,setModalidade]=useState<ModalidadeRecebimento>('pix'),[valor,setValor]=useState('')
+ useEffect(()=>{setPagamento(undefined);if(!endereco||!r||!['confirmado','em_atendimento','concluido'].includes(r.estado))return;const ctrl=new AbortController();void chamar(endereco,'/reservas/'+r.id+'/recebimento-profissional',undefined,ctrl.signal).then(p=>{if(!ctrl.signal.aborted){setPagamento(p);setValor(p.valorSugerido>0?String(p.valorSugerido/100):'');setModalidade(p.modalidades[0]??'pix')}}).catch(()=>{});return()=>ctrl.abort()},[endereco,r?.id,r?.estado])
+ async function confirmarPagamento(){if(!r||!pagamento||!window.confirm('Confirma que conferiu o recebimento fora do Prumo?'))return;await executar(async()=>{const p=await chamar(endereco,'/reservas/'+r.id+'/recebimento-profissional',{modalidade,valorCentavos:Math.round(Number(valor)*100)});setPagamento(v=>v&&({...v,confirmado:{modalidade:p.modalidade,valorCentavos:p.valorCentavos}}))})}
  return <section className="barra-conta-seguranca barra-leve barra-sites agenda-profissional-painel" aria-label="Minha agenda profissional" style={{width:'min(640px,calc(100vw - 32px))',maxHeight:'80vh',overflowY:'auto'}}>
   <div className="barra-seguranca-cabecalho"><h2>Minha agenda profissional</h2><button type="button" aria-label="Fechar agenda profissional" onClick={aoFechar}>×</button></div>
   <form onSubmit={e=>{e.preventDefault();void abrirAgenda()}}><label>Endereço curto do estabelecimento<input required value={entrada} onChange={e=>setEntrada(e.target.value)} placeholder="nome-da-barbearia"/></label><button disabled={ocupado} type="submit">Abrir agenda profissional</button></form>
@@ -51,6 +55,6 @@ export default function AgendaProfissional({aoFechar}:{aoFechar:()=>void}){
    <label>Mensagem ao cliente<textarea maxLength={1000} value={mensagem} onChange={e=>setMensagem(e.target.value)}/></label><button disabled={ocupado||!mensagem.trim()} onClick={()=>void agir('mensagem',{texto:mensagem})}>Enviar mensagem</button>
    {!['aguardando_encaixe','encaixe_ofertado'].includes(r.estado)&&<><label>Minutos de atraso<input type="number" min={1} max={180} value={minutos} onChange={e=>setMinutos(Number(e.target.value))}/></label><button disabled={ocupado||!Number.isInteger(minutos)||minutos<1||minutos>180} onClick={()=>void agir('atraso',{minutos})}>Avisar atraso</button></>}
    <button disabled={ocupado} onClick={()=>void agir('cancelar')}>Cancelar atendimento</button>
-  </>}</section>}
+  </>}{pagamento&&<section aria-label="Recebimento do atendimento"><h4>Recebimento</h4>{pagamento.confirmado?<p>Confirmado: {rotuloRecebimento[pagamento.confirmado.modalidade]} · {moeda(pagamento.confirmado.valorCentavos)}</p>:(r.estado==='concluido'||pagamento.momento==='agora')?<form onSubmit={e=>{e.preventDefault();void confirmarPagamento()}}><label>Modalidade<select value={modalidade} onChange={e=>setModalidade(e.target.value as ModalidadeRecebimento)}>{pagamento.modalidades.filter(m=>r.estado==='concluido'||m==='pix').map(m=><option key={m} value={m}>{rotuloRecebimento[m]}</option>)}</select></label><label>Valor recebido (R$)<input type="number" required min=".01" max="100000" step=".01" value={valor} onChange={e=>setValor(e.target.value)}/></label><button type="submit" disabled={ocupado||!Number.isFinite(Number(valor))||Number(valor)<=0||!pagamento.modalidades.includes(modalidade)||r.estado!=='concluido'&&modalidade!=='pix'}>Confirmar pagamento manualmente</button></form>:<p>Aguardando conclusão do atendimento.</p>}</section>}</section>}
  </section>
 }

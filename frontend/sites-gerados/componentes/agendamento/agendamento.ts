@@ -40,6 +40,8 @@ export type ModalidadeRecebimento = typeof modalidadesRecebimento[number]
 export const rotuloRecebimento: Record<ModalidadeRecebimento,string> = {pix:'Pix',credito:'Cartão de crédito',debito:'Cartão de débito',dinheiro:'Dinheiro'}
 export interface DestinoPix { titular:string; chave:string }
 export interface ConfigRecebimentos {
+ antecipado?:boolean
+ profissionalConfirma?:boolean
  modalidades:ModalidadeRecebimento[]
  destino:'estabelecimento'|'profissional'
  diretoAutorizado:boolean
@@ -54,6 +56,8 @@ export interface RecebimentoConfirmado {
  canceladoEm?:number; canceladoPor?:string; motivoCancelamento?:string
 }
 export interface RecebimentoPublico {
+ antecipado?:boolean
+ momento?:'agora'|'atendimento'
  modalidades:ModalidadeRecebimento[]; pix?:DestinoPix
  confirmado?:{modalidade:ModalidadeRecebimento;valorCentavos:number;confirmadoEm:number}
 }
