@@ -14,7 +14,7 @@ export default function RecebimentosAgenda({endereco,agenda}:{endereco:string;ag
  const base='/agenda/'+encodeURIComponent(endereco)+'/gestao/recebimentos'
  async function chamar(path='',metodo='GET',body?:unknown){
   const r=await fetch(api(base+path),{method:metodo,headers:{...cabecalho(),...(body===undefined?{}:{'Content-Type':'application/json'})},credentials:'same-origin',cache:'no-store',...(body===undefined?{}:{body:JSON.stringify(body)})})
-  if(!r.ok)throw Error(r.status===404?'Recebimentos indisponíveis. Ative o componente em uma agenda integrada publicada no ambiente piloto.':r.status===400?'Revise as modalidades, chaves Pix e comissões.':r.status===409?'O registro já foi alterado. Atualize a lista.':'Não foi possível concluir a operação.')
+  if(!r.ok)throw Error(r.status===404?'Recebimentos indisponíveis. Ative o componente em uma agenda integrada no ambiente habilitado.':r.status===400?'Revise as modalidades, chaves Pix e comissões.':r.status===409?'O registro já foi alterado. Atualize a lista.':'Não foi possível concluir a operação.')
   return r.json()
  }
  async function carregar(){const d=await chamar() as Dados;setDados(d);setConfig({...d.config,profissionais:agenda.profissionais.map(p=>d.config.profissionais.find(x=>x.id===p.id)??{id:p.id,pix:{titular:'',chave:''},comissaoBps:null})});setModalidade(m=>d.config.modalidades.includes(m)?m:d.config.modalidades[0]??'pix')}

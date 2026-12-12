@@ -13,6 +13,7 @@ export interface DependenciasAgenda {
  gestao?:GestaoAgenda
  recebimentos?:RecebimentosAgenda
  sitePublicado:(endereco:string)=>Promise<Site|undefined>
+ siteGerenciavelRecebimentos?:(req:FastifyRequest,endereco:string)=>Promise<Site|undefined>
  equipe:(req:FastifyRequest,siteId:string)=>Promise<Equipe|undefined>
 }
 const str = (minLength:number,maxLength:number)=>({type:'string',minLength,maxLength})
@@ -25,6 +26,7 @@ const semCache={onSend:async (_:FastifyRequest,r:FastifyReply,payload:unknown)=>
 const erros:Record<string,number>={NAO_ENCONTRADO:404,RESERVA_INVALIDA_OU_CONFLITO:409,HORARIO_OCUPADO:409,REVISAO_CONFLITANTE:409,RESERVA_ENCERRADA:409,HORARIO_INVALIDO:400,DADOS_INVALIDOS:400,TRANSICAO_INVALIDA:403,ATRASO_INVALIDO:400,MENSAGEM_INVALIDA:400}
 function erro(r:FastifyReply,e:unknown){const code=e instanceof Error?e.message:'';if(Object.hasOwn(erros,code))return r.code(erros[code]).send({code});throw e}
 export async function registrarAgenda(app:FastifyInstance,d:DependenciasAgenda){
+ app.get('/api/v1/agenda/disponibilidade',{...semCache},async()=>({integrada:true}))
  const resolver=async(endereco:string)=>{const s=await d.sitePublicado(endereco);if(!s)throw new Error('NAO_ENCONTRADO');return s}
  const ator=async(req:FastifyRequest,siteId:string)=>{
   const token=req.headers['x-agendamento-token']
@@ -41,14 +43,15 @@ export async function registrarAgenda(app:FastifyInstance,d:DependenciasAgenda){
  }
  if(d.recebimentos){
   const recebimentos=d.recebimentos
+  const resolverGestao=async(q:FastifyRequest,endereco:string)=>{const s=d.siteGerenciavelRecebimentos?await d.siteGerenciavelRecebimentos(q,endereco):await d.sitePublicado(endereco);if(!s)throw new Error('NAO_ENCONTRADO');return s}
   const gestor=async(q:FastifyRequest,siteId:string)=>{const e=await d.equipe(q,siteId);if(e?.papel!=='gestor'||!e.usuarioId)throw new Error('NAO_ENCONTRADO');return e.usuarioId}
   const pix={type:'object',additionalProperties:false,required:['titular','chave'],properties:{titular:str(0,120),chave:str(0,254)}}
   const modalidade={enum:['pix','credito','debito','dinheiro']}
   const base=rota+'/gestao/recebimentos'
-  app.get<{Params:{endereco:string}}>(base,{...semCache,schema:{params}},async(q,r)=>{try{const s=await resolver(q.params.endereco);await gestor(q,s.id);return await recebimentos.listar(s.id,s.config)}catch(e){return erro(r,e)}})
-  app.put<{Params:{endereco:string};Body:ConfigRecebimentos}>(base,{...semCache,schema:{params,body:{type:'object',additionalProperties:false,required:['modalidades','destino','diretoAutorizado','pix','profissionais'],properties:{modalidades:{type:'array',maxItems:4,uniqueItems:true,items:modalidade},destino:{enum:['estabelecimento','profissional']},diretoAutorizado:{type:'boolean'},pix,profissionais:{type:'array',maxItems:20,items:{type:'object',additionalProperties:false,required:['id','pix','comissaoBps'],properties:{id,pix,comissaoBps:{anyOf:[{type:'integer',minimum:0,maximum:10000},{type:'null'}]}}}}}}}},async(q,r)=>{try{const s=await resolver(q.params.endereco);await gestor(q,s.id);return await recebimentos.configurar(s.id,s.config,q.body)}catch(e){return erro(r,e)}})
-  app.post<{Params:{endereco:string;id:string};Body:{modalidade:ModalidadeRecebimento;valorCentavos:number}}>(base+'/:id/confirmar',{...semCache,schema:{params:paramsReserva,body:{type:'object',additionalProperties:false,required:['modalidade','valorCentavos'],properties:{modalidade,valorCentavos:{type:'integer',minimum:1,maximum:10000000}}}}},async(q,r)=>{try{const s=await resolver(q.params.endereco);const usuario=await gestor(q,s.id);return await recebimentos.confirmar(s.id,s.config,q.params.id,usuario,q.body.modalidade,q.body.valorCentavos)}catch(e){return erro(r,e)}})
-  app.post<{Params:{endereco:string;id:string};Body:{motivo:string}}>(base+'/:id/cancelar',{...semCache,schema:{params:paramsReserva,body:{type:'object',additionalProperties:false,required:['motivo'],properties:{motivo:str(1,300)}}}},async(q,r)=>{try{const s=await resolver(q.params.endereco);const usuario=await gestor(q,s.id);return await recebimentos.cancelarRegistro(s.id,s.config,q.params.id,usuario,q.body.motivo)}catch(e){return erro(r,e)}})
+  app.get<{Params:{endereco:string}}>(base,{...semCache,schema:{params}},async(q,r)=>{try{const s=await resolverGestao(q,q.params.endereco);await gestor(q,s.id);return await recebimentos.listar(s.id,s.config)}catch(e){return erro(r,e)}})
+  app.put<{Params:{endereco:string};Body:ConfigRecebimentos}>(base,{...semCache,schema:{params,body:{type:'object',additionalProperties:false,required:['modalidades','destino','diretoAutorizado','pix','profissionais'],properties:{modalidades:{type:'array',maxItems:4,uniqueItems:true,items:modalidade},destino:{enum:['estabelecimento','profissional']},diretoAutorizado:{type:'boolean'},pix,profissionais:{type:'array',maxItems:20,items:{type:'object',additionalProperties:false,required:['id','pix','comissaoBps'],properties:{id,pix,comissaoBps:{anyOf:[{type:'integer',minimum:0,maximum:10000},{type:'null'}]}}}}}}}},async(q,r)=>{try{const s=await resolverGestao(q,q.params.endereco);await gestor(q,s.id);return await recebimentos.configurar(s.id,s.config,q.body)}catch(e){return erro(r,e)}})
+  app.post<{Params:{endereco:string;id:string};Body:{modalidade:ModalidadeRecebimento;valorCentavos:number}}>(base+'/:id/confirmar',{...semCache,schema:{params:paramsReserva,body:{type:'object',additionalProperties:false,required:['modalidade','valorCentavos'],properties:{modalidade,valorCentavos:{type:'integer',minimum:1,maximum:10000000}}}}},async(q,r)=>{try{const s=await resolverGestao(q,q.params.endereco);const usuario=await gestor(q,s.id);return await recebimentos.confirmar(s.id,s.config,q.params.id,usuario,q.body.modalidade,q.body.valorCentavos)}catch(e){return erro(r,e)}})
+  app.post<{Params:{endereco:string;id:string};Body:{motivo:string}}>(base+'/:id/cancelar',{...semCache,schema:{params:paramsReserva,body:{type:'object',additionalProperties:false,required:['motivo'],properties:{motivo:str(1,300)}}}},async(q,r)=>{try{const s=await resolverGestao(q,q.params.endereco);const usuario=await gestor(q,s.id);return await recebimentos.cancelarRegistro(s.id,s.config,q.params.id,usuario,q.body.motivo)}catch(e){return erro(r,e)}})
   app.get<{Params:{endereco:string;id:string}}>(rota+'/reservas/:id/recebimento',{...semCache,schema:{params:paramsReserva}},async(q,r)=>{try{const s=await resolver(q.params.endereco);const token=q.headers['x-agendamento-token'];if(typeof token!=='string')throw new Error('NAO_ENCONTRADO');return await recebimentos.consultarCliente(s.id,s.config,q.params.id,token)}catch(e){return erro(r,e)}})
  }
  app.post<{Params:{endereco:string};Body:{servicoId:string;profissionalId:string;inicios:number[]}}>(rota+'/horarios',{

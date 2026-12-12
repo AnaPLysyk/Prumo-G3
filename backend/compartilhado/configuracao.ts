@@ -8,6 +8,7 @@ export const config = {
   port: numberFromEnv(process.env.PORT ?? process.env.API_PORT, 3333),
   frontendOrigin: process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173',
   jwtSecret: process.env.JWT_SECRET,
+  agendaIntegradaAtiva: process.env.AGENDA_INTEGRADA_ATIVA === 'true',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '2h',
   adminName: process.env.ADMIN_NAME ?? 'Ana Paula de Lima Lysyk',
   adminEmail: process.env.ADMIN_EMAIL,

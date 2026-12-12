@@ -49,6 +49,7 @@ export default function AgendaReal({config:c,endereco,edicao}:{config:ConfigAgen
  const pagamento=recebimento?.id===acesso?.id?recebimento?.dados:undefined
  const formatarHora=(inicio:number)=>new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}).format(inicio)
  async function solicitar(){
+  if(edicao||!endereco)return
   setOcupado(true);setAviso('')
   try{
    const doc=await api(modo==='agora'?'/encaixes':'/reservas',{servicoId:servico,profissionalId:profissional,...(modo==='agora'?{espera}:{inicio:Number(hora)}),nome,telefone,aceitaWhatsApp:consentimento})
@@ -66,7 +67,8 @@ export default function AgendaReal({config:c,endereco,edicao}:{config:ConfigAgen
   catch(e){setAviso((e as Error).message);try{await consultar(acesso)}catch{}}
   finally{setOcupado(false)}
  }
- if(edicao)return <div className="agenda-demo"><h4>Agenda integrada · piloto</h4><p>Configure os serviços e profissionais em Conteúdo. O ambiente comercial ainda não está liberado.</p></div>
+ // A prévia utiliza a mesma estrutura visual, sem consultar a agenda nem criar reservas.
+ const horariosVisiveis=edicao?horariosDisponiveis(c,data,profissional,servico,[]).map(h=>({inicio:+new Date(data+'T'+h.hora+':00-03:00'),disponivel:h.disponivel})):horarios
  const encerrado=atendimento&&['cancelado','concluido','expirado','recusado'].includes(atendimento.reserva.estado)
  return <section className="agenda-demo agenda-integrada" aria-label="Agenda integrada" data-modalidade={modo}>
   <div className="agenda-topo"><span>RESERVA / EXPRESS</span><small>Piloto · notificações externas conforme configuração</small></div>
@@ -74,12 +76,12 @@ export default function AgendaReal({config:c,endereco,edicao}:{config:ConfigAgen
    <label>Serviço<select value={servico} onChange={e=>setServico(e.target.value)}>{c.servicos.map(s=><option key={s.id} value={s.id}>{s.nome} · {moeda(s.precoCentavos)} · {s.duracao} min</option>)}</select></label>
    <label>Profissional<select value={profissional} onChange={e=>setProfissional(e.target.value)}>{modo==='agora'&&<option value="*">Qualquer barbeiro disponível</option>}{c.profissionais.map(p=><option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
    {modo==='agora'?<><p>Sem preferência? Procuramos primeiro os barbeiros livres e depois os que podem encaixar você. Aguarde a confirmação antes de ir.</p><label>Quanto tempo pode aguardar?<select value={espera} onChange={e=>setEspera(Number(e.target.value))}><option value={30}>30 minutos</option><option value={60}>1 hora</option><option value={120}>2 horas</option></select></label></>:<><label>Data<input type="date" min={diaLocal()} value={data} onChange={e=>setData(e.target.value)}/></label>
-   <div className="agenda-horas" role="group" aria-label="Horários">{horarios.map(h=><button type="button" key={h.inicio} disabled={!h.disponivel||ocupado} aria-pressed={hora===String(h.inicio)} onClick={()=>setHora(String(h.inicio))}>{formatarHora(h.inicio)}</button>)}</div></>}
+   <div className="agenda-horas" role="group" aria-label="Horários">{horariosVisiveis.map(h=><button type="button" key={h.inicio} disabled={!h.disponivel||ocupado} aria-pressed={hora===String(h.inicio)} onClick={()=>setHora(String(h.inicio))}>{formatarHora(h.inicio)}</button>)}</div></>}
    <div className="agenda-dados-cliente"><label>Nome<input required maxLength={80} value={nome} onChange={e=>setNome(e.target.value)}/></label>
    <label>Celular<input type="tel" required maxLength={25} value={telefone} onChange={e=>setTelefone(e.target.value)}/></label></div>
    <label className="agenda-consentimento"><input type="checkbox" checked={consentimento} onChange={e=>setConsentimento(e.target.checked)}/> Aceito receber avisos sobre este atendimento pelo WhatsApp</label>
    <div className="agenda-resumo-integrado"><div><small>Seu serviço</small><strong>{c.servicos.find(s=>s.id===servico)?.nome}</strong></div><div><small>{c.servicos.find(s=>s.id===servico)?.duracao} min</small><strong>{moeda(c.servicos.find(s=>s.id===servico)?.precoCentavos??0)}</strong></div></div>
-   <button className="agenda-acao" disabled={(modo==='agendar'&&!hora)||!nome.trim()||!telefone||ocupado} type="submit">{modo==='agora'?'Entrar na fila de espera':'Solicitar horário'}</button>
+   <button className="agenda-acao" disabled={edicao||(modo==='agendar'&&!hora)||!nome.trim()||!telefone||ocupado} type="submit">{modo==='agora'?'Entrar na fila de espera':'Solicitar horário'}</button>
   </form></>:<>
    {atendimento&&<div className="agenda-confirmacao" data-estado={atendimento.reserva.estado}>
     <h4 aria-live="polite">Situação: {({aguardando_encaixe:'Aguardando encaixe',encaixe_ofertado:'Vaga disponível',expirado:'Prazo encerrado',recusado:'Encaixe recusado'} as Record<string,string>)[atendimento.reserva.estado]??atendimento.reserva.estado}</h4><p>{atendimento.reserva.estado==='aguardando_encaixe'?'Aguarde até '+formatarHora(atendimento.reserva.encaixe!.limite):formatarHora(atendimento.reserva.inicio)} · protocolo {atendimento.reserva.id.slice(0,8)}</p>{atendimento.reserva.profissionalId==='*'&&atendimento.reserva.estado==='aguardando_encaixe'&&<><div className="agenda-radar" aria-hidden="true"><i/><i/><i/><span/></div><p role="status" className="agenda-busca-status">Buscando barbeiros disponíveis. Sua solicitação está na fila.</p></>}{atendimento.reserva.profissionalId!=='*'&&atendimento.reserva.encaixe&&<p>Barbeiro: {c.profissionais.find(p=>p.id===atendimento.reserva.profissionalId)?.nome??'Profissional atribuído'}</p>}{atendimento.reserva.estado==='encaixe_ofertado'&&<div className="agenda-acoes"><p>Responda até {formatarHora(atendimento.reserva.encaixe!.ofertaAte!)}.</p><button type="button" className="agenda-acao" disabled={ocupado} onClick={()=>void agir('aceitar_encaixe')}>Aceitar vaga</button><button type="button" disabled={ocupado} onClick={()=>void agir('recusar_encaixe')}>Recusar vaga</button></div>}

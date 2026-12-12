@@ -12,7 +12,7 @@ import swagger from '@fastify/swagger'
 import swaggerUi from '@fastify/swagger-ui'
 import { adminEmail, config, editorPassword, isLocalDevelopment, origemPublica, plataformaAuthConfigurada } from './configuracao.js'
 import type { DadosSessao } from './contratos.js'
-import { criarRepositorioPlataforma, type RepositorioPlataforma } from './banco/repositorio-plataforma.js'
+import { criarRepositorioPlataforma, RepositorioPlataformaPostgres, type RepositorioPlataforma } from './banco/repositorio-plataforma.js'
 import { registerOpenApiSchemas } from './documentos/schemas.js'
 import { arquivoDoControlador, documentarOperacoes } from './documentos/documentos-openapi.js'
 import { registerAssistantRoutes } from '../sites-gerados/assistente-do-site/controlador.js'
@@ -119,6 +119,10 @@ export const buildApp = async (options: {
   if((options.agendaNotificacoesPiloto||options.agendaWebhookPiloto||options.agendaRelogioPiloto)&&!options.agendaPiloto)throw new Error('Notificações piloto exigem agenda piloto.')
   if(options.agendaPiloto && (process.env.NODE_ENV !== 'test' || process.env.DATABASE_URL || !options.repositorioPlataforma)) throw new Error('Agenda piloto exige ambiente de teste isolado.')
   const repositorioPlataforma = options.repositorioPlataforma ?? criarRepositorioPlataforma()
+  // Fora do piloto, nunca permitir uma agenda financeira efêmera.
+  const agendaPersistente = config.agendaIntegradaAtiva && !options.agendaPiloto
+  if (agendaPersistente && !(repositorioPlataforma instanceof RepositorioPlataformaPostgres)) throw new Error('Agenda integrada exige PostgreSQL persistente.')
+  const agendaRepo = options.agendaPiloto ? new AgendaMemoria() : agendaPersistente && repositorioPlataforma instanceof RepositorioPlataformaPostgres ? repositorioPlataforma.agendaAtendimentos : undefined
   const monitoramento = new Monitoramento()
   const app = Fastify({
     // Identificador de correlação: vem do cabeçalho x-request-id (se for simples) ou nasce aqui. Aparece em
@@ -355,7 +359,7 @@ export const buildApp = async (options: {
       caminho.startsWith('/api/v1/me/') ||
       caminho.startsWith('/api/v1/admin/') ||
       caminho === '/api/v1/editor/geracao-ia' ||
-      (options.agendaPiloto && (caminho.startsWith('/api/v1/agenda/')||(options.agendaWebhookPiloto&&caminho==='/api/v1/agenda-webhook/whatsapp'))) ||
+      (agendaRepo && (caminho.startsWith('/api/v1/agenda/')||(options.agendaWebhookPiloto&&caminho==='/api/v1/agenda-webhook/whatsapp'))) ||
       /^\/api\/v1\/sites\/[^/]+\/(assistant\/messages|contato|eventos)$/.test(caminho)
     if (!escrita || rotaNova || !caminho.startsWith('/api/v1/')) return
 
@@ -391,18 +395,31 @@ export const buildApp = async (options: {
   await registerAutorizacaoRoutes(app, autorizacao)
   await registerContatoRoutes(app, repositorioPlataforma, enviadorEmail, controleDePublicacao)
   await registerMidiaRoutes(app, repositorioPlataforma)
-  if(options.agendaPiloto) {
-   const agendaRepo=new AgendaMemoria()
-   const sitePublicado=async(endereco:string)=>{
-      const p=await repositorioPlataforma.buscarPortfolioPublicado(endereco)
-      if(!p || (controleDePublicacao && await controleDePublicacao.siteDoPortfolioSuspenso(p)))return undefined
+  if(agendaRepo) {
+   const configurarAgenda=async(p: import('./contratos.js').PortfolioUsuario|undefined)=>{
+      if(!p)return undefined
       const agendas=p.conteudo.website?.paginas.flatMap(p=>p.secoes).filter(s=>s.visivel!==false).flatMap(s=>s.componentes).filter(c=>c.tipo==='formulario'&&c.agendamento?.demonstrativo===false)??[]
       if(agendas.length!==1)return undefined
       const c=agendas[0].agendamento!
       const privada=preferenciasAgenda(await agendaRepo.ler(p.id))
       return {id:p.id,config:{...c,profissionais:c.profissionais.map(x=>({id:x.id,aceitaWhatsApp:privada.profissionais.some(y=>y.id===x.id&&y.aceitaWhatsApp)})),lembretes:privada.lembretes}}
     }
+   const sitePublicado=async(endereco:string)=>{
+    const p=await repositorioPlataforma.buscarPortfolioPublicado(endereco)
+    if(!p || (controleDePublicacao && await controleDePublicacao.siteDoPortfolioSuspenso(p)))return undefined
+    return configurarAgenda(p)
+   }
    await registrarAgenda(app,{
+    siteGerenciavelRecebimentos:async(req,endereco)=>{
+     try{
+      const sessao=await req.jwtVerify<DadosSessao>()
+      const u=await repositorioPlataforma.buscarUsuarioPorId(sessao.usuarioId)
+      if(!u||u.status!=='ativo'||!u.emailVerificado)return undefined
+      const p=await repositorioPlataforma.buscarPortfolioPorUsuario(sessao.usuarioId,endereco)
+      if(!p||p.endereco!==endereco)return undefined
+      return configurarAgenda(p)
+     }catch{return undefined}
+    },
     servico:new ServicoAgenda(agendaRepo,options.agendaRelogioPiloto),
     gestao:new GestaoAgenda(agendaRepo,options.agendaRelogioPiloto),
     recebimentos:new RecebimentosAgenda(agendaRepo,options.agendaRelogioPiloto),
@@ -410,10 +427,10 @@ export const buildApp = async (options: {
     equipe:async(req,siteId)=>{
       try{
         const sessao=await req.jwtVerify<DadosSessao>()
-        const sites=await repositorioPlataforma.listarPortfoliosDoUsuario(sessao.usuarioId)
-        if(sites.some(p=>p.id===siteId))return {papel:'gestor',usuarioId:sessao.usuarioId}
         const u=await repositorioPlataforma.buscarUsuarioPorId(sessao.usuarioId)
         if(!u||u.status!=='ativo'||!u.emailVerificado)return undefined
+        const sites=await repositorioPlataforma.listarPortfoliosDoUsuario(sessao.usuarioId)
+        if(sites.some(p=>p.id===siteId))return {papel:'gestor',usuarioId:sessao.usuarioId}
         const p=preferenciasAgenda(await agendaRepo.ler(siteId)).profissionais.find(p=>p.emailConta===u.email.toLowerCase())
         return p?{papel:'profissional',profissionalId:p.id}:undefined
       }catch{return undefined}

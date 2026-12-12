@@ -1,8 +1,12 @@
+import {useEffect,useState} from 'react'
+import {api} from '../../../autenticacao/sessao'
 import {agendaPadrao,type ConfigAgendamento} from '../../../../sites-gerados/componentes/agendamento/agendamento'
 export default function PainelAgenda({config:c,mudar}:{config?:ConfigAgendamento;mudar:(c?:ConfigAgendamento)=>void}){
+ const [integrada,setIntegrada]=useState(false)
+ useEffect(()=>{const ctrl=new AbortController();fetch(api('/agenda/disponibilidade'),{signal:ctrl.signal,cache:'no-store'}).then(async r=>r.ok&&(await r.json()).integrada===true).then(v=>{if(!ctrl.signal.aborted)setIntegrada(v)}).catch(()=>{});return()=>ctrl.abort()},[])
  if(!c)return <button type="button" onClick={()=>mudar(structuredClone(agendaPadrao))}>Transformar em agenda demonstrativa</button>
  const patch=(p:Partial<ConfigAgendamento>)=>mudar({...c,...p})
- return <fieldset className="formatos"><legend>Agenda de serviços (demonstração)</legend><small>Reservas locais, sem envio automático. O WhatsApp abre apenas se houver número configurado.</small>
+ return <fieldset className="formatos"><legend>Agenda de serviços</legend><label className="campo">Modo da agenda<select value={c.demonstrativo?'demo':'integrada'} onChange={e=>patch({demonstrativo:e.target.value==='demo'})}><option value="demo">Demonstração</option><option value="integrada" disabled={!integrada}>Integrada — reservas e recebimentos</option></select></label><small>{c.demonstrativo?'Reservas locais de demonstração, sem cobrança real.':integrada?'A agenda integrada utiliza as reservas e configurações do próprio site.':'A agenda integrada não está habilitada neste ambiente.'}</small>
  <div className="numericos"><label className="campo">Abertura<input type="time" value={c.abertura} onChange={e=>patch({abertura:e.target.value})}/></label><label className="campo">Fechamento<input type="time" value={c.fechamento} onChange={e=>patch({fechamento:e.target.value})}/></label></div>
  <label className="campo">Intervalo entre horários (min)<input type="number" min={5} max={120} value={c.intervalo} onChange={e=>patch({intervalo:Math.max(5,Math.min(120,Math.round(Number(e.target.value)||5)))})}/></label>
  <div>{['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((d,i)=><label key={d} className="marcar"><input type="checkbox" checked={c.dias.includes(i)} onChange={e=>patch({dias:e.target.checked?[...c.dias,i]:c.dias.filter(n=>n!==i)})}/>{d}</label>)}</div>
