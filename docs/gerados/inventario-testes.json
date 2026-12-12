@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-12T00:18:46.531Z",
+  "geradoEm": "2026-12-12T00:42:00.716Z",
   "medido": {
     "arquivos": 179,
     "casos": 990,
     "assercoes": 7187,
-    "linhas": 28435,
+    "linhas": 28514,
     "rotasCitadas": 103,
     "caminhosRegistrados": 109,
     "operacoesRegistradas": 125,
@@ -20,7 +20,7 @@
       "arquivos": 2,
       "casos": 0,
       "assercoes": 0,
-      "linhas": 177
+      "linhas": 256
     },
     "carga": {
       "arquivos": 1,
@@ -82,7 +82,7 @@
     "duplicidade": 33
   },
   "hashes": {
-    "tests/config/servidor-teste.ts": "eaceb01b829f2eab",
+    "tests/config/servidor-teste.ts": "ff9f182678f91178",
     "tests/steps/api/plataforma/autenticacao/autenticacao.steps.ts": "dd6089e798172ea9",
     "tests/steps/api/plataforma/autenticacao/carga-da-sessao-http.steps.ts": "f329aee02767f4f6",
     "tests/steps/carga/sites-gerados/publicacao/leitura-publica.mjs": "e923df17754a3cbe",
@@ -269,7 +269,7 @@
         "natureza": "apoio",
         "casos": 0,
         "assercoes": 0,
-        "linhas": 41,
+        "linhas": 120,
         "metodos": [],
         "status": [],
         "rotas": [],
