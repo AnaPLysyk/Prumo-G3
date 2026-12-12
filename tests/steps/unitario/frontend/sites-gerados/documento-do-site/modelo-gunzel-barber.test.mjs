@@ -20,7 +20,7 @@ test('o site do Gunzel nasce com os 23 serviços reais, a equipe e o endereço, 
   assert.match(todos.find((item) => item.tipo === 'mapa').texto, /Rua Lopez Trovão, 302/)
 })
 
-test('a agenda do Gunzel é demonstrativa, tem os mesmos serviços e profissionais e só um link de Instagram: Seguir', () => {
+test('a agenda do Gunzel é demonstrativa, tem os mesmos serviços e profissionais e os dois links distintos do Instagram', () => {
   const todos = componentes(criarSiteGunzelBarber())
   const agenda = todos.find((item) => item.tipo === 'formulario').agendamento
   assert.equal(agenda.demonstrativo, true)
@@ -28,8 +28,10 @@ test('a agenda do Gunzel é demonstrativa, tem os mesmos serviços e profissiona
   assert.equal(new Set(agenda.servicos.map((servico) => servico.id)).size, 23)
   assert.deepEqual(agenda.profissionais.map((profissional) => profissional.nome), ['Gustavo', 'Jonathan', 'Yuri'])
   const instagram = todos.filter((item) => /instagram\.com/.test(item.link))
-  assert.ok(instagram.length >= 1)
-  assert.ok(instagram.every((item) => item.titulo === 'Seguir no Instagram'))
+  assert.deepEqual(instagram.map(item => [item.titulo, item.link]), [
+    ['Seguir no Instagram', 'https://www.instagram.com/gunzelbarber/'],
+    ['Instagram da barbearia', 'https://www.instagram.com/gunzelbarber/'],
+  ])
 })
 
 test('a identidade é preto, branco e dourado e cada seção tem âncora própria', () => {
