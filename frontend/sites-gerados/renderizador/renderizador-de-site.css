@@ -4509,9 +4509,43 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
   width: auto;
   transform: translateX(-50%);
 }
-@media (max-width: 700px) {
+/* A abertura responde ao canvas real, inclusive com o painel do editor aberto.
+   Em largura reduzida o menu transparente entra no fluxo, sem cobrir o mosaico. */
+@container site-renderer (max-width: 1040px) {
+  .site-renderer[data-cabecalho='transparente']:has(.site-renderer__secao--hero > .site-renderer__componentes > .site-formato--quebra-cabeca) .site-renderer__topo {
+    position: relative;
+    inset: auto;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-block: 12px;
+  }
+  .site-renderer[data-cabecalho='transparente']:has(.site-renderer__secao--hero > .site-renderer__componentes > .site-formato--quebra-cabeca) .site-renderer__marca,
+  .site-renderer[data-cabecalho='transparente']:has(.site-renderer__secao--hero > .site-renderer__componentes > .site-formato--quebra-cabeca) .site-renderer__topo nav {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .site-renderer[data-cabecalho='transparente']:has(.site-renderer__secao--hero > .site-renderer__componentes > .site-formato--quebra-cabeca) .site-renderer__topo nav {
+    gap: 4px clamp(8px, 2cqw, 18px);
+    justify-content: flex-start;
+  }
+}
+@container site-renderer (max-width: 700px) {
   .site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) > .site-renderer__componentes {
     grid-template-columns: 20px minmax(0, 1fr) 20px;
+  }
+  .site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) > .site-renderer__componentes > :not(.site-formato--quebra-cabeca) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--titulo {
+    font-size: calc(clamp(1.5rem, 4.5cqw, 3rem) * var(--tam, 1));
+  }
+  .site-renderer--edicao:has(.site-formato--quebra-cabeca) .site-renderer__whatsapp {
+    position: static;
+    max-width: calc(100% - 40px);
   }
 }
 
