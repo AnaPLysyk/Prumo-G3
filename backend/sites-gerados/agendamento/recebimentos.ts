@@ -1,3 +1,4 @@
+import {identificarMidia} from '../midia/identificar-midia.js'
 import {randomUUID} from 'node:crypto'
 import type {RepositorioAgenda, EstadoAgenda} from './repositorio.js'
 import type {ConfigAgendaReal} from './servico.js'
@@ -21,10 +22,11 @@ export class RecebimentosAgenda{
  async listar(siteId:string,c:ConfigAgendaReal){
   habilitado(c)
   const a=await this.repo.ler(siteId)
-  return {config:a.configRecebimentos??configRecebimentosVazia(),registros:a.recebimentos??[],atendimentos:a.reservas.filter(x=>x.reserva.estado==='concluido'||x.momentoPagamento==='agora'&&['confirmado','em_atendimento'].includes(x.reserva.estado)).map(x=>({id:x.reserva.id,nome:x.nome,profissionalId:x.reserva.profissionalId,servicoId:x.servicoId,inicio:x.reserva.inicio,estado:x.reserva.estado,momentoPagamento:x.momentoPagamento}))}
+  return {config:a.configRecebimentos??configRecebimentosVazia(),registros:a.recebimentos??[],atendimentos:a.reservas.filter(x=>x.reserva.estado==='concluido'||x.momentoPagamento==='agora'&&['confirmado','em_atendimento'].includes(x.reserva.estado)).map(x=>({id:x.reserva.id,nome:x.nome,profissionalId:x.reserva.profissionalId,servicoId:x.servicoId,inicio:x.reserva.inicio,estado:x.reserva.estado,momentoPagamento:x.momentoPagamento,comprovanteEnviado:!!x.comprovantePix}))}
  }
  async configurar(siteId:string,c:ConfigAgendaReal,config:ConfigRecebimentos){
   habilitado(c)
+  if(config.comprovantePix!==undefined&&!['opcional','obrigatorio','nenhum'].includes(config.comprovantePix))invalido()
   const modalidades=[...new Set(config.modalidades)]
   if(modalidades.some(m=>!modalidadesRecebimento.includes(m))||!['estabelecimento','profissional'].includes(config.destino)||(config.destino==='profissional'&&!config.diretoAutorizado))invalido()
   const ids=c.profissionais.map(p=>p.id)
@@ -36,25 +38,28 @@ export class RecebimentosAgenda{
    return {id:p.id,comissaoBps:p.comissaoBps,pix:validarPix(p.pix,pixAtivo&&config.destino==='profissional')}
   })
   if(pixAtivo&&config.destino==='profissional'&&ids.some(id=>!profissionais.some(p=>p.id===id&&p.pix.chave)))invalido()
-  return this.repo.alterar(siteId,a=>{a.configRecebimentos={antecipado:config.antecipado===true,profissionalConfirma:config.profissionalConfirma===true,modalidades,destino:config.destino,diretoAutorizado:config.diretoAutorizado,pix,profissionais};return a.configRecebimentos})
+  return this.repo.alterar(siteId,a=>{a.configRecebimentos={antecipado:config.antecipado===true,profissionalConfirma:true,comprovantePix:config.comprovantePix??'opcional',modalidades,destino:config.destino,diretoAutorizado:config.diretoAutorizado,pix,profissionais};return a.configRecebimentos})
  }
- async confirmar(siteId:string,c:ConfigAgendaReal,reservaId:string,usuarioId:string,modalidade:ModalidadeRecebimento,valorCentavos:number,profissionalId?:string){
+ async confirmar(siteId:string,c:ConfigAgendaReal,reservaId:string,usuarioId:string,modalidade:ModalidadeRecebimento,valorCentavos:number,profissionalId?:string,revisaoConferencia?:{conferidoNoRecebedor:boolean;comprovanteId:string|null}){
   habilitado(c)
   if(!usuarioId||!Number.isSafeInteger(valorCentavos)||valorCentavos<=0||valorCentavos>10000000)invalido()
   return this.repo.alterar(siteId,a=>{
    const r=a.reservas.find(x=>x.reserva.id===reservaId)
    if(!r)throw new Error('NAO_ENCONTRADO')
-   if(profissionalId!==undefined&&(!a.configRecebimentos?.profissionalConfirma||r.reserva.profissionalId!==profissionalId))throw new Error('NAO_ENCONTRADO')
+   if(!profissionalId||r.reserva.profissionalId!==profissionalId)throw new Error('NAO_ENCONTRADO')
+   if(revisaoConferencia?.conferidoNoRecebedor!==true)invalido()
+   if(revisaoConferencia!.comprovanteId!==(r.comprovantePix?.id??null))throw new Error('REVISAO_CONFLITANTE')
    if(r.reserva.estado!=='concluido'&&!(r.momentoPagamento==='agora'&&a.configRecebimentos?.antecipado&&['confirmado','em_atendimento'].includes(r.reserva.estado)&&modalidade==='pix'))throw new Error('TRANSICAO_INVALIDA')
    if(ativo(a,reservaId))throw new Error('REVISAO_CONFLITANTE')
    const config=a.configRecebimentos
    if(!config||!config.modalidades.includes(modalidade))throw new Error('DADOS_INVALIDOS')
+   if(modalidade==='pix'&&config.comprovantePix==='obrigatorio'&&!r.comprovantePix)invalido()
    if(config.destino==='profissional'&&(!config.diretoAutorizado||!c.profissionais.some(p=>p.id===r.reserva.profissionalId)))throw new Error('DADOS_INVALIDOS')
    const p=config.profissionais.find(p=>p.id===r.reserva.profissionalId)
    if(modalidade==='pix'&&!(config.destino==='profissional'?p?.pix.chave:config.pix.chave))throw new Error('DADOS_INVALIDOS')
    const comissaoBps=p?.comissaoBps??null
    const parte=comissaoBps===null?null:Math.round(valorCentavos*comissaoBps/10000)
-   const registro:RecebimentoConfirmado={id:randomUUID(),reservaId,profissionalId:r.reserva.profissionalId,servicoId:r.servicoId,modalidade,valorCentavos,destino:config.destino,comissaoBps,profissionalCentavos:parte,estabelecimentoCentavos:parte===null?null:valorCentavos-parte,confirmadoEm:this.agora(),confirmadoPor:usuarioId}
+   const registro:RecebimentoConfirmado={id:randomUUID(),reservaId,profissionalId:r.reserva.profissionalId,servicoId:r.servicoId,modalidade,valorCentavos,destino:config.destino,comissaoBps,profissionalCentavos:parte,estabelecimentoCentavos:parte===null?null:valorCentavos-parte,confirmadoEm:this.agora(),confirmadoPor:usuarioId,comprovanteId:r.comprovantePix?.id??null,conferidoNoRecebedor:true}
    ;(a.recebimentos??=[]).push(registro)
    return registro
   })
@@ -87,9 +92,30 @@ export class RecebimentosAgenda{
  async consultarProfissional(siteId:string,c:ConfigAgendaReal,id:string,profissionalId:string){
   habilitado(c)
   const a=await this.repo.ler(siteId),reg=a.reservas.find(x=>x.reserva.id===id),config=a.configRecebimentos
-  if(!reg||reg.reserva.profissionalId!==profissionalId||!config?.profissionalConfirma)throw new Error('NAO_ENCONTRADO')
+  if(!reg||reg.reserva.profissionalId!==profissionalId||!config)throw new Error('NAO_ENCONTRADO')
   const confirmado=ativo(a,id)
-  return {modalidades:config.modalidades,valorSugerido:c.servicos.find(s=>s.id===reg.servicoId)?.precoCentavos??0,momento:reg.momentoPagamento,confirmado:confirmado?{modalidade:confirmado.modalidade,valorCentavos:confirmado.valorCentavos}:undefined}
+  return {modalidades:config.modalidades,comprovantePix:config.comprovantePix??'opcional',comprovante:reg.comprovantePix??null,destino:config.destino,valorSugerido:c.servicos.find(s=>s.id===reg.servicoId)?.precoCentavos??0,momento:reg.momentoPagamento,confirmado:confirmado?{modalidade:confirmado.modalidade,valorCentavos:confirmado.valorCentavos}:undefined}
+ }
+ async anexarComprovante(siteId:string,c:ConfigAgendaReal,id:string,token:string,conteudo:string){
+  habilitado(c)
+  // Imagens privadas, limitadas a 256 KiB; nunca passam pela biblioteca pública.
+  if(conteudo.length>349528||!(/^[A-Za-z0-9+/]+={0,2}$/.test(conteudo)))invalido()
+  const bytes=Buffer.from(conteudo,'base64')
+  if(bytes.length<24||bytes.length>262144||bytes.toString('base64')!==conteudo)invalido()
+  const m=identificarMidia(bytes)
+  if(!m||!['image/jpeg','image/png'].includes(m.formato)||!m.largura||!m.altura||m.largura>4096||m.altura>4096)invalido()
+  const formato=m!.formato as 'image/jpeg'|'image/png'
+  return this.repo.alterar(siteId,a=>{
+   const reg=a.reservas.find(x=>x.reserva.id===id),config=a.configRecebimentos
+   if(!reg||!validarAcesso(reg.acesso,token,siteId,id,this.agora()))throw new Error('NAO_ENCONTRADO')
+   if(!config||config.comprovantePix==='nenhum'||!config.modalidades.includes('pix')||!['confirmado','em_atendimento','concluido'].includes(reg.reserva.estado)||ativo(a,id))throw new Error('TRANSICAO_INVALIDA')
+   // Não permitir trocar evidência já associada a um lançamento, inclusive cancelado.
+   if(reg.comprovantePix&&(a.recebimentos??[]).some(r=>r.reservaId===id&&r.comprovanteId===reg.comprovantePix?.id))throw new Error('REVISAO_CONFLITANTE')
+   const tamanho=a.reservas.reduce((n,r)=>n+(r.reserva.id===id?0:r.comprovantePix?.conteudo.length??0),0)
+   if(tamanho+conteudo.length>12*1024*1024)throw new Error('LIMITE_COMPROVANTES')
+   reg.comprovantePix={id:randomUUID(),formato,conteudo,enviadoEm:this.agora()}
+   return {comprovanteEnviado:true}
+  })
  }
  async consultarCliente(siteId:string,c:ConfigAgendaReal,id:string,token:string):Promise<RecebimentoPublico>{
   habilitado(c)
@@ -100,6 +126,6 @@ export class RecebimentosAgenda{
   const config=a.configRecebimentos
   if(!config||!['confirmado','em_atendimento','concluido'].includes(reg.reserva.estado))return {modalidades:[]}
   const pix=config.destino==='estabelecimento'?config.pix:config.diretoAutorizado?config.profissionais.find(p=>p.id===reg.reserva.profissionalId)?.pix:undefined
-  return {modalidades:config.modalidades.filter(m=>m!=='pix'||!!pix?.chave),antecipado:config.antecipado===true&&config.modalidades.includes('pix')&&!!pix?.chave,momento:reg.momentoPagamento,...(config.modalidades.includes('pix')&&pix?.chave&&(reg.reserva.estado==='concluido'||reg.reserva.estado==='em_atendimento'||config.antecipado&&reg.momentoPagamento==='agora')?{pix}:{})}
+  return {comprovantePix:config.comprovantePix??'opcional',comprovanteEnviado:!!reg.comprovantePix,modalidades:config.modalidades.filter(m=>m!=='pix'||!!pix?.chave),antecipado:config.antecipado===true&&config.modalidades.includes('pix')&&!!pix?.chave,momento:reg.momentoPagamento,...(config.modalidades.includes('pix')&&pix?.chave&&(reg.reserva.estado==='concluido'||reg.reserva.estado==='em_atendimento'||config.antecipado&&reg.momentoPagamento==='agora')?{pix}:{})}
  }
 }

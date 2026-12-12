@@ -430,8 +430,8 @@ export const buildApp = async (options: {
         const u=await repositorioPlataforma.buscarUsuarioPorId(sessao.usuarioId)
         if(!u||u.status!=='ativo'||!u.emailVerificado)return undefined
         const sites=await repositorioPlataforma.listarPortfoliosDoUsuario(sessao.usuarioId)
-        if(sites.some(p=>p.id===siteId))return {papel:'gestor',usuarioId:sessao.usuarioId}
         const p=preferenciasAgenda(await agendaRepo.ler(siteId)).profissionais.find(p=>p.emailConta===u.email.toLowerCase())
+        if(sites.some(p=>p.id===siteId))return {papel:'gestor',usuarioId:sessao.usuarioId,profissionalId:p?.id}
         return p?{papel:'profissional',profissionalId:p.id,usuarioId:sessao.usuarioId}:undefined
       }catch{return undefined}
     }

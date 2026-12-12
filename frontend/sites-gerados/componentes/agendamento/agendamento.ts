@@ -42,6 +42,7 @@ export interface DestinoPix { titular:string; chave:string }
 export interface ConfigRecebimentos {
  antecipado?:boolean
  profissionalConfirma?:boolean
+ comprovantePix?:'opcional'|'obrigatorio'|'nenhum'
  modalidades:ModalidadeRecebimento[]
  destino:'estabelecimento'|'profissional'
  diretoAutorizado:boolean
@@ -53,9 +54,12 @@ export interface RecebimentoConfirmado {
  modalidade:ModalidadeRecebimento; valorCentavos:number; destino:ConfigRecebimentos['destino']
  comissaoBps:number|null; profissionalCentavos:number|null; estabelecimentoCentavos:number|null
  confirmadoEm:number; confirmadoPor:string
+ comprovanteId?:string|null; conferidoNoRecebedor?:true
  canceladoEm?:number; canceladoPor?:string; motivoCancelamento?:string
 }
+export interface ComprovantePrivado {id:string;formato:'image/jpeg'|'image/png';conteudo:string;enviadoEm:number}
 export interface RecebimentoPublico {
+ comprovantePix?:ConfigRecebimentos['comprovantePix']; comprovanteEnviado?:boolean
  antecipado?:boolean
  momento?:'agora'|'atendimento'
  modalidades:ModalidadeRecebimento[]; pix?:DestinoPix

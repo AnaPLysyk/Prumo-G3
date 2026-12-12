@@ -9,6 +9,7 @@ export interface RegistroReserva {
  telefone: string
  servicoId: string
  momentoPagamento?:'agora'|'atendimento'
+ comprovantePix?:import('../../../frontend/sites-gerados/componentes/agendamento/agendamento.js').ComprovantePrivado
 }
 export interface RegistroEvento {
  reservaId:string; revisao:number; evento:Evento; papel:Papel; em:number; profissionalId?:string; texto?:string; minutos?:number
