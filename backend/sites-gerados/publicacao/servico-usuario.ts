@@ -273,6 +273,16 @@ export class PortfolioUsuarioService {
   ) {
     if (!publicar) return this.gravar(usuarioId, revisaoEsperada, conteudo, 'rascunho', endereco)
 
+    // A agenda persistente atual é identificada pelo site, não pelo componente.
+    // Não aceitar uma publicação que torne todas as reservas indisponíveis.
+    const agendas = conteudo.website?.paginas.flatMap(p => p.secoes)
+      .filter(s => s.visivel !== false)
+      .flatMap(s => s.componentes)
+      .filter(c => c.tipo === 'formulario' && c.agendamento?.demonstrativo === false) ?? []
+    if (agendas.length > 1) {
+      throw new ErroPortfolioUsuario('ELEMENTOS_INVALIDOS', 'O site aceita somente uma agenda integrada visível. Desative ou oculte as outras agendas antes de publicar. O rascunho pode ser salvo normalmente.')
+    }
+
     // Rascunhos nunca são bloqueados; só a publicação precisa de autorização, conferida aqui no servidor.
     // autorizacaoParaPublicar também inaugura o período gratuito na primeira publicação da conta.
     let limiteDePublicados: number | undefined
