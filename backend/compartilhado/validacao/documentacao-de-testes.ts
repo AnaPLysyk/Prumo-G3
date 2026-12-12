@@ -186,8 +186,8 @@ export function lerProvas(brutas: string[]): { arquivo: string; caso: string }[]
 
 // ---------------------------------------------------------------- Código de teste (TypeScript/JavaScript)
 
-const MODIFICADORES_QUE_NAO_SAO_CASO = new Set(['describe', 'beforeEach', 'afterEach', 'beforeAll', 'afterAll', 'step', 'use', 'extend', 'info', 'slow', 'setTimeout', 'configure', 'retries', 'fail', 'disable', 'serial', 'parallel'])
-const MODIFICADORES_DESATIVADOS = new Set(['skip', 'fixme', 'only'])
+const MODIFICADORES_QUE_NAO_SAO_CASO = new Set(['describe', 'beforeEach', 'afterEach', 'beforeAll', 'afterAll', 'step', 'use', 'extend', 'info', 'slow', 'setTimeout', 'configure', 'retries', 'disable', 'serial', 'parallel'])
+const MODIFICADORES_DESATIVADOS = new Set(['skip', 'fixme', 'only', 'fail'])
 
 function cadeiaDoCallee(no: ts.Expression): string[] {
   const cadeia: string[] = []
@@ -312,7 +312,7 @@ export function lerResultadoPlaywright(json: { suites?: SuitePlaywright[] }): Ex
         const execucoes: any[] = teste.results ?? []
         const ultima = execucoes[execucoes.length - 1]
         const status: Status = teste.status === 'skipped' || ultima?.status === 'skipped' ? 'pulado'
-          : teste.status === 'expected' ? 'aprovado'
+          : teste.status === 'expected' && ultima?.status === 'passed' && teste.expectedStatus !== 'failed' ? 'aprovado'
           : execucoes.length ? 'falhou' : 'nao-executado'
         resultados.push({
           arquivo: arquivo.startsWith('.features-gen') ? '' : `tests/steps/e2e/${arquivo}`.replace('tests/steps/e2e/tests/steps/e2e/', 'tests/steps/e2e/'),
