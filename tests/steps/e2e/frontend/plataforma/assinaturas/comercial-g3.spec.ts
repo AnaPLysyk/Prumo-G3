@@ -570,6 +570,7 @@ test('refinamento comercial: previa, filtros, variaveis e responsividade', async
     for (const largura of [1440,768,390]) {
       await page.setViewportSize({width:largura,height:900})
       for(const id of ['desempenho','campanhas','cupons','comunicacoes']){
+        if(largura<=900) await central.getByRole('button',{name:'Abrir menu de seções'}).click()
         await central.locator('button[role="tab"][data-aba="'+id+'"]').click()
         const painel=central.getByRole('tabpanel')
         await expect(painel).toHaveAttribute('data-aba',id)
@@ -617,16 +618,34 @@ test('navegacao responsiva dos modulos administrativos sem corte horizontal', as
   const central=page.getByRole('region',{name:'Administrador'})
   for(const largura of [320,390,768,1024,1440]){
     await page.setViewportSize({width:largura,height:900})
+    const menu=central.locator('.comercial__menu')
+    const compacto=largura<=900
+    if(compacto){
+      await expect(menu).toBeVisible()
+      await expect(menu).toHaveAttribute('aria-expanded','false')
+      await expect(central.getByRole('tablist')).toHaveCount(0)
+      await menu.click()
+      await expect(menu).toHaveAttribute('aria-expanded','true')
+    }else await expect(menu).toBeHidden()
     const abas=central.getByRole('tablist').getByRole('tab')
     await expect(abas).toHaveCount(12)
     if(largura<=900)expect(await abas.evaluateAll(els=>els.every(el=>el.getBoundingClientRect().height>=44))).toBe(true)
     expect(await abas.evaluateAll(els=>els.every(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.left>=-1&&r.right<=innerWidth+1}))).toBe(true)
     for(const id of ['visao-geral','usuarios','sites','desempenho','planos','campanhas','cupons','comunicacoes','pagamentos','servicos','infraestrutura','historico']){
-      await central.locator('button[role="tab"][data-aba="'+id+'"]').click()
+      if(compacto && await menu.getAttribute('aria-expanded')==='false') await menu.click()
+      await central.getByRole('tablist').locator('button[role="tab"][data-aba="'+id+'"]').click()
+      if(compacto){
+        await expect(menu).toHaveAttribute('aria-expanded','false')
+        await expect(menu).toBeFocused()
+        await expect(central.getByRole('tablist')).toHaveCount(0)
+      }
       await expect(central.getByRole('tabpanel')).toHaveAttribute('data-aba',id)
       await expect(central.getByRole('tabpanel')).toHaveAttribute('aria-labelledby','comercial-aba-'+id)
-      expect(await abas.evaluateAll(els=>els.filter(el=>el.getAttribute('tabindex')==='0').length)).toBe(1)
+      expect(await central.locator('[role=tab]').evaluateAll(els=>els.filter(el=>el.getAttribute('tabindex')==='0').length)).toBe(1)
+      await expect(central.locator('[role=tab][data-aba="'+id+'"]')).toHaveAttribute('aria-selected','true')
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
     }
+    if(compacto) await menu.click()
     await abas.last().focus()
     await page.keyboard.press('ArrowRight')
     await expect(abas.first()).toBeFocused()
@@ -637,5 +656,11 @@ test('navegacao responsiva dos modulos administrativos sem corte horizontal', as
     await page.keyboard.press('Home')
     await page.keyboard.press('ArrowLeft')
     await expect(abas.last()).toBeFocused()
+    if(compacto){
+      await page.keyboard.press('Escape')
+      await expect(menu).toHaveAttribute('aria-expanded','false')
+      await expect(menu).toBeFocused()
+      await expect(central.getByRole('tablist')).toHaveCount(0)
+    }
   }
 })

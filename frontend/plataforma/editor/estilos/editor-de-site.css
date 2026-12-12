@@ -1748,6 +1748,12 @@ html:has(.site-editor:not(.site-editor--ia)) .barra-conta :is(button,a){padding:
  .site-editor:not(.site-editor--ia) .site-editor__rodape{position:sticky;bottom:0;z-index:3}
 }
 
+/* Em janelas intermediárias baixas, preservar espaço para corpo e rodapé sem reduzir os alvos de toque. */
+@media(min-width:481px) and (max-width:900px) and (min-height:521px) and (max-height:720px){
+ .site-editor[data-modo-compacto=dividida]:not(.site-editor--ia):not(.site-editor--previsualizacao):not([data-lateral=recolhida]) .site-editor__previa{height:clamp(110px,20dvh,145px)}
+ .site-editor:not(.site-editor--ia):not(.site-editor--previsualizacao) .site-editor__lateral{width:100%}
+}
+
 /* Revisao de UX: alvos de toque e recuperacao de espaco em paisagem. */
 @media(max-width:900px){
  .site-editor .site-editor__modo-compacto button{min-height:44px}

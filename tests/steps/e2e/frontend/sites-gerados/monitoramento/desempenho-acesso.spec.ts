@@ -14,7 +14,11 @@ test('acesso local, CSP e carregamento da IA somente quando necessário', async 
   expect(await contaLida.json()).toMatchObject({ nome: 'QA Desempenho', email, papel: 'usuario' })
   for (const caminho of ['/', '/prototipo.html', '/site-generico.html', '/documentacao', '/planos', '/termos', '/privacidade', '/p/ana', '/rota-alternativa-qa']) {
     const resposta = await request.get(caminho)
-    expect(resposta.ok()).toBeTruthy()
+    // Um slug válido sem publicação é página neutra 404, não uma rota de plataforma.
+    if(caminho === '/rota-alternativa-qa'){
+      expect(resposta.status(), caminho).toBe(404)
+      expect(await resposta.text(), caminho).toMatch(/noindex/i)
+    }else expect(resposta.ok(), caminho).toBeTruthy()
     expect(resposta.headers()['content-security-policy']).toContain("object-src 'none'")
     expect(resposta.headers()['content-security-policy']).toContain("frame-ancestors 'self'")
     expect(resposta.headers()['content-security-policy']).toContain("script-src 'self'")

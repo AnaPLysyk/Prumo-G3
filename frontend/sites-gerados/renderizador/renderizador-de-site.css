@@ -4418,6 +4418,9 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
 .site-renderer .site-formato--retrato > .site-equipe>li>span:not(.site-equipe__foto){position:absolute;bottom:6px;left:22px;z-index:2;font:600 10px/1 monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--site-accent,#b8935a);opacity:1}
 .site-renderer .site-formato--retrato > .site-equipe .site-equipe__agendar,.site-renderer .site-formato--retrato > .site-equipe>li>a{position:absolute;z-index:2;bottom:22px;right:22px}
 .site-renderer .site-formato--retrato > .site-equipe .site-equipe__trocar{bottom:auto;top:12px}
+/* Foto decorativa não captura o clique dos textos sobrepostos; o controle de troca permanece interativo. */
+.site-renderer--edicao .site-formato--retrato > .site-equipe .site-equipe__foto{pointer-events:none;z-index:0}
+.site-renderer--edicao .site-formato--retrato > .site-equipe .site-equipe__trocar{pointer-events:auto}
 
 /* Galeria em formato quebra-cabeça: mosaico de quadrados colados; no site publicado as fotos trocam de lugar.
    A coluna mínima usa cqw (largura real do renderizador), não vw: na edição a prévia é mais estreita que
