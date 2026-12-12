@@ -17,7 +17,7 @@ export interface PedidoReserva {
 }
 type Ator = {papel:'cliente';token:string} | {papel:'profissional';profissionalId:string} | {papel:'gestor'}
 type AcaoComum = Comando extends infer C ? C extends Comando ? Omit<C,'papel'> : never : never
-type Acao = AcaoComum | {tipo:'oferecer_encaixe';inicio?:number} | {tipo:'aceitar_encaixe'|'recusar_encaixe'} | {tipo:'confirmar_presenca'|'recusar_presenca'} | {tipo:'contrapropor_encaixe';inicio:number}
+type Acao = AcaoComum | {tipo:'oferecer_encaixe';inicio?:number} | {tipo:'aceitar_encaixe'|'recusar_encaixe'} | {tipo:'confirmar_presenca'|'recusar_presenca'} | {tipo:'contrapropor_encaixe'|'lembrar_retorno';inicio:number}
 const horaMin = (h:string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(h)?Number(h.slice(0,2))*60+Number(h.slice(3)):NaN
 const partes = (t:number) => {
  const d=new Date(t-3*3600000)
@@ -194,6 +194,16 @@ export class ServicoAgenda {
     return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id)}
    }
    autorizar(reg,ator,agora);atualizarEncaixes(a,c,agora)
+   if(acao.tipo==='lembrar_retorno'){
+    if(r.revisao!==revisao)throw new Error('REVISAO_CONFLITANTE')
+    if(ator.papel==='cliente'||r.estado!=='concluido')throw new Error('TRANSICAO_INVALIDA')
+    if(!Number.isSafeInteger(acao.inicio)||acao.inicio<=agora||acao.inicio>agora+180*86400000)throw new Error('HORARIO_INVALIDO')
+    r.retorno={em:acao.inicio,criadoEm:agora,papel:ator.papel};r.revisao++
+    for(const av of a.avisos)if(av.reservaId===id&&av.evento==='lembrete_retorno'&&av.situacao==='pendente')av.situacao='cancelado'
+    a.eventos.push({reservaId:id,revisao:r.revisao,evento:'lembrete_retorno',papel:ator.papel,em:agora})
+    incluirAvisos(a,avisos(r,'lembrete_retorno',acao.inicio,undefined,'cliente'))
+    return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id)}
+   }
    if(acao.tipo==='confirmar_presenca'||acao.tipo==='recusar_presenca'){
     if(r.revisao!==revisao)throw new Error('REVISAO_CONFLITANTE')
     if(ator.papel!=='cliente'||r.estado!=='confirmado'||diaSP(agora)!==diaSP(r.inicio)||agora>=r.inicio)throw new Error('TRANSICAO_INVALIDA')

@@ -77,3 +77,33 @@ test('recebimentos manuais: habilitação por site, autorização, modalidades, 
  assert.equal(registros.filter(x=>x.canceladoEm===undefined).length,1)
  }finally{await app.close()}
 })
+
+test('Pix antecipado, confirmação delegada e lembrete de retorno permanecem isolados',async()=>{
+ const repo=new AgendaMemoria(),servico=new ServicoAgenda(repo,()=>agora),recebimentos=new RecebimentosAgenda(repo,()=>agora)
+ const c={...config,recebimentos:true}
+ const cfg={antecipado:true,profissionalConfirma:true,modalidades:['pix','credito'],destino:'estabelecimento',diretoAutorizado:false,pix:{titular:'Estabelecimento QA',chave:'qa@example.com'},profissionais:[{id:'p1',pix:{titular:'',chave:''},comissaoBps:5000}]}
+ await recebimentos.configurar('s1',c,cfg)
+ const req=await servico.solicitar('s1',c,{servicoId:'corte',profissionalId:'p1',inicio:agora+120*60000,nome:'Cliente QA',telefone:'51900000003',aceitaWhatsApp:true})
+ const id=req.reserva.id,cliente={papel:'cliente',token:req.token},prof={papel:'profissional',profissionalId:'p1'}
+ await servico.agir('s1',id,prof,{tipo:'confirmar'},1,c)
+ assert.equal((await recebimentos.consultarCliente('s1',c,id,req.token)).pix,undefined)
+ await assert.rejects(recebimentos.confirmar('s1',c,id,'p1-qa','pix',5000,'p1'),/TRANSICAO/)
+ await recebimentos.escolherMomento('s1',c,id,req.token,'agora')
+ assert.equal((await recebimentos.consultarCliente('s1',c,id,req.token)).pix.chave,'qa@example.com')
+ assert.equal((await recebimentos.listar('s1',c)).registros.length,0)
+ await assert.rejects(recebimentos.confirmar('s1',c,id,'p2-qa','pix',5000,'p2'),/NAO_ENCONTRADO/)
+ await assert.rejects(recebimentos.confirmar('s1',c,id,'p1-qa','credito',5000,'p1'),/TRANSICAO/)
+ await recebimentos.confirmar('s1',c,id,'p1-qa','pix',5000,'p1')
+ assert.equal((await recebimentos.listar('s1',c)).atendimentos[0].estado,'confirmado')
+ await servico.agir('s1',id,prof,{tipo:'iniciar'},2,c)
+ await servico.agir('s1',id,prof,{tipo:'concluir'},3,c)
+ assert.equal((await recebimentos.listar('s1',c)).atendimentos[0].estado,'concluido')
+ await assert.rejects(servico.agir('s1',id,cliente,{tipo:'lembrar_retorno',inicio:agora+30*86400000},4,c),/TRANSICAO/)
+ const retorno=await servico.agir('s1',id,prof,{tipo:'lembrar_retorno',inicio:agora+30*86400000},4,c)
+ assert.equal(retorno.reserva.retorno.em,agora+30*86400000)
+ await servico.agir('s1',id,prof,{tipo:'lembrar_retorno',inicio:agora+45*86400000},5,c)
+ const avisos=(await repo.ler('s1')).avisos.filter(a=>a.evento==='lembrete_retorno')
+ assert.equal(avisos.filter(a=>a.situacao==='pendente').length,1)
+ assert.equal(avisos.filter(a=>a.situacao==='cancelado').length,1)
+ assert.equal((await recebimentos.listar('s2',c)).registros.length,0)
+})
