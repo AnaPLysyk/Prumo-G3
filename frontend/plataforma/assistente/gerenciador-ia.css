@@ -683,7 +683,7 @@ html.ia-isolada .ai-icon-picker-v163{gap:10px}
 html.ia-isolada .ai-avatar-group-v163{gap:4px}
 html.ia-isolada .ai-carrossel-v163{min-height:0;gap:6px}
 .ai-carrossel-janela-v163{border:0;border-radius:0;background:transparent;box-shadow:none}
-html.ia-isolada .ai-carrossel-figura-v163{--ai-tamanho-personagem:max(0px,min(190px,calc(100cqh - 24px),calc(100cqw - 24px)))}
+html.ia-isolada .ai-carrossel-figura-v163{--ai-tamanho-personagem:max(80px,min(190px,calc(100cqh - 24px),calc(100cqw - 24px)))}
 html.ia-isolada .ai-carrossel-seta-v163{width:28px;height:28px;border-radius:5px;background:transparent;box-shadow:none}
 html.ia-isolada .ai-carrossel-contagem-v163{top:3px;right:4px;padding:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;font-size:.7rem}
 html.ia-isolada .ai-carrossel-rodape-v163{padding:0}

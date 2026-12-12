@@ -241,9 +241,8 @@ export function renderizarComponente({
     // Formato de abas: cada aba tem seu próprio conjunto de itens.
     if (componente.formato === 'abas' && componente.abas?.length) {
       const [abaAtiva, setAbaAtiva] = useState(0)
-      const abaAtual = componente.abas[abaAtiva]
-      const linhasDaAba = abaAtual.itens.map((texto, indice) => ({ texto, indice }))
-      const colunas = linhasDaAba.length > 0 ? linhasDaAba[0].texto.split('|').length : 2
+      const primeiraAbaComItens = componente.abas.find((aba) => aba.itens.length > 0)
+      const colunas = primeiraAbaComItens?.itens[0]?.split('|').length ?? 2
       // Edição de célula específica para abas: lê e escreve na aba ativa.
       const editarCelulaDaAba = (indice: number, coluna: number) => aoEditar
         ? (valor: string) => {
@@ -277,17 +276,22 @@ export function renderizarComponente({
               ))}
             </div>
             <div className="site-tabela-abas__painel" role="tabpanel">
-              <table>
-                <tbody>{linhasDaAba.length === 0
-                  ? modoEdicao ? <tr><td>Use "Abas e conteúdo" no painel para adicionar itens</td></tr> : null
-                  : linhasDaAba.map((linha) => (
-                    <tr key={linha.indice} data-item-edicao={modoEdicao ? linha.indice : undefined}>
-                      {linha.texto.split('|').map((celula, coluna) => (
-                        <td key={coluna}><Editavel valor={celula.trim()} aoConfirmar={editarCelulaDaAba(linha.indice, coluna)} placeholder="—" semBarra /></td>
-                      ))}
-                    </tr>
-                  ))}</tbody>
-              </table>
+              {componente.abas.map((aba, indice) => {
+                const linhasDaAba = aba.itens.map((texto, idx) => ({ texto, indice: idx }))
+                return (
+                  <table key={indice} style={{ display: indice === abaAtiva ? undefined : 'none' }}>
+                    <tbody>{linhasDaAba.length === 0
+                      ? indice === abaAtiva && modoEdicao ? <tr><td>Use "Abas e conteúdo" no painel para adicionar itens</td></tr> : null
+                      : linhasDaAba.map((linha) => (
+                        <tr key={linha.indice} data-item-edicao={modoEdicao ? linha.indice : undefined}>
+                          {linha.texto.split('|').map((celula, coluna) => (
+                            <td key={coluna}><Editavel valor={celula.trim()} aoConfirmar={indice === abaAtiva ? editarCelulaDaAba(linha.indice, coluna) : undefined} placeholder="—" semBarra /></td>
+                          ))}
+                        </tr>
+                      ))}</tbody>
+                  </table>
+                )
+              })}
             </div>
           </div>
         </div>

@@ -1122,7 +1122,7 @@ html:has(.site-editor:not(.site-editor--ia)) .barra-conta :is(button,a){padding:
  .site-editor:not(.site-editor--ia){padding:0;gap:0}
  .site-editor:not(.site-editor--ia) .site-editor__previa{height:38dvh;min-height:190px;flex:none}
  .site-editor:not(.site-editor--ia) .site-editor__lateral{width:100%;min-height:0;flex:1 1 auto;overflow:hidden;border-left:0;border-top:1px solid var(--linha)}
- .site-editor:not(.site-editor--ia) .site-editor__corpo-lateral{overflow:auto;flex:1 1 0px}
+ .site-editor:not(.site-editor--ia) .site-editor__corpo-lateral{overflow:auto;flex:1 1 0px;min-height:40px}
  .site-editor__divisor{display:none}
  .site-editor[data-lateral=recolhida] .site-editor__previa,.site-editor.site-editor--previsualizacao .site-editor__previa{height:auto;min-height:0;flex:1 1 auto}
  .site-editor .biblioteca-rapida{max-height:42%}
