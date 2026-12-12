@@ -623,7 +623,7 @@ test('site do Gunzel Barber ocupa a tela e cada componente pode ser selecionado 
 
 // A prévia da publicação usa o mesmo renderizador com modoEdicao=false: a composição do quebra-cabeça
 // (tamanho de cada quadro, preenchimento da seção, corte das fotos) tem que ser a mesma da edição.
-test('todos os elementos publicados do modelo Gunzel abrem Conteúdo e Aparência com um clique', async ({ page }) => {
+for (const parte of [1, 2] as const) test(`todos os elementos publicados do modelo Gunzel abrem Conteúdo e Aparência com um clique · parte ${parte}`, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   const grupos = ['feed', 'cortes', 'reels', 'destaques'] as const
   const midias = grupos.flatMap((grupo) => [
@@ -638,6 +638,7 @@ test('todos os elementos publicados do modelo Gunzel abrem Conteúdo e Aparênci
   const componentes = site.paginas.flatMap((pagina) => pagina.secoes.flatMap((secao) =>
     secao.componentes.map((componente) => ({ secaoId: secao.id, componente })),
   ))
+  const componentesDaParte = componentes.filter((_, indice) => indice % 2 === parte - 1)
 
   await abrirEditor(page, { ...site, nome: 'Site de teste' } as unknown as ReturnType<typeof criarSiteEmBranco>)
   const previa = page.locator('.site-renderer')
@@ -645,7 +646,7 @@ test('todos os elementos publicados do modelo Gunzel abrem Conteúdo e Aparênci
   const inspetorVisual = page.getByRole('region', { name: 'Inspetor visual' })
   const abaConteudo = page.getByRole('navigation', { name: 'Áreas do editor' }).getByRole('button', { name: /Conteúdo$/ })
 
-  for (const { secaoId, componente } of componentes) {
+  for (const { secaoId, componente } of componentesDaParte) {
     await abaConteudo.click()
     const elemento = previa.locator(`[data-sid="${secaoId}"][data-cid="${componente.id}"]`)
     await elemento.scrollIntoViewIfNeeded()
@@ -665,6 +666,18 @@ test('todos os elementos publicados do modelo Gunzel abrem Conteúdo e Aparênci
     await expect(conteudoSelecionado, `${componente.tipo} “${componente.titulo || componente.texto}” não abriu em Conteúdo`).toHaveAttribute('data-conteudo-cid', componente.id)
     await conteudoSelecionado.getByRole('button', { name: 'Ajustar aparência' }).click()
     await expect(inspetorVisual, `${componente.tipo} (${componente.id}) não abriu em Aparência`).toHaveAttribute('data-inspetor-cid', componente.id)
+  }
+
+  for (const regiao of parte === 2 ? ['cabecalho', 'rodape'] as const : []) {
+    const rotulo = regiao === 'cabecalho' ? 'Cabeçalho' : 'Rodapé'
+    await abaConteudo.click()
+    const area = previa.locator(`[data-regiao-editavel="${regiao}"]`)
+    await area.scrollIntoViewIfNeeded()
+    await area.click({ position: { x: 4, y: 4 } })
+    const painelDeConteudo = page.getByRole('region', { name: 'Conteúdo' })
+    await expect(painelDeConteudo.getByRole('group', { name: rotulo })).toBeVisible()
+    await painelDeConteudo.getByRole('button', { name: `Aparência do ${regiao === 'cabecalho' ? 'cabeçalho' : 'rodapé'}` }).click()
+    await expect(page.getByRole('region', { name: 'Aparência' }).getByRole('group', { name: rotulo, exact: true }).first()).toBeVisible()
   }
 
   expect(componentes.length).toBeGreaterThan(30)

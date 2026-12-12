@@ -4494,6 +4494,9 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
   position: relative;
   z-index: 6;
 }
+.site-renderer--edicao:has(.site-formato--quebra-cabeca) .site-renderer__topo {
+  z-index: 7;
+}
 .site-renderer--edicao .site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) > .site-renderer__componentes {
   position: relative;
   z-index: 6;
