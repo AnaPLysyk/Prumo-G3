@@ -18,7 +18,7 @@ test('tela cheia: fundos e cabeçalho vão até as bordas e o conteúdo respeita
     const largura = (seletor: string) => document.querySelector(seletor)!.getBoundingClientRect()
     const textoDaEmpresa = document.querySelector('#g3-empresa .site-componente--titulo')!.getBoundingClientRect()
     return {
-      pagina: window.innerWidth,
+      pagina: document.documentElement.clientWidth,
       secao: largura('#g3-empresa').width,
       abertura: largura('#g3-abertura').height,
       conteudoEsq: textoDaEmpresa.left,
@@ -27,9 +27,10 @@ test('tela cheia: fundos e cabeçalho vão até as bordas e o conteúdo respeita
   })
   expect(caixas.secao, 'o fundo da seção ocupa a largura da tela').toBeGreaterThanOrEqual(caixas.pagina - 1)
   expect(caixas.abertura, 'a abertura ocupa a altura da tela').toBeGreaterThanOrEqual(1070)
-  // 1720 px de conteúdo centrados em 1920 px: sobram 100 px de cada lado.
-  expect(caixas.conteudoEsq).toBeGreaterThanOrEqual(99)
-  expect(caixas.conteudoDir).toBeLessThanOrEqual(1821)
+  // A barra de rolagem clássica do Windows não integra a largura útil do layout.
+  const margem = (caixas.pagina - 1720) / 2
+  expect(caixas.conteudoEsq).toBeGreaterThanOrEqual(margem - 1)
+  expect(caixas.conteudoDir).toBeLessThanOrEqual(caixas.pagina - margem + 1)
 })
 
 test('"Contida" mantém o site numa coluna, como antes', async ({ page }) => {
