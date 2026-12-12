@@ -29,7 +29,9 @@ export default defineConfig({
   // Sempre abre o navegador (headed) para a pessoa ver o teste rodar; só o CI, que não tem tela, roda sem janela.
   use: { headless: !!process.env.CI, baseURL: urlHomologacao ?? `http://127.0.0.1:${porta}`, actionTimeout: 10_000, trace: 'retain-on-failure' },
   webServer: urlHomologacao ? undefined : {
-    command: 'npm run build && npm run test:e2e:server',
+    // O build é uma etapa anterior (npm run test:e2e:preparar).
+    // O prazo abaixo mede somente a inicialização do servidor, não a compilação.
+    command: 'npm run test:e2e:server',
     url: `http://127.0.0.1:${porta}/api/v1/health`,
     timeout: 180_000,
     reuseExistingServer: false,

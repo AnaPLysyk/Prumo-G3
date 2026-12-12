@@ -80,7 +80,7 @@ jobs:
           node --import tsx tests/steps/e2e/backend/sites-gerados/agendamento/chamada-piloto-local.mjs
 
   # Regressão E2E completa dividida em fatias do Playwright. Cada fatia sobe o próprio servidor
-  # (o webServer do playwright.config.ts faz o build) e roda um quarto dos testes: nenhum teste sai da suíte.
+  # após preparar o build em etapa própria e roda um quarto dos testes: nenhum teste sai da suíte.
   e2e-funcional:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -104,6 +104,9 @@ jobs:
 
       - name: Install Playwright browser
         run: ./node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Prepare application for local end-to-end tests
+        run: npm run test:e2e:preparar
 
       - name: Run local end-to-end tests (slice ${{ matrix.fatia }} of 4)
         run: ./node_modules/.bin/bddgen && ./node_modules/.bin/playwright test --shard=${{ matrix.fatia }}/4
@@ -137,8 +140,14 @@ jobs:
       - name: Install Playwright browser
         run: ./node_modules/.bin/playwright install --with-deps chromium
 
+      - name: Prepare application for commercial end-to-end tests
+        run: E2E_COM_ASSINATURA=1 npm run test:e2e:preparar
+
       - name: Run commercial end-to-end tests (real publishing rule)
         run: E2E_COM_ASSINATURA=1 ./node_modules/.bin/playwright test tests/steps/e2e/frontend/plataforma/assinaturas/comercial-g3.spec.ts
+
+      - name: Prepare application with HttpOnly session support
+        run: VITE_PRUMO_SESSAO_HTTP=true E2E_MFA_ADMIN=1 npm run test:e2e:preparar
 
       - name: Validate HttpOnly and administrative MFA pilots
         run: VITE_PRUMO_SESSAO_HTTP=true E2E_MFA_ADMIN=1 ./node_modules/.bin/bddgen && VITE_PRUMO_SESSAO_HTTP=true E2E_MFA_ADMIN=1 ./node_modules/.bin/playwright test --project=features --workers=1 --grep "Sessão em cookie HttpOnly|Segundo fator da administradora"
