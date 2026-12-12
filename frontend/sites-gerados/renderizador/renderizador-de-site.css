@@ -4415,7 +4415,7 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
 .site-renderer .site-formato--retrato > .site-equipe>li:hover .site-equipe__foto img{filter:grayscale(0) contrast(1.05);transform:scale(1.02)}
 .site-renderer .site-formato--retrato > .site-equipe>li::after{content:"";position:absolute;inset:auto 0 0 0;height:60%;background:linear-gradient(0deg,#0b0a09 5%,transparent 55%);pointer-events:none;z-index:1}
 .site-renderer .site-formato--retrato > .site-equipe>li>strong{position:absolute;bottom:22px;left:22px;right:22px;z-index:2;font:800 clamp(28px,4vw,48px)/.9 var(--site-heading-font,inherit);text-transform:uppercase;color:var(--site-heading,#efe6d6)}
-.site-renderer .site-formato--retrato > .site-equipe>li>span:first-of-type{position:absolute;bottom:6px;left:22px;z-index:2;font:600 10px/1 monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--site-accent,#b8935a);opacity:1}
+.site-renderer .site-formato--retrato > .site-equipe>li>span:not(.site-equipe__foto){position:absolute;bottom:6px;left:22px;z-index:2;font:600 10px/1 monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--site-accent,#b8935a);opacity:1}
 .site-renderer .site-formato--retrato > .site-equipe .site-equipe__agendar,.site-renderer .site-formato--retrato > .site-equipe>li>a{position:absolute;z-index:2;bottom:22px;right:22px}
 .site-renderer .site-formato--retrato > .site-equipe .site-equipe__trocar{bottom:auto;top:12px}
 
