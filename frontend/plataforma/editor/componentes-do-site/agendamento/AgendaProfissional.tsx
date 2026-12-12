@@ -2,7 +2,7 @@ import {useState} from 'react'
 import './agenda-profissional.css'
 import {api,cabecalho} from '../../../autenticacao/sessao'
 import {useAtualizacaoAgenda} from '../../../../sites-gerados/componentes/agendamento/atualizacao-agenda'
-type Reserva={presenca?:{situacao:'confirmada'|'recusada';em:number};id:string;estado:string;revisao:number;inicio:number;fim:number;encaixe?:{solicitadoEm:number;limite:number;ofertaAte?:number}}
+type Reserva={presenca?:{situacao:'confirmada'|'recusada';em:number};id:string;estado:string;revisao:number;inicio:number;fim:number;encaixe?:{solicitadoEm:number;limite:number;ofertaAte?:number;contraproposta?:boolean}}
 type Chamada={id:string;revisao:number;inicio:number;fim:number;limite:number;servicoNome:string;precoCentavos:number}
 type Item={reserva:Reserva;nome:string;servicoId:string}
 type Atendimento={reserva:Reserva;eventos:{evento:string;papel:string;texto?:string;minutos?:number}[]}
@@ -45,7 +45,7 @@ export default function AgendaProfissional({aoFechar}:{aoFechar:()=>void}){
   {r&&<section aria-label="Atendimento profissional"><h3>Situação: {r.estado}</h3><p>Presença do cliente: {r.presenca?.situacao??'Ainda não confirmada'}</p><p>{r.estado==='aguardando_encaixe'?'Aguarda até '+data(r.encaixe!.limite):data(r.inicio)}</p><ol aria-label="Histórico do atendimento">{atendimento?.eventos.map((e,i)=><li key={i}>{e.papel}: {e.evento}{e.texto?' — '+e.texto:''}{e.minutos?' — '+e.minutos+' min':''}</li>)}</ol>
   {!['cancelado','concluido','expirado','recusado'].includes(r.estado)&&<>
    {r.estado==='aguardando_encaixe'&&<button disabled={ocupado} onClick={()=>void agir('oferecer_encaixe')}>Oferecer encaixe</button>}{['aguardando_encaixe','encaixe_ofertado'].includes(r.estado)&&<button disabled={ocupado} onClick={()=>void agir('recusar_encaixe')}>Não consigo atender</button>}
-   {r.estado==='solicitado'&&<button disabled={ocupado} onClick={()=>void agir('confirmar')}>Confirmar horário</button>}
+   {r.estado==='encaixe_ofertado'&&r.encaixe?.contraproposta&&<button disabled={ocupado} onClick={()=>void agir('aceitar_encaixe')}>Aceitar contraproposta do cliente</button>}{r.estado==='solicitado'&&<button disabled={ocupado} onClick={()=>void agir('confirmar')}>Confirmar horário</button>}
    {r.estado==='confirmado'&&<button disabled={ocupado} onClick={()=>void agir('iniciar')}>Iniciar atendimento</button>}
    {r.estado==='em_atendimento'&&<button disabled={ocupado} onClick={()=>void agir('concluir')}>Concluir atendimento</button>}
    <label>Mensagem ao cliente<textarea maxLength={1000} value={mensagem} onChange={e=>setMensagem(e.target.value)}/></label><button disabled={ocupado||!mensagem.trim()} onClick={()=>void agir('mensagem',{texto:mensagem})}>Enviar mensagem</button>

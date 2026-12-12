@@ -17,7 +17,7 @@ export interface PedidoReserva {
 }
 type Ator = {papel:'cliente';token:string} | {papel:'profissional';profissionalId:string} | {papel:'gestor'}
 type AcaoComum = Comando extends infer C ? C extends Comando ? Omit<C,'papel'> : never : never
-type Acao = AcaoComum | {tipo:'oferecer_encaixe';inicio?:number} | {tipo:'aceitar_encaixe'|'recusar_encaixe'} | {tipo:'confirmar_presenca'|'recusar_presenca'}
+type Acao = AcaoComum | {tipo:'oferecer_encaixe';inicio?:number} | {tipo:'aceitar_encaixe'|'recusar_encaixe'} | {tipo:'confirmar_presenca'|'recusar_presenca'} | {tipo:'contrapropor_encaixe';inicio:number}
 const horaMin = (h:string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(h)?Number(h.slice(0,2))*60+Number(h.slice(3)):NaN
 const partes = (t:number) => {
  const d=new Date(t-3*3600000)
@@ -50,7 +50,7 @@ function avancarChamada(a:EstadoAgenda,r:Reserva,agora:number,papel:'cliente'|'p
  const anterior=seq.ordem[seq.indice]
  if(anterior&&!ch.recusas.includes(anterior))ch.recusas.push(anterior)
  seq.indice++;seq.ate=Math.min(e.limite,agora+seq.respostaMin*60000)
- r.profissionalId='*';r.profissionalAceitaWhatsApp=false;delete e.ofertaAte
+ r.profissionalId='*';r.profissionalAceitaWhatsApp=false;delete e.ofertaAte;delete e.contraproposta
  r.revisao++
  if(seq.indice>=seq.ordem.length||agora>=e.limite){r.estado='recusado';eventoEncaixe(a,r,'encaixe_recusado',papel,agora)}
  else{r.estado='aguardando_encaixe';eventoEncaixe(a,r,'encaixe_repassado',papel,agora)}
@@ -203,6 +203,21 @@ export class ServicoAgenda {
     eventoEncaixe(a,r,acao.tipo==='confirmar_presenca'?'presenca_confirmada':'presenca_recusada','cliente',agora)
     return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id)}
    }
+   if(acao.tipo==='contrapropor_encaixe'){
+    if(r.revisao!==revisao)throw new Error('REVISAO_CONFLITANTE')
+    if(ator.papel!=='cliente'||r.estado!=='encaixe_ofertado'||!r.encaixe?.chamada?.sequencia||r.encaixe.contraproposta)throw new Error('TRANSICAO_INVALIDA')
+    const seq=r.encaixe.chamada.sequencia
+    if(acao.inicio<agora+seq.antecedenciaMin*60000)throw new Error('HORARIO_INVALIDO')
+    const vaga=vagaEncaixe(a,c,reg,agora,acao.inicio)
+    if(!vaga)throw new Error('HORARIO_INVALIDO')
+    const anterior={profissionalId:r.profissionalId,inicio:r.inicio,fim:r.fim}
+    r.inicio=vaga.inicio;r.fim=vaga.fim;r.encaixe.contraproposta=true
+    r.encaixe.ofertaAte=Math.min(r.encaixe.limite,r.inicio,agora+seq.respostaMin*60000);r.revisao++
+    for(const av of a.avisos)if(av.reservaId===id&&av.evento==='encaixe_ofertado'&&av.situacao==='pendente')av.situacao='cancelado'
+    eventoEncaixe(a,r,'encaixe_contraproposto','cliente',agora)
+    oferecerCancelamento(a,c,anterior,agora)
+    return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id)}
+   }
    if(acao.tipo==='oferecer_encaixe'||acao.tipo==='aceitar_encaixe'||acao.tipo==='recusar_encaixe'){
     if(r.revisao!==revisao)throw new Error('REVISAO_CONFLITANTE')
     if(!r.encaixe||terminal(r))throw new Error('TRANSICAO_INVALIDA')
@@ -211,8 +226,8 @@ export class ServicoAgenda {
      const vaga=vagaEncaixe(a,c,reg,agora);if(!vaga)throw new Error('HORARIO_OCUPADO')
      oferecerEncaixe(a,reg,vaga,agora,ator.papel)
     }else if(acao.tipo==='aceitar_encaixe'){
-     if(ator.papel!=='cliente'||r.estado!=='encaixe_ofertado'||!vagaEncaixe(a,c,reg,agora,r.inicio))throw new Error('TRANSICAO_INVALIDA')
-     r.estado='confirmado';r.revisao++;eventoEncaixe(a,r,'confirmado',ator.papel,agora);incluirAvisos(a,lembretes(r,agora))
+     if((r.encaixe.contraproposta?ator.papel!=='profissional'&&ator.papel!=='gestor':ator.papel!=='cliente')||r.estado!=='encaixe_ofertado'||!vagaEncaixe(a,c,reg,agora,r.inicio))throw new Error('TRANSICAO_INVALIDA')
+     r.estado='confirmado';delete r.encaixe.contraproposta;r.revisao++;eventoEncaixe(a,r,'confirmado',ator.papel,agora);incluirAvisos(a,lembretes(r,agora))
     }else{
      if(!['aguardando_encaixe','encaixe_ofertado'].includes(r.estado)||ator.papel==='cliente'&&r.estado!=='encaixe_ofertado')throw new Error('TRANSICAO_INVALIDA')
      if(r.encaixe.chamada?.sequencia){avancarChamada(a,r,agora,ator.papel);return {reserva:r,eventos:a.eventos.filter(e=>e.reservaId===id)}}

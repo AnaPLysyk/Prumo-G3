@@ -29,7 +29,7 @@ export class ProcessadorAgenda{
    if(!av||!reg)return undefined
    const r=reg.reserva,p=a.configPrivada?.profissionais.find(x=>x.id===r.profissionalId)
    const cliente=av.destinatario==='cliente'
-   if((av.evento==='encaixe_ofertado'&&r.estado!=='encaixe_ofertado')||(['cancelado','concluido','expirado','recusado'].includes(r.estado)&&!['cancelado','concluido','encaixe_expirado','encaixe_recusado'].includes(av.evento))||
+   if((av.evento==='encaixe_ofertado'&&r.estado!=='encaixe_ofertado')||(['cancelado','concluido','expirado','recusado'].includes(r.estado)&&!['cancelado','concluido','encaixe_expirado','encaixe_recusado','presenca_recusada'].includes(av.evento))||
      (av.evento==='lembrete'&&(r.estado!=='confirmado'||this.agora()>=r.inicio||av.enviarEm!==r.inicio-(av.antecedencia??0)*60000))||
      !(cliente?r.clienteAceitaWhatsApp:r.profissionalAceitaWhatsApp&&p?.aceitaWhatsApp)){
     av.situacao='cancelado';return undefined

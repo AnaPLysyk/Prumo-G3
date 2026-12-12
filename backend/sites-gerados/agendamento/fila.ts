@@ -18,7 +18,7 @@ export class FilaAgenda {
     const reg=a.reservas.find(x=>x.reserva.id===av.reservaId),r=reg?.reserva
     if(!reg||!r){av.situacao='cancelado';continue}
     const consentiu=av.destinatario==='cliente'?r.clienteAceitaWhatsApp:r.profissionalAceitaWhatsApp
-    if(!consentiu||(av.evento==='encaixe_ofertado'&&r.estado!=='encaixe_ofertado')||(av.evento==='lembrete'&&(r.estado!=='confirmado'||agora>=r.inicio||av.enviarEm!==r.inicio-(av.antecedencia??0)*60000))||(terminal(r)&&!['cancelado','concluido','encaixe_expirado','encaixe_recusado'].includes(av.evento))){
+    if(!consentiu||(av.evento==='encaixe_ofertado'&&r.estado!=='encaixe_ofertado')||(av.evento==='lembrete'&&(r.estado!=='confirmado'||agora>=r.inicio||av.enviarEm!==r.inicio-(av.antecedencia??0)*60000))||(terminal(r)&&!['cancelado','concluido','encaixe_expirado','encaixe_recusado','presenca_recusada'].includes(av.evento))){
      av.situacao='cancelado';continue
     }
     const tentativa=randomUUID()

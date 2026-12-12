@@ -136,3 +136,39 @@ test('chamada aberta: dispensa individual não encerra pedido e libera próxima 
  await s.agir('s1',req.reserva.id,{papel:'profissional',profissionalId:'p2'},{tipo:'oferecer_encaixe'},ch.revisao,cfg)
  assert.equal((await s.consultar('s1',req.reserva.id,gestor,cfg)).reserva.profissionalId,'p2')
 })
+
+test('distribuição sequencial manual: timeout, contraproposta e presença no dia',async()=>{
+ const {GestaoAgenda}=await import('../../../../../../backend/sites-gerados/agendamento/gestao.ts')
+ let now=t
+ const cfg={...c,servicos:[{id:'corte',duracao:30,nome:'Corte',precoCentavos:3500}],distribuicao:{modo:'manual',ordem:['p2','p1'],respostaMin:5,antecedenciaMin:30}}
+ const repo=new AgendaMemoria(),s=new ServicoAgenda(repo,()=>now),g=new GestaoAgenda(repo,()=>now)
+ const req=await s.solicitarEncaixe('s1',cfg,{...pedido,profissionalId:'*'})
+ const cliente={papel:'cliente',token:req.token},listar=id=>g.listarProfissional('s1',id,cfg)
+ assert.equal((await listar('p1')).chamadas.length,0)
+ assert.equal((await listar('p2')).chamadas.length,1)
+ now+=5*60000
+ const ch=(await listar('p1')).chamadas[0]
+ assert.ok(ch);assert.equal((await listar('p2')).chamadas.length,0)
+ const proposta=await s.agir('s1',req.reserva.id,p1,{tipo:'oferecer_encaixe',inicio:t+3*3600000},ch.revisao,cfg)
+ assert.equal(proposta.reserva.inicio,t+3*3600000)
+ const contra=await s.agir('s1',req.reserva.id,cliente,{tipo:'contrapropor_encaixe',inicio:t+4*3600000},proposta.reserva.revisao,cfg)
+ assert.equal(contra.reserva.encaixe.contraproposta,true)
+ await assert.rejects(s.agir('s1',req.reserva.id,cliente,{tipo:'aceitar_encaixe'},contra.reserva.revisao,cfg),/TRANSICAO/)
+ const confirmada=await s.agir('s1',req.reserva.id,p1,{tipo:'aceitar_encaixe'},contra.reserva.revisao,cfg)
+ assert.equal(confirmada.reserva.estado,'confirmado')
+ const presenca=await s.agir('s1',req.reserva.id,cliente,{tipo:'confirmar_presenca'},confirmada.reserva.revisao,cfg)
+ assert.equal(presenca.reserva.presenca.situacao,'confirmada')
+ assert.equal((await listar('p1')).reservas[0].reserva.presenca.situacao,'confirmada')
+})
+test('distribuição sequencial encerra quando todos recusam',async()=>{
+ const {GestaoAgenda}=await import('../../../../../../backend/sites-gerados/agendamento/gestao.ts')
+ const cfg={...c,servicos:[{id:'corte',duracao:30,nome:'Corte',precoCentavos:3500}],distribuicao:{modo:'manual',ordem:['p1','p2'],respostaMin:5,antecedenciaMin:15}}
+ const repo=new AgendaMemoria(),s=new ServicoAgenda(repo,()=>t),g=new GestaoAgenda(repo,()=>t)
+ const req=await s.solicitarEncaixe('s1',cfg,{...pedido,profissionalId:'*'})
+ const primeiro=(await g.listarProfissional('s1','p1',cfg)).chamadas[0]
+ await s.agir('s1',req.reserva.id,p1,{tipo:'recusar_encaixe'},primeiro.revisao,cfg)
+ const segundo=(await g.listarProfissional('s1','p2',cfg)).chamadas[0]
+ const fim=await s.agir('s1',req.reserva.id,{papel:'profissional',profissionalId:'p2'},{tipo:'recusar_encaixe'},segundo.revisao,cfg)
+ assert.equal(fim.reserva.estado,'recusado')
+ assert.equal((await g.listarProfissional('s1','p1',cfg)).chamadas.length,0)
+})

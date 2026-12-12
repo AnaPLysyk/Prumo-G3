@@ -67,13 +67,14 @@ export async function registrarAgenda(app:FastifyInstance,d:DependenciasAgenda){
  app.get<{Params:{endereco:string;id:string}}>(rota+'/reservas/:id',{...semCache,schema:{params:paramsReserva}},
  async(q,r)=>{try{const s=await resolver(q.params.endereco);return await d.servico.consultar(s.id,q.params.id,await ator(q,s.id),s.config)}catch(e){return erro(r,e)}})
  app.post<{Params:{endereco:string;id:string};Body:{revisao:number;tipo:string;inicio?:number;minutos?:number;texto?:string}}>(rota+'/reservas/:id/acoes',{
-  ...semCache,schema:{params:paramsReserva,body:{type:'object',additionalProperties:false,required:['tipo','revisao'],properties:{tipo:{enum:['confirmar','cancelar','iniciar','concluir','reagendar','atraso','mensagem','oferecer_encaixe','aceitar_encaixe','recusar_encaixe','confirmar_presenca','recusar_presenca']},revisao:{type:'integer',minimum:1},inicio:instante,minutos:{type:'integer',minimum:1,maximum:180},texto:str(1,1000)}}}
+  ...semCache,schema:{params:paramsReserva,body:{type:'object',additionalProperties:false,required:['tipo','revisao'],properties:{tipo:{enum:['confirmar','cancelar','iniciar','concluir','reagendar','atraso','mensagem','oferecer_encaixe','aceitar_encaixe','recusar_encaixe','confirmar_presenca','recusar_presenca','contrapropor_encaixe']},revisao:{type:'integer',minimum:1},inicio:instante,minutos:{type:'integer',minimum:1,maximum:180},texto:str(1,1000)}}}
  },async(q,r)=>{
   try{
    const s=await resolver(q.params.endereco),a=await ator(q,s.id),b=q.body
    if(b.tipo==='reagendar'&&b.inicio!==undefined)return await d.servico.agir(s.id,q.params.id,a,{tipo:'reagendar',inicio:b.inicio,fim:0},b.revisao,s.config)
    if(b.tipo==='atraso'&&b.minutos!==undefined)return await d.servico.agir(s.id,q.params.id,a,{tipo:'atraso',minutos:b.minutos},b.revisao,s.config)
    if(b.tipo==='mensagem'&&b.texto!==undefined)return await d.servico.agir(s.id,q.params.id,a,{tipo:'mensagem',texto:b.texto},b.revisao,s.config)
+   if(b.tipo==='contrapropor_encaixe'&&b.inicio!==undefined)return await d.servico.agir(s.id,q.params.id,a,{tipo:b.tipo,inicio:b.inicio},b.revisao,s.config)
    if(b.tipo==='oferecer_encaixe')return await d.servico.agir(s.id,q.params.id,a,{tipo:b.tipo,inicio:b.inicio},b.revisao,s.config)
    if(b.tipo==='aceitar_encaixe'||b.tipo==='recusar_encaixe'||b.tipo==='confirmar_presenca'||b.tipo==='recusar_presenca')return await d.servico.agir(s.id,q.params.id,a,{tipo:b.tipo},b.revisao,s.config)
    if(b.tipo==='confirmar'||b.tipo==='cancelar'||b.tipo==='iniciar'||b.tipo==='concluir')return await d.servico.agir(s.id,q.params.id,a,{tipo:b.tipo},b.revisao,s.config)
