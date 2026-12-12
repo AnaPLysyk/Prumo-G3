@@ -826,14 +826,14 @@
 .site-editor__botao-principal:hover:not(:disabled) { transform: none; }
 
 /* Rolagem do editor: barra fina e discreta (sem setas nem trilho largo) em todos os painéis. */
-.site-editor,
-.site-editor * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--texto) 30%, transparent) transparent; }
-.site-editor *::-webkit-scrollbar { width: 8px; height: 8px; }
-.site-editor *::-webkit-scrollbar-button { display: none; }
-.site-editor *::-webkit-scrollbar-track,
-.site-editor *::-webkit-scrollbar-corner { background: transparent; }
-.site-editor *::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--texto) 30%, transparent); background-clip: padding-box; }
-.site-editor *::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--texto) 50%, transparent); background-clip: padding-box; }
+.site-editor:not(.site-editor--previsualizacao),
+.site-editor:not(.site-editor--previsualizacao) * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--texto) 30%, transparent) transparent; }
+.site-editor:not(.site-editor--previsualizacao) *::-webkit-scrollbar { width: 8px; height: 8px; }
+.site-editor:not(.site-editor--previsualizacao) *::-webkit-scrollbar-button { display: none; }
+.site-editor:not(.site-editor--previsualizacao) *::-webkit-scrollbar-track,
+.site-editor:not(.site-editor--previsualizacao) *::-webkit-scrollbar-corner { background: transparent; }
+.site-editor:not(.site-editor--previsualizacao) *::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--texto) 30%, transparent); background-clip: padding-box; }
+.site-editor:not(.site-editor--previsualizacao) *::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--texto) 50%, transparent); background-clip: padding-box; }
 
 /* Avisos em balão: flutuam no topo, por cima do editor, sem empurrar o painel. O container deixa o clique passar; só os balões recebem. */
 .site-editor__avisos { position: fixed; top: 14px; left: 50%; z-index: 2147483100; display: grid; gap: 8px; width: min(540px, calc(100vw - 32px)); transform: translateX(-50%); pointer-events: none; }
@@ -1165,8 +1165,8 @@ html:has(.site-editor:not(.site-editor--ia)) .barra-conta :is(button,a){padding:
 .site-editor:not(.site-editor--ia) .site-editor__ferramentas:is(:hover,:focus-within){opacity:1}
 .site-editor:not(.site-editor--ia) .site-editor__ferramentas .site-editor__alternar-lateral{margin-right:0}
 .site-editor:not(.site-editor--ia) .site-editor__lateral{height:100%;min-height:0}
-.site-editor :is(.site-editor__moldura,.site-editor__corpo-lateral,.biblioteca-rapida-trilho,.inspetor-opcoes,.movimento-opcoes,.aparencia-trilho,.site-editor__config-canvas){scrollbar-width:none}
-.site-editor :is(.site-editor__moldura,.site-editor__corpo-lateral,.biblioteca-rapida-trilho,.inspetor-opcoes,.movimento-opcoes,.aparencia-trilho,.site-editor__config-canvas)::-webkit-scrollbar{display:none}
+.site-editor:not(.site-editor--previsualizacao) :is(.site-editor__moldura,.site-editor__corpo-lateral,.biblioteca-rapida-trilho,.inspetor-opcoes,.movimento-opcoes,.aparencia-trilho,.site-editor__config-canvas){scrollbar-width:none}
+.site-editor:not(.site-editor--previsualizacao) :is(.site-editor__moldura,.site-editor__corpo-lateral,.biblioteca-rapida-trilho,.inspetor-opcoes,.movimento-opcoes,.aparencia-trilho,.site-editor__config-canvas)::-webkit-scrollbar{display:none}
 .site-editor .site-editor__corpo-lateral{overflow-x:hidden;min-width:0}
 .site-editor .site-editor__painel,.site-editor .aparencia,.site-editor .grupo,.site-editor .grupo__corpo,.site-editor .visuais{min-width:0;max-width:100%;box-sizing:border-box}
 .site-editor .biblioteca-rapida{max-height:none;overflow:visible;border:0;padding:0;background:none}
@@ -1751,9 +1751,9 @@ html:has(.site-editor:not(.site-editor--ia)) .barra-conta :is(button,a){padding:
 /* Revisao de UX: alvos de toque e recuperacao de espaco em paisagem. */
 @media(max-width:900px){
  .site-editor .site-editor__modo-compacto button{min-height:44px}
- .site-editor .site-editor__moldura{scrollbar-width:thin;overscroll-behavior:contain}
- .site-editor .site-editor__moldura::-webkit-scrollbar{display:initial;width:5px;height:5px}
- .site-editor .site-editor__moldura::-webkit-scrollbar-thumb{background:var(--suave);border-radius:4px}
+ .site-editor:not(.site-editor--previsualizacao) .site-editor__moldura{scrollbar-width:thin;overscroll-behavior:contain}
+ .site-editor:not(.site-editor--previsualizacao) .site-editor__moldura::-webkit-scrollbar{display:initial;width:5px;height:5px}
+ .site-editor:not(.site-editor--previsualizacao) .site-editor__moldura::-webkit-scrollbar-thumb{background:var(--suave);border-radius:4px}
  .site-editor .site-editor__lateral .site-editor__selecao-lote button{min-width:40px;min-height:40px}
  .site-editor .site-editor__lateral .trilho-seta{width:36px;flex-basis:36px}
  .site-editor .site-editor__config-canvas{overflow:auto;overscroll-behavior:contain}
