@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-11T23:39:16.365Z",
+  "geradoEm": "2026-12-12T00:18:46.531Z",
   "medido": {
     "arquivos": 179,
     "casos": 990,
@@ -179,7 +179,7 @@
     "tests/steps/integracao/sites-gerados/modelos/modelos-completos-do-editor.test.mjs": "b12893d1895b6377",
     "tests/steps/integracao/sites-gerados/monitoramento/desempenho-site.test.mjs": "9c81c537afbcf93b",
     "tests/steps/integracao/sites-gerados/monitoramento/monitoramento-componentes.test.mjs": "56fa80b199302952",
-    "tests/steps/integracao/sites-gerados/monitoramento/monitoramento-integracao-catalogo.test.mjs": "5ff5f64628a558f5",
+    "tests/steps/integracao/sites-gerados/monitoramento/monitoramento-integracao-catalogo.test.mjs": "3d8aa343b1bad433",
     "tests/steps/seguranca/plataforma/autenticacao/seguranca-adversarial.test.mjs": "e676b1d76192c26f",
     "tests/steps/unitario/backend/compartilhado/api/estabilidade-da-api.test.mjs": "d0244433638ee9dd",
     "tests/steps/unitario/backend/compartilhado/banco/migrations-postgres.test.mjs": "cba1c95b5768eae4",
