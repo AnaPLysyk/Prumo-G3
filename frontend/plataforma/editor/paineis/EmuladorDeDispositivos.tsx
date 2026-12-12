@@ -53,7 +53,8 @@ export function EmuladorDeDispositivos({ perfil, moldura, children }: {
     // Mesmas folhas de estilo do renderizador, inclusive em build de produção.
     for (const folha of document.head.querySelectorAll('style, link[rel="stylesheet"]')) doc.head.appendChild(folha.cloneNode(true))
     const estilo = doc.createElement('style')
-    estilo.textContent = 'html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#fff}#prumo-emulador-conteudo{height:100%;width:100%;overflow:auto;scrollbar-width:none}#prumo-emulador-conteudo::-webkit-scrollbar{display:none}'
+    // Mantém a mesma largura útil da publicação, inclusive com barras de rolagem clássicas (Windows).
+    estilo.textContent = 'html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#fff}#prumo-emulador-conteudo{height:100%;width:100%;overflow:auto;scrollbar-width:auto}'
     doc.head.append(estilo)
     const raiz = doc.createElement('div')
     raiz.id = 'prumo-emulador-conteudo'

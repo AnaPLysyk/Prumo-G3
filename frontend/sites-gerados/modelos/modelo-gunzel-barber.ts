@@ -338,7 +338,7 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
         link: `https://wa.me/${WHATSAPP}` 
       }),
       componente('link', { 
-        titulo: 'Seguir no Instagram', 
+        titulo: 'Instagram da barbearia', 
         link: INSTAGRAM 
       }),
     ]),
