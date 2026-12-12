@@ -189,3 +189,20 @@ test('sem arquivo de resultado nada é inventado: tudo fica não executado', () 
   assert.equal(documentacao.execucao.unitarios, null)
   assert.equal(documentacao.execucao.playwright, null)
 })
+
+test('falha esperada do Playwright nunca conta como aprovação de produto', () => {
+  const [falha, surpresa, semExecucao] = lerResultadoPlaywright({ suites: [{ file: 'auditoria.spec.ts', specs: [
+    { title: 'defeito conhecido', tests: [{ status: 'expected', expectedStatus: 'failed', results: [{ status: 'failed', error: { message: 'defeito real' } }] }] },
+    { title: 'passou inesperadamente', tests: [{ status: 'unexpected', expectedStatus: 'failed', results: [{ status: 'passed' }] }] },
+    { title: 'sem resultado', tests: [{ status: 'expected', results: [] }] },
+  ] }] })
+  assert.equal(falha.status, 'falhou')
+  assert.equal(falha.mensagem, 'defeito real')
+  assert.equal(surpresa.status, 'falhou')
+  assert.equal(semExecucao.status, 'nao-executado')
+  const lido = lerCodigoDeTeste('auditoria.spec.ts', "test('auditoria', () => { test.fail(true, 'defeito'); expect(1).toBe(2) }); test.fail('outro defeito', () => { expect(1).toBe(2) })")
+  assert.equal(lido.casos.length, 2)
+  assert.equal(lido.casos[1].desativado, 'fail')
+  assert.equal(lido.desativadosCondicionais.length, 1)
+  assert.match(lido.desativadosCondicionais[0].motivo, /test\.fail/)
+})
