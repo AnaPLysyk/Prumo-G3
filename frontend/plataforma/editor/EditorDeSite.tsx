@@ -1187,8 +1187,8 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
       secaoSelecionada={previsualizandoPublicacao ? undefined : secaoId}
       componenteSelecionado={previsualizandoPublicacao ? undefined : componenteId}
       aoSelecionarCamada={previsualizandoPublicacao ? undefined : selecionarCamada}
-      aoSelecionarSecao={previsualizandoPublicacao ? undefined : (id) => edicao.selecionar(id, '')}
-      aoSelecionarComponente={previsualizandoPublicacao ? undefined : (idDaSecao, idDoComponente) => edicao.selecionar(idDaSecao, idDoComponente)}
+      aoSelecionarSecao={previsualizandoPublicacao ? undefined : (id) => { edicao.selecionar(id, ''); setRegiaoConteudo(null); setLateralRecolhida(false); setConfigurarNoCanvas(false); if(aba!=='aparencia')setAba('conteudo') }}
+      aoSelecionarComponente={previsualizandoPublicacao ? undefined : (idDaSecao, idDoComponente) => { edicao.selecionar(idDaSecao, idDoComponente); setRegiaoConteudo(null); setLateralRecolhida(false); setConfigurarNoCanvas(false); if(aba!=='aparencia')setAba('conteudo') }}
       aoSelecionarParteFluxo={previsualizandoPublicacao ? undefined : edicao.selecionarParteFluxo}
       produtoSelecionado={previsualizandoPublicacao ? undefined : produtoSelecionado}
       aoSelecionarProduto={previsualizandoPublicacao ? undefined : selecionarProduto}
@@ -1318,7 +1318,8 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
           <PainelDeCamadas edicao={edicao} aoBloquear={alternarBloqueio}/>
         </>}
         <div ref={painelLateral} className="site-editor__corpo-lateral">
-          <section className="site-editor__painel" aria-label={aba === 'conteudo' ? 'Conteúdo' : aba === 'aparencia' ? 'Aparência' : 'Inteligência artificial'}>
+          <section className="site-editor__painel" aria-label={aba === 'conteudo' ? 'Conteúdo' : aba === 'aparencia' ? 'Aparência' : aba==='publicacao'?'Publicação':'Inteligência artificial'}>
+            {!previsualizandoPublicacao&&!configurarNoCanvas&&(aba==='conteudo'||aba==='aparencia')&&<p className="dica" role="status">{componente?(componente.titulo||'Elemento selecionado')+' · '+(aba==='conteudo'?'Edite os dados do elemento abaixo. Use Aparência para os estilos.':'Ajuste o visual do elemento selecionado.'):secao?(secao.titulo||'Seção selecionada')+' · Selecione um elemento na prévia ou nas camadas.':'Clique em um elemento da página para editar. Conteúdo altera os dados; Aparência altera o visual.'}</p>}
             {aba==='conteudo'&&!camada&&!configurarNoCanvas&&!previsualizandoPublicacao&&!secao&&!componente&&site.paginas.some(p=>p.secoes.length>0)&&<ConteudoGlobal edicao={edicao} regiao={regiaoConteudo} aoSelecionar={setRegiaoConteudo} aoErrar={setErro}/>}
             {aba==='conteudo'&&!camada&&!configurarNoCanvas&&!previsualizandoPublicacao&&secao&&!componente&&<ConteudoDaSecao edicao={edicao}/>}
             {aba==='conteudo'&&!camada&&!configurarNoCanvas&&!previsualizandoPublicacao&&componente&&!elementoBloqueado(site,componente.id)&&<PropriedadesDoElemento key={'conteudo:'+componente.id} compacto edicao={edicao} componente={componente} aoErrar={setErro}/>}

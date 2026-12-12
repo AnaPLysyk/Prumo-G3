@@ -7,7 +7,7 @@ type Config={comercial:string;profissionais:{id:string;telefone:string;aceitaWha
 type Dados={reservas:{reserva:Reserva;nome:string;servicoId:string}[];avisos:{chave:string;reservaId:string;evento:string;destinatario:string;enviarEm:number;situacao:string;motivo?:string;entrega?:{status:'sent'|'delivered'|'read'|'failed';em:number}}[];config:Config}
 type Atendimento={reserva:Reserva;eventos:{evento:string;texto?:string;minutos?:number;papel:string;em:number}[]}
 const data=(n:number)=>new Date(n).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'})
-export default function GestaoAgenda({endereco,agenda,aoFechar}:{endereco:string;agenda:ConfigAgendamento;aoFechar:()=>void}){
+export default function GestaoAgenda({endereco,agenda,aoFechar,embutido=false}:{endereco:string;agenda:ConfigAgendamento;aoFechar?:()=>void;embutido?:boolean}){
  const [dados,setDados]=useState<Dados>(),[config,setConfig]=useState<Config>(),[selecionado,setSelecionado]=useState<Atendimento>(),[mensagem,setMensagem]=useState(''),[erro,setErro]=useState(''),[ocupado,setOcupado]=useState(false),[filtro,setFiltro]=useState(''),[aba,setAba]=useState('agenda')
  const base='/agenda/'+encodeURIComponent(endereco)
  async function chamar(caminho:string,metodo='GET',body?:unknown,signal?:AbortSignal){
@@ -31,8 +31,8 @@ export default function GestaoAgenda({endereco,agenda,aoFechar}:{endereco:string
  const patchProf=(id:string,v:Partial<Config['profissionais'][number]>)=>setConfig(c=>c&&({...c,profissionais:c.profissionais.map(p=>p.id===id?{...p,...v}:p)}))
  const r=selecionado?.reserva
  const encerrado=r&&['cancelado','concluido','expirado','recusado'].includes(r.estado)
- return <section className="barra-conta-seguranca barra-leve barra-sites" aria-label="Gestão de agendamentos" style={{width:'min(760px,calc(100vw - 32px))',maxHeight:'80vh',overflowY:'auto'}}>
-  <div className="barra-seguranca-cabecalho"><h2>Gestão de agendamentos</h2><button type="button" aria-label="Fechar gestão de agendamentos" onClick={aoFechar}>×</button></div>
+ return <section className={embutido?'des-gestao recebimentos-agenda':'barra-conta-seguranca barra-leve barra-sites'} aria-label="Gestão de agendamentos" style={embutido?undefined:{width:'min(760px,calc(100vw - 32px))',maxHeight:'80vh',overflowY:'auto'}}>
+  <div className="barra-seguranca-cabecalho"><h2>Gestão de agendamentos</h2>{aoFechar&&<button type="button" aria-label="Fechar gestão de agendamentos" onClick={aoFechar}>×</button>}</div>
   <p>Piloto privado · envio externo desativado.</p>
   <button type="button" disabled={ocupado} onClick={()=>void executar(carregar)}>Atualizar agenda</button>
   {erro&&<p role="alert">{erro}</p>}
