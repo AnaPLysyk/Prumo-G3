@@ -30,7 +30,7 @@ const matriz={
  indicadores:[[e],{}],'marca-animada':[['marca_controle'],{midia:imagem,marca:{controlesFora:true}}],
  cardapio:[[e,c],{cardapio:{categorias:[{id:'cat',nome:'Categoria'}],produtos:[{id:'qa-prod',categoriaId:'cat',nome:'Produto QA',descricao:'',tamanho:'',precoCentavos:1000,imagem:'',disponivel:true,visivel:true,quantidadeMaxima:5}],complementos:[]}}],
  whatsapp:[[],{whatsapp:{...configDoWhatsappPadrao('5551999999999'),ativo:true,incluirPedido:true}}],
- fluxo:[[],{}],missoes:[['missao_concluida'],{itens:['Missao QA | 10']}],'cena-3d':[[e,'cena_interacao'],{cena3d:{interativo:true}}],incorporar:[[e],{link:'/prototipos/gunzel-barber.html'}]
+ fluxo:[[],{}],missoes:[['missao_concluida'],{itens:['Missao QA | 10']}],'cena-3d':[[e,'cena_interacao'],{cena3d:{interativo:true}}],incorporar:[[e],{link:'/prototipos/gunzel-barber.html'}],qr:[[c],{link}]
 }
 const call=(method,url,payload,auth=headers,ip='203.0.113.10')=>app.inject({method,url,headers:auth??{},payload,remoteAddress:ip})
 async function conta(n){

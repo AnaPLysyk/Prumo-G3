@@ -821,6 +821,7 @@ export default function EditorDeSite({ portfolio, aoSalvar, aoMudarAlteracoes }:
                 } catch { /* JSON inválido, ignora */ }
                 return itemComponente
               }
+              if (alvo.campo === 'link') return atualizarConteudoDoComponente(itemComponente, { link: valor.slice(0, 2048) })
               const itens = [...itemComponente.itens]
               if (alvo.indice !== undefined && alvo.indice < itens.length) itens[alvo.indice] = valor.slice(0, 500)
               return atualizarConteudoDoComponente(itemComponente, { itens })

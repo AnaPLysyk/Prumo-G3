@@ -197,6 +197,17 @@ export function criarSiteGunzelBarber(midias: readonly MidiaDaGunzel[] = []): We
     escalaDeTexto: 'grande',
     pesoDosTitulos: 700,
     alturaDaLinha: 120,
+    // Anúncio de entrada: vídeo em tela cheia, uma vez por visita, com botão Pular.
+    anuncio: {
+      ativo: true,
+      midia: '', // Vídeo de abertura do Gunzel (a ser preenchido com mídia da biblioteca ou URL)
+      titulo: 'Gunzel Barber',
+      texto: 'Bem-vindo à Gunzel Barber',
+      duracaoSegundos: 8,
+      fechamento: 'ambos',
+      frequencia: 'sessao',
+      momento: 'entrada',
+    },
   }
   const secoes: SecaoDoSite[] = [
     secao('Início', 'gunzel-inicio', [

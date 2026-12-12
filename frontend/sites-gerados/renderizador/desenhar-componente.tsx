@@ -697,7 +697,7 @@ export function renderizarComponente({
         <div className="site-qr__codigo" dangerouslySetInnerHTML={{ __html: svgQr }} />
         {(titulo || modoEdicao) && <figcaption><small>ESCANEIE</small><Editavel valor={componente.titulo} aoConfirmar={editar('titulo')} placeholder="Rótulo" /></figcaption>}
         {(texto || modoEdicao) && <p><Editavel valor={componente.texto} aoConfirmar={editar('texto')} placeholder="Descrição" /></p>}
-        {modoEdicao && <label className="site-qr__url"><span>Endereço do QR Code</span><input type="url" value={componente.link} onChange={(e) => editar('texto')?.(e.target.value)} placeholder="https://..." /></label>}
+        {modoEdicao && <label className="site-qr__url"><span>Endereço do QR Code</span><input type="url" value={componente.link} onChange={(e) => aoEditar?.('link', e.target.value)} placeholder="https://..." /></label>}
       </figure>
     )
   }
