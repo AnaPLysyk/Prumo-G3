@@ -67,17 +67,31 @@ jobs:
         run: npm run test:unit
 
       - name: Install Playwright browser for appointment pilots
+        id: preparar-pilotos
         run: ./node_modules/.bin/playwright install --with-deps chromium
 
-      - name: Validate appointment and walk-in pilots
+      - name: Validate appointment pilot
         env:
           NODE_ENV: test
           DATABASE_URL: ''
           JWT_SECRET: fixture-ci-agenda-local-nao-utilizar-em-producao
-        run: |
-          node --import tsx tests/steps/e2e/backend/sites-gerados/agendamento/agenda-piloto-local.mjs
-          node --import tsx tests/steps/e2e/backend/sites-gerados/agendamento/encaixe-piloto-local.mjs
-          node --import tsx tests/steps/e2e/backend/sites-gerados/agendamento/chamada-piloto-local.mjs
+        run: node --import tsx tests/steps/e2e/backend/sites-gerados/agendamento/agenda-piloto-local.mjs
+
+      - name: Validate walk-in pilot
+        if: ${{ !cancelled() && steps.preparar-pilotos.outcome == 'success' }}
+        env:
+          NODE_ENV: test
+          DATABASE_URL: ''
+          JWT_SECRET: fixture-ci-agenda-local-nao-utilizar-em-producao
+        run: node --import tsx tests/steps/e2e/backend/sites-gerados/agendamento/encaixe-piloto-local.mjs
+
+      - name: Validate call distribution pilot
+        if: ${{ !cancelled() && steps.preparar-pilotos.outcome == 'success' }}
+        env:
+          NODE_ENV: test
+          DATABASE_URL: ''
+          JWT_SECRET: fixture-ci-agenda-local-nao-utilizar-em-producao
+        run: node --import tsx tests/steps/e2e/backend/sites-gerados/agendamento/chamada-piloto-local.mjs
 
   # Regressão E2E completa dividida em fatias do Playwright. Cada fatia sobe o próprio servidor
   # após preparar o build em etapa própria e roda um quarto dos testes: nenhum teste sai da suíte.

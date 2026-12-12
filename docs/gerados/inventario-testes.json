@@ -3,8 +3,8 @@
   "medido": {
     "arquivos": 179,
     "casos": 996,
-    "assercoes": 7303,
-    "linhas": 28747,
+    "assercoes": 7306,
+    "linhas": 28751,
     "rotasCitadas": 103,
     "caminhosRegistrados": 109,
     "operacoesRegistradas": 125,
@@ -31,8 +31,8 @@
     "piloto-local": {
       "arquivos": 3,
       "casos": 0,
-      "assercoes": 66,
-      "linhas": 299
+      "assercoes": 69,
+      "linhas": 303
     },
     "piloto-neon": {
       "arquivos": 1,
@@ -90,9 +90,9 @@
     "tests/steps/e2e/backend/compartilhado/banco/contrato-migrations.mjs": "fa650115eeae5ba3",
     "tests/steps/e2e/backend/compartilhado/banco/migrations-postgres-ci.mjs": "82e21f7fc979788a",
     "tests/steps/e2e/backend/sites-gerados/agendamento/agenda-neon-piloto.mjs": "fd4bbe5abf04bdb3",
-    "tests/steps/e2e/backend/sites-gerados/agendamento/agenda-piloto-local.mjs": "fdd3c3b63f936b4b",
+    "tests/steps/e2e/backend/sites-gerados/agendamento/agenda-piloto-local.mjs": "607dd7905baa7ccb",
     "tests/steps/e2e/backend/sites-gerados/agendamento/chamada-piloto-local.mjs": "0c6b9404b6002cac",
-    "tests/steps/e2e/backend/sites-gerados/agendamento/encaixe-piloto-local.mjs": "5dd20c0758bca8f9",
+    "tests/steps/e2e/backend/sites-gerados/agendamento/encaixe-piloto-local.mjs": "5d3ca70b67bef801",
     "tests/steps/e2e/backend/sites-gerados/agendamento/encaixe-postgres-ci.mjs": "187f9470b5ee526d",
     "tests/steps/e2e/frontend/compartilhado/homologacao/homologacao.spec.ts": "969b4ea8fd49fe58",
     "tests/steps/e2e/frontend/compartilhado/homologacao/jornada-do-publico.spec.ts": "e366f657d54ddeea",
@@ -493,8 +493,8 @@
         "arquivo": "tests/steps/e2e/backend/sites-gerados/agendamento/agenda-piloto-local.mjs",
         "natureza": "piloto-local",
         "casos": 0,
-        "assercoes": 31,
-        "linhas": 134,
+        "assercoes": 34,
+        "linhas": 138,
         "metodos": [],
         "status": [
           "200",
