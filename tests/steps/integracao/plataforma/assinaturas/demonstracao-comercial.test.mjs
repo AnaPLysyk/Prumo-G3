@@ -261,10 +261,12 @@ test('o site da Gunzel nasce com cortes, reels, destaques e dia a dia vindos da 
   const equipe = secoes.find((secao) => secao.id === 'gunzel-equipe').componentes.find((item) => item.tipo === 'equipe')
   assert.equal(equipe.itens.length, 3)
   assert.ok(equipe.itens.every((linha) => IDS_DA_BIBLIOTECA.test(linha.split('|')[3].trim())), 'cada profissional tem a foto da biblioteca')
-  // nada de link de Instagram além do "Seguir" do local
-  const links = secoes.flatMap((secao) => secao.componentes).filter((item) => /instagram/i.test(item.link ?? ''))
-  assert.ok(links.length >= 1)
-  assert.ok(links.every((item) => item.titulo === 'Seguir no Instagram'))
+  // Os dois links têm rótulos distintos e levam ao perfil oficial.
+  const links = secoes.flatMap(secao => secao.componentes.filter(item => /instagram/i.test(item.link ?? '')).map(item => [secao.id, item.titulo, item.link]))
+  assert.deepEqual(links, [
+    ['gunzel-conexao', 'Seguir no Instagram', 'https://www.instagram.com/gunzelbarber/'],
+    ['gunzel-local', 'Instagram da barbearia', 'https://www.instagram.com/gunzelbarber/'],
+  ])
 })
 
 test('site da Gunzel que já existia sem fotos só ganha as seções de mídia; o que foi escrito fica como está', async () => {

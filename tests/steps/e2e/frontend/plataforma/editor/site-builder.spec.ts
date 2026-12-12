@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { criarSiteGunzelBarber } from '../../../../../../frontend/sites-gerados/modelos/modelo-gunzel-barber'
+import { criarComponente } from '../../../../../../frontend/sites-gerados/documento-do-site/modelo-site'
 
 // Texto escrito direto na prévia: clica, digita e tira o foco para confirmar.
 async function escreverNaPrevia(campo: import('@playwright/test').Locator, texto: string) {
@@ -760,7 +761,15 @@ test('paridade: a prévia da publicação repete a composição do quebra-cabeç
 test('quebra-cabeça: remover e trocar foto pela prévia, editar texto e botão sobrepostos e persistir no rascunho', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   const midias = Array.from({ length: 12 }, (_, indice) => ({ grupo: 'feed', id: `foto-${indice}`, nome: `Foto ${indice}`, descricao: 'Foto da Gunzel', categoria: 'foto' as const }))
-  const estado = await abrirEditor(page, { ...criarSiteGunzelBarber(midias), nome: 'Site de teste' } as unknown as ReturnType<typeof criarSiteEmBranco>)
+  const site = criarSiteGunzelBarber(midias)
+  const hero = site.paginas[0].secoes.find(secao => secao.id === 'gunzel-inicio')!
+  // O modelo oficial não tem subtítulo nem CTA; a fixture testa os elementos que a pessoa pode inserir.
+  expect(hero.componentes.filter(item => item.tipo === 'texto' || item.tipo === 'botao')).toHaveLength(0)
+  hero.componentes.push(
+    { ...criarComponente('texto'), exemplo: false, texto: 'Texto personalizado do hero' },
+    { ...criarComponente('botao'), exemplo: false, titulo: 'Agendar', link: '#gunzel-agenda' },
+  )
+  const estado = await abrirEditor(page, { ...site, nome: 'Site de teste' } as unknown as ReturnType<typeof criarSiteEmBranco>)
   const abertura = page.locator('#gunzel-inicio')
   const quebraCabeca = abertura.locator('.site-formato--quebra-cabeca')
   await expect(quebraCabeca.locator('figure[data-posicao]')).toHaveCount(12)
