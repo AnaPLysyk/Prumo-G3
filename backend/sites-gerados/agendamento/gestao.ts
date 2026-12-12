@@ -22,7 +22,7 @@ export class GestaoAgenda{
  }
  async listarProfissional(siteId:string,profissionalId:string,c?:ConfigAgendaReal){
   const a=await this.repo.alterar(siteId,a=>{if(c)atualizarEncaixes(a,c,this.agora());else expirarEncaixes(a,this.agora());return a})
-  return {chamadas:c?chamadasProfissional(a,c,profissionalId,this.agora()):[],reservas:a.reservas.filter(x=>x.reserva.profissionalId===profissionalId).map(({reserva,nome,servicoId})=>({reserva,nome,servicoId})).sort((x,y)=>x.reserva.inicio-y.reserva.inicio)}
+  return {chamadas:c?chamadasProfissional(a,c,profissionalId,this.agora()):[],reservas:a.reservas.filter(x=>x.reserva.profissionalId===profissionalId).map(({reserva,nome,servicoId,comprovantePix,momentoPagamento})=>({reserva,nome,servicoId,...(c?.recebimentos?{pagamento:{comprovanteEnviado:!!comprovantePix,confirmado:!!a.recebimentos?.some(r=>r.reservaId===reserva.id&&r.canceladoEm===undefined),momento: momentoPagamento}}:{})})).sort((x,y)=>x.reserva.inicio-y.reserva.inicio)}
  }
  async configurar(siteId:string,config:ConfigPrivadaAgenda,ids:readonly string[]){
   const comercial=config.comercial?normalizarCelular(config.comercial):''

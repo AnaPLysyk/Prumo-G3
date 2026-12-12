@@ -22,7 +22,7 @@ export class RecebimentosAgenda{
  async listar(siteId:string,c:ConfigAgendaReal){
   habilitado(c)
   const a=await this.repo.ler(siteId)
-  return {config:a.configRecebimentos??configRecebimentosVazia(),registros:a.recebimentos??[],atendimentos:a.reservas.filter(x=>x.reserva.estado==='concluido'||x.momentoPagamento==='agora'&&['confirmado','em_atendimento'].includes(x.reserva.estado)).map(x=>({id:x.reserva.id,nome:x.nome,profissionalId:x.reserva.profissionalId,servicoId:x.servicoId,inicio:x.reserva.inicio,estado:x.reserva.estado,momentoPagamento:x.momentoPagamento,comprovanteEnviado:!!x.comprovantePix}))}
+  return {config:a.configRecebimentos??configRecebimentosVazia(),registros:a.recebimentos??[],atendimentos:a.reservas.filter(x=>['concluido','em_atendimento'].includes(x.reserva.estado)||x.momentoPagamento==='agora'&&x.reserva.estado==='confirmado').map(x=>({id:x.reserva.id,nome:x.nome,profissionalId:x.reserva.profissionalId,servicoId:x.servicoId,inicio:x.reserva.inicio,estado:x.reserva.estado,momentoPagamento:x.momentoPagamento,comprovanteEnviado:!!x.comprovantePix}))}
  }
  async configurar(siteId:string,c:ConfigAgendaReal,config:ConfigRecebimentos){
   habilitado(c)
@@ -49,7 +49,7 @@ export class RecebimentosAgenda{
    if(!profissionalId||r.reserva.profissionalId!==profissionalId)throw new Error('NAO_ENCONTRADO')
    if(revisaoConferencia?.conferidoNoRecebedor!==true)invalido()
    if(revisaoConferencia!.comprovanteId!==(r.comprovantePix?.id??null))throw new Error('REVISAO_CONFLITANTE')
-   if(r.reserva.estado!=='concluido'&&!(r.momentoPagamento==='agora'&&a.configRecebimentos?.antecipado&&['confirmado','em_atendimento'].includes(r.reserva.estado)&&modalidade==='pix'))throw new Error('TRANSICAO_INVALIDA')
+   if(!['concluido','em_atendimento'].includes(r.reserva.estado)&&!(r.momentoPagamento==='agora'&&a.configRecebimentos?.antecipado&&r.reserva.estado==='confirmado'&&modalidade==='pix'))throw new Error('TRANSICAO_INVALIDA')
    if(ativo(a,reservaId))throw new Error('REVISAO_CONFLITANTE')
    const config=a.configRecebimentos
    if(!config||!config.modalidades.includes(modalidade))throw new Error('DADOS_INVALIDOS')

@@ -39,7 +39,7 @@ test('gestão mantém números privados, autoriza apenas dono, e rejeita telefon
 test('recebimentos manuais: habilitação por site, autorização, modalidades, comissão, duplicidade e correção auditável',async()=>{
  const app=Fastify(),repo=new AgendaMemoria(),servico=new ServicoAgenda(repo,()=>agora),recebimentos=new RecebimentosAgenda(repo,()=>agora)
  const c={...config,recebimentos:true}
- await registrarAgenda(app,{servico,recebimentos,sitePublicado:async e=>['s1','s2','desligado'].includes(e)?{id:e,config:{...c,recebimentos:e!=='desligado'}}:undefined,equipe:async(q,s)=>q.headers.authorization==='Bearer gestor-qa'&&s==='s1'?{papel:'gestor',usuarioId:'gestor-qa'}:q.headers.authorization==='Bearer profissional-qa'&&s==='s1'?{papel:'profissional',profissionalId:'p1'}:undefined})
+ await registrarAgenda(app,{servico,recebimentos,sitePublicado:async e=>['s1','s2','desligado'].includes(e)?{id:e,config:{...c,recebimentos:e!=='desligado'}}:undefined,equipe:async(q,s)=>q.headers.authorization==='Bearer gestor-qa'&&s==='s1'?{papel:'gestor',usuarioId:'gestor-qa'}:q.headers.authorization==='Bearer profissional-qa'&&s==='s1'?{papel:'profissional',profissionalId:'p1',usuarioId:'profissional-qa'}:undefined})
  try{
  const base='/api/v1/agenda/s1/gestao/recebimentos',g={authorization:'Bearer gestor-qa'},p={authorization:'Bearer profissional-qa'}
  const dados={modalidades:['pix','credito','debito','dinheiro'],destino:'estabelecimento',diretoAutorizado:false,pix:{titular:'Estabelecimento QA',chave:'qa@example.com'},profissionais:[{id:'p1',pix:{titular:'',chave:''},comissaoBps:6000}]}
@@ -50,8 +50,8 @@ test('recebimentos manuais: habilitação por site, autorização, modalidades, 
  assert.equal((await put(dados)).statusCode,200)
  assert.equal((await app.inject({url:base.replace('/s1/','/s2/'),headers:g})).statusCode,404)
  const r=await servico.solicitar('s1',c,{servicoId:'corte',profissionalId:'p1',inicio:agora+120*60000,nome:'Cliente QA',telefone:'51900000003',aceitaWhatsApp:false})
- const path=base+'/'+r.reserva.id+'/confirmar',payload={modalidade:'credito',valorCentavos:7001}
- const confirmar=(headers=g)=>app.inject({method:'POST',url:path,headers,payload})
+ const path='/api/v1/agenda/s1/reservas/'+r.reserva.id+'/recebimento-profissional',payload={modalidade:'credito',valorCentavos:7001,conferidoNoRecebedor:true,comprovanteId:null}
+ const confirmar=(headers=p)=>app.inject({method:'POST',url:path,headers,payload})
  const cliente={'x-agendamento-token':r.token},publico='/api/v1/agenda/s1/reservas/'+r.reserva.id+'/recebimento'
  assert.equal((await app.inject({url:publico,headers:cliente})).json().modalidades.length,0)
  assert.equal((await confirmar()).statusCode,403)
@@ -61,11 +61,13 @@ test('recebimentos manuais: habilitação por site, autorização, modalidades, 
  const consulta=(await app.inject({url:publico,headers:cliente})).json()
  assert.equal(consulta.pix.chave,'qa@example.com');assert.ok(!JSON.stringify(consulta).includes('comissao'))
  assert.equal((await confirmar(cliente)).statusCode,404)
- assert.equal((await confirmar(p)).statusCode,404)
+ assert.equal((await confirmar(g)).statusCode,404)
+ assert.equal((await app.inject({method:'POST',url:base+'/'+r.reserva.id+'/confirmar',headers:g,payload})).statusCode,403)
+ assert.equal((await app.inject({method:'POST',url:path,headers:p,payload:{modalidade:'credito',valorCentavos:7001}})).statusCode,400)
  const dupla=await Promise.all([confirmar(),confirmar()])
  assert.deepEqual(dupla.map(x=>x.statusCode).sort(),[200,409])
  const pago=dupla.find(x=>x.statusCode===200).json()
- assert.equal(pago.profissionalCentavos,4201);assert.equal(pago.estabelecimentoCentavos,2800);assert.equal(pago.confirmadoPor,'gestor-qa')
+ assert.equal(pago.profissionalCentavos,4201);assert.equal(pago.estabelecimentoCentavos,2800);assert.equal(pago.confirmadoPor,'profissional-qa');assert.equal(pago.comprovanteId,null);assert.equal(pago.conferidoNoRecebedor,true)
  assert.equal((await app.inject({url:publico,headers:cliente})).json().confirmado.modalidade,'credito')
  assert.equal((await app.inject({url:publico.replace('/s1/','/s2/'),headers:cliente})).statusCode,404)
  assert.equal((await put({...dados,profissionais:[{...dados.profissionais[0],comissaoBps:5000}]})).statusCode,200)
@@ -87,13 +89,13 @@ test('Pix antecipado, confirmação delegada e lembrete de retorno permanecem is
  const id=req.reserva.id,cliente={papel:'cliente',token:req.token},prof={papel:'profissional',profissionalId:'p1'}
  await servico.agir('s1',id,prof,{tipo:'confirmar'},1,c)
  assert.equal((await recebimentos.consultarCliente('s1',c,id,req.token)).pix,undefined)
- await assert.rejects(recebimentos.confirmar('s1',c,id,'p1-qa','pix',5000,'p1'),/TRANSICAO/)
+ await assert.rejects(recebimentos.confirmar('s1',c,id,'p1-qa','pix',5000,'p1',{conferidoNoRecebedor:true,comprovanteId:null}),/TRANSICAO/)
  await recebimentos.escolherMomento('s1',c,id,req.token,'agora')
  assert.equal((await recebimentos.consultarCliente('s1',c,id,req.token)).pix.chave,'qa@example.com')
  assert.equal((await recebimentos.listar('s1',c)).registros.length,0)
- await assert.rejects(recebimentos.confirmar('s1',c,id,'p2-qa','pix',5000,'p2'),/NAO_ENCONTRADO/)
- await assert.rejects(recebimentos.confirmar('s1',c,id,'p1-qa','credito',5000,'p1'),/TRANSICAO/)
- await recebimentos.confirmar('s1',c,id,'p1-qa','pix',5000,'p1')
+ await assert.rejects(recebimentos.confirmar('s1',c,id,'p2-qa','pix',5000,'p2',{conferidoNoRecebedor:true,comprovanteId:null}),/NAO_ENCONTRADO/)
+ await assert.rejects(recebimentos.confirmar('s1',c,id,'p1-qa','credito',5000,'p1',{conferidoNoRecebedor:true,comprovanteId:null}),/TRANSICAO/)
+ await recebimentos.confirmar('s1',c,id,'p1-qa','pix',5000,'p1',{conferidoNoRecebedor:true,comprovanteId:null})
  assert.equal((await recebimentos.listar('s1',c)).atendimentos[0].estado,'confirmado')
  await servico.agir('s1',id,prof,{tipo:'iniciar'},2,c)
  await servico.agir('s1',id,prof,{tipo:'concluir'},3,c)
@@ -105,5 +107,41 @@ test('Pix antecipado, confirmação delegada e lembrete de retorno permanecem is
  const avisos=(await repo.ler('s1')).avisos.filter(a=>a.evento==='lembrete_retorno')
  assert.equal(avisos.filter(a=>a.situacao==='pendente').length,1)
  assert.equal(avisos.filter(a=>a.situacao==='cancelado').length,1)
+ assert.equal((await recebimentos.listar('s2',c)).registros.length,0)
+})
+
+test('comprovante privado: obrigatório ou opcional, revisão, confirmação e isolamento do caixa',async()=>{
+ const repo=new AgendaMemoria(),servico=new ServicoAgenda(repo,()=>agora),recebimentos=new RecebimentosAgenda(repo,()=>agora)
+ const c={...config,recebimentos:true}
+ const cfg={antecipado:true,comprovantePix:'obrigatorio',modalidades:['pix'],destino:'estabelecimento',diretoAutorizado:false,pix:{titular:'Estabelecimento QA',chave:'qa@example.com'},profissionais:[{id:'p1',pix:{titular:'',chave:''},comissaoBps:5000}]}
+ await recebimentos.configurar('s1',c,cfg)
+ const req=await servico.solicitar('s1',c,{servicoId:'corte',profissionalId:'p1',inicio:agora+120*60000,nome:'Cliente QA',telefone:'51900000003',aceitaWhatsApp:false})
+ const id=req.reserva.id,prof={papel:'profissional',profissionalId:'p1'}
+ await servico.agir('s1',id,prof,{tipo:'confirmar'},1,c)
+ await recebimentos.escolherMomento('s1',c,id,req.token,'agora')
+ const revisar=(comprovanteId,conferidoNoRecebedor=true)=>recebimentos.confirmar('s1',c,id,'p1-qa','pix',5000,'p1',{conferidoNoRecebedor,comprovanteId})
+ assert.equal((await recebimentos.consultarProfissional('s1',c,id,'p1')).comprovante,null)
+ await assert.rejects(revisar(null),/DADOS_INVALIDOS/)
+ const png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1sAAAAASUVORK5CYII='
+ await assert.rejects(recebimentos.anexarComprovante('s1',c,id,req.token,'PHN2Zz48L3N2Zz4='),/DADOS_INVALIDOS/)
+ await assert.rejects(recebimentos.anexarComprovante('s2',c,id,req.token,png),/NAO_ENCONTRADO/)
+ await recebimentos.anexarComprovante('s1',c,id,req.token,png)
+ const primeiro=(await recebimentos.consultarProfissional('s1',c,id,'p1')).comprovante
+ assert.equal(primeiro.conteudo,png)
+ await assert.rejects(recebimentos.consultarProfissional('s1',c,id,'p2'),/NAO_ENCONTRADO/)
+ const pub=await recebimentos.consultarCliente('s1',c,id,req.token)
+ assert.equal(pub.comprovanteEnviado,true)
+ assert.ok(!JSON.stringify(pub).includes(png))
+ assert.ok(!JSON.stringify(await recebimentos.listar('s1',c)).includes(png))
+ assert.equal((await recebimentos.listar('s1',c)).registros.length,0)
+ await recebimentos.anexarComprovante('s1',c,id,req.token,png)
+ await assert.rejects(revisar(primeiro.id),/REVISAO_CONFLITANTE/)
+ const atual=(await recebimentos.consultarProfissional('s1',c,id,'p1')).comprovante
+ await assert.rejects(revisar(atual.id,false),/DADOS_INVALIDOS/)
+ await assert.rejects(recebimentos.confirmar('s1',c,id,'gestor-qa','pix',5000),/NAO_ENCONTRADO/)
+ const lancamento=await revisar(atual.id)
+ assert.equal(lancamento.comprovanteId,atual.id);assert.equal(lancamento.confirmadoPor,'p1-qa')
+ assert.equal((await recebimentos.listar('s1',c)).registros.length,1)
+ await assert.rejects(revisar(atual.id),/REVISAO_CONFLITANTE/)
  assert.equal((await recebimentos.listar('s2',c)).registros.length,0)
 })
