@@ -25619,6 +25619,13 @@ tags:
   - name: Sites
     description: 🔓 Site publicado e galeria de exemplos; 🔒 rascunho, criação,
       exclusão, endereço e publicação dos sites da própria conta
+  - name: Domínios
+    description: 🔒 Configuração e gerenciamento de domínios personalizados para os sites
+  - name: SEO
+    description: 🔒 Metadados, sitemap e configurações de otimização para mecanismos
+      de busca
+  - name: Mídia
+    description: 🔒 Upload, gerenciamento e manipulação de imagens e arquivos de mídia
   - name: Contact
     description: Formulário de contato dos sites e mensagens recebidas
   - name: Desempenho

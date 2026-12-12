@@ -4484,7 +4484,9 @@ html[data-tema='claro'] .orbitas-do-prumo .trilha{stroke:rgb(36,58,93);stroke-op
   margin-inline: 0;
 }
 .site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--titulo { grid-row: 2; }
+.site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--titulo ~ .site-componente--titulo { grid-row: 3; }
 .site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--texto { grid-row: 3; }
+.site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--titulo ~ .site-componente--titulo ~ .site-componente--texto { grid-row: 4; }
 .site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-componente--botao { grid-row: auto; }
 .site-renderer__secao--hero:not(#a):has(> .site-renderer__componentes > .site-formato--quebra-cabeca) .site-formato--quebra-cabeca figure { aspect-ratio: auto; min-height: 0; }
 /* No editor, a página sobe acima do cabeçalho transparente para os botões da galeria de abertura ficarem clicáveis. */

@@ -643,12 +643,26 @@ test('todos os elementos publicados do modelo Gunzel abrem Conteúdo e Aparênci
   const previa = page.locator('.site-renderer')
   const conteudoSelecionado = page.getByRole('region', { name: 'Conteúdo do elemento selecionado' })
   const inspetorVisual = page.getByRole('region', { name: 'Inspetor visual' })
+  const abaConteudo = page.getByRole('navigation', { name: 'Áreas do editor' }).getByRole('button', { name: /Conteúdo$/ })
 
   for (const { secaoId, componente } of componentes) {
+    await abaConteudo.click()
     const elemento = previa.locator(`[data-sid="${secaoId}"][data-cid="${componente.id}"]`)
     await elemento.scrollIntoViewIfNeeded()
-    await elemento.click({ position: { x: 8, y: 8 } })
-    await expect(conteudoSelecionado, `${componente.tipo} (${componente.id}) não abriu em Conteúdo`).toHaveAttribute('data-conteudo-cid', componente.id)
+    const pontoVisivel = await elemento.evaluate((alvo) => {
+      const caixa = alvo.getBoundingClientRect()
+      const posicoes = [.5, .2, .8, .05, .95]
+      for (const vertical of posicoes) for (const horizontal of posicoes) {
+        const x = caixa.left + caixa.width * horizontal
+        const y = caixa.top + caixa.height * vertical
+        const elementoNoPonto = document.elementFromPoint(x, y)?.closest('[data-cid]')
+        if (elementoNoPonto === alvo) return { x, y }
+      }
+      return null
+    })
+    expect(pontoVisivel, `${componente.tipo} (${componente.id}) está totalmente coberto por outro elemento`).not.toBeNull()
+    await page.mouse.click(pontoVisivel!.x, pontoVisivel!.y)
+    await expect(conteudoSelecionado, `${componente.tipo} “${componente.titulo || componente.texto}” não abriu em Conteúdo`).toHaveAttribute('data-conteudo-cid', componente.id)
     await conteudoSelecionado.getByRole('button', { name: 'Ajustar aparência' }).click()
     await expect(inspetorVisual, `${componente.tipo} (${componente.id}) não abriu em Aparência`).toHaveAttribute('data-inspetor-cid', componente.id)
   }
