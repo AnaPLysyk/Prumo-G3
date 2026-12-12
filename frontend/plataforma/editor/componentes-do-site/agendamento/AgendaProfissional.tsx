@@ -33,7 +33,7 @@ export default function AgendaProfissional({aoFechar}:{aoFechar:()=>void}){
  useAtualizacaoAgenda(Boolean(endereco&&!ocupado),endereco+':'+(atendimento?.reserva.id??''),async signal=>{
   try{
    const r=await chamar(endereco,'/profissional',undefined,signal);if(signal.aborted)return;setItens(r.reservas);setChamadas(r.chamadas??[])
-   if(atendimento){const id=atendimento.reserva.id;const a=await chamar(endereco,'/reservas/'+id,undefined,signal) as Atendimento;if(!signal.aborted)setAtendimento(x=>x?.reserva.id===id&&a.reserva.revisao>=x.reserva.revisao?a:x)}
+   if(atendimento){const id=atendimento.reserva.id;if(!r.reservas.some((x:Item)=>x.reserva.id===id)){setAtendimento(undefined);return}const a=await chamar(endereco,'/reservas/'+id,undefined,signal) as Atendimento;if(!signal.aborted)setAtendimento(x=>x?.reserva.id===id&&a.reserva.revisao>=x.reserva.revisao?a:x)}
   }catch(e){if(!signal.aborted){setEndereco('');setItens([]);setChamadas([]);setAtendimento(undefined);setErro((e as Error).message)}}
  })
  const r=atendimento?.reserva

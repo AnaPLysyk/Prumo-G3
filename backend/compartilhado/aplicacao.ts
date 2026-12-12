@@ -29,9 +29,9 @@ import { ServicoDominios } from '../sites-gerados/publicacao/dominios/servico-do
 import { registerDesempenhoRoutes } from '../sites-gerados/monitoramento/controlador-desempenho.js'
 import { registerMidiaRoutes } from '../sites-gerados/midia/controlador-midia.js'
 import { registrarAgenda } from '../sites-gerados/agendamento/controlador.js'
-import { ServicoAgenda } from '../sites-gerados/agendamento/servico.js'
+import { ServicoAgenda, atualizarEncaixes } from '../sites-gerados/agendamento/servico.js'
 import { RecebimentosAgenda } from '../sites-gerados/agendamento/recebimentos.js'
-import { AgendaMemoria } from '../sites-gerados/agendamento/repositorio.js'
+import { AgendaMemoria, AgendaPostgres } from '../sites-gerados/agendamento/repositorio.js'
 import { GestaoAgenda, preferenciasAgenda } from '../sites-gerados/agendamento/gestao.js'
 import { AgendadorAgenda } from '../sites-gerados/agendamento/agendador.js'
 import { registrarWebhookAgenda } from '../sites-gerados/agendamento/webhook.js'
@@ -436,6 +436,20 @@ export const buildApp = async (options: {
       }catch{return undefined}
     }
   })
+   // O prazo da fila não depende de um navegador aberto. Reutiliza o agendador,
+   // com mutação transacional por site, sem ativar transporte externo.
+   if(agendaRepo instanceof AgendaPostgres){
+    const persistente=agendaRepo
+    const agendador=new AgendadorAgenda(async()=>{
+     const agora=Date.now()
+     for(const endereco of await persistente.enderecosComPrazoVencido(agora)){
+      try{const site=await sitePublicado(endereco);if(site)await persistente.alterar(site.id,a=>atualizarEncaixes(a,site.config,agora))}
+      catch{app.log.warn('Falha no ciclo de prazos da agenda integrada')}
+     }
+    },15000,()=>app.log.warn('Falha na consulta dos prazos da agenda integrada'))
+    app.addHook('onReady',async()=>{agendador.iniciar()})
+    app.addHook('onClose',async()=>{await agendador.parar()})
+   }
    if(options.agendaWebhookPiloto)await registrarWebhookAgenda(app,agendaRepo,options.agendaWebhookPiloto)
    if(options.agendaNotificacoesPiloto){
     const piloto=options.agendaNotificacoesPiloto

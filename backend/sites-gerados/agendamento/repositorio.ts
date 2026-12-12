@@ -44,6 +44,20 @@ export class AgendaMemoria implements RepositorioAgenda {
 }
 export class AgendaPostgres implements RepositorioAgenda {
  constructor(private pool:Pool){}
+ // Apenas sites publicados com prazo de fila vencido; nenhum aviso externo é enviado por esta consulta.
+ async enderecosComPrazoVencido(agora:number):Promise<string[]>{
+  const r=await this.pool.query<{endereco:string}>(`
+   SELECT p.endereco FROM agendas_atendimento a JOIN portfolios p ON p.id=a.portfolio_id
+   WHERE p.publicado=true AND p.conteudo_publicado IS NOT NULL AND EXISTS(
+    SELECT 1 FROM jsonb_array_elements(a.dados->'reservas') x
+    WHERE x->'reserva'->>'estado' IN ('aguardando_encaixe','encaixe_ofertado')
+    AND (CASE WHEN x->'reserva'->>'estado'='encaixe_ofertado'
+       THEN LEAST((x->'reserva'->'encaixe'->>'ofertaAte')::bigint,(x->'reserva'->>'inicio')::bigint)
+       ELSE COALESCE((x->'reserva'->'encaixe'->'chamada'->'sequencia'->>'ate')::bigint,(x->'reserva'->'encaixe'->>'limite')::bigint)
+     END)<=$1
+   ) ORDER BY a.atualizado_em LIMIT 100`,[agora])
+  return r.rows.map(x=>x.endereco)
+ }
  async ler(siteId:string){
   const r=await this.pool.query('SELECT dados FROM agendas_atendimento WHERE portfolio_id=$1',[siteId])
   return (r.rows[0]?.dados??vazio()) as EstadoAgenda
