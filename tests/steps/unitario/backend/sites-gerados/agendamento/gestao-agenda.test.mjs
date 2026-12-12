@@ -39,7 +39,7 @@ test('gestão mantém números privados, autoriza apenas dono, e rejeita telefon
 test('recebimentos manuais: habilitação por site, autorização, modalidades, comissão, duplicidade e correção auditável',async()=>{
  const app=Fastify(),repo=new AgendaMemoria(),servico=new ServicoAgenda(repo,()=>agora),recebimentos=new RecebimentosAgenda(repo,()=>agora)
  const c={...config,recebimentos:true}
- await registrarAgenda(app,{servico,recebimentos,sitePublicado:async e=>['s1','s2','desligado'].includes(e)?{id:e,config:{...c,recebimentos:e!=='desligado'}}:undefined,equipe:async(q,s)=>q.headers.authorization==='Bearer gestor-qa'&&s==='s1'?{papel:'gestor',usuarioId:'gestor-qa'}:q.headers.authorization==='Bearer profissional-qa'&&s==='s1'?{papel:'profissional',profissionalId:'p1',usuarioId:'profissional-qa'}:undefined})
+ await registrarAgenda(app,{servico,recebimentos,nomeAutorRecebimento:async id=>id==='profissional-qa'?'Profissional QA':id==='gestor-qa'?'Gestor QA':undefined,sitePublicado:async e=>['s1','s2','desligado'].includes(e)?{id:e,config:{...c,recebimentos:e!=='desligado'}}:undefined,equipe:async(q,s)=>q.headers.authorization==='Bearer gestor-qa'&&s==='s1'?{papel:'gestor',usuarioId:'gestor-qa'}:q.headers.authorization==='Bearer profissional-qa'&&s==='s1'?{papel:'profissional',profissionalId:'p1',usuarioId:'profissional-qa'}:undefined})
  try{
  const base='/api/v1/agenda/s1/gestao/recebimentos',g={authorization:'Bearer gestor-qa'},p={authorization:'Bearer profissional-qa'}
  const dados={modalidades:['pix','credito','debito','dinheiro'],destino:'estabelecimento',diretoAutorizado:false,pix:{titular:'Estabelecimento QA',chave:'qa@example.com'},profissionais:[{id:'p1',pix:{titular:'',chave:''},comissaoBps:6000}]}
@@ -47,6 +47,14 @@ test('recebimentos manuais: habilitação por site, autorização, modalidades, 
  assert.equal((await put(dados,p)).statusCode,404)
  assert.equal((await put({...dados,destino:'profissional'})).statusCode,400)
  assert.equal((await put({...dados,profissionais:[{...dados.profissionais[0],comissaoBps:10001}]})).statusCode,400)
+ const comissao=(valor)=>({...dados,profissionais:[{...dados.profissionais[0],comissaoBps:valor}]})
+ const lerComissao=async()=>(await app.inject({url:base,headers:g})).json().config.profissionais[0].comissaoBps
+ for(const valor of [null,0,5000,10000,null]){
+  const salvo=await put(comissao(valor));assert.equal(salvo.statusCode,200);assert.equal(salvo.json().profissionais[0].comissaoBps,valor);assert.equal(await lerComissao(),valor)
+ }
+ for(const valor of ['50',true,false,[5000],[],{},12.5,-1,10001,undefined]){
+  const recusado=await put(comissao(valor));assert.equal(recusado.statusCode,400);assert.equal(await lerComissao(),null)
+ }
  assert.equal((await put(dados)).statusCode,200)
  assert.equal((await app.inject({url:base.replace('/s1/','/s2/'),headers:g})).statusCode,404)
  const r=await servico.solicitar('s1',c,{servicoId:'corte',profissionalId:'p1',inicio:agora+120*60000,nome:'Cliente QA',telefone:'51900000003',aceitaWhatsApp:false})
@@ -77,6 +85,7 @@ test('recebimentos manuais: habilitação por site, autorização, modalidades, 
  const registros=(await app.inject({url:base,headers:g})).json().registros
  assert.equal(registros.length,2);assert.ok(registros[0].canceladoEm!==undefined);assert.equal(registros[0].canceladoPor,'gestor-qa')
  assert.equal(registros.filter(x=>x.canceladoEm===undefined).length,1)
+ assert.equal(registros[0].confirmadoPorNome,'Profissional QA');assert.equal(registros[0].canceladoPorNome,'Gestor QA');assert.equal(registros[0].confirmadoPor,'profissional-qa');assert.equal(registros[1].canceladoPorNome,null)
  }finally{await app.close()}
 })
 

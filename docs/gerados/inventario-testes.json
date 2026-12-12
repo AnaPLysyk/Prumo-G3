@@ -3,8 +3,8 @@
   "medido": {
     "arquivos": 179,
     "casos": 996,
-    "assercoes": 7306,
-    "linhas": 28751,
+    "assercoes": 7315,
+    "linhas": 28760,
     "rotasCitadas": 103,
     "caminhosRegistrados": 109,
     "operacoesRegistradas": 125,
@@ -61,8 +61,8 @@
     "unit-unidade": {
       "arquivos": 75,
       "casos": 362,
-      "assercoes": 1783,
-      "linhas": 6181
+      "assercoes": 1792,
+      "linhas": 6190
     }
   },
   "problemas": {
@@ -206,7 +206,7 @@
     "tests/steps/unitario/backend/sites-gerados/agendamento/encaixe-persistente.test.mjs": "d034628540268211",
     "tests/steps/unitario/backend/sites-gerados/agendamento/fila-agenda.test.mjs": "e11bceeed8f5537d",
     "tests/steps/unitario/backend/sites-gerados/agendamento/fluxo-agendamento.test.mjs": "0b56e51fd9ec4965",
-    "tests/steps/unitario/backend/sites-gerados/agendamento/gestao-agenda.test.mjs": "5426ca740e423a05",
+    "tests/steps/unitario/backend/sites-gerados/agendamento/gestao-agenda.test.mjs": "cbb03d431e8aeb04",
     "tests/steps/unitario/backend/sites-gerados/agendamento/processador-agenda.test.mjs": "2cf478e0809f5c62",
     "tests/steps/unitario/backend/sites-gerados/agendamento/webhook-agenda.test.mjs": "a85314f667220afe",
     "tests/steps/unitario/backend/sites-gerados/agendamento/whatsapp-agendamento.test.mjs": "0ce2f35e738564fa",
@@ -4271,8 +4271,8 @@
         "arquivo": "tests/steps/unitario/backend/sites-gerados/agendamento/gestao-agenda.test.mjs",
         "natureza": "unit-unidade",
         "casos": 5,
-        "assercoes": 102,
-        "linhas": 190,
+        "assercoes": 111,
+        "linhas": 199,
         "metodos": [
           "GET",
           "POST",
@@ -4296,7 +4296,7 @@
         "retries": 0,
         "mocks": 0,
         "reconsulta": true,
-        "getImplicito": 20
+        "getImplicito": 21
       },
       {
         "arquivo": "tests/steps/unitario/backend/sites-gerados/agendamento/processador-agenda.test.mjs",

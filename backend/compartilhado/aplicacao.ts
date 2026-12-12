@@ -430,6 +430,7 @@ export const buildApp = async (options: {
     servico:new ServicoAgenda(agendaRepo,options.agendaRelogioPiloto),
     gestao:new GestaoAgenda(agendaRepo,options.agendaRelogioPiloto),
     recebimentos:new RecebimentosAgenda(agendaRepo,options.agendaRelogioPiloto),
+    nomeAutorRecebimento:async usuarioId=>(await repositorioPlataforma.buscarUsuarioPorId(usuarioId))?.nome,
     sitePublicado,
     equipe:async(req,siteId)=>{
       try{
