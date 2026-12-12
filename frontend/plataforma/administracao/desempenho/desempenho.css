@@ -141,3 +141,13 @@ body:has(.des-painel) .barra-conta{visibility:hidden}
 .des-anuncio__ligar input{width:auto;min-height:0}
 .des-anuncio__campos label:has(textarea){grid-column:1/-1}
 .des-anuncio .des-gestao__vistas button:disabled{opacity:.45;cursor:not-allowed}
+
+/* Recebimentos do componente de agenda: utiliza os tokens e controles do Desempenho. */
+.recebimentos-agenda{display:grid;gap:12px;min-width:0}
+.recebimentos-agenda form,.recebimentos-agenda fieldset{display:grid;gap:8px;min-width:0}
+.recebimentos-agenda fieldset{border:1px solid var(--linha);padding:12px;border-radius:var(--ds-raio-botao)}
+.recebimentos-agenda details{border:1px solid var(--linha);padding:12px;border-radius:var(--ds-raio-botao)}
+.recebimentos-agenda details>summary{cursor:pointer}
+.recebimentos-agenda .des-bloco{min-width:0;display:grid;gap:10px}
+.recebimentos-agenda .comercial__kpis{grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+.recebimentos-agenda td small{display:block;overflow-wrap:anywhere}

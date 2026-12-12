@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
 import {useAtualizacaoAgenda} from './atualizacao-agenda'
-import {diaLocal,horariosDisponiveis,moeda,type ConfigAgendamento} from './agendamento'
+import {diaLocal,horariosDisponiveis,moeda,rotuloRecebimento,type RecebimentoPublico,type ConfigAgendamento} from './agendamento'
 import {api as urlDaApi} from '../../../compartilhado/chamadas-ao-servidor/origem-da-api'
 import './agenda-demo.css'
 
@@ -23,6 +23,7 @@ export default function AgendaReal({config:c,endereco,edicao}:{config:ConfigAgen
  const [horarios,setHorarios]=useState<{inicio:number;disponivel:boolean}[]>([])
  const [acesso,setAcesso]=useState<Acesso|undefined>(()=>edicao?undefined:lerAcesso()),[atendimento,setAtendimento]=useState<Atendimento>()
  const [aviso,setAviso]=useState(''),[ocupado,setOcupado]=useState(false),[mensagem,setMensagem]=useState(''),[minutos,setMinutos]=useState(10)
+ const [recebimento,setRecebimento]=useState<{id:string;dados:RecebimentoPublico}>()
  const base=urlDaApi('/agenda/'+encodeURIComponent(endereco??''))
  async function api(path:string,body?:unknown,credencial?:Acesso,signal?:AbortSignal){
   const resposta=await fetch(base+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(credencial?{'x-agendamento-token':credencial.token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal,cache:'no-store'})
@@ -40,6 +41,12 @@ export default function AgendaReal({config:c,endereco,edicao}:{config:ConfigAgen
  },[edicao,endereco,servico,profissional,data,acesso,modo])
  useEffect(()=>{if(edicao||!endereco||!acesso)return;const ctrl=new AbortController();void consultar(acesso,ctrl.signal).catch(e=>{if(!ctrl.signal.aborted)setAviso(e.message)});return()=>ctrl.abort()},[edicao,endereco,acesso])
  useAtualizacaoAgenda(Boolean(!edicao&&endereco&&acesso&&!ocupado&&atendimento&&!['cancelado','concluido','expirado','recusado'].includes(atendimento.reserva.estado)),base+':'+(acesso?.id??''),async signal=>{if(acesso)await consultar(acesso,signal)})
+ useAtualizacaoAgenda(Boolean(c.recebimentos&&!edicao&&endereco&&acesso&&atendimento?.reserva.estado==='concluido'),base+':recebimento:'+(acesso?.id??''),async signal=>{
+  if(!acesso)return
+  const dados=await api('/reservas/'+acesso.id+'/recebimento',undefined,acesso,signal) as RecebimentoPublico
+  if(!signal.aborted)setRecebimento({id:acesso.id,dados})
+ })
+ const pagamento=recebimento?.id===acesso?.id?recebimento?.dados:undefined
  const formatarHora=(inicio:number)=>new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}).format(inicio)
  async function solicitar(){
   setOcupado(true);setAviso('')
@@ -76,6 +83,7 @@ export default function AgendaReal({config:c,endereco,edicao}:{config:ConfigAgen
   </form></>:<>
    {atendimento&&<div className="agenda-confirmacao" data-estado={atendimento.reserva.estado}>
     <h4 aria-live="polite">Situação: {({aguardando_encaixe:'Aguardando encaixe',encaixe_ofertado:'Vaga disponível',expirado:'Prazo encerrado',recusado:'Encaixe recusado'} as Record<string,string>)[atendimento.reserva.estado]??atendimento.reserva.estado}</h4><p>{atendimento.reserva.estado==='aguardando_encaixe'?'Aguarde até '+formatarHora(atendimento.reserva.encaixe!.limite):formatarHora(atendimento.reserva.inicio)} · protocolo {atendimento.reserva.id.slice(0,8)}</p>{atendimento.reserva.profissionalId==='*'&&atendimento.reserva.estado==='aguardando_encaixe'&&<><div className="agenda-radar" aria-hidden="true"><i/><i/><i/><span/></div><p role="status" className="agenda-busca-status">Buscando barbeiros disponíveis. Sua solicitação está na fila.</p></>}{atendimento.reserva.profissionalId!=='*'&&atendimento.reserva.encaixe&&<p>Barbeiro: {c.profissionais.find(p=>p.id===atendimento.reserva.profissionalId)?.nome??'Profissional atribuído'}</p>}{atendimento.reserva.estado==='encaixe_ofertado'&&<div className="agenda-acoes"><p>Responda até {formatarHora(atendimento.reserva.encaixe!.ofertaAte!)}.</p><button type="button" className="agenda-acao" disabled={ocupado} onClick={()=>void agir('aceitar_encaixe')}>Aceitar vaga</button><button type="button" disabled={ocupado} onClick={()=>void agir('recusar_encaixe')}>Recusar vaga</button></div>}
+    {c.recebimentos&&atendimento.reserva.estado==='concluido'&&pagamento&&<section aria-label="Pagamento do atendimento"><h4>Pagamento</h4>{pagamento.confirmado?<p role="status">Recebimento confirmado pelo estabelecimento: {rotuloRecebimento[pagamento.confirmado.modalidade]} · {moeda(pagamento.confirmado.valorCentavos)}</p>:<><p>Modalidades aceitas: {pagamento.modalidades.map(m=>rotuloRecebimento[m]).join(', ')||'A combinar com o estabelecimento'}.</p>{pagamento.pix&&<><p>Pix — titular: {pagamento.pix.titular}</p><p style={{overflowWrap:'anywhere'}}>Chave: {pagamento.pix.chave}</p><button type="button" onClick={()=>void navigator.clipboard.writeText(pagamento.pix!.chave).then(()=>setAviso('Chave Pix copiada.')).catch(()=>setAviso('Copie a chave exibida.'))}>Copiar chave Pix</button></>}<p>Confira o recebedor no banco. Para cartão ou dinheiro, combine com o estabelecimento. A confirmação depende da conferência manual.</p></>}</section>}
     <p>Use o endereço desta página para voltar ao atendimento. Mantenha o link privado.</p>
     <ol aria-label="Histórico do atendimento">{atendimento.eventos.map((e,i)=><li key={i}>{e.papel}: {e.evento}{e.texto?' — '+e.texto:''}{e.minutos?' — '+e.minutos+' min':''}</li>)}</ol>
     {!encerrado&&<>
