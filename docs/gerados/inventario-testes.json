@@ -2,9 +2,9 @@
   "geradoEm": "2026-12-12T00:46:53.220Z",
   "medido": {
     "arquivos": 179,
-    "casos": 990,
-    "assercoes": 7187,
-    "linhas": 28449,
+    "casos": 991,
+    "assercoes": 7191,
+    "linhas": 28496,
     "rotasCitadas": 103,
     "caminhosRegistrados": 109,
     "operacoesRegistradas": 125,
@@ -42,9 +42,9 @@
     },
     "playwright": {
       "arquivos": 64,
-      "casos": 300,
-      "assercoes": 3045,
-      "linhas": 12667
+      "casos": 301,
+      "assercoes": 3049,
+      "linhas": 12714
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -129,7 +129,7 @@
     "tests/steps/e2e/frontend/plataforma/editor/rascunho-e-publicacao.spec.ts": "ed667f98733a81f6",
     "tests/steps/e2e/frontend/plataforma/editor/recursos-do-editor-para-todas-as-contas.spec.ts": "180f78471b831f37",
     "tests/steps/e2e/frontend/plataforma/editor/selecao-em-lote.spec.ts": "6925636d55619a99",
-    "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts": "b2f56730c4591842",
+    "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts": "76ba47ee8b12c055",
     "tests/steps/e2e/frontend/plataforma/editor/textos-do-cabecalho-e-rodape.spec.ts": "2e0e2f4682166ee8",
     "tests/steps/e2e/frontend/plataforma/editor/troca-de-sites.spec.ts": "9c25328b8e642d81",
     "tests/steps/e2e/frontend/plataforma/paginas-publicas/exemplos-de-sites.steps.ts": "0a58dcb56120d3c9",
@@ -1674,9 +1674,9 @@
       {
         "arquivo": "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts",
         "natureza": "playwright",
-        "casos": 29,
-        "assercoes": 314,
-        "linhas": 1488,
+        "casos": 30,
+        "assercoes": 318,
+        "linhas": 1535,
         "metodos": [
           "GET"
         ],
