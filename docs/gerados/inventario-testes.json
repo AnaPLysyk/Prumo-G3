@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-12T00:46:53.220Z",
+  "geradoEm": "2026-12-12T05:51:40.236Z",
   "medido": {
     "arquivos": 179,
-    "casos": 991,
-    "assercoes": 7191,
-    "linhas": 28496,
+    "casos": 996,
+    "assercoes": 7303,
+    "linhas": 28747,
     "rotasCitadas": 103,
     "caminhosRegistrados": 109,
     "operacoesRegistradas": 125,
@@ -42,9 +42,9 @@
     },
     "playwright": {
       "arquivos": 64,
-      "casos": 301,
-      "assercoes": 3049,
-      "linhas": 12714
+      "casos": 300,
+      "assercoes": 3069,
+      "linhas": 12772
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -55,14 +55,14 @@
     "unit-http": {
       "arquivos": 31,
       "casos": 334,
-      "assercoes": 2343,
-      "linhas": 8844
+      "assercoes": 2342,
+      "linhas": 8846
     },
     "unit-unidade": {
       "arquivos": 75,
-      "casos": 356,
-      "assercoes": 1690,
-      "linhas": 5990
+      "casos": 362,
+      "assercoes": 1783,
+      "linhas": 6181
     }
   },
   "problemas": {
@@ -98,9 +98,9 @@
     "tests/steps/e2e/frontend/compartilhado/homologacao/jornada-do-publico.spec.ts": "e366f657d54ddeea",
     "tests/steps/e2e/frontend/compartilhado/visual/sistema-de-design.spec.ts": "ba85fd21a2714dc4",
     "tests/steps/e2e/frontend/plataforma/administracao/administradores.spec.ts": "7cc874e7c42876b0",
-    "tests/steps/e2e/frontend/plataforma/administracao/central-administrativa.spec.ts": "a4c213445a944215",
+    "tests/steps/e2e/frontend/plataforma/administracao/central-administrativa.spec.ts": "ba6f672806f5e6d2",
     "tests/steps/e2e/frontend/plataforma/administracao/desempenho-gestao-por-modulo.spec.ts": "ed60b1d6a1f153cb",
-    "tests/steps/e2e/frontend/plataforma/assinaturas/comercial-g3.spec.ts": "27f179499ecd2598",
+    "tests/steps/e2e/frontend/plataforma/assinaturas/comercial-g3.spec.ts": "a23aee9e0335f9f1",
     "tests/steps/e2e/frontend/plataforma/autenticacao/autenticacao.steps.ts": "af261b195f2ac539",
     "tests/steps/e2e/frontend/plataforma/autenticacao/barra-da-conta.steps.ts": "2850191506edc5ca",
     "tests/steps/e2e/frontend/plataforma/autenticacao/configuracoes-da-conta.steps.ts": "a864aef3542b03ad",
@@ -129,7 +129,7 @@
     "tests/steps/e2e/frontend/plataforma/editor/rascunho-e-publicacao.spec.ts": "ed667f98733a81f6",
     "tests/steps/e2e/frontend/plataforma/editor/recursos-do-editor-para-todas-as-contas.spec.ts": "180f78471b831f37",
     "tests/steps/e2e/frontend/plataforma/editor/selecao-em-lote.spec.ts": "6925636d55619a99",
-    "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts": "76ba47ee8b12c055",
+    "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts": "5c81f6495c4170da",
     "tests/steps/e2e/frontend/plataforma/editor/textos-do-cabecalho-e-rodape.spec.ts": "2e0e2f4682166ee8",
     "tests/steps/e2e/frontend/plataforma/editor/troca-de-sites.spec.ts": "9c25328b8e642d81",
     "tests/steps/e2e/frontend/plataforma/paginas-publicas/exemplos-de-sites.steps.ts": "0a58dcb56120d3c9",
@@ -157,7 +157,7 @@
     "tests/steps/e2e/frontend/sites-gerados/modelos/modelo-g3-institucional.spec.ts": "5be8af03ec22a23f",
     "tests/steps/e2e/frontend/sites-gerados/modelos/modelos-completos-editor.spec.ts": "c0cfcbeefb70060c",
     "tests/steps/e2e/frontend/sites-gerados/modelos/studio-prumo.spec.ts": "9fd342a2b7101c40",
-    "tests/steps/e2e/frontend/sites-gerados/monitoramento/desempenho-acesso.spec.ts": "dca951833ff87279",
+    "tests/steps/e2e/frontend/sites-gerados/monitoramento/desempenho-acesso.spec.ts": "8728bdf07a528045",
     "tests/steps/e2e/frontend/sites-gerados/monitoramento/desempenho-site.spec.ts": "7b0e1c171a270557",
     "tests/steps/e2e/frontend/sites-gerados/monitoramento/monitoramento-navegador.spec.ts": "9391308ba82e0fd0",
     "tests/steps/e2e/frontend/sites-gerados/renderizador/galeria-quebra-cabeca.spec.ts": "37c75325aa372958",
@@ -168,7 +168,7 @@
     "tests/steps/e2e/frontend/sites-gerados/renderizador/qualidade-site-publicado.spec.ts": "192a82624ee576e7",
     "tests/steps/integracao/compartilhado/api/platform.test.mjs": "0dfa8694ab092f72",
     "tests/steps/integracao/compartilhado/validacao/contratos-de-corpo.test.mjs": "1e6e075485b23b41",
-    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "f7ac4c3830e9cf11",
+    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "85f30a09a23ca54f",
     "tests/steps/integracao/plataforma/assinaturas/planos.test.mjs": "5eeb9292c2dc116c",
     "tests/steps/integracao/plataforma/editor/elementos-aninhados.test.mjs": "b09b465d8f688010",
     "tests/steps/integracao/plataforma/editor/geracao-ia.test.mjs": "b992062231737b00",
@@ -203,10 +203,10 @@
     "tests/steps/unitario/backend/sites-gerados/agendamento/acesso-conversa-agendamento.test.mjs": "86960d729048b378",
     "tests/steps/unitario/backend/sites-gerados/agendamento/agenda-persistente.test.mjs": "55320fd5bcbb5e82",
     "tests/steps/unitario/backend/sites-gerados/agendamento/api-agenda-real.test.mjs": "32fee421076ed6aa",
-    "tests/steps/unitario/backend/sites-gerados/agendamento/encaixe-persistente.test.mjs": "52d493b3903da00c",
+    "tests/steps/unitario/backend/sites-gerados/agendamento/encaixe-persistente.test.mjs": "d034628540268211",
     "tests/steps/unitario/backend/sites-gerados/agendamento/fila-agenda.test.mjs": "e11bceeed8f5537d",
     "tests/steps/unitario/backend/sites-gerados/agendamento/fluxo-agendamento.test.mjs": "0b56e51fd9ec4965",
-    "tests/steps/unitario/backend/sites-gerados/agendamento/gestao-agenda.test.mjs": "dd1cd8f129176dc5",
+    "tests/steps/unitario/backend/sites-gerados/agendamento/gestao-agenda.test.mjs": "5426ca740e423a05",
     "tests/steps/unitario/backend/sites-gerados/agendamento/processador-agenda.test.mjs": "2cf478e0809f5c62",
     "tests/steps/unitario/backend/sites-gerados/agendamento/webhook-agenda.test.mjs": "a85314f667220afe",
     "tests/steps/unitario/backend/sites-gerados/agendamento/whatsapp-agendamento.test.mjs": "0ce2f35e738564fa",
@@ -255,7 +255,7 @@
     "tests/steps/unitario/frontend/sites-gerados/demonstracoes/prumo-qa/narracao-demonstracao.test.mjs": "a6ed33245e4e4a02",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/equipe-e-agenda.test.mjs": "6dde9f99d5f185b7",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/ideias-de-layout.test.mjs": "ffee290c04a7d393",
-    "tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs": "df49d32096f372a7",
+    "tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs": "52d6e1a436a2e9be",
     "tests/steps/unitario/frontend/sites-gerados/documento-do-site/site-document.test.mjs": "7fac98612c42e9cd",
     "tests/steps/unitario/frontend/sites-gerados/midia/endereco-de-midia.test.mjs": "03697e2d0e554415",
     "tests/steps/unitario/frontend/sites-gerados/renderizador/carga-publica-sem-repeticao.test.mjs": "62f29571c5c9fa34",
@@ -736,8 +736,8 @@
         "arquivo": "tests/steps/e2e/frontend/plataforma/administracao/central-administrativa.spec.ts",
         "natureza": "playwright",
         "casos": 11,
-        "assercoes": 169,
-        "linhas": 501,
+        "assercoes": 171,
+        "linhas": 508,
         "metodos": [
           "GET",
           "POST"
@@ -807,8 +807,8 @@
         "arquivo": "tests/steps/e2e/frontend/plataforma/assinaturas/comercial-g3.spec.ts",
         "natureza": "playwright",
         "casos": 22,
-        "assercoes": 132,
-        "linhas": 642,
+        "assercoes": 145,
+        "linhas": 667,
         "metodos": [
           "GET",
           "POST",
@@ -1674,9 +1674,9 @@
       {
         "arquivo": "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts",
         "natureza": "playwright",
-        "casos": 30,
-        "assercoes": 318,
-        "linhas": 1535,
+        "casos": 29,
+        "assercoes": 321,
+        "linhas": 1557,
         "metodos": [
           "GET"
         ],
@@ -2544,8 +2544,8 @@
         "arquivo": "tests/steps/e2e/frontend/sites-gerados/monitoramento/desempenho-acesso.spec.ts",
         "natureza": "playwright",
         "casos": 4,
-        "assercoes": 32,
-        "linhas": 90,
+        "assercoes": 34,
+        "linhas": 94,
         "metodos": [
           "GET",
           "POST"
@@ -2968,8 +2968,8 @@
         "arquivo": "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs",
         "natureza": "unit-http",
         "casos": 14,
-        "assercoes": 92,
-        "linhas": 302,
+        "assercoes": 91,
+        "linhas": 304,
         "metodos": [
           "GET",
           "POST",
@@ -4196,9 +4196,9 @@
       {
         "arquivo": "tests/steps/unitario/backend/sites-gerados/agendamento/encaixe-persistente.test.mjs",
         "natureza": "unit-unidade",
-        "casos": 6,
-        "assercoes": 48,
-        "linhas": 139,
+        "casos": 8,
+        "assercoes": 60,
+        "linhas": 175,
         "metodos": [
           "GET",
           "POST"
@@ -4270,14 +4270,17 @@
       {
         "arquivo": "tests/steps/unitario/backend/sites-gerados/agendamento/gestao-agenda.test.mjs",
         "natureza": "unit-unidade",
-        "casos": 1,
-        "assercoes": 20,
-        "linhas": 37,
+        "casos": 5,
+        "assercoes": 102,
+        "linhas": 190,
         "metodos": [
           "GET",
+          "POST",
           "PUT"
         ],
-        "status": [],
+        "status": [
+          "200"
+        ],
         "rotas": [],
         "citacoesFora": [],
         "inconclusivas": [],
@@ -4293,7 +4296,7 @@
         "retries": 0,
         "mocks": 0,
         "reconsulta": true,
-        "getImplicito": 5
+        "getImplicito": 20
       },
       {
         "arquivo": "tests/steps/unitario/backend/sites-gerados/agendamento/processador-agenda.test.mjs",
@@ -5481,8 +5484,8 @@
         "arquivo": "tests/steps/unitario/frontend/sites-gerados/documento-do-site/modelo-gunzel-barber.test.mjs",
         "natureza": "unit-unidade",
         "casos": 5,
-        "assercoes": 21,
-        "linhas": 70,
+        "assercoes": 20,
+        "linhas": 72,
         "metodos": [],
         "status": [],
         "rotas": [
