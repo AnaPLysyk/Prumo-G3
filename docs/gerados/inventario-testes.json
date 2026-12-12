@@ -1,10 +1,10 @@
 {
-  "geradoEm": "2026-12-12T00:42:00.716Z",
+  "geradoEm": "2026-12-12T00:46:53.220Z",
   "medido": {
     "arquivos": 179,
     "casos": 990,
     "assercoes": 7187,
-    "linhas": 28514,
+    "linhas": 28449,
     "rotasCitadas": 103,
     "caminhosRegistrados": 109,
     "operacoesRegistradas": 125,
@@ -20,7 +20,7 @@
       "arquivos": 2,
       "casos": 0,
       "assercoes": 0,
-      "linhas": 256
+      "linhas": 177
     },
     "carga": {
       "arquivos": 1,
@@ -44,7 +44,7 @@
       "arquivos": 64,
       "casos": 300,
       "assercoes": 3045,
-      "linhas": 12666
+      "linhas": 12667
     },
     "postgres-ci": {
       "arquivos": 2,
@@ -56,7 +56,7 @@
       "arquivos": 31,
       "casos": 334,
       "assercoes": 2343,
-      "linhas": 8831
+      "linhas": 8844
     },
     "unit-unidade": {
       "arquivos": 75,
@@ -82,7 +82,7 @@
     "duplicidade": 33
   },
   "hashes": {
-    "tests/config/servidor-teste.ts": "ff9f182678f91178",
+    "tests/config/servidor-teste.ts": "eaceb01b829f2eab",
     "tests/steps/api/plataforma/autenticacao/autenticacao.steps.ts": "dd6089e798172ea9",
     "tests/steps/api/plataforma/autenticacao/carga-da-sessao-http.steps.ts": "f329aee02767f4f6",
     "tests/steps/carga/sites-gerados/publicacao/leitura-publica.mjs": "e923df17754a3cbe",
@@ -129,7 +129,7 @@
     "tests/steps/e2e/frontend/plataforma/editor/rascunho-e-publicacao.spec.ts": "ed667f98733a81f6",
     "tests/steps/e2e/frontend/plataforma/editor/recursos-do-editor-para-todas-as-contas.spec.ts": "180f78471b831f37",
     "tests/steps/e2e/frontend/plataforma/editor/selecao-em-lote.spec.ts": "6925636d55619a99",
-    "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts": "3f3d28db1a2438a5",
+    "tests/steps/e2e/frontend/plataforma/editor/site-builder.spec.ts": "b2f56730c4591842",
     "tests/steps/e2e/frontend/plataforma/editor/textos-do-cabecalho-e-rodape.spec.ts": "2e0e2f4682166ee8",
     "tests/steps/e2e/frontend/plataforma/editor/troca-de-sites.spec.ts": "9c25328b8e642d81",
     "tests/steps/e2e/frontend/plataforma/paginas-publicas/exemplos-de-sites.steps.ts": "0a58dcb56120d3c9",
@@ -168,7 +168,7 @@
     "tests/steps/e2e/frontend/sites-gerados/renderizador/qualidade-site-publicado.spec.ts": "192a82624ee576e7",
     "tests/steps/integracao/compartilhado/api/platform.test.mjs": "0dfa8694ab092f72",
     "tests/steps/integracao/compartilhado/validacao/contratos-de-corpo.test.mjs": "1e6e075485b23b41",
-    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "94b08f5977e5d0b5",
+    "tests/steps/integracao/plataforma/assinaturas/demonstracao-comercial.test.mjs": "f7ac4c3830e9cf11",
     "tests/steps/integracao/plataforma/assinaturas/planos.test.mjs": "5eeb9292c2dc116c",
     "tests/steps/integracao/plataforma/editor/elementos-aninhados.test.mjs": "b09b465d8f688010",
     "tests/steps/integracao/plataforma/editor/geracao-ia.test.mjs": "b992062231737b00",
@@ -269,7 +269,7 @@
         "natureza": "apoio",
         "casos": 0,
         "assercoes": 0,
-        "linhas": 120,
+        "linhas": 41,
         "metodos": [],
         "status": [],
         "rotas": [],
@@ -1676,7 +1676,7 @@
         "natureza": "playwright",
         "casos": 29,
         "assercoes": 314,
-        "linhas": 1487,
+        "linhas": 1488,
         "metodos": [
           "GET"
         ],
@@ -2969,7 +2969,7 @@
         "natureza": "unit-http",
         "casos": 14,
         "assercoes": 92,
-        "linhas": 289,
+        "linhas": 302,
         "metodos": [
           "GET",
           "POST",

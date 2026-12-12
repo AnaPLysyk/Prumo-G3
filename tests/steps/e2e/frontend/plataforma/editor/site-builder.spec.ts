@@ -606,6 +606,7 @@ test('site do Gunzel Barber ocupa a tela e cada componente pode ser selecionado 
   expect(Math.abs(geometriaDaEdicao.topoDaGaleria - geometriaDaEdicao.topoDaSecao)).toBeLessThanOrEqual(1)
   await expect(quebraCabeca.getByRole('button', { name: 'Trocar imagem 1', exact: true })).toBeVisible()
   await expect(quebraCabeca.getByRole('button', { name: 'Remover imagem 1', exact: true })).toBeVisible()
+  await previa.locator('#gunzel-servicos').getByRole('tab', { name: 'Combos', exact: true }).click()
   await expect(previa.locator('#gunzel-servicos').getByText('Corte Degradê Navalhado + Freestyle + Barba')).toBeVisible()
   await expect(previa.locator('#gunzel-equipe').getByText('Jonathan')).toBeVisible()
   await expect(previa.locator('#gunzel-agenda').getByText('Escolha seu atendimento')).toBeVisible()

@@ -180,18 +180,31 @@ test('o site da v36 que ficou sem nenhuma seção volta como documento nativo', 
   assert.equal(depois.conteudo.website.paginas[0].secoes.flatMap((secao) => secao.componentes).some((item) => item.tipo === 'incorporar'), false)
 })
 
-test('site da v36 que estava no ar e vazio volta ao ar com componentes nativos', async () => {
+test('converter o site da v36 prepara o rascunho editável sem alterar o snapshot publicado', async () => {
   const usuario = await repositorio.buscarUsuarioPorEmail(EMAIL)
   const [proto] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber · Protótipo v36')
-  const vazio = structuredClone(proto.conteudo.website)
-  vazio.paginas[0].secoes = []
-  const publicadoVazio = await repositorio.salvarPortfolio(usuario.id, proto.revisao, { ...proto.conteudo, website: vazio }, 'publicar', proto.endereco)
-  assert.equal(publicadoVazio.publicado, true)
+  const incorporado = structuredClone(proto.conteudo.website)
+  incorporado.paginas[0].secoes = [{
+    id: 'gunzel-prototipo',
+    titulo: '',
+    visivel: true,
+    componentes: [{
+      ...incorporado.paginas[0].secoes[0].componentes[0],
+      id: 'gunzel-incorporado-publicado',
+      tipo: 'incorporar',
+      titulo: 'Protótipo Gunzel Barber v36',
+      link: '/prototipos/gunzel-barber.html?vista=site',
+    }],
+  }]
+  const publicado = await repositorio.salvarPortfolio(usuario.id, proto.revisao, { ...proto.conteudo, website: incorporado }, 'publicar', proto.endereco)
+  const snapshotAntes = structuredClone(publicado.conteudoPublicado)
+
   await semearClienteEmDemonstracao(repositorio, { email: EMAIL, nome: 'Cliente Demo', modelo: 'gunzel' })
-  const [no_ar] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber · Protótipo v36')
-  assert.equal(no_ar.publicado, true)
-  assert.equal(no_ar.conteudoPublicado.website.paginas[0].secoes[0].id, 'gunzel-inicio')
-  assert.equal(no_ar.conteudoPublicado.website.paginas[0].secoes.flatMap((secao) => secao.componentes).some((item) => item.tipo === 'incorporar'), false)
+  const [depois] = (await repositorio.listarPortfoliosDoUsuario(usuario.id)).filter((site) => site.conteudo.website?.nome === 'Gunzel Barber · Protótipo v36')
+  assert.equal(depois.publicado, true)
+  assert.deepEqual(depois.conteudoPublicado, snapshotAntes, 'a migração não publica nem regrava o que visitantes já veem')
+  assert.equal(depois.conteudo.website.paginas[0].secoes[0].id, 'gunzel-inicio')
+  assert.equal(depois.conteudo.website.paginas[0].secoes.flatMap((secao) => secao.componentes).some((item) => item.tipo === 'incorporar'), false)
 })
 
 test('o Gunzel recebe na biblioteca as 146 fotos e os 4 vídeos do modelo, copiados do banco sem repetir ao semear de novo', async () => {

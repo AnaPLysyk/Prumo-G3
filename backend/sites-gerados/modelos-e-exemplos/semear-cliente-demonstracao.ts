@@ -67,10 +67,8 @@ async function semearSiteDoPrototipo(repositorio: RepositorioPlataforma, usuario
       await repositorio.salvarPortfolio(usuarioId, existente.revisao, { ...existente.conteudo, website: atualizado }, 'rascunho', existente.endereco)
       return true
     }
-    // Site que já estava no ar mas ficou sem nenhuma seção (página em branco para o público): a correção também volta ao ar,
-    // porque o visitante não pode continuar vendo uma página vazia. Site que não estava publicado fica só em rascunho.
-    const publicadoVazio = existente.publicado && !(existente.conteudoPublicado?.website?.paginas ?? []).some((pagina) => (pagina.secoes?.length ?? 0) > 0)
-    await repositorio.salvarPortfolio(usuarioId, existente.revisao, { ...existente.conteudo, website: montarSiteDoPrototipo(midias) }, publicadoVazio ? 'publicar' : 'rascunho', existente.endereco)
+    // A migração prepara somente o rascunho. O snapshot público continua exatamente como estava até a dona publicar.
+    await repositorio.salvarPortfolio(usuarioId, existente.revisao, { ...existente.conteudo, website: montarSiteDoPrototipo(midias) }, 'rascunho', existente.endereco)
     return true
   }
   if (sites.length >= LIMITE_DE_SITES_POR_CONTA) throw new Error(`A conta já tem ${LIMITE_DE_SITES_POR_CONTA} sites (o limite): não deu para criar o site do protótipo.`)
